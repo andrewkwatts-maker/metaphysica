@@ -213,3 +213,74 @@ def test_the_published_report_does_not_claim_a_perfect_fit():
             "the shipped report still carries the fabricated chi-squared -- "
             "rebuild"
         )
+
+
+# -- restored by XV-10 ------------------------------------------------------
+# a08c652 removed recalculate_with_theory_uncertainty, use_lower_tail and the
+# random-Jacobian stub (sim-validation-data-14, -26), and with them four tests.
+# What those tests asserted that was not the defect is kept below, against
+# the statistics that remain, over a fixture report (no build output).
+
+
+def _fixture_validator(tmp_path, monkeypatch, rows):
+    """A validator over measured rows given as (verdict, residual sigma)."""
+    monkeypatch.setattr(StatisticalRigorValidator, "free_variable_count",
+                        staticmethod(lambda: 11))
+    report = [{"path": f"gauge.r{i}", "value": 1.0 + 0.1 * s,
+               "experimental_value": 1.0, "experimental_uncertainty": 0.1,
+               "verdict": verdict, "registry_status": "DERIVED",
+               "bound_type": "measured", "sigma": s}
+              for i, (verdict, s) in enumerate(rows)]
+    path = tmp_path / "validation_report.json"
+    path.write_text(json.dumps({"validations": report}), encoding="utf-8")
+    return StatisticalRigorValidator(validation_file=str(path))
+
+
+def test_every_reported_statistic_sees_the_failures(tmp_path, monkeypatch):
+    """Was: the theory-uncertainty recalculation had a narrower allowlist."""
+    rows = [("PASS", 0.5), ("TENSION", 2.5), ("FAIL", 4.0)]
+    v = _fixture_validator(tmp_path, monkeypatch, rows)
+    failing = {f"gauge.r{i}" for i, (verdict, _) in enumerate(rows)
+               if verdict in {"FAIL", "TENSION"}}
+    assert failing <= {r["path"] for r in v.validation_results}
+    expected = sum((0.1 * s / 0.1) ** 2 for _, s in rows)
+    rep = v.generate_report()
+    for chi in (rep["summary"]["chi_squared"],
+                rep["edof_analysis"]["chi_squared"],
+                rep["chi_squared_from_rows"]["all_scoring_rows"]["chi_squared"]):
+        assert chi == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("sigma", [4.0, 0.01])
+def test_status_follows_the_upper_tail_used(tmp_path, monkeypatch, sigma):
+    """Was: an upper-tail p ~ 0 read as TOO_GOOD (the inverted tail)."""
+    from scipy.stats import chi2
+    from metaphysica.simulations.PM.validation import (
+        statistical_rigor_validator as srv)
+    rep = _fixture_validator(tmp_path, monkeypatch,
+                             [("FAIL" if sigma > 3 else "PASS", sigma)] * 10
+                             ).generate_report()
+    s = rep["summary"]
+    assert "upper tail" in s["p_value_basis"]
+    assert s["p_value"] == pytest.approx(chi2.sf(s["chi_squared"], s["n_scored"]))
+    for block in (s, rep["edof_analysis"]):
+        bad_fit = sigma > 3
+        # The fixture lands each p in the tail it means: no vacuous pass.
+        assert (block["p_value"] < srv.P_CREDIBLE_LOW if bad_fit
+                else block["p_value"] > srv.P_CREDIBLE_HIGH), block
+        assert (block["status"] == "TOO_GOOD") is (not bad_fit), block
+
+
+def test_report_does_not_depend_on_the_global_random_state(tmp_path,
+                                                           monkeypatch):
+    """Was: the Jacobian stub was reproducible whatever the global seed."""
+    import numpy as np
+    v = _fixture_validator(tmp_path, monkeypatch,
+                           [("PASS", 0.5), ("FAIL", 3.5), ("PASS", 1.0)])
+    reports = []
+    for seed in (0, 1):
+        np.random.seed(seed)
+        rep = v.generate_report()
+        rep.pop("test_date")
+        reports.append(json.dumps(rep, sort_keys=True, default=str))
+    assert reports[0] == reports[1]
