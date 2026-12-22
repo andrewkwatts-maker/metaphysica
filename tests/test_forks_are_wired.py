@@ -156,7 +156,8 @@ def test_how_many_options_are_inert_is_recorded():
     # and g2_construction (g2_closure refuses non-Joyce) are resolved through
     # lookups the literal pattern missed: 15 -> 13 inert, 64 -> 76 total.
     # P4b-01: residual_space (3 options, resolved in master_ladder): 76 -> 79.
-    assert (inert_options, total_options) == (13, 79), (
+    # P4b-02: second_time (3 options, resolved in master_ladder): 79 -> 82.
+    assert (inert_options, total_options) == (13, 82), (
         "inert/total option counts moved: %s of %s"
         % (inert_options, total_options)
     )

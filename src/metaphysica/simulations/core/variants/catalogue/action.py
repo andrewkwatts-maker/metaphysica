@@ -17,6 +17,7 @@ from ..adopted import (
     _action_planck_exponent_adopted,
     _action_sign_convention_adopted,
     _residual_space_adopted,
+    _second_time_adopted,
 )
 
 _SRC = "simulations.PM.gauge.master_ladder.OWNER_ITEMS"
@@ -117,5 +118,27 @@ FORKS: Dict[str, Fork] = {
                  "so the vacuum check does not hold."),
         ],
         notes="ACTION_SOLUTION_DESIGN.md, Vacuum; decision D-030.",
+        consumers=_CONSUMER, kind="physics", binding="call_time"),
+    "second_time": Fork(
+        id="second_time",
+        question="How does the second time enter the 26D (24,2) -> 13D (12,1) step?",
+        source="simulations.PM.gauge.master_ladder.RULED_FORKS",
+        status="RULED", read_adopted=_second_time_adopted,
+        options=[
+            VariantOption(
+                id="compact_time", summary="the second time is a compact circle",
+                status=DISABLED,
+                consequence="Modes have m^2 = -n^2/R^2: a tachyonic tower."),
+            VariantOption(
+                id="noncompact_product",
+                summary="the second factor is noncompact and unwarped",
+                status=DISABLED,
+                consequence="Vol_13 diverges, so the 13D Planck mass is infinite."),
+            _opt("sp2r_invoked", "Sp(2,R) is invoked to remove the second time",
+                 "An ASSUMPTION: the action has no Sp(2,R) gauge structure, so "
+                 "owner_item_6 keeps failing and the model is solved from the 13D "
+                 "action down.", adopted=True),
+        ],
+        notes="ACTION_SOLUTION_DESIGN.md, 26D -> 13D.",
         consumers=_CONSUMER, kind="physics", binding="call_time"),
 }

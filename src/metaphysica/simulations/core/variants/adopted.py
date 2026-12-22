@@ -367,6 +367,10 @@ def _residual_space_adopted() -> str:
     return _ruled_fork("residual_space")
 
 
+def _second_time_adopted() -> str:
+    return _ruled_fork("second_time")
+
+
 def _action_bulk_sectors_adopted() -> str:
     """Item 1 recommends "none"; an item with no recommendation reads as undecided."""
     return "undecided" if _owner_recommended(1) is None else str(_owner_recommended(1))

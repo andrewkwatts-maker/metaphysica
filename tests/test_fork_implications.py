@@ -65,11 +65,12 @@ def test_every_fork_and_every_option_is_enumerated():
     # D-022 (2026-10-25) added spectral_index_route and two n_gen_source options: 19 -> 20 forks, 54 -> 59 options; then h0_route and dark_energy_mechanism: 22 forks, 64 options.
     # L2b (2026-10-27) added the four action forks: 26 forks, 76 options.
     # P4b-01 added residual_space: 26 -> 27 forks, 76 -> 79 options.
-    assert len(FORKS) == 27, (
+    # P4b-02 added second_time: 27 -> 28 forks, 79 -> 82 options.
+    assert len(FORKS) == 28, (
         "the fork count moved to %d; the register and switch_search both "
         "state it, so both need re-reading" % len(FORKS)
     )
-    assert len(rows) == 79, (
+    assert len(rows) == 82, (
         "the option count moved to %d; re-read the ruling that moved it"
         % len(rows)
     )

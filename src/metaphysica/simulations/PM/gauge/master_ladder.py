@@ -26,6 +26,7 @@ from metaphysica.actions.spinors import (
 )
 from metaphysica.simulations.PM.gauge import master_ladder_steps as S
 from metaphysica.simulations.PM.gauge import master_ladder_zero as Z
+from metaphysica.simulations.PM.gauge import second_time as ST
 
 ITEM6_REF = "master_action_audit.md s5.8, s7 item 6"
 
@@ -53,7 +54,8 @@ OWNER_ITEMS: Dict[int, tuple] = {
          ("computed",), "computed", "decided by product_spinor_dim(13, 13), see report"),
 }
 # forks ruled outside the audit's owner items: fork id -> the ruled option
-RULED_FORKS: Dict[str, str] = {"residual_space": "flat_t2"}
+RULED_FORKS: Dict[str, str] = {"residual_space": "flat_t2",
+                               "second_time": "sp2r_invoked"}
 
 
 def ruled_choices() -> Dict[str, str]:
@@ -140,10 +142,22 @@ def _leaf_check(action: Action) -> Correspondence:
                           lambda: (comps, comps == dirac_dim(action.dim), "Dirac count"))
 
 
-def _item6_gate() -> Correspondence:
-    detail = "26 -> 13 drops a time; no ruling on where it goes (audit s5.8, s7 item 6)"
-    return Correspondence("owner_item_6", "A13", ITEM6_REF,
-                          lambda: ("unresolved", False, detail))
+def second_time_result(bulk: Action) -> Dict[str, Any]:
+    """The check of the `second_time` option in force, run on the bulk action."""
+    from metaphysica.simulations.core.variants import resolve
+
+    return ST.evaluate(resolve("second_time"), bulk)
+
+
+def _item6_gate(bulk: Action) -> Correspondence:
+    """Holds only on a PASS of the option in force; an ASSUMPTION does not pass."""
+    def compute():
+        out = second_time_result(bulk)
+        detail = "26 -> 13 drops a time (audit s5.8, s7 item 6); %s %s: %s" % (
+            out["option"], out["verdict"], out["detail"])
+        return "unresolved", out["verdict"] == "PASS", detail
+
+    return Correspondence("owner_item_6", "A13", ITEM6_REF, compute)
 
 
 def _internals() -> List[InternalSpace]:
@@ -184,7 +198,7 @@ def build_ladder(opts: Mapping[int, Any]) -> Ladder:
     r4 = Reduction(a6, a4, kk, {"M_Pl_2": "M6_4*Vol_2"})
     return Ladder((
         Step("26D", a26),
-        Step("13D", a13, r13, (_product_check("26D", a26, 13, 13), _item6_gate())),
+        Step("13D", a13, r13, (_product_check("26D", a26, 13, 13), _item6_gate(a26))),
         Step("6D", a6, r6, (_product_check("13D", a13, 6, 7),
                             Z.nonabelian_gauge_source(a6, a4, g2.betti[2]))),
         Step("4D", a4, r4, (_product_check("6D", a6, 4, 2), _leaf_check(a4))),
@@ -279,7 +293,8 @@ def report(option_overrides: Optional[Mapping[int, Any]] = None) -> Dict[str, An
             "counts": {"open_terms": len(open_terms), "failing_checks": len(failing)},
             "established": est, "established_counts": established_counts(est),
             "spinors": _spinor_counts(), "item_11": item_11(),
-            "ruled_choices": ruled_choices()}
+            "ruled_choices": ruled_choices(),
+            "second_time": second_time_result(ladder.steps[0].action)}
 
 
 def main(argv: List[str]) -> int:
