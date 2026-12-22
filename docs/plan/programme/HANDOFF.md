@@ -1,9 +1,10 @@
-Next step: if the owner has approved the commits under "Blocked", rerun `tests/testground`, commit them, then start Phase 4 W2c. If not, start Phase 3 of `docs/plan/programme/PLAN_2026-12-23.md` with `path_status.json`, which does not need them.
+Next step: if the owner has approved the commits under "Blocked", rerun `tests/testground`, commit them, then start Phase 4 W2c. If not, continue Phase 3 of `docs/plan/programme/PLAN_2026-12-23.md` with item 2: make `master_action.py` read its statuses from `path_status.json`.
 
 State on 2026-12-23
 - `main` is the only branch. Phase 0 is done. No full suite has run on the commits after `d3fa6d6`; only the affected tests have. A clean `--fast` build passed on 2026-12-23 with the layout switch and the uncommitted files under "Blocked" in the tree.
 - **Phase 1 is done** (`580f764`). The 4D action carries the Standard Model and two scalars as declared input, behind `action_matter_sector` and `action_vacuum_sector`. Both set to `none` reproduce the old report. The fork matrix shows no tracked number moving under any of their options. The computed w_a is -0.0587 and the published one is -0.2041; the report states the disagreement and neither is changed.
 - **Phase 2 is done.** The layouts are a switch, `layout` (`design/P8_LAYOUT_SWITCH.md`): 10 options, because classes with identical gate outcomes share one. `L0` stays the default and no option moves a tracked number. The build writes `layout.json`. Totals: 31 forks, 98 options. Scores (`2d5303b`, `search/LAYOUT_SCORES_1.md`). `L0` (0 of 5) stays the default only because `L1` and `L2` tie at 1. Never edit the pinned gate files `LAYOUT_GATES_1*.md`, and do not reopen a reading because of its outcome.
+- **Phase 3, item 1 is done.** The build step "Write the path status" (`generators/generate_path_status.py`) writes `path_status.json`: the path's standing (default, alternative, no_go), topology, action terms, ladder checks, gates, layout, and every option off the path with its reason and what runs instead. It refuses a ladder or layout report written under another selection. It runs last, so prose generated earlier in a build cannot read this build's file: settle that first in item 2 (move the ladder and status steps up, or call `build_status` parts directly).
 - **Phase 4, W2b is written but not committed**: see "Blocked".
 - D-018: OT18 is done. SP13 and OT13 each moved a published row the decision does not name, so both were reverted. Do not redo them without an owner decision.
 - The site repo has 11 uncommitted files. They are build output copied from the engine. Leave them until the next site build.
@@ -12,10 +13,11 @@ Blocked: needs the owner's yes
 - The permission check refused the index agent's commit and push to `main`. Do not commit these files until the owner agrees. The agent reports 611 passed and 1 skipped in `tests/testground`; the main session has not rerun that.
   - Commit 1: `testground/results/patch2.py`, `tests/testground/test_results_patch2.py`.
   - Commit 2: `testground/results/index.py`, `testground/results/publish.py`, `testground/graph/ranking.py`, `theories/pm/results.py`, `tests/testground/test_results_publish.py`, `test_results_index.py`, `test_results_pm_entries.py` (source paths are under `src/metaphysica/`).
+  - Afterwards, add `write_the_path_status` and `publish_the_selected_layout` to `STEP_OUTPUTS` in `theories/pm/results.py`. Until then a path whose status step fails could publish a stale `path_status.json`.
 
 Remaining phases
 1. Phase 4 (needs the blocked commits), `design/P9_PATH_BUILDS.md`: W2c (changes.json, summary additions), W2d (contracts.md), W7, W4, W5, W6, W12, W9, W8, W10. Notes: `D:\ClaudeScratch\metaphysica\w2\handoff.md`. A real publish is refused until the build writes `fingerprint` to `build_status.json`. Values can still be borrowed at `website/index.html:503-532`, `Pages/geometry-to-physics.html:31` and `Pages/paths.html:63-64`.
-2. Phase 3: `path_status.json`, text that follows the path, the lint, and the facts in `docs/claude-context.md`. `master_action.py` about lines 1311 and 1423 still types `L_SM + L_portal + L_DM`; also `formula-registry.js:330` and `theory-diagrams.html:922,952`.
+2. Phase 3, items 2 to 5: text that follows the path, the lint, and the facts in `docs/claude-context.md`. `master_action.py` about lines 1311 and 1423 still types `L_SM + L_portal + L_DM`; also `formula-registry.js:330` and `theory-diagrams.html:922,952`.
 3. Phase 5: clean build, five shards, a manual CI start (CI no longer starts by itself), then release R1. Check that the wheel contains `modelspace/data/layout_scores_1.json`: `maturin` is not installed here, so this is unchecked.
 
 Gauge-source step (optional; the scoring did not need it)
@@ -50,6 +52,8 @@ Defects found, not fixed
 - `appendix_j_torsion_funnel.py` types 288/125, and `cosmology_sector_complete.py` about line 344 types 163/288.
 - `s8_suppression.py` about line 920 matches the b3 = 24 leakage, while the live alpha_leak is 0.5465.
 - The seed-blindness checks skip, rather than fail, when a harvest errors.
+- `test_optional_plotting_names_the_extra_rather_than_raising_bare` fails on `ed0b944` here: matplotlib is installed but `optional_plotting.available()` says False.
+- With `METAPHYSICA_OUT` unset, two tests in `tests/test_free_variable_ledger.py` read the site repo's older build (70) and fail against the live 114. They pass with `METAPHYSICA_OUT` set to this repo.
 - Published text still names a 6D stage: list in `progress/S1-03.md`, P4b-07.
 
 Notes
