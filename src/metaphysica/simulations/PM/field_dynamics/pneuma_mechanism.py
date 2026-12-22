@@ -740,6 +740,10 @@ class PneumaMechanismV16(SimulationBase):
             ),
             ContentBlock(
                 type="paragraph",
+                content="The gap equation is an illustration under an added assumption, with illustrative parameters, not a consequence of the adopted 26D action. The scalar condensate &langle;Ψ̄Ψ&rangle; of one Weyl spinor is algebraically allowed in signature (24,2), but the quartic &lambda;(Ψ̄Ψ)<sup>2</sup> and the coupling g&middot;t<sub>ortho</sub> are not terms of that action (no coefficient source)."
+            ),
+            ContentBlock(
+                type="paragraph",
                 content="The quartic interaction term &lambda;(Ψ̄Ψ)<sup>2</sup> combined with the orthogonal time coupling g&middot;t<sub>ortho</sub> leads to a self-consistent gap equation for the Pneuma condensate. This mechanism is directly analogous to the gap equation in Bardeen-Cooper-Schrieffer (BCS) theory of superconductivity (Bardeen, Cooper, Schrieffer, Phys. Rev. 108, 1175, 1957): in both cases, an attractive interaction between fermions drives a non-perturbative condensate that spontaneously breaks a continuous symmetry and generates a mass gap. The key difference is that BCS pairs electrons near the Fermi surface via phonon exchange, while here the Pneuma field self-pairs via the quartic coupling &lambda; and the orthogonal time coupling g&middot;t<sub>ortho</sub>. Using mean-field approximation, we derive the condensate mass gap &Delta;:"
             ),
             ContentBlock(

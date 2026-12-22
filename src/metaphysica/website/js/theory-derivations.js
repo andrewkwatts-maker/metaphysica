@@ -100,8 +100,11 @@ const TheoryDerivations = {
             gammaMatrices: "Γ^M in (24,2) signature"
         },
 
-        // Mean-field gap equation for condensate
+        // Mean-field gap equation for condensate.
+        // <Psi-bar Psi> of one Weyl spinor is allowed in (24,2), but lambda(Psi-bar Psi)^2
+        // and g t_ortho are not terms of the adopted 26D action (no coefficient source).
         condensateGapEquation: {
+            status: "The gap equation is an illustration under an added assumption, with illustrative parameters, not a consequence of the adopted 26D action",
             formula: `Δ = λv / (1 + g t_ortho / E_F)`,
             iteration: `Δ_{n+1} = λ ∫ dk/(2π)^d · 1/√(k² + Δ_n²)`,
             convergence: "For λ > λ_c (critical coupling)",

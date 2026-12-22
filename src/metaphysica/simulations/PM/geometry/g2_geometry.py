@@ -978,7 +978,7 @@ class G2GeometryV16(SimulationBase):
             ),
             ContentBlock(
                 type="formula",
-                content="S_26D = ∫ d^26 x √|G| [M_*^24 R_26 + Ψ̄_P (iΓ^M D_M - m)Ψ_P + ℒ_OR]",
+                content="S_26D = ∫ d^26 x √|G| [M_*^24 R_26 + (1/2)(Ψ_P^T C Γ^M D_M Ψ_P + h.c.) + ℒ_OR]",
                 label="(2.0) — 26D Master Action"
             ),
             ContentBlock(
