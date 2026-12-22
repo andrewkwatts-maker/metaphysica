@@ -338,8 +338,9 @@ def _parameter_fields() -> Set[str]:
 #: misses every value written straight into the registry at run time -- the
 #: ledger gate found two that way, ``bridge_ede.entropy_damping.classification``
 #: (FITTED) and ``yukawa.phi_fit`` (ANSATZ), neither of which has ever
-#: appeared in any count.
-_DECLARING_CALLEES = frozenset({"Parameter", "set_param"})
+#: appeared in any count. ``EstablishedParameter`` is the loader's surface; a
+#: row there can carry a non-derived status too (``topology.orientation_sum``).
+_DECLARING_CALLEES = frozenset({"Parameter", "set_param", "EstablishedParameter"})
 
 
 def iter_parameter_calls(root: Optional[Path] = None) -> Iterator[ParameterCall]:

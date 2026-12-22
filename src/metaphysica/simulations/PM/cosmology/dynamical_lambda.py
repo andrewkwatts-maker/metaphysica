@@ -1506,7 +1506,8 @@ class DynamicalLambdaRelaxation(SimulationBase):
                 description=(
                     "Lambda_obs ~ 2.846e-122 M_Pl^4 from Planck 2018 + DESI."
                 ),
-                experimental_value=self.LAMBDA_OBS_MPL4,
+                # The observation itself: there is nothing to score it against.
+                no_experimental_value=True,
             ),
             Parameter(
                 path="dynamical_lambda.gap_orders_naive",

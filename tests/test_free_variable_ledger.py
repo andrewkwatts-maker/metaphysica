@@ -287,6 +287,26 @@ PARAMS = [
     assert [r.name for r in rows] == ["scratch.aliased"]
 
 
+def test_the_ledger_sweeps_the_established_loader_surface(tmp_path):
+    """``topology.orientation_sum`` is an ANSATZ declared by the loader."""
+    root = _scratch_tree(tmp_path, 'EstablishedParameter(path="scratch.loader", '
+                                   'value=12, status="ANSATZ")\n')
+    assert [r["name"] for r in build_ledger(root)["rows"]
+            if r["name"] == "scratch.loader"] == ["scratch.loader"]
+
+
+def test_dynamical_lambda_definitions_construct_and_are_swept(ledger):
+    """A foreign kwarg made every definition raise and hid Lambda_obs."""
+    from metaphysica.simulations.PM.cosmology import dynamical_lambda as dl
+
+    sim = next(c for c in vars(dl).values()
+               if isinstance(c, type) and c.__module__ == dl.__name__
+               and "get_output_param_definitions" in vars(c))()
+    paths = {p.path for p in sim.get_output_param_definitions()}
+    assert "dynamical_lambda.Lambda_obs" in paths
+    assert "dynamical_lambda.Lambda_obs" in {r["name"] for r in ledger["rows"]}
+
+
 def test_the_ledger_gate_fires_on_a_declaration_surface_it_does_not_model(tmp_path):
     """Perturbation 2: a fit registered through an unmodelled registrar.
 

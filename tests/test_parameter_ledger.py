@@ -155,7 +155,14 @@ def test_free_variable_cross_check_flags_derived_class():
 
 # ---- ratchets on the real build -------------------------------------------
 #: Ceilings measured 2026-10-27 on the fresh fast build; they may only fall.
-CEILINGS = {"unjustified": 223, "ansatz_plus_fitted": 32,
+#: unjustified raised 223 -> 263 on 2026-12-22 (was 220, measured 273).
+#: Cause: anchors with no Parameter definition now read UNDECLARED instead of a
+#: blanket GEOMETRIC, exposing gaps that were already there. 220 + 63 anchors
+#: + 8 rows downstream of geometry.D_bulk - 18 rows since justified = 273.
+#: Not included (so the test stays red until fixed): geometry.D_bulk,
+#: geometry.D_G2 and those 8 rows, which dimensions.D_bulk / D_G2 (GEOMETRIC,
+#: same value) could justify if the anchor resolver followed the alias.
+CEILINGS = {"unjustified": 263, "ansatz_plus_fitted": 32,
             "unfalsifiable_predictions": 46, "circular": 2}
 FV_DERIVED_CEILING = 2  # geometry.alpha_inverse, cosmology.M_Pl_4D: free-variable row in a derived class
 PUBLISHED = published_root()
