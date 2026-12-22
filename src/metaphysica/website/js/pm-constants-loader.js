@@ -27,6 +27,17 @@
 (function() {
     'use strict';
 
+    const NOT_BUILT = 'not built for this path';
+
+    function pathId() {
+        return window.PMPath ? window.PMPath.current() : 'main';
+    }
+
+    /** Off main nothing hardcoded or cached from main may stand in for data. */
+    function onPath() {
+        return pathId() !== 'main';
+    }
+
     // ========================================================================
     // PM - Dynamically populated from theory_output.json
     // ========================================================================
@@ -453,7 +464,8 @@
             if (this._namedConstants?.topological_invariants?.[key]) {
                 return this._namedConstants.topological_invariants[key].value;
             }
-            // Fallback to hardcoded defaults
+            // Fallback to hardcoded defaults (main path only)
+            if (onPath()) return null;
             return this._defaultNamedConstants[key] ?? null;
         },
 
@@ -515,7 +527,7 @@
             // These are ONLY for truly static topological/mathematical constants
             if (path.startsWith('_hardcoded.')) {
                 const key = path.replace('_hardcoded.', '');
-                return this._hardcodedValues[key] || null;
+                return onPath() ? null : this._hardcodedValues[key] || null;
             }
 
             // Check for dynamically-loaded values (paths starting with _dynamic.)
@@ -553,7 +565,7 @@
             const parts = path.split('.');
 
             // Check built-in dimensions first (backward compatibility)
-            if (parts[0] === 'dimensions' && parts.length === 2) {
+            if (!onPath() && parts[0] === 'dimensions' && parts.length === 2) {
                 const dimKey = parts[1].toUpperCase();
                 if (this.dimensions[dimKey] !== undefined) {
                     return this.dimensions[dimKey];
@@ -561,7 +573,7 @@
             }
 
             // Check built-in electroweak fallbacks
-            if ((parts[0] === 'electroweak' || (parts[0] === 'parameters' && parts[1] === 'electroweak')) && parts.length >= 2) {
+            if (!onPath() && (parts[0] === 'electroweak' || (parts[0] === 'parameters' && parts[1] === 'electroweak')) && parts.length >= 2) {
                 const ewKey = parts[parts.length - 1].toLowerCase();
                 // Handle "parameters.electroweak.v_higgs.value" -> "v_higgs"
                 if (ewKey === 'value' && parts.length > 2) {
@@ -741,13 +753,13 @@
             // would publish that answer on a page whose data failed to
             // load. With the keys missing the span keeps its inline text,
             // which the build writes from the free-variable ledger.
-            const v = this._data?.validation ?? {
+            const v = this._data?.validation ?? (onPath() ? {} : {
                 within_1sigma: 30,
                 within_2sigma: 32,
                 total_predictions: 48,
                 total_parameters: 58,
                 constraints_count: 1
-            };
+            });
             // Add alias for predictions_within_1sigma -> within_1sigma
             return {
                 ...v,
@@ -800,13 +812,18 @@
         named_constants: { ttl: 3600, storage: 'localStorage' }    // 1 hour (Ten Pillars)
     };
 
+    /** Keyed by path, so one path's data is never read on another. */
+    function cacheKey(component) {
+        return `${CACHE_PREFIX}${pathId()}_${component}`;
+    }
+
     /**
      * Get cached component data
      */
     function getCachedComponent(component) {
         const config = CACHE_CONFIG[component] || { ttl: 300, storage: 'sessionStorage' };
         const storage = config.storage === 'localStorage' ? localStorage : sessionStorage;
-        const key = `${CACHE_PREFIX}${component}`;
+        const key = cacheKey(component);
 
         try {
             const cached = storage.getItem(key);
@@ -830,7 +847,7 @@
     function cacheComponent(component, data) {
         const config = CACHE_CONFIG[component] || { ttl: 300, storage: 'sessionStorage' };
         const storage = config.storage === 'localStorage' ? localStorage : sessionStorage;
-        const key = `${CACHE_PREFIX}${component}`;
+        const key = cacheKey(component);
 
         try {
             storage.setItem(key, JSON.stringify({
@@ -885,6 +902,7 @@
                     console.log(`[PM] ${component}: loaded from ${path}`);
                     return data;
                 }
+                if (response.status === 424) return null;  // withheld on this path
             } catch (e) {
                 continue;
             }
@@ -893,11 +911,45 @@
         return null;
     }
 
+    function defaultValidation() {
+        if (onPath()) return null;
+        return {
+            within_1sigma: 30,
+            within_2sigma: 32,
+            total_predictions: 48,
+            total_parameters: 58,
+            calibrated_count: 0,
+            constraints_count: 1
+        };
+    }
+
+    /**
+     * Gate statistics from GATES_CERTIFICATES.json. The literals are used on
+     * main only; on a path a count with no data is null.
+     */
+    function gateStatistics(gates72) {
+        const summary = gates72?.summary || {};
+        const or = (value, fallback) => value ?? (onPath() ? null : fallback);
+        const total = summary.total_gates ?? (gates72?.certificates?.length) ?? null;
+        const notTestable = or(summary.not_testable, 30);
+        return {
+            pass_count: or(summary.verified, 40),
+            pending_count: or(summary.pending_lock, 0),
+            not_testable_count: notTestable,
+            mathematical_count: or(summary.mathematical, 2),
+            total_gates: total,
+            // Computed: testable = total - not_testable
+            testable_count: onPath() && (total === null || notTestable === null)
+                ? null : (total ?? 0) - notTestable
+        };
+    }
+
     async function loadConstants() {
         if (PM._loaded) return true;
         if (PM._loading) return PM._loading;
 
         PM._loading = (async () => {
+            if (onPath()) updateDOM();  // drop the pages' inline main-path text
             const basePath = getBasePath();
             console.log(`[PM] Loading components from ${basePath}`);
 
@@ -923,7 +975,7 @@
 
                 // If we got at least parameters or simulations, use split files
                 if (parameters || simulations) {
-                    // Extract gate statistics from GATES_CERTIFICATES.json
+                    // Gate statistics from GATES_CERTIFICATES.json (for the log below)
                     const gateStats = gates72?.summary || {};
 
                     PM._data = {
@@ -932,28 +984,13 @@
                         simulations: simulations?.simulations || {},
                         formulas: formulas || { formulas: {}, count: 0 },
                         statistics: statistics?.statistics || {},
-                        validation: statistics?.validation || {
-                            within_1sigma: 30,
-                            within_2sigma: 32,
-                            total_predictions: 48,
-                            total_parameters: 58,
-                            calibrated_count: 0,
-                            constraints_count: 1
-                        },
+                        validation: statistics?.validation || defaultValidation(),
                         framework_statistics: {
                             ...(statistics?.framework_statistics || {}),
-                            // Dynamic gate statistics from GATES_CERTIFICATES.json
-                            // Fallback values used only when JSON is unavailable
-                            pass_count: gateStats.verified ?? 40,
-                            pending_count: gateStats.pending_lock ?? 0,
-                            not_testable_count: gateStats.not_testable ?? 30,
-                            mathematical_count: gateStats.mathematical ?? 2,
-                            total_gates: gateStats.total_gates ?? (gates72?.certificates?.length) ?? null,
-                            // Computed: testable = total - not_testable
-                            testable_count: (gateStats.total_gates ?? (gates72?.certificates?.length) ?? 0) - (gateStats.not_testable ?? 30)
+                            ...gateStatistics(gates72)
                         },
                         validation_summary: metadata?.validation_summary || [],
-                        all_passed: metadata?.all_passed ?? true,
+                        all_passed: metadata?.all_passed ?? (onPath() ? null : true),
                         named_constants: namedConstants || null,
                         gates_72: gates72 || null
                     };
@@ -1037,6 +1074,7 @@
 
                         return true;
                     }
+                    if (response.status === 424) break;  // withheld on this path
                 } catch (e) {
                     continue;
                 }
@@ -1045,7 +1083,7 @@
             // ================================================================
             // FAILURE: Could not load data
             // ================================================================
-            PM._error = 'Could not load data files';
+            PM._error = onPath() ? NOT_BUILT : 'Could not load data files';
             console.error('%cPM: Failed to load data!', 'color: red; font-weight: bold');
             console.error('  Run: python run_all_simulations.py');
             console.error('  Then: python simulations/Constants/split_theory_output.py');
@@ -1111,6 +1149,21 @@
         return String(value);
     }
 
+    /** A value with no data: loading, failed on main, or not built on a path. */
+    function showMissing(el, errorTitle) {
+        // On a path a finished, failed load is final; main keeps its '...'.
+        if (!PM._loaded && !(onPath() && PM._error)) {
+            el.textContent = '...';
+            el.classList.add('pm-loading');
+            el.classList.remove('pm-error');
+            return;
+        }
+        el.textContent = onPath() ? NOT_BUILT : '?';
+        el.classList.add('pm-error');
+        el.classList.remove('pm-loaded', 'pm-loading');
+        el.setAttribute('title', onPath() ? NOT_BUILT : errorTitle);
+    }
+
     function updateDOM() {
         const stats = {
             pmValue: { loaded: 0, failed: 0 },
@@ -1138,19 +1191,12 @@
                 el.classList.add('mathjax-ignore');
 
                 stats.pmValue.loaded++;
-            } else if (!PM._loaded) {
-                el.textContent = '...';
-                el.classList.add('pm-loading');
-                el.classList.remove('pm-error');
             } else {
-                el.textContent = '?';
-                el.classList.add('pm-error');
-                el.classList.remove('pm-loaded', 'pm-loading');
-                el.setAttribute('title', `ERROR: Path not found in theory_output.json: "${path}"`);
-                if (window.PM_DEBUG) {
-                    console.error(`PM: Path not found: ${path}`);
+                showMissing(el, `ERROR: Path not found in theory_output.json: "${path}"`);
+                if (PM._loaded) {
+                    if (window.PM_DEBUG) console.error(`PM: Path not found: ${path}`);
+                    stats.pmValue.failed++;
                 }
-                stats.pmValue.failed++;
             }
         });
 
@@ -1230,20 +1276,14 @@
                 el.classList.remove('pm-error', 'pm-loading');
                 el.removeAttribute('title');
                 stats.category.loaded++;
-            } else if (!PM._loaded) {
-                el.textContent = '...';
-                el.classList.add('pm-loading');
-                el.classList.remove('pm-error');
             } else {
-                el.textContent = '?';
-                el.classList.add('pm-error');
-                el.classList.remove('pm-loaded', 'pm-loading');
-                const errorMsg = `ERROR: Not found in theory_output.json\nCategory: "${category}"\nParam: "${param}"${field ? `\nField: "${field}"` : ''}\nTried paths: ${triedPaths.join(', ')}`;
-                el.setAttribute('title', errorMsg);
-                if (window.PM_DEBUG) {
-                    console.error(`PM: Not found - category="${category}" param="${param}"${field ? ` field="${field}"` : ''}\nTried: ${triedPaths.join(', ')}`);
+                showMissing(el, `ERROR: Not found in theory_output.json\nCategory: "${category}"\nParam: "${param}"${field ? `\nField: "${field}"` : ''}\nTried paths: ${triedPaths.join(', ')}`);
+                if (PM._loaded) {
+                    if (window.PM_DEBUG) {
+                        console.error(`PM: Not found - category="${category}" param="${param}"${field ? ` field="${field}"` : ''}\nTried: ${triedPaths.join(', ')}`);
+                    }
+                    stats.category.failed++;
                 }
-                stats.category.failed++;
             }
         });
 
@@ -1263,7 +1303,8 @@
 
             if (formula) {
                 // If element is empty, populate with formula HTML
-                if (!el.innerHTML.trim() || el.classList.contains('pm-formula-auto')) {
+                // Off main, inline formula text is main's: always replace it.
+                if (onPath() || !el.innerHTML.trim() || el.classList.contains('pm-formula-auto')) {
                     el.innerHTML = formula.html || formula.latex || '';
                     el.classList.add('pm-formula-auto');
                 }
@@ -1271,6 +1312,9 @@
                 el.classList.remove('pm-error', 'pm-loading');
                 el.setAttribute('title', formula.description || '');
                 stats.formula.loaded++;
+            } else if (onPath()) {
+                showMissing(el, '');
+                el.classList.add('pm-formula-auto');  // replaced once data arrives
             } else if (!PM._loaded) {
                 if (!el.innerHTML.trim()) {
                     el.textContent = '...';
@@ -1338,20 +1382,14 @@
                 el.classList.remove('pm-error', 'pm-loading');
                 el.removeAttribute('title');
                 stats.stat.loaded++;
-            } else if (!PM._loaded) {
-                el.textContent = '...';
-                el.classList.add('pm-loading');
-                el.classList.remove('pm-error');
             } else {
-                el.textContent = '?';
-                el.classList.add('pm-error');
-                el.classList.remove('pm-loaded', 'pm-loading');
-                const errorMsg = `ERROR: Stat not found in theory_output.json: "${statId}"\nTried sources: ${triedSources.join(', ')}`;
-                el.setAttribute('title', errorMsg);
-                if (window.PM_DEBUG) {
-                    console.error(`PM: Stat not found: ${statId} (tried: ${triedSources.join(', ')})`);
+                showMissing(el, `ERROR: Stat not found in theory_output.json: "${statId}"\nTried sources: ${triedSources.join(', ')}`);
+                if (PM._loaded) {
+                    if (window.PM_DEBUG) {
+                        console.error(`PM: Stat not found: ${statId} (tried: ${triedSources.join(', ')})`);
+                    }
+                    stats.stat.failed++;
                 }
-                stats.stat.failed++;
             }
         });
 
@@ -1443,7 +1481,7 @@
                 if (needsUpdate) break;
             }
 
-            if (needsUpdate && PM._loaded) {
+            if (needsUpdate && (PM._loaded || onPath())) {
                 // Debounce updates
                 clearTimeout(observer._timeout);
                 observer._timeout = setTimeout(updateDOM, 50);

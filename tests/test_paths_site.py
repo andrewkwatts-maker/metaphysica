@@ -12,7 +12,9 @@ REPO = Path(__file__).resolve().parent.parent
 SITE = REPO / "src" / "metaphysica" / "website"
 PAGES = sorted((SITE / "Pages").glob("*.html")) + [SITE / "index.html"]
 NODE = shutil.which("node")
-JS_FILES = [SITE / "js" / "pm-path-context.js", SITE / "js" / "pm-paths-page.js"]
+PATH_JS = [SITE / "js" / "pm-path-context.js", SITE / "js" / "pm-paths-page.js"]
+JS_FILES = PATH_JS + [SITE / "js" / "pm-constants-loader.js"]
+JS_TESTS = sorted((REPO / "tests" / "js").glob("*.test.mjs"))
 
 
 def _first_head_child(text: str) -> str:
@@ -42,7 +44,7 @@ def test_paths_page_references_js_and_css():
 
 
 def test_paths_page_uses_no_innerhtml():
-    for f in JS_FILES:
+    for f in PATH_JS:
         assert "innerHTML" not in f.read_text(encoding="utf-8"), f.name
 
 
@@ -54,7 +56,8 @@ def test_js_parses(js: Path):
 
 
 @pytest.mark.skipif(NODE is None, reason="node is not on PATH")
-def test_path_context_unit_tests():
-    r = subprocess.run([NODE, "--test", str(REPO / "tests" / "js" / "path_context.test.mjs")],
-                       capture_output=True, text=True, cwd=str(REPO))
+@pytest.mark.parametrize("js_test", JS_TESTS, ids=lambda p: p.name)
+def test_js_unit_tests(js_test: Path):
+    r = subprocess.run([NODE, "--test", str(js_test)],
+                       capture_output=True, text=True, encoding="utf-8", cwd=str(REPO))
     assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-1000:]
