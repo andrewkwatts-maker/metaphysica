@@ -220,11 +220,17 @@ _ARITHMA_BASELINE_WITH_BACKEND = {"total": 583, "b3_rooted_min": 377,
 #: WITH_BACKEND ceiling of 148, and a build without the backend cannot
 #: degrade less than a build with it. The equality in
 #: test_arithma_walk_degradation_is_bounded recomputes the count on whichever
-#: build runs. b3_rooted_min, non_b3_max and ambiguous_max are NOT
-#: re-measured: they still need a stub-backend build and keep their
-#: 2026-09-22 values.
+#: build runs. b3_rooted_min and non_b3_max keep their 2026-09-22 values.
+#: 2026-12-22: ambiguous_max 11 -> 22, the value CI (no backend) reports.
+#: Reproduced by walking the formulas of the build of 3f51117 with every
+#: arithma tree removed: 408 / 153 / 22. With the EML trees from before
+#: c19b83e the same walk gives 12, and the difference by id is 11 gained and
+#: 1 lost (master-action-26d). All 11 gained are trees c19b83e withholds: nine
+#: `leaf_placeholder` (b3_leaf standing for a literal 24, or a loop beta
+#: function) and two `no_operator`. Without a tree the walker reads the "24"
+#: in the latex. The former b3 roots were the false reading, not this one.
 _ARITHMA_BASELINE_NO_BACKEND = {"total": 583, "b3_rooted_min": 397,
-                                "non_b3_max": 161, "ambiguous_max": 11,
+                                "non_b3_max": 161, "ambiguous_max": 22,
                                 "degraded_max": 264}
 #: UNSTABLE, and that instability is the finding. Measured three times on
 #: 2026-09-22/23 over the same tree: b3_rooted 101, then 134, then 113.
