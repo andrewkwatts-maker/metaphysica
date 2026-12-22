@@ -198,7 +198,8 @@ BUILT_VERDICTS: Dict[str, str] = {
     "cosmology.w0_thawing": "ACTIVE",
     "cosmology.w0_tzimtzum": "ACTIVE",
     "topology.k_gimel": "ACTIVE",
-    "geometry.k_gimel": "OFF_PATH",
+    # Row removed by L2-03 (062ed3e): k_gimel is published once, as topology.k_gimel.
+    "geometry.k_gimel": "ABSENT",
     "constants.k_gimel": "OFF_PATH",
     "geometry.wa": "OFF_PATH",
     "cosmology.wa_thawing": "ACTIVE",

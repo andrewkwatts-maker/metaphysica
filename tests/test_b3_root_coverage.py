@@ -267,8 +267,12 @@ _ARITHMA_BASELINE_NO_BACKEND = {"total": 583, "b3_rooted_min": 397,
 #: ambiguous false); the triage diagnosis reads it as seed-independent.
 #: Diffed against the site chains committed at 604cc0e: that id is the only
 #: change; rooted (193) and ambiguous (1) hold.
-_EML_BASELINE = {"total": 583, "b3_rooted_min": 193,
-                 "non_b3_max": 389, "ambiguous_max": 1}
+#: 2026-12-22, fresh fast build of 3f51117: b3_rooted 193 -> 192, non_b3
+#: 389 -> 390, total unchanged. Diffed artifact chains: the one formula that
+#: left is euler-characteristic. D-015 rules chi_eff = 48 n, which does not
+#: read b_3, so its tree no longer has a b_3 leaf. A ruling, not lost coverage.
+_EML_BASELINE = {"total": 583, "b3_rooted_min": 192,
+                 "non_b3_max": 390, "ambiguous_max": 1}
 
 
 def _arithma_baseline(d):

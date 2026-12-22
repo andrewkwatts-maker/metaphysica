@@ -1,5 +1,5 @@
 {
- "sha256": "35b3c5f1111cf3a05b30d07ad01c1e27eda4bd0c939ef6301ca5fd741d8210da",
+ "sha256": "13aa90f34826aa1a25e530f648cccdb61de37d898b982cefa111ca5a3c9cb7e4",
  "n_blocks": 81,
- "note": "content_blocks of the pre-D-025 introduction (section 1), json sort_keys, ensure_ascii False; re-pinned after W1 dropped the filler word \"very\" (one word, block count unchanged)"
+ "note": "content_blocks of the pre-D-025 introduction (section 1), json sort_keys, ensure_ascii False; re-pinned after W1 dropped the filler word \"very\" (one word, block count unchanged), and again after 7b48bf0 split two long sentences (no claim changed, block count unchanged)"
 }

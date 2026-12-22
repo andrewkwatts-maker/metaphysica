@@ -134,15 +134,17 @@ def test_registry_band_matches_the_registrys_own_thresholds():
 #: the experimental-only verdict is what gets published.
 _LOAD_BEARING = {
     "geometry.eta_baryon",
-    "geometry.G_F_matched",
-    "geometry.T_CMB",
     "gauge.sin2_theta_w_geometric",
     # added 2026-09-06, when the duplicated uncertainty slots were separated
     "electromagnetic.alpha_inv",
     "fermion.mass_ratio_proton_electron",
     "geometry.alpha_inverse",
-    "geometry.mu_pe",
 }
+
+#: Rows that left _LOAD_BEARING because their uncited buffer was deleted when
+#: they were relabelled CALIBRATED. G_F_matched and T_CMB now publish the FAIL
+#: that the buffer used to hide; mu_pe carries no datum of its own any more.
+_BUFFER_REMOVED = {"geometry.G_F_matched", "geometry.T_CMB", "geometry.mu_pe"}
 
 #: Rows that left _LOAD_BEARING because a ruling took them out of scoring, so
 #: no buffer can decide them. higgs.m_higgs_pred: D-027 ruling 3 scores it
@@ -161,9 +163,17 @@ def test_rows_excluded_by_ruling_stay_unscored():
         assert ruling in (row.get("scoring_exclusion_reason") or ""), path
 
 
+def test_rows_whose_buffer_was_removed_pass_on_no_buffer():
+    rows = {r["path"]: r for r in _report().get("validations", [])}
+    for path in _BUFFER_REMOVED & set(rows):
+        row = rows[path]
+        assert not row.get("theory_uncertainty"), path
+        assert row["verdict"] == row["verdict_experimental_only"], path
+
+
 def test_load_bearing_buffers_are_identified_and_none_is_cited():
     tp = _report()["theory_uncertainty_policy"]
-    assert tp["n_rows_with_theory_uncertainty"] >= 15
+    assert tp["n_rows_with_theory_uncertainty"] >= 13
     found = {r["path"] for r in tp["load_bearing_rows"]}
     assert found == _LOAD_BEARING, (
         "the set of rows whose verdict rests on a theory uncertainty changed.\n"
