@@ -456,15 +456,16 @@ class MasterActionSimulationV22(SimulationBase):
             Formula(
                 id="master-action-26d",
                 label="(1.0)",
-                latex=(r"S_{26} = \int d^{26}X \sqrt{|G|}\Big[\tfrac{M_*^{24}}{2} R_{26} + "
-                       r"\bar{\Psi}\, i\Gamma^M D_M \Psi\Big],\quad \Psi \in Cl(24,2)\ \text{Weyl}\ (4096)"),
-                plain_text="S_26 = integral d^26X sqrt|G| [ (M_*^24/2) R_26 + Psi-bar i Gamma^M D_M Psi ], Psi Weyl of Cl(24,2) (4096), M_*^24 = 1/(8 pi G_26)",
+                latex=formula_latex("master-action-26d"),
+                plain_text="S_26 = integral d^26X sqrt|G| [ (M_*^24/2) R_26 + (1/2)(Psi^T C Gamma^M D_M Psi + h.c.) ], Psi Weyl of Cl(24,2) (4096), M_*^24 = 1/(8 pi G_26)",
                 category="ANSATZ",
                 non_numeric="action density: a functional with no single number to check",
                 description=(
                     "The canonical 26D master action (selected 2026-11-01, "
                     "docs/plan/MASTER_ACTION_SELECTION_2026-11-01.md): gravity plus a 4096-component Weyl spinor "
                     "of Cl(24,2), mostly-plus metric with the MTW Riemann sign, Planck exponent 24. "
+                    "The kinetic term is the holomorphic one: with two times Psi-bar Gamma^M D_M Psi "
+                    "vanishes for a single Weyl spinor. Whether the action is real is open. "
                     "Status ANSATZ. M_* is an INPUT scale. The 12 bridge pairs are geometry of the metric, not "
                     "a separate Lagrangian. Dropped terms (YM, moduli, xi R phi^2, L_bridge, L_C, V_face, "
                     "V_bridge, V_tor, OR, rho_breath, F_4, KK tower) return only with a definition, a source for "
@@ -473,10 +474,11 @@ class MasterActionSimulationV22(SimulationBase):
                 eml_tree_str=(
                     "ops.mul(eml_vec('sqrt_neg_G'), "
                     "ops.add(ops.mul(ops.div(eml_vec('M_star_24'), eml_scalar(2.0)), eml_vec('R_26D')), "
-                    "ops.mul(eml_vec('Psi_bar'), ops.mul(eml_vec('i_Gamma_D'), eml_vec('Psi')))))"
+                    "ops.div(ops.add(ops.mul(eml_vec('Psi_T_C'), ops.mul(eml_vec('Gamma_D'), eml_vec('Psi'))), "
+                    "eml_vec('Psi_kin_hc')), eml_scalar(2.0))))"
                 ),
                 eml_description=(
-                    "26D master action integrand: sqrt(-G) times [(M_*^24/2) R_26 + Weyl-spinor Dirac kinetic term]. "
+                    "26D master action integrand: sqrt|G| times [(M_*^24/2) R_26 + holomorphic Weyl kinetic term]. "
                     "ANSATZ; selected 2026-11-01."
                 ),
                 inputParams=["geometry.D_bulk"],
@@ -485,7 +487,7 @@ class MasterActionSimulationV22(SimulationBase):
                     "steps": [
                         "Bulk M^{24,2}: ds^2 = -dt_1^2 - dt_2^2 + sum_{i=1}^{12}(dy_1i^2 + dy_2i^2), mostly-plus, MTW Riemann sign",
                         "Gravity: (M_*^24/2) R_26 with M_*^24 = (8 pi G_26)^-1, an INPUT scale",
-                        "Matter: one Weyl spinor of Cl(24,2), 4096 components, Dirac kinetic term only (m and the quartic vanish for a Weyl field)",
+                        "Matter: one Weyl spinor of Cl(24,2), 4096 components, kinetic term (1/2)(Psi^T C Gamma^M D_M Psi + h.c.) only (m and the quartic have no coefficient source)",
                     ],
                     "method": "common core of statements A, B and E",
                     "parentFormulas": [],

@@ -79,6 +79,17 @@ def test_rendered_actions_pass_measure_and_planck_lint(formulas, fid):
     assert fl.check_planck_exponent(fid, formulas[fid].latex) == []
 
 
+def test_adopted_statement_is_the_step_without_its_open_terms(formulas, ladder):
+    for fid, step in R.DEFINED_ACTION.items():
+        full, latex = _action(ladder, step), formulas[fid].latex
+        assert any(t.open for t in full.terms)
+        for t in full.terms:
+            assert (t.latex in latex) == (not t.open), t.id
+        assert fl.check_measure(fid, latex) == []
+        assert fl.check_planck_exponent(fid, latex) == []
+        assert "bar" not in formulas[fid].plain_text  # vanishes at two times
+
+
 @pytest.mark.parametrize("fid", sorted(R.TERM_FORMULAS))
 def test_term_formula_is_anchored_to_an_existing_ladder_term(formulas, ladder, fid):
     key, text = R.TERM_FORMULAS[fid]
@@ -163,12 +174,12 @@ def test_no_retired_id_is_referenced_from_a_published_surface():
 def test_map_rows_are_all_accounted_for():
     counts = Counter(v[0] for v in MAP.values())
     assert set(counts) <= set(KINDS)
-    assert (counts["step"], counts["reduction"], counts["retire"], counts["out"]) == (17, 4, 6, 4)
-    assert len(MAP) == 31
+    assert (counts["step"], counts["reduction"], counts["retire"], counts["out"]) == (18, 4, 6, 4)
+    assert len(MAP) == 32
 
 
 def test_every_step_row_has_a_rendering_decision():
-    rendered = set(R.WHOLE_ACTION) | set(R.TERM_FORMULAS) | set(R.EOM_STEPS)
+    rendered = set(R.WHOLE_ACTION) | set(R.DEFINED_ACTION) | set(R.TERM_FORMULAS) | set(R.EOM_STEPS)
     steps = {k for k, v in MAP.items() if v[0] == "step"}
     # e8x8-visible-action is not an action formula; the engine cannot render it (reported)
     left = steps - rendered - set(RETIRED) - {"e8x8-visible-action"}
