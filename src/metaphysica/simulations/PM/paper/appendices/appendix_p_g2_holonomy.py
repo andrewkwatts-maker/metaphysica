@@ -162,7 +162,7 @@ class AppendixPG2Holonomy(SimulationBase):
             "coassociative-4cycle-v19",
             "betti-number-relation-v19",
             "b3-from-euler-v19",
-            "fermion-generations-v19",
+            "generations-b3-over-8-abandoned",
             "su3-from-3cycles-v19",
             "su2-from-4cycles-v19",
         ]
@@ -603,8 +603,8 @@ class AppendixPG2Holonomy(SimulationBase):
                 ),
                 ContentBlock(
                     type="formula",
-                    content=r"n_{\text{gen}} = \frac{b_3}{8} = \frac{24}{8} = 3",
-                    formula_id="fermion-generations-v19",
+                    content=r"n_{\text{gen}} = \frac{b_3}{8} = \frac{24}{8} = 3 \quad \text{(ABANDONED: only at the retired } b_3 = 24)",
+                    formula_id="generations-b3-over-8-abandoned",
                     label="(P.13)"
                 ),
                 ContentBlock(
@@ -685,7 +685,7 @@ class AppendixPG2Holonomy(SimulationBase):
                 "coassociative-4cycle-v19",
                 "betti-number-relation-v19",
                 "b3-from-euler-v19",
-                "fermion-generations-v19",
+                "generations-b3-over-8-abandoned",
             ],
             param_refs=[
                 "topology.mephorash_chi",
@@ -703,6 +703,8 @@ class AppendixPG2Holonomy(SimulationBase):
         Returns:
             List of Formula instances for G2 holonomy mathematics
         """
+        from metaphysica.simulations.core.FormulasRegistry import get_registry
+        _b3 = int(get_registry().elder_kads)
         return [
             Formula(
                 id="g2-3form-definition-v19",
@@ -1015,12 +1017,12 @@ class AppendixPG2Holonomy(SimulationBase):
                 },
             arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
             Formula(
-                id="fermion-generations-v19",
+                id="generations-b3-over-8-abandoned",
                 label="(P.12)",
-                latex=r"n_{\text{gen}} = \frac{b_3}{8} = \frac{24}{8} = 3",
+                latex=r"\frac{b_3}{8} = \frac{%d}{8} = %g \notin \mathbb{Z}" % (_b3, _b3 / 8),
                 plain_text="ABANDONED: n_gen = b3/8 gave 3 only at the off-path seed b3 = 24",
-                eml_tree_str="ops.div(eml_vec('b3'), eml_scalar(8.0))",
-                category="PREDICTED",
+                eml_tree_str="ops.div(b3_leaf(), eml_scalar(8.0))",
+                category="FALSIFIED",
                 description=(
                     "OFF-PATH (n_gen_source = b3_over_dim_O): the retired route "
                     "n_gen = b_3/8, which gives 3 only at the off-path seed b_3 = 24; "
@@ -1046,7 +1048,8 @@ class AppendixPG2Holonomy(SimulationBase):
                     "n_gen": "Number of fermion generations",
                     "b_3": _geo("Third Betti number ({b3} on Y_7; 24 was the retired off-path seed)"),
                 },
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
+            arithma=_arithma_div(_arithma_num(float(_b3)), _arithma_num(8.0)),
+            eml=_eml_div(_eml_scalar(float(_b3)), _eml_scalar(8.0)), value=_b3 / 8),
             Formula(
                 id="su3-from-3cycles-v19",
                 label="(P.13)",

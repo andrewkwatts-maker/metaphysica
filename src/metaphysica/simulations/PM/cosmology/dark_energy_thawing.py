@@ -217,7 +217,7 @@ class DarkEnergyEvolution(SimulationBase):
             "cpl-parametrization",
             "torsional-leakage-formula",
             "ricci-thawing-mechanism",
-            "breathing-variance-reduction",
+            "breathing-variance-reduction-pairs-faces",
             "4face-w0-prediction",
             "wa-nonlinear-correction",
         ]
@@ -957,7 +957,7 @@ class DarkEnergyEvolution(SimulationBase):
                 ),
                 ContentBlock(
                     type="formula",
-                    formula_id="breathing-variance-reduction",
+                    formula_id="breathing-variance-reduction-pairs-faces",
                     label="(DE.4F1)"
                 ),
                 ContentBlock(
@@ -1010,7 +1010,7 @@ class DarkEnergyEvolution(SimulationBase):
                 "cpl-parametrization",
                 "torsional-leakage-formula",
                 "ricci-thawing-mechanism",
-                "breathing-variance-reduction",
+                "breathing-variance-reduction-pairs-faces",
                 "4face-w0-prediction",
                 "wa-nonlinear-correction",
             ],
@@ -1283,7 +1283,7 @@ class DarkEnergyEvolution(SimulationBase):
                 eml_description="EML: Ricci flow dg/dt = ops.mul(ops.neg(2), Ric_g) implies 3-form relaxation dPhi/dt = ops.mul(ops.neg(tau_Phi), Phi)",
             ),
             Formula(
-                id="breathing-variance-reduction",
+                id="breathing-variance-reduction-pairs-faces",
                 label="(DE.4F1)",
                 latex=rf"\sigma_{{\text{{eff}}}} = \frac{{\sigma_{{\text{{single}}}}}}{{\sqrt{{n_{{\text{{pairs}}}} \times n_{{\text{{faces}}}}}}}} = \frac{{\sigma_{{\text{{single}}}}}}{{\sqrt{{{n_pairs} \times 4}}}} = \frac{{\sigma_{{\text{{single}}}}}}{{\sqrt{{{4 * n_pairs}}}}} \approx {1.0 / ((4 * n_pairs) ** 0.5):.3f} \, \sigma_{{\text{{single}}}}",
                 plain_text=f"sigma_eff = sigma_single / sqrt(n_pairs x n_faces) = sigma_single / sqrt({n_pairs} x 4) = sigma_single / sqrt({4 * n_pairs})",
