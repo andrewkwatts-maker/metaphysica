@@ -24,7 +24,7 @@ This simulation covers:
 3. The breathing mode and moduli stabilization
 4. 26D → dual 13D(12,1) shadow projection via Euclidean bridge
 5. BPS stability & enhanced brane configuration
-6. Pneuma field reduction: 8192 → 64 components per shadow
+6. Pneuma field count: 4096-component bulk Weyl spinor, 4096/64 = 64 per shadow
 7. Connection to cosmological dynamics
 8. 12-pair breathing aggregation over the bulk's 12 bridge pairs
 
@@ -66,7 +66,9 @@ Dedicated To:
 
 import numpy as np
 
+from metaphysica.actions.spinors import dirac_dim, majorana_weyl_allowed, weyl_dim
 from metaphysica.simulations.core.FormulasRegistry import get_registry as _get_reg
+from metaphysica.simulations.PM.geometry.geometric_anchors_core import GeometricAnchors
 
 #: SSoT read. b3 follows the ADOPTED seed. The prose that still reports the
 #: old pair count b3//2 generates it from this read rather than typing it;
@@ -90,6 +92,237 @@ from metaphysica.simulations.base import (
     Parameter,
     PMRegistry,
 )
+
+
+def spinor_counts() -> Dict[str, Any]:
+    """Spinor component counts from the registered dimensions (counts only)."""
+    bulk = weyl_dim(_REG.D_ancestral_total)
+    shadow = dirac_dim(_REG.D_shadow_total)
+    dirac_4d = dirac_dim(_REG.D_visible_total)
+    so10 = weyl_dim(10)  # the chiral 16 of SO(10)
+    return {
+        "bulk": bulk,
+        "bulk_dirac": dirac_dim(_REG.D_ancestral_total),
+        "shadow": shadow,
+        "dirac_4d": dirac_4d,
+        "so10": so10,
+        "matched": dirac_4d * so10,
+        "reduction": bulk // shadow,
+        "majorana_weyl": majorana_weyl_allowed(
+            _REG.D_ancestral_space, _REG.D_ancestral_time),
+    }
+
+
+def spinor_counts_agree(c: Dict[str, Any]) -> bool:
+    """The counts match geometry.spinor_26d / spinor_13d, computed independently."""
+    anchors = GeometricAnchors()
+    return (c["bulk"] == anchors.spinor_26d
+            and c["shadow"] == anchors.spinor_13d
+            and c["shadow"] * c["reduction"] == anchors.spinor_26d
+            and c["matched"] == c["shadow"]
+            and not c["majorana_weyl"])
+
+
+def _pneuma_section_blocks() -> List[ContentBlock]:
+    """Heading, paragraph and callout for the Pneuma spinor counts."""
+    c = spinor_counts()
+    heading = ContentBlock(
+        type="subsection",
+        content=f"Pneuma Field Count: {c['bulk']} Bulk Components, {c['shadow']} per Shadow")
+    paragraph = ContentBlock(
+        type="paragraph",
+        content=(
+            f"The Pneuma spinor field Ψ_P is one Weyl spinor of Cl(24,2) with {c['bulk']} "
+            f"complex components in the 26D bulk. A 13D (12,1) shadow spinor has {c['shadow']} "
+            f"components, and as counts {c['bulk']} = {c['shadow']} × {c['reduction']}. "
+            "No projection mechanism producing this reduction is derived here."))
+    callout = ContentBlock(
+        type="callout",
+        callout_type="info",
+        title="Symbolic Computation: Spinor Counts",
+        content=(
+            "Step 1: 26D Spinor Dimension (Two-Time)\n"
+            f"dim(Ψ_26D) = 2^(26/2 − 1) = {c['bulk']} (Weyl); "
+            f"the full Dirac representation has {c['bulk_dirac']}.\n"
+            "No Majorana-Weyl spinor exists in signature (24,2): (s − t) mod 8 = 6.\n"
+            "Ghost control of the second time is OPEN (signature ruling 2026-08-31).\n\n"
+            "Step 2: Shadow Count\n"
+            f"dim(Ψ_13D) = 2^6 = {c['shadow']}, and {c['bulk']}/{c['shadow']} = "
+            f"{c['reduction']} (a count, not a derived projection).\n\n"
+            "Step 3: Numerical Match\n"
+            f"{c['dirac_4d']} (4D Dirac) × {c['so10']} (16 of SO(10)) = {c['matched']}. "
+            "This matches the shadow count numerically only: the adopted action has no "
+            "SO(10) gauge field."))
+    return [heading, paragraph, callout]
+
+
+def _pneuma_formula_block() -> ContentBlock:
+    """Display block for formula pneuma-reduction."""
+    c = spinor_counts()
+    return ContentBlock(
+        type="formula",
+        content=_pneuma_latex(c),
+        formula_id="pneuma-reduction",
+        label="(5.6)"
+    )
+
+
+def _pneuma_latex(c: Dict[str, Any]) -> str:
+    return (rf"\dim\Psi_{{26D}} = {c['bulk']} = {c['shadow']} \times {c['reduction']}, "
+            rf"\quad \dim\Psi_{{13D}} = {c['shadow']}")
+
+
+def _pneuma_derivation(c: Dict[str, Any]) -> Dict[str, Any]:
+    return {
+        "steps": [
+            {"description": "26D Weyl spinor",
+             "formula": rf"\dim(\Psi_{{26D}}) = 2^{{26/2-1}} = {c['bulk']}"},
+            {"description": "13D shadow spinor",
+             "formula": rf"\dim(\Psi_{{13D}}) = 2^{{6}} = {c['shadow']}"},
+            {"description": "Count ratio",
+             "formula": rf"{c['bulk']} / {c['shadow']} = {c['reduction']}"},
+            {"description": "Numerical match only (no SO(10) gauge field in the action)",
+             "formula": rf"{c['dirac_4d']} \times {c['so10']} = {c['matched']}"},
+        ],
+        "references": ["Spinor representations", "Polchinski vol. 2 App. B"],
+    }
+
+
+def _pneuma_formula() -> Formula:
+    """Formula (5.6): the Pneuma component counts."""
+    c = spinor_counts()
+    text = f"dim Ψ_26D = {c['bulk']} = {c['shadow']} × {c['reduction']}; dim Ψ_13D = {c['shadow']}"
+    return Formula(
+        id="pneuma-reduction",
+        label="(5.6)",
+        latex=_pneuma_latex(c),
+        plain_text=text,
+        category="DERIVED",
+        description=f"Pneuma component count: {c['bulk']} in the bulk, {c['shadow']} per shadow",
+        inputParams=["geometry.D_bulk", "gauge.so10_spinor_dim", "bridge.n_pairs"],
+        outputParams=["cosmology.pneuma_components_4D"],
+        input_params=["geometry.D_bulk", "gauge.so10_spinor_dim", "bridge.n_pairs"],
+        output_params=["cosmology.pneuma_components_4D"],
+        derivation=_pneuma_derivation(c),
+        terms={
+            "Ψ_26D": f"26D Pneuma Weyl spinor ({c['bulk']} components)",
+            "Ψ_13D": f"13D shadow spinor ({c['shadow']} components)",
+        },
+        eml_latex=r"\mathrm{ops.mul}(\dim\Psi_{13D},\, \dim\Psi_{13D})",
+        eml_tree_str="ops.mul(dim_Psi_13D, dim_Psi_13D)",
+        eml_description=(
+            f"EML: ops.mul(eml_scalar({c['shadow']}.0), eml_scalar({c['reduction']}.0)) — "
+            f"Pneuma component count {c['bulk']} = {c['shadow']} × {c['reduction']}"),
+    )
+
+
+def _pneuma_parameters() -> List[Parameter]:
+    """Parameter rows for the Pneuma component count and dim 16 of SO(10)."""
+    c = spinor_counts()
+    return [
+        Parameter(
+            path="cosmology.pneuma_components_4D",
+            name="4D Pneuma Components",
+            units="dimensionless",
+            status="DERIVED",
+            description=(
+                f"Effective 4D Pneuma components: {c['matched']} per shadow, against "
+                f"{c['bulk']} in the 26D bulk (a count; {c['dirac_4d']} × {c['so10']} "
+                "is a numerical match)"),
+            derivation_formula="pneuma-reduction",
+            no_experimental_value=True,
+            eml_description=(
+                f"EML: ops.mul(eml_scalar({c['dirac_4d']}.0), eml_scalar({c['so10']}.0)) — "
+                f"{c['matched']} = {c['dirac_4d']} (4D Dirac) × {c['so10']} (SO(10) spinor), "
+                f"a numerical match; bulk Weyl spinor {c['bulk']}"),
+        ),
+        Parameter(
+            path="gauge.so10_spinor_dim",
+            name="SO(10) Spinor Dimension",
+            units="dimensionless",
+            status="ESTABLISHED",
+            description=(
+                "Dimension of the chiral spinor representation 16 of SO(10), "
+                "into which one Standard Model generation embeds. A "
+                "representation-theoretic fact, not a fitted quantity. "
+                f"{c['dirac_4d']} × {c['so10']} = {c['matched']} matches the shadow "
+                "spinor count numerically only: the adopted action has no SO(10) "
+                "gauge field."),
+            derivation_formula="pneuma-reduction",
+            no_experimental_value=True,
+            eml_description="EML: eml_scalar(16.0) — dim(16 of SO(10)), the chiral spinor representation",
+        ),
+    ]
+
+
+def _pneuma_certificates() -> List[Dict[str, Any]]:
+    c = spinor_counts()
+    ratio = f"{c['bulk']} / {c['shadow']}"
+    match = f"{c['dirac_4d']} * {c['so10']}"
+    ok = spinor_counts_agree(c)
+    return [
+        {
+            "id": "CERT_PNEUMA_REDUCTION_64",
+            "assertion": (
+                f"Bulk Weyl spinor count {c['bulk']} is {c['reduction']} times the "
+                f"shadow spinor count {c['shadow']}"),
+            "condition": f"{ratio} == {c['reduction']}",
+            "tolerance": 0.0,
+            "status": "PASS" if ok else "FAIL",
+            "wolfram_query": ratio,
+            "wolfram_result": str(c["reduction"]),
+            "sector": "cosmology",
+        },
+        {
+            "id": "CERT_PNEUMA_4D_COMPONENTS",
+            "assertion": (
+                f"4 (Dirac) x 16 (SO(10)) = {c['matched']} matches the shadow spinor "
+                "count (numerical match)"),
+            "condition": f"{match} == {c['shadow']}",
+            "tolerance": 0.0,
+            "status": "PASS" if c["matched"] == c["shadow"] else "FAIL",
+            "wolfram_query": match,
+            "wolfram_result": str(c["matched"]),
+            "sector": "cosmology",
+        },
+    ]
+
+
+def _pneuma_self_checks() -> List[Dict[str, Any]]:
+    c = spinor_counts()
+    rows = [
+        (f"Pneuma 4D match: {c['dirac_4d']} x {c['so10']} = {c['shadow']}",
+         c["matched"] == c["shadow"], c["matched"]),
+        (f"26D Pneuma Weyl spinor: {c['bulk']} components",
+         spinor_counts_agree(c), c["bulk"]),
+    ]
+    return [{
+        "name": name,
+        "passed": ok,
+        "confidence_interval": {"lower": value, "upper": value, "sigma": 0.0},
+        "log_level": "INFO" if ok else "ERROR",
+        "message": f"count = {value}",
+    } for name, ok, value in rows]
+
+
+def _pneuma_gate(simulation_id: str) -> Dict[str, Any]:
+    c = spinor_counts()
+    return {
+        "gate_id": "G56_compactification_radius",
+        "simulation_id": simulation_id,
+        "assertion": (
+            f"Pneuma component count {c['bulk']} = {c['shadow']} x {c['reduction']} "
+            "agrees with geometry.spinor_26d and geometry.spinor_13d"),
+        "result": "PASS" if spinor_counts_agree(c) else "FAIL",
+        "timestamp": datetime.now().isoformat(),
+        "details": {
+            "pneuma_26d": c["bulk"],
+            "pneuma_4d": c["matched"],
+            "reduction_factor": c["reduction"],
+            "dirac_dim": c["dirac_4d"],
+            "so10_spinor_dim": c["so10"],
+        },
+    }
 
 
 class CosmologyIntroV16(SimulationBase):
@@ -230,19 +463,12 @@ class CosmologyIntroV16(SimulationBase):
         C2_brane = p_5_1 * (p_5_1 + 23) / 4.0  # SO(24,2) Casimir
         T_BPS_5_2 = np.sqrt(C2_brane) * M_Pl ** 6  # Tension in GeV^6
 
-        # Step 7: Pneuma field component reduction
-        # 26D Majorana-Weyl: 2^12 = 4096 × 2 = 8192 components
-        # After SO(10) → SU(5) → GSM: 4 × 16 = 64 effective components.
-        # dim(16 of SO(10)) was previously only a comment and a validation
-        # string, while pneuma-reduction (5.6) declared gauge.so10_spinor_dim as
-        # an input that named no registry parameter. It is emitted here and the
-        # 64 is now the product rather than a literal, so the declared edge is
-        # real and the factor is load-bearing.
-        so10_spinor_dim = 16       # dim of the chiral 16 of SO(10)
-        dirac_4d_components = 4    # 4D Dirac spinor components
-        pneuma_components_26D = 8192
-        pneuma_components_4D = dirac_4d_components * so10_spinor_dim  # 64
-        reduction_factor = pneuma_components_26D / pneuma_components_4D  # 128
+        # Step 7: Pneuma component counts. 4 x 16 matching the 13D shadow
+        # spinor is a numerical match only. so10_spinor_dim is emitted so the
+        # declared input of pneuma-reduction names a registry parameter.
+        counts = spinor_counts()
+        so10_spinor_dim = counts["so10"]
+        pneuma_components_4D = counts["matched"]
 
         # Return computed parameters
         return {
@@ -562,49 +788,8 @@ class CosmologyIntroV16(SimulationBase):
                 ),
 
                 # Subsection: Pneuma Field Reduction
-                ContentBlock(
-                    type="subsection",
-                    content="Pneuma Field Reduction: 8192 → 64 Components"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The Pneuma spinor field Ψ_P has 8192 components in the full 26D bulk (from the Majorana-Weyl "
-                        "condition in two-time signature (24,2)). Upon dual-shadow splitting, G₂ compactification, "
-                        "and symmetry breaking, this reduces to 64 effective components per shadow in the 4D effective theory."
-                    )
-                ),
-                ContentBlock(
-                    type="callout",
-                    callout_type="info",
-                    title="Symbolic Computation: Spinor Decomposition",
-                    content=(
-                        "Step 1: 26D Spinor Dimension (Two-Time)\n"
-                        "For signature (24,2), the minimal spinor has dimension:\n"
-                        "dim(\u03a8_26D) = 2^((26\u22121)/2) = 2^(12.5) \u2192 8192 (Majorana-Weyl with real structure)\n"
-                        "Ghost control of the second time is OPEN (signature ruling 2026-08-31).\n\n"
-                        "Step 2: Dual Shadow Split\n"
-                        "The 26D spinor splits into per-shadow components via the Euclidean bridge:\n"
-                        "\u03a8₂₆D \u2192 2 \u00d7 [\u03a8₄D \u2297 \u03c7_SO(10) \u2297 \u03b7_shadow]\n"
-                        "where:\n"
-                        "\u2022 \u03a8₄D: 4-component Dirac spinor (4D spacetime per shadow)\n"
-                        "\u2022 \u03c7_SO(10): 16-dimensional spinor representation 16 of SO(10)\n"
-                        "\u2022 \u03b7_shadow: Shadow parity factor from OR reduction R_\u22a5\n\n"
-                        "Step 3: Effective Component Count Per Shadow\n"
-                        "After SO(10) \u2192 SU(5) \u2192 G_SM breaking and G₂ compactification:\n"
-                        "dim_eff = 4 \u00d7 16 = 64 components per shadow\n\n"
-                        "These 64 components correspond to:\n"
-                        "\u2022 3 generations \u00d7 16 (each generation in 16 of SO(10))\n"
-                        "\u2022 Plus sterile neutrinos and dark sector fermions\n\n"
-                        "The per-shadow reduction factor is 8192/(2\u00d764) = 64."
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"\Psi_{26D} \rightarrow \Psi_{4D} \otimes \chi_{SO(10)} \otimes \eta_{mirror}",
-                    formula_id="pneuma-reduction",
-                    label="(5.6)"
-                ),
+                *_pneuma_section_blocks(),
+                _pneuma_formula_block(),
             ],
             formula_refs=[
                 "metric-13D",
@@ -809,37 +994,7 @@ class CosmologyIntroV16(SimulationBase):
                 eml_tree_str="ops.div(Z_pq_abs, V_p)",
                 eml_description="EML: T_BPS = ops.div(|Z_pq|, V_p) — BPS bound on brane tensions from SO(24,2) central charge",
             ),
-            Formula(
-                id="pneuma-reduction",
-                non_numeric='symbolic identity: a tensor or field-equation relation with no numerical value to check',
-                label="(5.6)",
-                latex=r"\Psi_{26D} \rightarrow \Psi_{4D} \otimes \chi_{SO(10)} \otimes \eta_{mirror}",
-                plain_text="Ψ_26D → Ψ_4D ⊗ χ_SO(10) ⊗ η_mirror",
-                category="DERIVED",
-                description="Pneuma field reduction from 8192 to 64 components",
-                inputParams=["geometry.D_bulk", "gauge.so10_spinor_dim", "bridge.n_pairs"],
-                outputParams=["cosmology.pneuma_components_4D"],
-                input_params=["geometry.D_bulk", "gauge.so10_spinor_dim", "bridge.n_pairs"],
-                output_params=["cosmology.pneuma_components_4D"],
-                derivation={
-                    "steps": [
-                        {"description": "26D spinor", "formula": r"\dim(\Psi_{26D}) = 2^{12} = 4096 \times 2 = 8192"},
-                        {"description": "Decompose under SO(10)", "formula": r"\Psi_{26D} \rightarrow \Psi_{4D} \otimes \chi_{SO(10)}"},
-                        {"description": "4D Dirac", "formula": r"\dim(\Psi_{4D}) = 4"},
-                        {"description": "SO(10) spinor", "formula": r"\dim(\chi_{SO(10)}) = 16"},
-                        {"description": "Effective 4D", "formula": r"\dim_{eff} = 4 \times 16 = 64"}
-                    ],
-                    "references": ["Spinor representations", "SO(10) GUT"]
-                },
-                terms={
-                    "Ψ_26D": "26D Pneuma spinor (8192 components)",
-                    "Ψ_4D": "4D Dirac spinor (4 components)",
-                    "χ_SO(10)": "SO(10) spinor (16 components)"
-                },
-                eml_latex=r"\mathrm{ops.mul}(\Psi_{4D},\, \mathrm{ops.mul}(\chi_{SO(10)},\, \eta_{mirror}))",
-                eml_tree_str="ops.mul(Psi_4D, ops.mul(chi_SO10, eta_mirror))",
-                eml_description="EML: Psi_26D = ops.mul(Psi_4D, ops.mul(chi_SO10, eta_mirror)) — Pneuma spinor reduction 8192 -> 64",
-            ),
+            _pneuma_formula(),
         ]
 
     # -------------------------------------------------------------------------
@@ -931,32 +1086,7 @@ class CosmologyIntroV16(SimulationBase):
                 no_experimental_value=True,
                 eml_description="EML: ops.mul(ops.sqrt(ops.div(ops.mul(eml_scalar(6.0), eml_scalar(29.0)), eml_scalar(4.0))), ops.pow(eml_vec('constants.M_PLANCK'), eml_scalar(6.0))) — T_BPS = sqrt(C2) × M_Pl^6, C2 = p(p+23)/4 = 6×29/4 = 43.5 for p=6. Two fixes: the old tree multiplied C2 by a spurious extra 6 (sqrt(261) instead of sqrt(43.5), a factor 2.45), and M_PLANCK is ambiguous — run() reads constants.M_PLANCK"
             ),
-            Parameter(
-                path="cosmology.pneuma_components_4D",
-                name="4D Pneuma Components",
-                units="dimensionless",
-                status="DERIVED",
-                description="Effective 4D Pneuma components: 64 (reduced from 8192 in 26D)",
-                derivation_formula="pneuma-reduction",
-                no_experimental_value=True,
-                eml_description="EML: ops.mul(eml_scalar(4.0), eml_scalar(16.0)) — 64 = 4 (4D Dirac) × 16 (SO(10) spinor), reduced from 8192 = 2^12×2 in 26D via SO(10)→G_SM breaking"
-            ),
-            Parameter(
-                path="gauge.so10_spinor_dim",
-                name="SO(10) Spinor Dimension",
-                units="dimensionless",
-                status="ESTABLISHED",
-                description=(
-                    "Dimension of the chiral spinor representation 16 of SO(10), "
-                    "into which one Standard Model generation embeds. A "
-                    "representation-theoretic fact, not a fitted quantity; it is "
-                    "the factor that takes the 4D Dirac spinor to the 64 effective "
-                    "Pneuma components (4 × 16 = 64)."
-                ),
-                derivation_formula="pneuma-reduction",
-                no_experimental_value=True,
-                eml_description="EML: eml_scalar(16.0) — dim(16 of SO(10)), the chiral spinor representation"
-            ),
+            *_pneuma_parameters(),
         ]
 
     # -------------------------------------------------------------------------
@@ -1072,42 +1202,13 @@ class CosmologyIntroV16(SimulationBase):
 
         Certifies dimensional reduction consistency and component counting.
         """
-        # 4D Pneuma components
-        pneuma_4d = 64
-        pneuma_26d = 8192
-        reduction = pneuma_26d / pneuma_4d
-
         # Shadow dimension
         Shadow_aleph = 0.576152
         Shadow_heth = 0.576152
         D_eff = 12.0 + 0.5 * (Shadow_aleph + Shadow_heth)
 
         return [
-            {
-                "id": "CERT_PNEUMA_REDUCTION_128",
-                "assertion": (
-                    f"Pneuma field reduces from {pneuma_26d} to {pneuma_4d} components "
-                    f"(reduction factor {int(reduction)})"
-                ),
-                "condition": f"{pneuma_26d} / {pneuma_4d} == 128",
-                "tolerance": 0.0,
-                "status": "PASS" if reduction == 128 else "FAIL",
-                "wolfram_query": f"{pneuma_26d} / {pneuma_4d}",
-                "wolfram_result": f"{int(reduction)}",
-                "sector": "cosmology"
-            },
-            {
-                "id": "CERT_PNEUMA_4D_COMPONENTS",
-                "assertion": (
-                    f"4D effective Pneuma components = 4 (Dirac) x 16 (SO(10)) = {pneuma_4d}"
-                ),
-                "condition": "4 * 16 == 64",
-                "tolerance": 0.0,
-                "status": "PASS" if 4 * 16 == pneuma_4d else "FAIL",
-                "wolfram_query": "4 * 16",
-                "wolfram_result": "64",
-                "sector": "cosmology"
-            },
+            *_pneuma_certificates(),
             {
                 "id": "CERT_SHADOW_DIMENSION",
                 "assertion": (
@@ -1202,26 +1303,8 @@ class CosmologyIntroV16(SimulationBase):
         """Run self-validation checks on cosmological framework."""
         checks = []
 
-        # Check 1: Pneuma component counting
-        pneuma_ok = 4 * 16 == 64
-        checks.append({
-            "name": "Pneuma 4D components: 4 x 16 = 64",
-            "passed": pneuma_ok,
-            "confidence_interval": {"lower": 64, "upper": 64, "sigma": 0.0},
-            "log_level": "INFO" if pneuma_ok else "ERROR",
-            "message": "4D Pneuma: 4 (Dirac) x 16 (SO(10)) = 64"
-        })
-
-        # Check 2: 26D Pneuma components
-        pneuma_26d = 2**12 * 2  # Majorana-Weyl in (24,2)
-        p26_ok = pneuma_26d == 8192
-        checks.append({
-            "name": "26D Pneuma: 2^12 * 2 = 8192 components",
-            "passed": p26_ok,
-            "confidence_interval": {"lower": 8192, "upper": 8192, "sigma": 0.0},
-            "log_level": "INFO" if p26_ok else "ERROR",
-            "message": f"26D Pneuma components = {pneuma_26d}"
-        })
+        # Checks 1-2: Pneuma component counts
+        checks.extend(_pneuma_self_checks())
 
         # Check 3: SO(24,2) Casimir for (5,1) brane
         p = 6
@@ -1273,33 +1356,12 @@ class CosmologyIntroV16(SimulationBase):
 
     def get_gate_checks(self) -> List[Dict[str, Any]]:
         """Return gate check results for cosmological framework."""
-        # Pneuma reduction
-        pneuma_4d = 64
-        pneuma_26d = 8192
-        reduction_ok = pneuma_26d / pneuma_4d == 128
-
         # Casimir check
         C2 = 6 * 29 / 4.0
         casimir_ok = abs(C2 - 43.5) < 1e-10
 
         return [
-            {
-                "gate_id": "G56_compactification_radius",
-                "simulation_id": self.metadata.id,
-                "assertion": (
-                    f"Pneuma field reduction {pneuma_26d} -> {pneuma_4d} "
-                    f"(factor 128) is consistent with SO(10) -> G_SM breaking"
-                ),
-                "result": "PASS" if reduction_ok else "FAIL",
-                "timestamp": datetime.now().isoformat(),
-                "details": {
-                    "pneuma_26d": pneuma_26d,
-                    "pneuma_4d": pneuma_4d,
-                    "reduction_factor": pneuma_26d / pneuma_4d,
-                    "dirac_dim": 4,
-                    "so10_spinor_dim": 16,
-                }
-            },
+            _pneuma_gate(self.metadata.id),
             {
                 "gate_id": "G57_calabi_yau_parity",
                 "simulation_id": self.metadata.id,
