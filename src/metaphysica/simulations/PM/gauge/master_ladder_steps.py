@@ -13,7 +13,7 @@ from fractions import Fraction as Fr
 from typing import Dict, Tuple
 
 from metaphysica.actions.model import (
-    DERIVED, HOLOMORPHIC, INPUT, OPEN, Action, Coefficient, Field, Term,
+    DECLARED, HOLOMORPHIC, INPUT, OPEN, Action, Coefficient, Field, Term,
 )
 from metaphysica.actions.spinors import dirac_dim, weyl_dim
 
@@ -28,7 +28,7 @@ OPEN_TERMS: Dict[str, Tuple[str, Tuple[int, ...]]] = {
     "A26:ym": (AUDIT + " s4 (-(1/4g^2) Tr F^2: g map and E8xE8 vs SM unreconciled)", (1, 8)),
     "A26:kT": (AUDIT + " s4 (-K|dT|^2: no value)", (1,)),
     "A26:V": (AUDIT + " s4 (V(T,phi): off-path calibration, moduli OPEN)", (1,)),
-    "A26:xi_R_phi2": (AUDIT + " s4 (xi R phi^2: phi dimension 12 vs g_s = e^phi)", (8,)),
+    "A26:xi_R_phi2": (AUDIT + " s4 (xi R phi^2: phi dimension 12 vs g_s = e^phi)", (1, 8)),
     "A26:L_bridge": (AUDIT + " s4 (sum_12 L_bridge: rho_breath, OR^i undefined)", (1,)),
     "A26:L_C": (AUDIT + " s4 (L_C: no definition)", (1,)),
     "A13:V_face": (AUDIT + " s4 (V_face: no definition)", (1,)),
@@ -42,6 +42,13 @@ UNDEFINED_SYMBOLS: Dict[str, str] = {
     "V_bridge": AUDIT + " s4 (statements C, D; double counts L_bridge)",
     "V_face": AUDIT + " s4 (statements C, D, F)",
     "V_tor": AUDIT + " s4 (statement D)",
+}
+
+# child coefficient -> the relation between rungs it rests on; assumed, never derived
+RUNG_RELATIONS: Dict[str, str] = {
+    "M13_11": "M_13^11 = M_*^24 Vol_13",
+    "M6_4": "M_6^4 = M_13^11 Vol_7",
+    "M_Pl_2": "M_Pl^2 = M_6^4 Vol_2",
 }
 
 
@@ -131,8 +138,8 @@ def action_26(spinor: str, exponent: int, convention: str) -> Action:
 
 def _simple(aid, dim, sig, comps, grav_sym, grav_dim, extra, convention):
     fields = (Field("G", "metric", 1, Fr(0)), _spinor(comps, dim))
-    terms = (_gravity(aid, grav_sym, grav_dim, DERIVED, P_LADDER),
-             _kinetic(aid, DERIVED, P_LADDER)) + extra
+    terms = (_gravity(aid, grav_sym, grav_dim, DECLARED, P_LADDER),
+             _kinetic(aid, DECLARED, P_LADDER)) + extra
     return Action(aid, dim, sig, fields, terms, convention)
 
 

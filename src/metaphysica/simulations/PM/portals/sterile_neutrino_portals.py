@@ -294,7 +294,7 @@ class SterileNeutrinoPortalsV23(SimulationBase):
             "geometry.alpha_leak",
             "topology.mephorash_chi",
             "topology.elder_kads",
-            "geometry.k_gimel",
+            "topology.k_gimel",
         ]
 
     @property
@@ -702,9 +702,9 @@ class SterileNeutrinoPortalsV23(SimulationBase):
                     "neutrino mass via the type-I seesaw: "
                     "m_nu ~ y_as^2 v^2 / M_s; the 2e-3 eV target needs M_s ~ 10^16 GeV."
                 ),
-                inputParams=["topology.elder_kads", "geometry.k_gimel"],
+                inputParams=["topology.elder_kads", "topology.k_gimel"],
                 outputParams=["portals.sterile_mass_scale_gev"],
-                input_params=["topology.elder_kads", "geometry.k_gimel"],
+                input_params=["topology.elder_kads", "topology.k_gimel"],
                 output_params=["portals.sterile_mass_scale_gev"],
                 derivation={
                     "steps": [

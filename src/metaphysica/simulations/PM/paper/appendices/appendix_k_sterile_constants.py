@@ -319,7 +319,7 @@ class AppendixKSterileConstants(SimulationBase):
     @property
     def required_inputs(self) -> List[str]:
         """Registry parameters consumed by the sterile constant table."""
-        return ["geometry.k_gimel"]
+        return ["topology.k_gimel"]
 
     @property
     def output_params(self) -> List[str]:

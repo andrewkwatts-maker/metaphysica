@@ -6,8 +6,11 @@ from fractions import Fraction
 
 import pytest
 
+from metaphysica.actions import spinors
 from metaphysica.actions.dimensions import check_action
-from metaphysica.actions.model import INPUT, Action, Coefficient, Field, ModelError, Term
+from metaphysica.actions.model import (
+    HERMITIAN, HOLOMORPHIC, INPUT, Action, Coefficient, Field, ModelError, Term,
+)
 from metaphysica.actions.spinors import (
     dirac_dim, majorana_allowed, majorana_real_components, majorana_weyl_allowed,
     product_spinor_dim, weyl_dim,
@@ -63,6 +66,20 @@ def test_weyl_mass_term_fails_and_dirac_passes():
     assert bad == ["weyl_mass:a:mass"]
     assert all(c.holds for c in check_action(_action(None)))
     assert all(c.holds for c in check_action(_action("weyl", with_mass=False)))
+
+
+@pytest.mark.parametrize("signature,form,allowed", [
+    ((24, 2), HERMITIAN, True), ((24, 2), HOLOMORPHIC, False),
+    ((3, 1), HERMITIAN, False), ((3, 1), HOLOMORPHIC, True),
+])
+@pytest.mark.parametrize("copies", [2, 4])
+def test_weyl_mass_and_quartic_follow_signature_and_form(signature, form, allowed, copies):
+    psi = Field("Psi", "spinor", sum(signature), Fraction(3, 2), "weyl")
+    term = Term("mass", Coefficient("m", Fraction(1), INPUT, "p"), ("Psi",) * copies,
+                bilinear=form)
+    checks = spinors.check_spinor_terms(
+        Action("a", sum(signature), signature, (psi,), (term,)))
+    assert [c.id for c in checks] == ([] if allowed else ["weyl_mass:a:mass"])
 
 
 def test_unknown_chirality_is_rejected():

@@ -169,7 +169,7 @@ class FoundationsV16_2(SimulationBase):
     @property
     def required_inputs(self) -> List[str]:
         """Registry parameters referenced by the foundations narrative."""
-        return ["geometry.elder_kads", "geometry.k_gimel"]
+        return ["geometry.elder_kads", "topology.k_gimel"]
 
     @property
     def output_params(self) -> List[str]:

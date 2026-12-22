@@ -192,10 +192,14 @@ def _item1_terms() -> Dict[str, set]:
 
 
 def _apply_sectors(action: Action, sectors: Any) -> Action:
-    """Under item 1 = 'none' the sector terms are absent from the action."""
+    """Under item 1 = 'none' the sector terms, and a dilaton left unused, are absent."""
     drop = _item1_terms().get(action.id, set()) if sectors == "none" else set()
+    if not drop:
+        return action
     terms = tuple(t for t in action.terms if t.id not in drop)
-    return replace(action, terms=terms) if drop else action
+    used = {f for t in terms for f in t.factors}
+    fields = tuple(f for f in action.fields if f.name != "phi" or f.name in used)
+    return replace(action, fields=fields, terms=terms)
 
 
 def build_ladder(opts: Mapping[int, Any]) -> Ladder:
@@ -236,6 +240,12 @@ def _unresolved(opts: Mapping[int, Any], open_terms: Mapping[str, str]) -> Dict[
                 out.setdefault(str(item), []).append(key)
     out.setdefault("6", []).append("reduction:26D->13D")
     return {k: sorted(v) for k, v in sorted(out.items())}
+
+
+def _assumptions() -> Dict[str, str]:
+    """The relations between rungs, stated as what they are."""
+    return {sym: "Assumed, not derived: %s. The ladder checks only that the mass "
+                 "dimensions match." % rel for sym, rel in S.RUNG_RELATIONS.items()}
 
 
 def _spinor_counts() -> Dict[str, Any]:
@@ -303,6 +313,7 @@ def report(option_overrides: Optional[Mapping[int, Any]] = None) -> Dict[str, An
             "owner_items_unresolved": _unresolved(opts, open_terms),
             "open_terms": open_terms, "failing_checks": failing,
             "counts": {"open_terms": len(open_terms), "failing_checks": len(failing)},
+            "assumptions": _assumptions(),
             "established": est, "established_counts": established_counts(est),
             "spinors": _spinor_counts(), "item_11": item_11(),
             "ruled_choices": ruled_choices(),

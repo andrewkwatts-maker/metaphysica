@@ -152,7 +152,7 @@ class CosmoGates:
         INTERNAL TENSION with neutrino_mixing.py (IO, ~0.10 eV) is an open problem.
         Fails (no default) when the registry lacks k_gimel or b3.
         """
-        k_gimel = self._get_param('geometry.k_gimel')
+        k_gimel = self._get_param('topology.k_gimel')
         b3 = self._get_param('geometry.elder_kads')
 
         if not self._cosmo014_guards_ok(k_gimel, b3):
@@ -194,7 +194,7 @@ class CosmoGates:
 
     def _cosmo014_guards_ok(self, k_gimel, b3):
         """Record a FAILED row and return False when a COSMO-014 guard trips."""
-        missing = [name for name, v in (("geometry.k_gimel", k_gimel),
+        missing = [name for name, v in (("topology.k_gimel", k_gimel),
                                         ("geometry.elder_kads", b3)) if v is None]
         if missing:
             self._cosmo_fail('COSMO-014', f"Missing registry params: {', '.join(missing)}",

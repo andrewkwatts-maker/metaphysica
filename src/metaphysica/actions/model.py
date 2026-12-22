@@ -12,8 +12,10 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import Optional, Tuple
 
+# DECLARED: symbol and mass dimension are stated by the provider; no value is derived.
 INPUT, DERIVED, CALIBRATED, OPEN = "INPUT", "DERIVED", "CALIBRATED", "OPEN"
-SOURCES = (INPUT, DERIVED, CALIBRATED, OPEN)
+DECLARED = "DECLARED"
+SOURCES = (INPUT, DERIVED, CALIBRATED, OPEN, DECLARED)
 MOSTLY_PLUS, MOSTLY_MINUS = "mostly_plus", "mostly_minus"
 CONVENTIONS = (MOSTLY_PLUS, MOSTLY_MINUS)
 KINDS = ("scalar", "vector", "spinor", "metric")

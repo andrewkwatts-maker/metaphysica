@@ -1697,11 +1697,16 @@ class SimulationRunner:
                                          metadata={"eml_description": "EML: ops.mul(eml_scalar(48), eml_scalar(n_gen))"})
 
             # Pre-compute k_gimel for early use. Rides on the seed.
-            k_gimel = _b3_seed / 2 + 1 / np.pi
-            if not self.registry.has_param("topology.k_gimel"):
-                self.registry.set_param("topology.k_gimel", k_gimel,
-                                         source="GEOMETRIC:k_gimel_formula", status="GEOMETRIC",
-                                         metadata={"eml_description": "EML: ops.add(ops.div(eml_vec('topology.elder_kads'), eml_scalar(2)), ops.inv(eml_pi())) — b3/2 + 1/π"})
+            from metaphysica.simulations.PM.geometry.k_gimel_row import (
+                K_GIMEL_PATH, k_gimel_row)
+            _row = k_gimel_row(_b3_seed)
+            k_gimel = _row.value
+            if not self.registry.has_param(K_GIMEL_PATH):
+                self.registry.set_param(
+                    K_GIMEL_PATH, _row.value,
+                    source="CALIBRATED:k_gimel_formula", status=_row.status,
+                    metadata={"description": _row.description,
+                              "eml_description": _row.eml_description})
 
             if self.verbose:
                 print(f"[OK] Pre-loaded core topology parameters")

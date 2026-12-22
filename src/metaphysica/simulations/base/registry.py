@@ -1098,8 +1098,8 @@ class PMRegistry:
         Example:
             registry.register_dependency(
                 "example.ratio",
-                depends_on=["geometry.k_gimel", "seeds.mephorash_chi"],
-                compute_fn=lambda deps: deps["geometry.k_gimel"] / deps["seeds.mephorash_chi"]
+                depends_on=["topology.k_gimel", "seeds.mephorash_chi"],
+                compute_fn=lambda deps: deps["topology.k_gimel"] / deps["seeds.mephorash_chi"]
             )
             (an illustration of the signature; no seed value is quoted)
         """

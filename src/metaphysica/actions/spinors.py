@@ -1,4 +1,4 @@
-"""Spinor dimension counts and the Weyl-mass term check.
+"""Spinor dimension counts and the Weyl-mass term check (by signature and bilinear form).
 
 Generic and theory-agnostic. Real-structure table: Polchinski, String Theory vol. 2
 (1998), App. B; Van Proeyen, "Tools for supersymmetry" (1999), Table 3.
@@ -10,7 +10,8 @@ from __future__ import annotations
 
 from typing import List
 
-from metaphysica.actions.model import CURVATURE, DERIVATIVE, Action, Check
+from metaphysica.actions.model import CURVATURE, DERIVATIVE, HERMITIAN, Action, Check
+from metaphysica.actions.spinor_bilinears import NONZERO, weyl_bilinears
 
 REF = "Polchinski vol. 2 App. B; Van Proeyen, Tools for supersymmetry (1999), Table 3"
 MAJORANA_CLASSES = (0, 1, 2, 6, 7)  # (s - t) mod 8 where a real (pseudo-)Majorana rep exists
@@ -63,13 +64,12 @@ def _is_bilinear_mass(term) -> bool:
 
 
 def check_spinor_terms(action: Action) -> List[Check]:
-    """A Weyl-only mass or quartic term in even D vanishes under the one-time hermitian rule.
+    """A Weyl-only mass or quartic term in even D must survive in its signature and form.
 
-    This encodes the one-time rule only: it assumes the hermitian form at one time and ignores
-    `Term.bilinear`, so a holomorphic mass term is flagged too, though it can survive (the
-    Majorana mass in D = 4). At two times the hermitian mass
-    survives and the kinetic term vanishes; `spinor_bilinears.check_spinor_bilinears` decides
-    both forms by signature and replaces this check in P4b.
+    The term's `bilinear` names the form; None means the hermitian Psi-bar form. The verdict
+    is that of `spinor_bilinears.weyl_bilinears` for the scalar (mass) bilinear: only a
+    nonzero one passes, without a check. A quartic is treated as a product of that scalar
+    bilinear, so it fails or passes with it.
     """
     src = "spinors:%s" % action.id
     out = []
@@ -79,6 +79,12 @@ def check_spinor_terms(action: Action) -> List[Check]:
         f = action.field(t.factors[0])
         if f.kind != "spinor" or f.chirality != "weyl" or action.dim % 2:
             continue
+        form = t.bilinear or HERMITIAN
+        s, time = action.signature
+        verdict = weyl_bilinears(s, time)[form]["mass"]
+        if verdict == NONZERO:
+            continue
         out.append(Check("weyl_mass:%s:%s" % (action.id, t.id), len(t.factors), False, True, src,
-                         "mass term vanishes for a Weyl spinor under the one-time hermitian rule"))
+                         "%s mass term of a Weyl spinor in signature (%d, %d): %s"
+                         % (form, s, time, verdict)))
     return out

@@ -83,13 +83,18 @@ def test_weyl_and_dirac_differ_only_in_mass_quartic_and_spinor_counts():
     assert weyl["spinors"] == dirac["spinors"]
 
 
-def test_a_dirac_mass_on_a_weyl_field_would_fail():
+def test_a_holomorphic_mass_on_the_weyl_bulk_fails():
     from metaphysica.actions.dimensions import check_action
     from dataclasses import replace
     a = S.action_26("weyl", 24, "mostly_plus")
     mass = S.action_26("dirac", 24, "mostly_plus").terms[2]
-    bad = replace(a, terms=a.terms + (mass,))
-    assert [c.id for c in check_action(bad) if not c.holds] == ["weyl_mass:A26:psi_mass"]
+    holomorphic = replace(a, terms=a.terms + (replace(mass, bilinear="holomorphic"),))
+    failed = [c.id for c in check_action(holomorphic) if not c.holds]
+    assert failed == ["weyl_mass:A26:psi_mass"]
+    # The barred mass passes this algebraic check; the ladder leaves it out because it has
+    # no coefficient source.
+    barred = replace(a, terms=a.terms + (mass,))
+    assert "weyl_mass:A26:psi_mass" not in [c.id for c in check_action(barred) if not c.holds]
 
 
 def test_item_11_product_rule():

@@ -42,18 +42,18 @@ def test_cosmo_guards_fail_on_missing_and_wrong_anchor():
     v = _validator({})
     v.cert_cosmo_013_wa()
     assert v.results["COSMO-013"]["status"] == "FAILED"
-    v = _validator({"geometry.elder_kads": 43, "geometry.k_gimel": 1.0})
+    v = _validator({"geometry.elder_kads": 43, "topology.k_gimel": 1.0})
     v.cert_cosmo_014_neutrino_sum()
     row = v.results["COSMO-014"]
     assert row["status"] == "FAILED" and row["actual"] == 43
-    v = _validator({"geometry.elder_kads": 24, "geometry.k_gimel": 12.0})
+    v = _validator({"geometry.elder_kads": 24, "topology.k_gimel": 12.0})
     v.cert_cosmo_014_neutrino_sum()
     assert "k_gimel cross-check failed" in v.results["COSMO-014"]["metric"]
 
 
 def test_cosmo_rows_keep_honesty_blocks_at_the_anchor():
     k = 12 + 1 / math.pi
-    v = _validator({"geometry.elder_kads": 24, "geometry.k_gimel": k,
+    v = _validator({"geometry.elder_kads": 24, "topology.k_gimel": k,
                     "bounds.sum_m_nu_upper": 0.12})
     v.cert_cosmo_013_wa()
     v.cert_cosmo_014_neutrino_sum()

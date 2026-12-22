@@ -632,9 +632,9 @@ class RicciFlowH0V16(SimulationBase):
                 eml_latex=r"\mathrm{ops.div}(k_{\gimel},\, \mathrm{eml\_scalar}(b_3))",
                 eml_tree_str="ops.div(k_gimel, b3_leaf())",
                 eml_description="EML: tau = ops.div(k_gimel, b3) — Ricci flow timescale from G2 topology",
-                inputParams=["topology.elder_kads", "constants.k_gimel"],
+                inputParams=["topology.elder_kads", "topology.k_gimel"],
                 outputParams=["cosmology.ricci_flow_rate"],
-                input_params=["topology.elder_kads", "constants.k_gimel"],
+                input_params=["topology.elder_kads", "topology.k_gimel"],
                 output_params=["cosmology.ricci_flow_rate"],
                 derivation={
                     "steps": [
@@ -728,9 +728,9 @@ class RicciFlowH0V16(SimulationBase):
                 # EML tree now inlines z_* = b_3/k_gimel so b_3 is a real leaf
                 # of the f(z) interpolation, and downstream H_0 consumers can
                 # trace through this formula to the canonical b3 seed.
-                inputParams=["cosmology.z_transition", "topology.elder_kads", "geometry.k_gimel"],
+                inputParams=["cosmology.z_transition", "topology.elder_kads", "topology.k_gimel"],
                 outputParams=["cosmology.H0_local", "cosmology.H0_early"],
-                input_params=["cosmology.z_transition", "topology.elder_kads", "geometry.k_gimel"],
+                input_params=["cosmology.z_transition", "topology.elder_kads", "topology.k_gimel"],
                 output_params=["cosmology.H0_local", "cosmology.H0_early"],
                 derivation={
                     "steps": [
@@ -924,7 +924,7 @@ class RicciFlowH0V16(SimulationBase):
                 ),
                 derivation_formula="effective-curvature-evolution",
                 no_experimental_value=True,
-                eml_description="EML: ops.div(eml_scalar(24.0), eml_vec('geometry.k_gimel')) — flow_rate = b3/k_gimel = 1/tau from G2 Ricci flow topology"
+                eml_description="EML: ops.div(eml_scalar(24.0), eml_vec('topology.k_gimel')) — flow_rate = b3/k_gimel = 1/tau from G2 Ricci flow topology"
             ),
         ]
 

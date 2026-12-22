@@ -750,7 +750,9 @@ class CompleteResidueRegistryV18(SimulationBase):
 
     @property
     def required_inputs(self) -> List[str]:
-        return ["topology.elder_kads", "topology.mephorash_chi", "geometry.k_gimel"]
+        # Mixed seeds, numbers left as they are: k_gimel is the typed 12 + 1/pi
+        # (the fit anchor 24) while b3 is the path's.
+        return ["topology.elder_kads", "topology.mephorash_chi", "geometry.elder_kads"]
 
     @property
     def output_params(self) -> List[str]:
@@ -892,7 +894,7 @@ class CompleteResidueRegistryV18(SimulationBase):
                     "hierarchy": "normal",
                     "note": "PM predicts normal hierarchy from brane tensions",
                     "eml_description": (
-                        "EML: ops.mul(ops.div(ops.div(eml_vec('geometry.k_gimel'), "
+                        "EML: ops.mul(ops.div(ops.div(ops.add(ops.div(eml_vec('geometry.elder_kads'), eml_scalar(2.0)), ops.inv(eml_pi())), "
                         "ops.sqrt(eml_scalar(144.0))), ops.div(eml_scalar(2.0e16), "
                         "ops.pow(eml_scalar(246.22), eml_scalar(2.0)))), eml_scalar(1.0e9)) "
                         "— m1 = k_gimel (v^2/M_GUT) / sqrt(chi_eff), converted GeV->eV. "
@@ -1231,7 +1233,7 @@ class CompleteResidueRegistryV18(SimulationBase):
                     "localized on G2 singularities couple to left-handed via Yukawa at v=246 GeV. "
                     "GUT-scale suppression from G2 volume gives sub-eV masses."
                 ),
-                inputParams=["geometry.k_gimel", "topology.mephorash_chi"],
+                inputParams=["geometry.elder_kads", "topology.mephorash_chi"],
                 outputParams=["spectral.m_nu_1", "spectral.m_nu_2", "spectral.m_nu_3"],
                 terms={
                     "k_gimel": "Holonomy scale ~ 12.318",

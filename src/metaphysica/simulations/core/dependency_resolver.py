@@ -52,7 +52,7 @@ class DependencyGraph:
     Example:
         >>> graph = DependencyGraph()
         >>> graph.register("gravity.G_N", depends_on=["gravity.M_planck"])
-        >>> graph.register("gravity.M_planck", depends_on=["geometry.k_gimel"])
+        >>> graph.register("gravity.M_planck", depends_on=["topology.k_gimel"])
         >>> graph.get_dependencies("gravity.G_N")
         ['gravity.M_planck']
     """
@@ -601,14 +601,6 @@ def build_pm_dependency_graph() -> DependencyGraph:
     # =========================================================================
     # Level 1: Direct geometric derivations
     # =========================================================================
-
-    # k_gimel = 2 * pi / b3 (geometric coupling)
-    graph.register(
-        "geometry.k_gimel",
-        depends_on=["seeds.elder_kads"],
-        compute_fn=lambda deps: 2 * 3.141592653589793 / deps["seeds.elder_kads"],
-        metadata={'level': 1, 'description': 'Gimel coupling constant'}
-    )
 
     # V_G2 = b3^(3/2) (G2 volume factor)
     graph.register(

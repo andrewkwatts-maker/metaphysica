@@ -75,6 +75,22 @@ from metaphysica.simulations.core.eml_integration import (
     eml_inv as _eml_inv,
     eml_exp as _eml_exp,
 )
+_ANCHOR_K_GIMEL_TEXT = (
+    "CALIBRATED (D-007): k_gimel = b3/2 + 1/pi at the fit anchor b3 = 24, which "
+    "is off the path in force; kept for the rows fitted there. The published row "
+    "is topology.k_gimel."
+)
+
+
+def _k_gimel_at_anchor() -> float:
+    """k_gimel at the fit anchor (lazy import: no cycle)."""
+    from metaphysica.simulations.PM.geometry.geometric_anchors import ANCHOR_FIT
+    from metaphysica.simulations.PM.geometry.geometric_anchors_core import (
+        GeometricAnchors)
+
+    return float(GeometricAnchors(b3=ANCHOR_FIT).k_gimel)
+
+
 def _arithma_add(a, b):
     return None if a is None or b is None else a + b
 def _arithma_sub(a, b):
@@ -241,9 +257,11 @@ class AbstractV17_2(SimulationBase):
             # and appendix_c's registry.get(..., default=4) always fell through.
             "dimensions.D_observable":         4,    # D_G2 (7) minus the 3 CY3 internal directions
             # Ten Pillar Seed display aliases (for HTML display of canonical seeds)
-            "constants.k_gimel":               12.3183098862,   # Spectral gap from associative 3-cycles
+            # k_gimel at the fit anchor b3 = 24, off the path in force, kept for
+            # the rows fitted there; the published row is topology.k_gimel.
+            "constants.k_gimel":               _k_gimel_at_anchor(),
             "constants.phi":                   1.618033988749,  # Golden ratio from minimal surface geometry
-            "constants.demiurgic_coupling":    12.3183098862,   # Gnostic alias for k_gimel
+            "constants.demiurgic_coupling":    _k_gimel_at_anchor(),   # alias of the row above
             # Framework version parameters (dynamic versioning system)
             "framework.version":               "24.2",    # Full version number
             "framework.version_major":         "24",      # Major version only
@@ -1067,8 +1085,8 @@ class AbstractV17_2(SimulationBase):
                 name="Spectral Gap k_gimel",
                 no_experimental_value=True,
                 units="dimensionless",
-                description="Spectral gap from associative 3-cycles of the G₂ manifold; one of the Ten Pillar Seeds",
-                status="GEOMETRIC",
+                description=_ANCHOR_K_GIMEL_TEXT,
+                status="CALIBRATED",
                 eml_description="EML: ops.add(ops.div(eml_scalar(24.0), eml_scalar(2.0)), ops.inv(eml_pi())) — k_gimel = b₃/2 + 1/π ≈ 12.318"
             ),
             Parameter(
@@ -1085,8 +1103,8 @@ class AbstractV17_2(SimulationBase):
                 name="Demiurgic Coupling (k_gimel alias)",
                 no_experimental_value=True,
                 units="dimensionless",
-                description="Gnostic alias for k_gimel — spectral gap from associative 3-cycles",
-                status="GEOMETRIC",
+                description="Gnostic alias of constants.k_gimel. " + _ANCHOR_K_GIMEL_TEXT,
+                status="CALIBRATED",
                 eml_description="EML: eml_vec('constants.k_gimel') — demiurgic_coupling = k_gimel ≈ 12.318 (alias)"
             ),
         ]

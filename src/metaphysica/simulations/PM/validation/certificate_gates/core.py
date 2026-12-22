@@ -172,11 +172,10 @@ class CoreGates:
         k_gimel also enters alpha^-1, v_tree, Sum(m_nu) and T_tree (each CALIBRATED
         with it). Fails (no default) when the registry lacks a parameter.
         """
-        k_gimel = self._get_param('geometry.k_gimel')
+        # The published row is at the path's b3; the check is at the anchor 24.
+        k_gimel = self._get_param('topology.k_gimel')
         b3 = self._get_param('geometry.elder_kads')
 
-        if k_gimel is None:  # canonical topology.* keys
-            k_gimel = self._get_param('topology.k_gimel')
         if b3 is None:
             b3 = self._get_param('topology.elder_kads')
 

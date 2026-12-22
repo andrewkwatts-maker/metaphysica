@@ -107,7 +107,6 @@ _OUTPUT_PARAMS = [
     "geometry.h21",
     "geometry.h31",
     # Geometric constants
-    "geometry.k_gimel",
     "geometry.c_kaf",
     "geometry.f_heh",
     "geometry.s_mem",
@@ -222,6 +221,16 @@ def anchor_note() -> str:
         "topological provenance is OPEN pending an author ruling"
         % (ANCHOR_FIT, b3)
     )
+
+
+def published_anchors(anchors) -> Dict[str, Any]:
+    """The anchors that become geometry.* rows."""
+    from metaphysica.simulations.PM.geometry.geometric_anchors_core import (
+        UNPUBLISHED_ANCHORS,
+    )
+
+    return {name: value for name, value in anchors.get_all_anchors().items()
+            if name not in UNPUBLISHED_ANCHORS}
 
 
 #: Status of a row that no Parameter definition (and no MEASURED_ANCHORS entry)
@@ -866,7 +875,6 @@ class GeometricAnchorsSimulation(SimulationBase):
             ],
             param_refs=[
                 "geometry.elder_kads",
-                "geometry.k_gimel",
                 "geometry.phi",
                 "geometry.alpha_inverse",
                 "geometry.w_zero",
@@ -895,7 +903,7 @@ class GeometricAnchorsSimulation(SimulationBase):
         results = {}
 
         # Get all anchors from the GeometricAnchors class
-        all_anchors = self._anchors.get_all_anchors()
+        all_anchors = published_anchors(self._anchors)
 
         # v16.2 FIX: Define experimental references for key parameters
         # CRITICAL: These ensure correct sigma calculations on the website
@@ -1057,11 +1065,6 @@ class GeometricAnchorsSimulation(SimulationBase):
                     " moduli in TCS #187 (retired reading)"
                 ),
                 # Geometric constants
-                "k_gimel": (
-                    "EML: ops.add(ops.div(eml_vec('elder_kads'), eml_scalar(2.0)),"
-                    " ops.div(eml_scalar(1.0), eml_pi()))"
-                    " — spectral gap k_gimel = b₃/2 + 1/π ≈ 12.318"
-                ),
                 "c_kaf": (
                     "EML: ops.div(ops.mul(eml_vec('elder_kads'),"
                     " ops.sub(eml_vec('elder_kads'), eml_scalar(7.0))),"
@@ -1699,16 +1702,6 @@ class GeometricAnchorsSimulation(SimulationBase):
                              % (ANCHOR_FIT, live_b3(), anchor_note())),
                 derivation_formula="k-gimel-anchor",
                 no_experimental_value=True
-            ),
-            Parameter(
-                path="geometry.k_gimel",
-                name="Gimel Constant",
-                units="dimensionless",
-                status="GEOMETRIC",
-                description="Master geometric anchor k_gimel = b3/2 + 1/pi = 12.3183..., encoding the warping between 26D string frame and 4D Einstein frame. No direct experimental observable; validated through downstream predictions (alpha, w0, n_s).",
-                derivation_formula="k-gimel-anchor",
-                no_experimental_value=True,
-                eml_description="EML: ops.add(ops.div(eml_scalar(24.0), eml_scalar(2.0)), ops.inv(eml_pi())) — Gimel constant",
             ),
             Parameter(
                 path="geometry.alpha_inverse",
@@ -2359,7 +2352,7 @@ if __name__ == "__main__":
 
     # Show key values
     print("\nKey Parameters:")
-    for path in ["geometry.k_gimel", "geometry.alpha_inverse", "geometry.w_zero",
+    for path in ["geometry.alpha_inverse", "geometry.w_zero",
                  "geometry.n_s", "geometry.unity_seal"]:
         if registry.has_param(path):
             print(f"  {path}: {registry.get_param(path):.6f}")

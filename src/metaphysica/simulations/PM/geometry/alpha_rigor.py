@@ -614,7 +614,7 @@ if SCHEMA_AVAILABLE:
                     plain_text="alpha^-1 = k_gimel^2 - b3/phi + phi/(4*pi) = 137.037",
                     category="GEOMETRIC",
                     description="Fine structure constant derived from G2 topology using pure geometry (no magic numbers). This is an honest derivation with ~0.0007 deviation from CODATA representing genuine predictive precision.",
-                    inputParams=["topology.elder_kads"],
+                    inputParams=["geometry.elder_kads"],
                     outputParams=["electromagnetic.alpha_inv"],
                     derivation={
                         "method": "Topological coupling ratio from G2 holonomy projection: the electromagnetic coupling emerges as the geometric probability of photon interaction with the 7D bulk, expressed through a combination of the squared holonomy anchor, golden-ratio modulated Betti correction, and transcendental residual.",
@@ -767,8 +767,8 @@ if SCHEMA_AVAILABLE:
                     # published instead.
                     theory_uncertainty=0.0007,
                     eml_description=(
-                        "EML: ops.add(ops.pow(eml_vec('geometry.k_gimel'), eml_scalar(2.0)), "
-                        "ops.neg(ops.div(eml_vec('topology.elder_kads'), eml_vec('geometry.phi'))), "
+                        "EML: ops.add(ops.pow(ops.add(ops.div(eml_vec('geometry.elder_kads'), eml_scalar(2.0)), ops.inv(eml_pi())), eml_scalar(2.0)), "
+                        "ops.neg(ops.div(eml_vec('geometry.elder_kads'), eml_vec('geometry.phi'))), "
                         "ops.div(eml_vec('geometry.phi'), ops.mul(eml_scalar(4.0), eml_pi()))) — alpha^-1 = k_gimel^2 - "
                         "b3/phi + phi/(4 pi), the Geometric Anchors NUMEROLOGICAL_FIT (see derive_alpha_inverse_geometric). "
                         "The former string named bare k_gimel, b3 and phi; k_gimel is an AMBIGUOUS short name in this "

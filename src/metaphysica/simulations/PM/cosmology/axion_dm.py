@@ -143,7 +143,7 @@ class AxionDMV18(SimulationBase):
 
     @property
     def required_inputs(self) -> List[str]:
-        return ["geometry.k_gimel", "topology.elder_kads", "geometry.alpha_leak"]
+        return ["topology.k_gimel", "topology.elder_kads", "geometry.alpha_leak"]
 
     @property
     def output_params(self) -> List[str]:
@@ -353,9 +353,9 @@ class AxionDMV18(SimulationBase):
                 # EML tree now inlines k_gimel = b_3/2 + 1/π so b_3 is a real
                 # leaf of f_a's derivation, and downstream f_a consumers can
                 # trace through this formula to the canonical b3 seed.
-                inputParams=["geometry.k_gimel", "topology.elder_kads"],
+                inputParams=["topology.k_gimel", "topology.elder_kads"],
                 outputParams=["axion.f_a"],
-                input_params=["geometry.k_gimel", "topology.elder_kads"],
+                input_params=["topology.k_gimel", "topology.elder_kads"],
                 output_params=["axion.f_a"],
                 derivation={
                     "steps": [
@@ -784,7 +784,7 @@ class AxionDMV18(SimulationBase):
                     "In the anthropic window for dark matter."
                 ),
                 no_experimental_value=True,
-                eml_description="EML: ops.div(eml_vec('codata.M_PLANCK'), ops.pow(eml_vec('geometry.k_gimel'), eml_scalar(6.0))) — f_a = M_Pl / k_gimel^6 from 6D moduli of associative 3-cycle. Qualified to the FULL Planck mass: this module uses M_Pl = 1.22e19, not the reduced 2.435e18, and the bare name M_Planck is ambiguous between them. Residual ~7e-4 is the module hardcoding 1.22e19 where codata.M_PLANCK is 1.22089e19"
+                eml_description="EML: ops.div(eml_vec('codata.M_PLANCK'), ops.pow(eml_vec('topology.k_gimel'), eml_scalar(6.0))) — f_a = M_Pl / k_gimel^6 from 6D moduli of associative 3-cycle. Qualified to the FULL Planck mass: this module uses M_Pl = 1.22e19, not the reduced 2.435e18, and the bare name M_Planck is ambiguous between them. Residual ~7e-4 is the module hardcoding 1.22e19 where codata.M_PLANCK is 1.22089e19"
             ),
             Parameter(
                 path="axion.m_a",

@@ -67,6 +67,11 @@ except ImportError:
     D_VISIBLE_TOTAL = 4
 
 
+# k_gimel stays internal at the fit anchor 24 (alpha_inverse, mu_pe etc. are fits
+# there) and gets no geometry.* row: topology.k_gimel is the one published row.
+UNPUBLISHED_ANCHORS = frozenset({"k_gimel"})
+
+
 #: Anchors that are RAW EXPERIMENTAL INPUT, not derived from b3 = 24.
 #:
 #: This set lived inside a method named register_to_registry that does
@@ -1497,7 +1502,8 @@ class GeometricAnchors:
             from metaphysica.simulations.base import PMRegistry
 
             registry = PMRegistry.get_instance()
-            anchors = self.get_all_anchors()
+            anchors = {n: v for n, v in self.get_all_anchors().items()
+                       if n not in UNPUBLISHED_ANCHORS}
 
             # Raw experimental/observational inputs — NOT derived from b3=24.
             measured_params = MEASURED_ANCHORS
@@ -1584,7 +1590,7 @@ if __name__ == "__main__":
         print("-" * 60)
 
         # Show a few key parameters
-        key_params = ["geometry.elder_kads", "geometry.k_gimel", "geometry.alpha_gut", "topology.mephorash_chi"]
+        key_params = ["geometry.elder_kads", "geometry.alpha_gut", "topology.mephorash_chi"]
         for param_path in key_params:
             if registry.has_param(param_path):
                 entry = registry.get_entry(param_path)

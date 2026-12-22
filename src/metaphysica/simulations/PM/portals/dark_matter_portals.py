@@ -175,7 +175,7 @@ class DarkMatterPortalsV23(SimulationBase):
             "geometry.alpha_leak",
             "topology.mephorash_chi",
             "topology.elder_kads",
-            "geometry.k_gimel",
+            "topology.k_gimel",
         ]
 
     @property
@@ -656,12 +656,12 @@ class DarkMatterPortalsV23(SimulationBase):
                 ),
                 inputParams=[
                     "geometry.alpha_leak",
-                    "geometry.k_gimel",
+                    "topology.k_gimel",
                 ],
                 outputParams=["portals.dm_mediator_mass_gev"],
                 input_params=[
                     "geometry.alpha_leak",
-                    "geometry.k_gimel",
+                    "topology.k_gimel",
                 ],
                 output_params=["portals.dm_mediator_mass_gev"],
                 derivation={
@@ -900,7 +900,7 @@ class DarkMatterPortalsV23(SimulationBase):
                 eml_description=(
                     "EML: ops.div(ops.mul(eml_scalar(1.22e19), eml_scalar(0.57)), "
                     "ops.mul(ops.mul(eml_scalar(4.0), eml_pi()), "
-                    "ops.pow(eml_vec('geometry.k_gimel'), eml_scalar(2.0)))) "
+                    "ops.pow(eml_vec('topology.k_gimel'), eml_scalar(2.0)))) "
                     "— m_KK = M_Pl alpha_leak / (4 pi k_gimel^2). M_Pl = 1.22e19 GeV is this "
                     "module's own rounded full Planck mass, not codata.M_PLANCK = 1.22089e19"
                 ),

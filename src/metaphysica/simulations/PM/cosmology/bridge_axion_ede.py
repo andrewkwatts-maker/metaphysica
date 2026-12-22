@@ -331,7 +331,7 @@ class BridgeAxionEDE(SimulationBase):
     @property
     def required_inputs(self) -> List[str]:
         return [
-            "geometry.k_gimel",
+            "topology.k_gimel",
             "topology.elder_kads",
             "axion.f_a",
         ]
@@ -1176,9 +1176,9 @@ class BridgeAxionEDE(SimulationBase):
                     "bridge tori B_i^{2,0} carries an axion phi_i = Im(T_i) "
                     "with this sub-Planckian decay constant."
                 ),
-                inputParams=["geometry.k_gimel"],
+                inputParams=["topology.k_gimel"],
                 outputParams=["bridge_ede.f_sub"],
-                input_params=["geometry.k_gimel"],
+                input_params=["topology.k_gimel"],
                 output_params=["bridge_ede.f_sub"],
                 derivation={
                     "steps": [
@@ -1199,7 +1199,7 @@ class BridgeAxionEDE(SimulationBase):
                     "parentFormulas": ["axion-decay-constant-v18"]
                 },
                 eml_tree_str=(
-                    "ops.div(eml_vec('M_Pl'), ops.pow(eml_vec('constants.k_gimel'), eml_scalar(6.0)))"
+                    "ops.div(eml_vec('M_Pl'), ops.pow(eml_vec('topology.k_gimel'), eml_scalar(6.0)))"
                 ),
                 eml_description=(
                     "Individual bridge axion decay constant: M_Pl divided by k_gimel^6."

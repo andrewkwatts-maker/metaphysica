@@ -70,7 +70,9 @@ def _map_checks(red: Reduction, src: str) -> List[Check]:
         got = expression_dim(sp.sympify(expr, locals=names), dims)
         want = child_dims.get(sym)
         out.append(Check("map:%s" % sym, got, got is not None and got == want, True, src,
-                         "mapped dimension %s, child declares %s" % (got, want)))
+                         "mapped dimension %s, child declares %s; the relation %s = %s is "
+                         "assumed, only its mass dimension is checked"
+                         % (got, want, sym, expr)))
     return out
 
 

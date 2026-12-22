@@ -260,7 +260,7 @@ class HiggsVEVRefinedV18(SimulationBase):
 
     @property
     def required_inputs(self) -> List[str]:
-        return ["topology.elder_kads", "geometry.k_gimel"]
+        return ["topology.elder_kads", "topology.k_gimel"]
 
     @property
     def output_params(self) -> List[str]:
@@ -462,7 +462,7 @@ class HiggsVEVRefinedV18(SimulationBase):
                     f"path. It is kept on the books rather than deleted, and no "
                     f"parameter is introduced to recover it."
                 ),
-                inputParams=["geometry.k_gimel", "topology.elder_kads"],
+                inputParams=["topology.k_gimel", "topology.elder_kads"],
                 outputParams=["higgs.vev_geometric"],
                 derivation={
                     "method": "Direct multiplication of G2 holonomy warp factor by non-trivial cycle count",
@@ -474,7 +474,7 @@ class HiggsVEVRefinedV18(SimulationBase):
                     ],
                 },
                 eml_tree_str=(
-                    "ops.mul(eml_vec('constants.k_gimel'), ops.sub(b3_leaf(), eml_scalar(4.0)))"
+                    "ops.mul(eml_vec('topology.k_gimel'), ops.sub(b3_leaf(), eml_scalar(4.0)))"
                 ),
                 eml_description=(
                     f"Higgs VEV: k_gimel times (b3 - 4), where b3={_L['b3']} gives {_L['cycles']} non-trivial cycles."
@@ -660,7 +660,7 @@ class HiggsVEVRefinedV18(SimulationBase):
                     f"'0.06% accuracy' this carried at the retired b3 = 24 is "
                     f"falsified, kept on the books, and not tuned away."
                 ),
-                eml_description=f"EML: ops.mul(eml_vec('geometry.k_gimel'), ops.sub(eml_vec('topology.elder_kads'), eml_scalar(4.0))) — v = k_gimel x (b3 - 4) = {_L2['k_gimel']:.3f} x {_L2['cycles']} = {_L2['v']:.2f} GeV Higgs VEV from the G2 holonomy warp factor",
+                eml_description=f"EML: ops.mul(eml_vec('topology.k_gimel'), ops.sub(eml_vec('topology.elder_kads'), eml_scalar(4.0))) — v = k_gimel x (b3 - 4) = {_L2['k_gimel']:.3f} x {_L2['cycles']} = {_L2['v']:.2f} GeV Higgs VEV from the G2 holonomy warp factor",
                 experimental_bound=246.22,  # EXPERIMENTAL: PDG2024
                 bound_type="measured",
                 bound_source="PDG2024",

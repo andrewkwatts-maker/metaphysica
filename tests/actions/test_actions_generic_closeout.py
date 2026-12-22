@@ -107,19 +107,17 @@ def _weyl_action(signature, *factors, bilinear=None, term_id="kin"):
     return Action("w", sum(signature), signature, (psi,), (term,))
 
 
-def test_one_time_rule_docstring():
+def test_weyl_mass_docstring_names_signature_and_form():
     doc = spinors.check_spinor_terms.__doc__
-    assert "hermitian form at one time" in doc and "holomorphic" in doc and "P4b" in doc
+    assert "signature and form" in doc and "hermitian" in doc and "quartic" in doc
+    assert "P4b" not in doc
 
 
-def test_weyl_mass_claim_is_qualified_by_the_one_time_hermitian_rule():
-    """R2-04: the docstring headline and the Check description both carry the qualifier."""
-    rule = "under the one-time hermitian rule"
-    headline = spinors.check_spinor_terms.__doc__.splitlines()[0]
-    assert headline.endswith("vanishes %s." % rule)
+def test_weyl_mass_detail_names_form_signature_and_verdict():
+    """R2-04: the Check description carries the form, signature and verdict it rests on."""
     checks = spinors.check_spinor_terms(_weyl_action((3, 1), "psi", "psi", term_id="mass"))
     assert [c.id for c in checks] == ["weyl_mass:w:mass"]
-    assert checks[0].detail == "mass term vanishes for a Weyl spinor %s" % rule
+    assert checks[0].detail == ("hermitian mass term of a Weyl spinor in signature (3, 1): zero")
     assert not checks[0].holds
 
 

@@ -89,6 +89,8 @@ except ImportError:  # pragma: no cover
         return None
     def _arithma_var(name):
         return None
+from metaphysica.simulations.PM.geometry.k_gimel_row import (
+    K_GIMEL_PATH, k_gimel_row)
 from metaphysica.simulations.core.eml_integration import (
     eml_scalar as _eml_scalar,
     eml_div as _eml_div,
@@ -2195,25 +2197,14 @@ class G2GeometryV16(SimulationBase):
                 eml_description="EML: ops.div(eml_scalar(144), eml_scalar(48))"
             ),
             Parameter(
-                path="topology.k_gimel",
+                path=K_GIMEL_PATH,
                 name="Gimel Constant",
                 units="dimensionless",
-                status="GEOMETRIC",
-                description=(
-                    "CALIBRATED (D-007): k_gimel = b3/2 + 1/pi = %.4f on the "
-                    "active seed (b3 = %d). The layer built on it (alpha, "
-                    "the Higgs vev, sin^2 theta_W, T_CMB, mu) was fitted at "
-                    "the off-path seed b3 = 24; no derivation is claimed. No "
-                    "direct experimental measurement."
-                    % (self._k_gimel, self._b3)
-                ),
+                status=k_gimel_row(self._b3).status,
+                description=k_gimel_row(self._b3).description,
                 derivation_formula=None,
                 no_experimental_value=True,
-                eml_description=(
-                    "EML: ops.add(ops.div(eml_scalar(%.1f), eml_scalar(2.0)), "
-                    "ops.inv(eml_pi())) — Gimel constant from b3 and 1/π"
-                    % float(self._b3)
-                ),
+                eml_description=k_gimel_row(self._b3).eml_description,
             ),
             Parameter(
                 path="topology.K_MATCHING",
