@@ -20,16 +20,15 @@ WHAT IT COVERS, AND WHICH FORK DECIDES EACH
     which metric construction is in force     metric_construction
     b_3, b_2, and their relation              b3_seed
     where n_gen comes from                    n_gen_source
-    what chi_eff is                           UNRULED -- reported as a dichotomy
+    what chi_eff is                           chi_eff_route (ruled, D-015)
 
-THE ONE THAT CANNOT BE NARRATED YET
-===================================
+THE ONE THAT WAS RULED
+======================
 chi_eff's three historical routes agree only at b_3 = 24. D-009 found a reading
 that holds on the whole family -- twice the Euler characteristics of the Kummer
-K3 surfaces transverse to the singular involutions, 48 n -- but adopting it is
-the author's ruling, and inventing a default here would be making it.
-`chi_eff_claim()` therefore reports the candidate and the old dichotomy, not a
-derivation.
+K3 surfaces transverse to the singular involutions, 48 n -- and the author
+adopted it (D-015, 2026-10-01). On the other switch settings `chi_eff_claim()`
+reports the candidate and the old dichotomy, not a derivation.
 
 FRAGMENTS (the wording pass's API)
 ==================================
@@ -425,7 +424,8 @@ def chi_eff_claim(branch: Optional[str] = None) -> Dict[str, Any]:
             "2(h11-h21+h31), b_3^2/4 and 6 b_3 -- agree only at the off-path "
             "seed b_3 = 24: a Joyce orbifold has no h21 or h31, b_3^2/4 is "
             "not an integer at odd b_3, and 6 b_3 is 258 at b_3 = 43. One "
-            "reading survives on the whole family (D-009, unruled): chi_eff "
+            "reading survives on the whole family (D-009, adopted by D-015 "
+            "and switched off here): chi_eff "
             "= 2 x sum over the n singular involutions of chi(K3) = 48 n, "
             "the Kummer K3 surfaces transverse to the singular loci counted "
             "once per shadow."
@@ -436,7 +436,7 @@ def chi_eff_claim(branch: Optional[str] = None) -> Dict[str, Any]:
             "topological content; or it is SEED-DEPENDENT, in which case it "
             "must follow the seed. The K3 reading is SEED-DEPENDENT through "
             "n and equals 144 on the adopted point, so it resolves the "
-            "dichotomy if the author adopts it -- and then n_gen = "
+            "dichotomy, and the author adopted it (D-015) -- then n_gen = "
             "chi_eff/48 = n restates the ruled route rather than adding a "
             "second derivation."
         ),
@@ -555,8 +555,8 @@ def fragments(register: str = "plain",
         "chi_eff": (("the effective index chi_eff = 48n = %s (the K3 "
                      "reading; the Euler characteristic of Y_7 is 0)"
                      % chi_val) if k3 else
-                    ("the effective index chi_eff (an open ruling; the Euler "
-                     "characteristic of Y_7 is 0)")),
+                    ("the effective index chi_eff (D-015 reading switched "
+                     "off; the Euler characteristic of Y_7 is 0)")),
         "chi_y7": "chi(Y_7) = 0",
         "off_path_seed": "the off-path seed b_3 = 24",
         "calibrated_at_24": "calibrated at the off-path seed b_3 = 24",
@@ -598,8 +598,8 @@ def forbidden_phrases() -> Dict[str, str]:
     chi = chi_eff_claim()
     if not chi["may_claim_a_derivation"]:
         out["chi_eff is derived"] = (
-            "chi_eff has three competing derivations and no ruling; see the "
-            "dichotomy"
+            "the ruled K3 reading (D-015) is switched off and the other "
+            "routes are not derivations; see the dichotomy"
         )
     return out
 

@@ -103,7 +103,7 @@ def _chi_statement(ev: Dict[str, Any]) -> str:
         "term by term, and each singular three-torus contributes chi(T^3) = 0. "
         "The same holds on all %d derived members of the reachable family. "
         "The effective index published as euler-characteristic (chi_eff) is "
-        "a different quantity whose definition is an open ruling." % n_derived)
+        "a different quantity, ruled as chi_eff = 48 n (D-015)." % n_derived)
 
 
 def _chi_track(ev: Dict[str, Any]) -> Tuple[float, Spec]:

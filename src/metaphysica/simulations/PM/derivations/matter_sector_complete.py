@@ -101,7 +101,7 @@ from metaphysica.simulations.PM.geometry.b3_path import (
 
 B3_SEED_PATH = _resolve_b3_path()
 B3_G2, B2_G2 = _seed_values(B3_SEED_PATH)   # (b_3, b_2) from the seed
-CHI_EFF = _REG.qedem_chi_sum    # Effective Euler characteristic (route UNRULED)
+CHI_EFF = _REG.qedem_chi_sum    # Effective index (ruled 48 n, D-015)
 N_GEN = _REG.n_gen              # via the RULED n_gen_source route (b_2 / 4)
 N_FACES = 4                     # derived: moved coordinates of an involution
 S_ORIENT = 12                   # Orientation sum from Sp(2,R)
@@ -254,7 +254,7 @@ class MatterSectorCompleteDerivations(SimulationBase):
         """Return list of required input parameter paths."""
         return [
             "topology.elder_kads",            # Third Betti number b_3, from the seed
-            "topology.mephorash_chi",         # Effective Euler characteristic (UNRULED)
+            "topology.mephorash_chi",         # Effective index (ruled 48 n, D-015)
             "higgs.vev_geometric",      # Higgs VEV from geometry
             "gauge.M_GUT",              # GUT scale for seesaw
         ]

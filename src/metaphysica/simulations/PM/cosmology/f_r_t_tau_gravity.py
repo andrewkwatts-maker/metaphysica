@@ -471,7 +471,7 @@ class FRTTauGravityV18(SimulationBase):
                 category="DERIVED",
                 description="Not derived from the master action. " + (
                     "f(R,T,tau) modified gravity Lagrangian from G2 compactification. "
-                    f"Coefficients derived from b3={int(_REG.elder_kads)} associative cycles and chi_eff={int(_REG.chi_eff_total)} flux quanta (chi_eff UNRULED)."
+                    f"Coefficients derived from b3={int(_REG.elder_kads)} associative cycles and chi_eff={int(_REG.chi_eff_total)} flux quanta (chi_eff = 48 n by the D-015 ruling)."
                 ),
                 inputParams=["topology.elder_kads", "topology.mephorash_chi"],
                 outputParams=["gravity.alpha_F_r2", "gravity.beta_F_trace", "gravity.gamma_F_cross", "gravity.delta_F_kinetic"],
@@ -838,7 +838,7 @@ class FRTTauGravityV18(SimulationBase):
                     content=(
                         "Starting from the 11D M-theory action S_11 = integral d^11x sqrt(-g) "
                         "[R_11 + F_4^2 + ...], dimensional reduction over the G2 manifold "
-                        f"K_Pneuma (b3 = {int(_REG.elder_kads)}, chi_eff = {int(_REG.chi_eff_total)}; chi_eff UNRULED) yields a 4D effective action that "
+                        f"K_Pneuma (b3 = {int(_REG.elder_kads)}, chi_eff = {int(_REG.chi_eff_total)}; chi_eff = 48 n by the D-015 ruling) yields a 4D effective action that "
                         "is not pure Einstein gravity but a modified f(R,T,tau) theory. "
                         "The higher-curvature corrections (R^2 term) arise from the "
                         "associative 3-cycle fluctuations, while the stress-energy trace "

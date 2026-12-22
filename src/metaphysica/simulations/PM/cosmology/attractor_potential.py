@@ -413,8 +413,8 @@ class AttractorPotentialV18(SimulationBase):
                     f"compact G2 manifold. Parameters A = 1/sqrt(b3), omega = 2*pi/sqrt(chi_eff), and "
                     f"f = M_Pl/sqrt(chi_eff) are all determined by G2 topology "
                     f"(b3 = {int(_REG.elder_kads)} from the adopted Joyce seed; "
-                    f"chi_eff = {int(_REG.chi_eff_total)}, which is an UNRULED quantity -- "
-                    f"its three claimed derivations agreed only on the retired seed_24, b_3 = 24)."
+                    f"chi_eff = {int(_REG.chi_eff_total)}, an effective index by the ruled K3 "
+                    f"reading chi_eff = 48 n (D-015; a choice of reading)."
                 ),
                 inputParams=["topology.elder_kads", "topology.mephorash_chi"],
                 outputParams=["cosmology.V_0_vacuum_scale", "cosmology.A_amplitude", "cosmology.omega_frequency", "cosmology.f_decay_constant"],

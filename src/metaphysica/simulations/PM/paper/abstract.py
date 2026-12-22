@@ -629,7 +629,7 @@ class AbstractV17_2(SimulationBase):
                     "n_gen": "Number of fermion generations per shadow: b_2/4, the number of singular involutions of Gamma",
                     "b_2": "Second Betti number of Y_7: four resolved A1 families for each singular involution",
                     "b_3": "Third Betti number of Y_7: b_3 = 7 + 3 b_2 (7 flat classes plus 3 for each A1 family)",
-                    "chi_eff": "Effective index chi_eff = 144, an open ruling (not the Euler characteristic of Y_7, which is 0); on the unruled K3 reading chi_eff = 48 n",
+                    "chi_eff": "Effective index chi_eff = 144 = 48 n by the ruled K3 reading (D-015), a choice of reading; not the Euler characteristic of Y_7, which is 0",
                     "OR": "Orthogonal Reduction operator R_perp providing per-pair Moebius double-cover (R_perp^2 = -I) for cross-shadow coordinate selection",
                     "G_2": "Exceptional Lie group G2 = Aut(O); Y_7 carries a torsion-free G2-structure",
                 },

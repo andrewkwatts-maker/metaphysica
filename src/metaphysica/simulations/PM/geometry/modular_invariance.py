@@ -932,7 +932,7 @@ class ModularInvarianceV16(SimulationBase):
             "passed": D_crit == 26,
             "confidence_interval": {"lower": 26.0, "upper": 26.0, "sigma": 0},
             "log_level": "INFO",
-            "message": f"Critical dimension D = {D_crit}"
+            "message": f"D = {D_crit}: one-time (25,1) critical dimension, not the (24,2) bulk's"
         })
 
         all_passed = all(c["passed"] for c in checks)

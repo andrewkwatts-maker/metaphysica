@@ -534,7 +534,8 @@ class CosmologicalConstantV16(SimulationBase):
                 "v16.2: We derive the cosmological constant Lambda ~ 10^-52 m^-2 from "
                 "the entropy density of the G2 manifold combined with instanton suppression. "
                 "The 120-order hierarchy is resolved by the geometric instanton action "
-                "e^{-2*pi*D_crit} where D_crit = 26 is the critical string dimension."
+                "e^{-2*pi*D_crit} where D_crit = 26 is the bulk dimension: "
+                "a ruled choice (fork bulk_signature), not derived."
             ),
             content_blocks=[
                 ContentBlock(
@@ -577,7 +578,7 @@ class CosmologicalConstantV16(SimulationBase):
                     type="paragraph",
                     content=(
                         "The critical insight of v16.2 is the instanton suppression factor. "
-                        "The 26D bulk (critical bosonic string dimension) provides a geometric "
+                        "The 26D bulk (a ruled choice (fork bulk_signature), not derived) provides a geometric "
                         "tunneling probability that exponentially suppresses the vacuum energy. "
                         "This instanton action e^{-2*pi*D_crit} ~ 10^-71 bridges the hierarchy."
                     )
@@ -728,7 +729,7 @@ class CosmologicalConstantV16(SimulationBase):
                             "formula": r"\left(\frac{l_{Pl}}{R_H}\right)^2 \approx 10^{-122}"
                         },
                         {
-                            "description": "v16.2: Instanton suppression from bosonic string critical dimension D_crit=26",
+                            "description": "v16.2: Instanton suppression with D_crit=26, the bulk dimension (a ruled choice (fork bulk_signature), not derived)",
                             "formula": r"e^{-2\pi \cdot 26} \approx 1.1 \times 10^{-71}"
                         },
                         {
@@ -748,7 +749,7 @@ class CosmologicalConstantV16(SimulationBase):
                     "Lambda": "Cosmological constant (m^-2)",
                     "l_Pl": "Planck length (1.616e-35 m)",
                     "R_H": "Hubble radius (c/H0 ~ 10^26 m)",
-                    "D_crit": "Critical dimension (26 for bosonic string)",
+                    "D_crit": "Bulk dimension 26 (a ruled choice (fork bulk_signature), not derived; the name D_crit is historical)",
                     "e^{-2*pi*D}": "Instanton suppression factor (~10^-71)"
                 }
             ),

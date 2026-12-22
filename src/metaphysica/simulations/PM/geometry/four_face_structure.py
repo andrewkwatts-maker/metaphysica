@@ -1987,9 +1987,10 @@ class FourFaceG2Structure(SimulationBase):
                         f"b₃ = {b3} on the live seed, so χ<sub>eff</sub>/b₃ "
                         f"= {144.0 / b3:.4f} and α<sub>leak</sub> = "
                         f"{(b3 / 144.0) ** 0.5:.3f}; and χ<sub>eff</sub> "
-                        f"itself is UNRULED, with three claimed derivations "
-                        f"and no ruling selecting one. The coupling is "
-                        f"therefore REPORTED, not asserted as an invariant."
+                        f"itself is ruled as the K3 reading 48 n (D-015), a choice "
+                        f"of reading that does not derive this coupling. The "
+                        f"coupling is therefore REPORTED, not asserted as an "
+                        f"invariant."
                     ),
                 ),
                 ContentBlock(

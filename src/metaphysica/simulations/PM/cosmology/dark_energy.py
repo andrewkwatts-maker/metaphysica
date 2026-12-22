@@ -1012,7 +1012,8 @@ class DarkEnergyV16(SimulationBase):
                 derivation={
                     "steps": [
                         {
-                            "description": "Bosonic string critical dimension from Virasoro anomaly cancellation: c = D - 2 = 24 requires D = 26",
+                            "description": "Bosonic string critical dimension from Virasoro anomaly cancellation: c = D - 2 = 24 requires D = 26. This is the one-time (25,1) result and does not fix "
+                                           "this model's (24,2) bulk, whose 26 is a ruled choice (fork bulk_signature), not derived",
                             "formula": r"D_{bosonic} = 26"
                         },
                         {

@@ -128,10 +128,9 @@ FORKS: Dict[str, Fork] = {
             "(measured). Three derivations are claimed and all three return 144 "
             "at b_3 = 24, which is precisely where the two b_3-dependent ones "
             "CROSS, uniquely.\n\n"
-            "The default is `unruled` because adopting either branch is an "
-            "author act and neither has been made. `unruled` is not a "
-            "placeholder: it is what the code does today, and chi_eff_claim() "
-            "returns the dichotomy rather than a value.\n\n"
+            "`unruled` was the default until D-015. It stays switchable: on "
+            "it chi_eff_claim() returns the dichotomy rather than a "
+            "value.\n\n"
             "TWO COSTS MEASURED 2026-09-22, both new, and they COUPLE this "
             "fork to n_gen_source. First, 6 b_3 / 48 = b_3 / 8 IDENTICALLY, so "
             "`seed_dependent` via route C is not an independent route to the "
@@ -169,14 +168,12 @@ FORKS: Dict[str, Fork] = {
                 id="unruled",
                 summary="no route adopted; chi_eff_claim returns the dichotomy",
                 consequence=(
-                    "BUYS: the framework does not assert a derivation it "
-                    "cannot defend, and both branches stay runnable and "
-                    "costed. This is the honest state and it is what the code "
-                    "actually does.\n"
-                    "COSTS: the EML track stays blocked -- the triple-track "
-                    "mismatch at FormulasRegistry.py:653 is waiting on exactly "
-                    "this ruling -- and every downstream consumer keeps reading "
-                    "a literal 144 whose provenance is open."
+                    "BUYS: the pre-ruling state stays runnable, with both "
+                    "historical branches costed and no derivation "
+                    "asserted.\n"
+                    "COSTS: it sets aside D-015; chi_eff is then a 144 with "
+                    "no reading behind it, and the EML track loses the "
+                    "ruled 48 n."
                 ),
             ),
             VariantOption(

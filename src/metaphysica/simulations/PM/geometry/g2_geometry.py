@@ -2641,7 +2641,7 @@ class G2GeometryV16(SimulationBase):
                     "n_gen_source": self._n_gen_source(),
                     "b2": self._b2,
                     "expected": 3,
-                    "unruled_route_chi_eff_over_48": self._chi_eff / 48.0,
+                    "k3_reading_chi_eff_over_48": self._chi_eff / 48.0,
                     "abandoned_route_b3_over_8": self._b3 / 8.0,
                     "experimental": "PDG 2024: 3 generations observed",
                 },

@@ -1385,7 +1385,7 @@ class PMRegistry:
                 except AssertionError:
                     # A formula in the RULED-DIVERGENCE ledger diverges BY
                     # RECORD (the b3_seed adoption's measured cost, or the
-                    # unruled chi_eff dichotomy). Raising here used to kill
+                    # chi_eff coupling). Raising here used to kill
                     # the sim MID-REGISTRATION, so every later formula of
                     # that sim silently vanished from the published
                     # artifacts -- the site omitted exactly the formulas it

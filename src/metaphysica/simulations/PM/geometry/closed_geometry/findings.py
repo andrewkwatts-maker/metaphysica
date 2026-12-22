@@ -202,7 +202,7 @@ _K3_TERMS = {
     "K3_\\sigma": {"symbol": "K3_sigma", "description": (
         "the Kummer surface resolving sigma's transverse T^4/{+-1}")},
     "\\chi_{\\mathrm{eff}}": {"symbol": "chi_eff", "description": (
-        "the effective index under the K3 reading (an open ruling)")},
+        "the effective index under the K3 reading (ruled, D-015)")},
 }
 
 

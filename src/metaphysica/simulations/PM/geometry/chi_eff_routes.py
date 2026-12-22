@@ -113,8 +113,8 @@ _TCS_HODGE = {"h11": 4, "h21": 0, "h31": 68}
 #: 6 b_3 there. Named once rather than written as a bare literal at each use:
 #: it is the TARGET the trials-factor searches cost, it appears in three of
 #: them, and three copies of a number is three places for it to drift. Naming
-#: it asserts nothing: whether chi_eff IS this is the open ruling this whole
-#: module exists to leave open.
+#: it asserts nothing: which route chi_eff takes was ruled separately
+#: (D-015, 2026-10-01: k3_reading), and this module selects none.
 CLAIMED_CHI_EFF: float = 144.0
 
 
@@ -360,7 +360,8 @@ def chi_eff_report() -> Dict[str, Any]:
             "wants both."
         ),
         "ruling_required": (
-            "which chi_eff route is meant. This module computes the "
+            "none outstanding: D-015 (2026-10-01) adopted k3_reading, "
+            "chi_eff = 48 n. This module computes the historical "
             "alternatives and selects none."
         ),
         "counts": (

@@ -792,7 +792,7 @@ class GeometricAnchorsSimulation(SimulationBase):
                         "value": 24
                     },
                     r"\chi_{\text{eff}}": {
-                        "description": "Effective index chi_eff (= 144): an open ruling, not the Euler characteristic of Y_7, which is 0",
+                        "description": "Effective index chi_eff (= 48 n = 144, ruled K3 reading D-015), not the Euler characteristic of Y_7, which is 0",
                         "value": 144
                     }
                 },
@@ -959,8 +959,9 @@ class GeometricAnchorsSimulation(SimulationBase):
                         "1/√6 = 0.408. On the live seed b₃ = %d, so the ratio "
                         "reads %g and α<sub>leak</sub> = %.3f; the published "
                         "0.408 corresponded to b₃ = 24 and is not restated as "
-                        "if it had not moved. χ<sub>eff</sub> is itself UNRULED "
-                        "— three claimed derivations, no ruling — so this "
+                        "if it had not moved. χ<sub>eff</sub> is ruled as the K3 "
+                        "reading 48n (D-015), a choice of reading that does "
+                        "not derive this coupling, so this "
                         "coupling is REPORTED, not asserted. Its inverse "
                         "square root gives the tunnelling amplitude. The "
                         "torsional leakage mechanism T<sub>leak</sub> = "
@@ -1142,10 +1143,11 @@ class GeometricAnchorsSimulation(SimulationBase):
                 ),
                 "mephorash_chi": (
                     "EML: ops.mul(eml_scalar(6.0), eml_scalar(%.1f)) — "
-                    "Euler characteristic χ_eff=144 as 6×anchor. The route is "
-                    "UNRULED: χ_eff has three claimed derivations "
-                    "(2(h11-h21+h31), b₃²/4, 6b₃) that agree only at b₃ = 24, "
-                    "and none is ruled. Formerly written 'from 6×b₃ TCS "
+                    "Effective index χ_eff=144 as 6×anchor. The ruled "
+                    "reading is χ_eff = 48n (D-015), not this product: the "
+                    "6b₃ route and b₃²/4 agree with it only at b₃ = 24 "
+                    "and are retired. "
+                    "Formerly written 'from 6×b₃ TCS "
                     "construction'; %s"
                     % (float(ANCHOR_FIT), anchor_note())
                 ),
@@ -1863,7 +1865,7 @@ class GeometricAnchorsSimulation(SimulationBase):
                 name="Scalar Spectral Index",
                 units="dimensionless",
                 status="ANSATZ",
-                description="Scalar spectral index n_s = 1 - 2*phi^2/chi_eff = 1 - 2/55 = 0.9636. Golden-modulated e-fold count N_eff = chi_eff/phi^2 = 55. Consistent with Planck 2018: n_s = 0.9649 +/- 0.0042 (within 0.3 sigma). ANSATZ: identifying the e-fold count with chi_eff/phi^2 (chi_eff = 144, itself an open ruling) is assumed, not derived.",
+                description="Scalar spectral index n_s = 1 - 2*phi^2/chi_eff = 1 - 2/55 = 0.9636. Golden-modulated e-fold count N_eff = chi_eff/phi^2 = 55. Consistent with Planck 2018: n_s = 0.9649 +/- 0.0042 (within 0.3 sigma). ANSATZ: identifying the e-fold count with chi_eff/phi^2 (chi_eff = 144, a ruled reading, D-015, not a derivation) is assumed, not derived.",
                 derivation_formula="spectral-index-anchor",
                 experimental_bound=0.9649,
                 bound_type="measured",

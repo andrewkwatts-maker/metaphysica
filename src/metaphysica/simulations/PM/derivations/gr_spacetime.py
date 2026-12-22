@@ -105,7 +105,7 @@ except ImportError:
     B3_G2 = 24           # Third Betti number
     B2_G2 = 4            # Second Betti number
     CHI_EFF = 144        # Effective Euler characteristic
-    D_CRITICAL = 26      # Bosonic string critical dimension (24,2)
+    D_CRITICAL = 26      # Bulk (24,2): ruled choice, not derived
     D_INTERMEDIATE = 11  # v21: Per-shadow dimension (SPATIAL 11,0)
     D_G2 = 7             # G2 holonomy manifold
     D_SPACETIME = 4      # Observable spacetime
@@ -1419,7 +1419,7 @@ class GRSpacetimeDerivationsV19(SimulationBase):
                     "The 4D Planck mass depends on the 26D scale M_26D and the G2 internal volume",
                     "The volume factor enters as Vol(G2)^(-1/5) from the dimensional reduction power law",
                     ("Topological correction f(chi_eff, b3) encodes the "
-                     "internal invariants: chi_eff=%g (route UNRULED) and "
+                     "internal invariants: chi_eff=%g (ruled K3 reading, D-015) and "
                      "b3=%d, read from the seed; this step used to type "
                      "chi_eff=144, b3=24" % (CHI_EFF, B3_G2)),
                     "Together these fix M_Pl = 1.22e19 GeV from pure geometry without free parameters",
@@ -1600,8 +1600,8 @@ class GRSpacetimeDerivationsV19(SimulationBase):
                 "topology parameters chi_eff = %g and b_3 = %d determining "
                 "the gravitational coupling. Both are read live: b_3 comes "
                 "from the b3_seed fork (this abstract used to type 24), and "
-                "the chi_eff route is UNRULED -- it has three claimed "
-                "derivations and no ruling selecting one."
+                "chi_eff follows the ruled K3 reading chi_eff = 48 n (D-015), "
+                "a choice of reading rather than a derivation."
                 % (CHI_EFF, B3_G2)
             ),
             content_blocks=[
@@ -1750,7 +1750,7 @@ class GRSpacetimeDerivationsV19(SimulationBase):
                         "The gravitational coupling G_N is not a free "
                         "parameter but is determined by the geometry of the "
                         "compactification, specifically through "
-                        "chi_eff = %g (route UNRULED) and b_3 = %d (read "
+                        "chi_eff = %g (ruled K3 reading, D-015) and b_3 = %d (read "
                         "from the seed; this sentence used to type 24)."
                         % (CHI_EFF, B3_G2)
                     )

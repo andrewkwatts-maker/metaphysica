@@ -1859,9 +1859,9 @@ class FormulasRegistry:
         b2_over_faces with the b3_seed adoption, 2026-09-22). The previous
         route here, chi_eff_sector // b_3, was 72 // 24 = 3 only on the
         off-path seed -- on the adopted seed it floor-divides to 1, and the
-        chi_eff quantity it consumed is itself UNRULED. A generation count
-        must come from the ruled route, not from an unruled numerator over
-        a moved denominator.
+        chi_eff it consumed is ruled separately (D-015: 48 n). A generation
+        count must come from the ruled route b_2/4, not from dividing a
+        per-shadow chi_eff by a moved denominator.
         """
         from metaphysica.simulations.PM.geometry.b3_path import n_gen_report
 

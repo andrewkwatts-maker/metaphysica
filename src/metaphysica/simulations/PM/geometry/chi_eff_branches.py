@@ -2,16 +2,14 @@
 
 WHAT THIS IS FOR
 ================
-chi_eff is an OPEN AUTHOR RULING and it blocks the EML track. This module does
-not rule it. It makes both branches RUNNABLE and measures what each one costs
-under each seed, so the choice can be made with numbers in hand instead of a
-preference.
+chi_eff was ruled by the author on 2026-10-01 (D-015): chi_eff_route =
+k3_reading, chi_eff = 48 n. This module keeps the branches that ruling
+replaced RUNNABLE and measures what each one costs under each seed.
 
     branch A   CONSTANT        chi_eff is independent of the seed
     branch B   SEED_DEPENDENT  chi_eff = f(b_3), with the two claimed f's
 
-`chi_eff_claim()` in `geometry_narration` keeps returning the dichotomy, and
-the `chi_eff_route` fork defaults to UNRULED. Nothing here selects.
+Nothing here selects; the selection is the `chi_eff_route` fork's.
 
 THE TWO FINDINGS, AND THEY ARE NEW COSTS THE DICHOTOMY DID NOT NAME
 ===================================================================

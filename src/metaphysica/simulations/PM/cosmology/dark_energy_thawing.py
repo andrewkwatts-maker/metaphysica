@@ -575,12 +575,10 @@ class DarkEnergyEvolution(SimulationBase):
         worked example that used to sit here assumed b3 = 24 on the retired
         seed_24 branch.
 
-        NOTE, UNRULED: chi_eff = 144 is an OPEN ruling. Its three claimed
-        derivations (2(h11-h21+h31), b_3^2/4 and 6 b_3) agree only at
-        b_3 = 24, so on the adopted seed chi_eff is either seed-independent
-        (and this ratio carries no topological content) or seed-dependent
-        (and is not 144). This module consumes whatever the registry holds
-        and does not decide the question.
+        NOTE, RULED (D-015, 2026-10-01): chi_eff_route = k3_reading,
+        chi_eff = 48 n (144 at n = 3). The ruling adopts that reading; it
+        is not a derivation of this ratio. This module consumes whatever
+        the registry holds.
 
         This coefficient determines the rate at which the G2 manifold
         transfers "frozen" dark energy into the "thawing" component.
@@ -930,9 +928,9 @@ class DarkEnergyEvolution(SimulationBase):
                         f"per Hubble time. Two provenance corrections are on the record: "
                         f"the geometry is the Joyce orbifold, not a Twisted Connected Sum "
                         f"(TCS exhibits 71 <= b_3 <= 155 and so excludes b_3 = {b3}); and "
-                        f"\u03c7_eff = {chi_eff_total} is an UNRULED quantity whose three "
-                        f"claimed derivations agree only at b_3 = 24, so this ratio is "
-                        f"reported, not certified."
+                        f"\u03c7_eff = {chi_eff_total} follows the ruled K3 reading "
+                        f"\u03c7_eff = 48 n (D-015); the ruling does not derive "
+                        f"this ratio, so it is reported, not certified."
                     )
                 ),
                 ContentBlock(
@@ -1232,7 +1230,7 @@ class DarkEnergyEvolution(SimulationBase):
                 terms={
                     "epsilon_T": f"Torsional leakage coefficient ({(b3 / float(chi_eff_total)) * (1.0 - 1.0 / (b3 ** 0.5)):.3f})",
                     "b3": f"Third Betti number ({b3}, read from the adopted seed)",
-                    "chi_eff": f"Effective Euler characteristic ({chi_eff_total}; UNRULED -- three competing derivations agreeing only at the adopted b_3)"
+                    "chi_eff": f"Effective index ({chi_eff_total}; ruled K3 reading chi_eff = 48 n, D-015)"
                 },
                 eml_latex=r"\mathrm{ops.mul}(\mathrm{ops.div}(\mathrm{eml\_scalar}(b_3), \chi_{\mathrm{eff}}),\, \mathrm{ops.sub}(\mathrm{eml\_scalar}(1),\, \mathrm{ops.inv}(\mathrm{ops.sqrt}(b_3))))",
                 eml_tree_str="ops.mul(ops.div(b3_leaf(), chi_eff), ops.sub(eml_scalar(1.0), ops.inv(ops.sqrt(b3_leaf()))))",
@@ -1329,8 +1327,8 @@ class DarkEnergyEvolution(SimulationBase):
                     r"\sigma_{\text{single}}": {"description": "Single-channel variance of bridge oscillation"},
                     r"n_{\text{pairs}}": {"description": f"Number of bridge pairs = b3//2 = {n_pairs}"},
                     r"n_{\text{faces}}": {"description": "Number of faces per shadow = 4, derived as the moved coordinates of an involution"},
-                    r"n_{\text{gen}}": {"description": f"Number of fermion generations = b_2/4 = rank(Gamma) = {int(_REG.n_gen)} (the RULED route). The alternative n_gen = chi_eff/48 is UNRULED and is neither asserted nor deleted here."},
-                    r"\chi_{\text{eff}}": {"description": f"Effective Euler characteristic = {chi_eff_total} (UNRULED: three competing derivations that agree only at the adopted b_3)"}
+                    r"n_{\text{gen}}": {"description": f"Number of fermion generations = b_2/4 = rank(Gamma) = {int(_REG.n_gen)} (the RULED route). Under the ruled K3 reading (D-015) n_gen = chi_eff/48 = n restates b_2/4; it is not a second derivation."},
+                    r"\chi_{\text{eff}}": {"description": f"Effective index = {chi_eff_total} (ruled K3 reading chi_eff = 48 n, D-015; not the Euler characteristic of Y_7, which is 0)"}
                 },
                 eml_latex=rf"\mathrm{{ops.div}}(\sigma_{{\mathrm{{single}}}},\, \mathrm{{ops.sqrt}}(\mathrm{{ops.mul}}(\mathrm{{eml\_scalar}}({n_pairs}),\, \mathrm{{eml\_scalar}}(4))))",
                 eml_tree_str=f"ops.div(sigma_single, ops.sqrt(ops.mul(eml_scalar({float(n_pairs)}), eml_scalar(4.0))))",

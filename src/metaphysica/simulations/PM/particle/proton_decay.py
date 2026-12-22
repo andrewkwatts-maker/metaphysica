@@ -1299,7 +1299,7 @@ class ProtonDecaySimulation(SimulationBase):
             "as.fitted_params_in_suppression": 0,
             "as.pillar_seeds_used": [
                 "b3=%d" % int(_REG.elder_kads),
-                "chi_eff=%d (UNRULED)" % int(_REG.chi_eff_total),
+                "chi_eff=%d (ruled: D-015)" % int(_REG.chi_eff_total),
             ],
         }
 

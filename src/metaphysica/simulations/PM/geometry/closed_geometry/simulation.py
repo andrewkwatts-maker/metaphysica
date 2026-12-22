@@ -204,8 +204,8 @@ class ClosedGeometrySimulation(SimulationBase):
                     "Alternating sum of the Betti numbers of the resolved "
                     "Joyce manifold. Zero, as on every closed odd-dimensional "
                     "manifold; derived here from the resolution rather than "
-                    "asserted. Not the effective index chi_eff, whose "
-                    "definition is an open ruling."),
+                    "asserted. Not the effective index chi_eff, ruled "
+                    "as 48 n (D-015)."),
                 derivation_formula="y7-euler-characteristic",
                 no_experimental_value=True,
                 eml_description="EML: " + self._chi_eml_text(),

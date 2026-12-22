@@ -44,7 +44,7 @@ _S = Step
 
 _BULK = (
     _S("bulk_dim", "bulk", "A 26-dimensional bulk of signature (24,2).",
-       "Take the critical dimension as the starting space.", "D_bulk",
+       "Adopt 26D at (24,2) as the starting space: a ruled choice, not derived.", "D_bulk",
        "26d-signature", "dimensions.D_bulk", "2.1"),
     _S("shadow_split", "bulk", "Two times, one per shadow.",
        "Split the bulk into two 13D shadows with 12 space directions each.",

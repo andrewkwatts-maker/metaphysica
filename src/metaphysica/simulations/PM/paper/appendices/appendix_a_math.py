@@ -180,8 +180,8 @@ class AppendixAMathFoundations(SimulationBase):
             appendix=True,
             title="Appendix A: Mathematical Foundations",
             abstract=(
-                "Mathematical foundations for Principia Metaphysica: derivation of the critical "
-                "dimension D = 26 from Virasoro anomaly cancellation, G₂ holonomy and spinor "
+                "Mathematical foundations for Principia Metaphysica: the one-time bosonic string "
+                "count D = 26 (background; it does not derive the bulk), G₂ holonomy and spinor "
                 "structures, and compatibility with the (24,2) two-time framework with fibered structure."
             ),
             content_blocks=[
@@ -273,7 +273,9 @@ class AppendixAMathFoundations(SimulationBase):
                     type="paragraph",
                     content=(
                         "The PM framework's bridge+time subalgebra has signature (24,2) = 12×(2,0) + (0,1), with two times (one per shadow) and fibered structure. "
-                        "This preserves Virasoro anomaly cancellation:"
+                        "Earlier text claimed that this preserves Virasoro anomaly cancellation. That "
+                        "claim is withdrawn: the bulk's 26 is a ruled choice (fork bulk_signature), not derived. "
+                        "Formula (A.5) is kept only as a record of it:"
                     )
                 ),
                 ContentBlock(

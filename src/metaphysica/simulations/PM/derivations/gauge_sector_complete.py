@@ -100,7 +100,7 @@ from metaphysica.simulations.PM.geometry.b3_path import (
 
 B3_SEED_PATH = _resolve_b3_path()
 B3_G2, B2_G2 = _seed_values(B3_SEED_PATH)   # (b_3, b_2) from the seed
-CHI_EFF = _REG.qedem_chi_sum  # Effective Euler characteristic (UNRULED)
+CHI_EFF = _REG.qedem_chi_sum  # Effective index (ruled 48 n, D-015)
 
 # Gauge Group Dimensions
 DIM_SU3 = 8         # dim(SU(3)) adjoint

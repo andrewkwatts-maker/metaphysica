@@ -46,7 +46,7 @@ THEORETICAL BASIS:
 TOPOLOGICAL INPUTS (adopted Joyce seed, READ not typed):
     - b2 (one exceptional 2-class per A1 family)
     - b3 (associative 3-cycles), with b3 = 7 + 3 b2
-    - chi_eff_total (PMNS uses both shadows) -- an UNRULED quantity
+    - chi_eff_total (PMNS uses both shadows) -- ruled 48 n (D-015)
 
 PROVENANCE CORRECTION: these were previously attributed to "TCS #187" with
 b2 = 4 and b3 = 24. Twisted Connected Sum is OFF-PATH: the exhibited TCS range
@@ -94,9 +94,9 @@ Parameter-by-parameter classification (6 PMNS mixing parameters):
      - sin(theta_12) = 1/sqrt(3) * (1 - (b3-b2*n_gen)/(2*chi_eff))
      - Uses only b2, b3, chi_eff and n_gen -- all interdependent topological
        constants. The relations asserted here (chi_eff = b3^2/4 and
-       n_gen = chi_eff/48) held simultaneously only at b3 = 24; chi_eff is an
-       OPEN RULING and the ruled generation count is n_gen = b_2/4 =
-       rank(Gamma) = 3, not chi_eff/48.
+       n_gen = chi_eff/48) held simultaneously only at b3 = 24; chi_eff is now
+       ruled as 48 n (D-015), so chi_eff/48 restates the ruled count n_gen =
+       b_2/4 = rank(Gamma) = 3.
      - Tribimaximal base 1/sqrt(3) is from discrete symmetry (A4/S4),
        not uniquely octonionic.
      - Prediction: 33.59 deg vs NuFIT 33.41 +/- 0.75 deg (0.24 sigma).
@@ -685,7 +685,7 @@ class NeutrinoMixingSimulation(SimulationBase):
             - orientation_sum = 12 (Euclidean bridge OR reduction)
             - b3 (number of associative cycles, from the adopted seed)
             - b2 (Kahler moduli, from the adopted seed)
-            - chi_eff (Euler characteristic; UNRULED)
+            - chi_eff (effective index; ruled 48 n, D-015)
 
         PREDICTION:
             theta_23 = 45° + 0.75° + 4.0° = 49.75°
@@ -958,7 +958,7 @@ class NeutrinoMixingSimulation(SimulationBase):
             ContentBlock(
                 type="paragraph",
                 content=f"With the adopted Joyce seed (b₂={_b2_adopted()}, b₃={int(_REG.elder_kads)}, "
-                       f"χ_eff={int(_REG.chi_eff_total)} which is UNRULED, n_gen={int(_REG.n_gen)}, S_orient=12), "
+                       f"χ_eff={int(_REG.chi_eff_total)} by the ruled K3 reading (D-015), n_gen={int(_REG.n_gen)}, S_orient=12), "
                        f"we obtain: θ₁₂={_t12:.2f}°, θ₁₃={_t13:.2f}°, θ₂₃={_t23:.2f}°, "
                        f"δ_CP={_dcp:.1f}°. At the retired (b₂, b₃) = (4, 24) these read "
                        f"33.59°, 8.65°, 49.75° and 278.4°; the difference is a RECORDED "
@@ -2288,7 +2288,7 @@ def run_neutrino_mixing(verbose: bool = True) -> Dict[str, Any]:
     registry.set_param("topology.b2", _b2_adopted(), source="b3_path:adopted_seed", status="ESTABLISHED")
     registry.set_param("topology.elder_kads", int(_REG.elder_kads), source="b3_path:adopted_seed", status="ESTABLISHED")
     # PMNS uses chi_eff_total (both shadows) - neutrino oscillations involve both shadows
-    registry.set_param("topology.mephorash_chi", int(_REG.chi_eff_total), source="FormulasRegistry:chi_eff_total (UNRULED)", status="ESTABLISHED")
+    registry.set_param("topology.mephorash_chi", int(_REG.chi_eff_total), source="FormulasRegistry:chi_eff_total (ruled: D-015)", status="ESTABLISHED")
     registry.set_param("topology.n_gen", int(_REG.n_gen), source="b3_path:adopted_seed (n_gen = b_2/4 = rank(Gamma))", status="ESTABLISHED")
     registry.set_param("topology.orientation_sum", 12, source="ESTABLISHED:Euclidean bridge OR reduction", status="ESTABLISHED")
 
@@ -2391,7 +2391,7 @@ assert len(_validation_instance.get_output_param_definitions()) >= 4, \
 # therefore stay 4 and 24 here even though no published number does, and the
 # tolerances below are untouched.
 _b2, _b3 = 4, 24
-_chi_eff, _n_gen = 144, 3  # chi_eff_total (UNRULED quantity) for PMNS
+_chi_eff, _n_gen = 144, 3  # chi_eff_total (ruled 48 n, D-015) for PMNS
 _orientation_sum = 12  # Single unified bridge orientation sum
 
 # Test theta_13 calculation

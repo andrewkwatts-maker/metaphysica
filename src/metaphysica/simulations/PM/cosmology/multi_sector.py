@@ -20,7 +20,7 @@ This simulation computes:
 4. Modulation width from G2 wavefunction overlap integrals
 
 DERIVATION CHAIN:
-topology.mephorash_chi = chi_eff (UNRULED), topology.elder_kads = b_3 (read
+topology.mephorash_chi = chi_eff (ruled: D-015), topology.elder_kads = b_3 (read
 from the adopted seed). The "TCS G2 manifold #187" provenance is WITHDRAWN:
 TCS as exhibited gives 71 <= b_3 <= 155, which excludes the adopted b_3 = 43,
 and the construction in force is the Joyce orbifold T^7/(Z/2)^3.
@@ -641,7 +641,7 @@ class MultiSectorV16(SimulationBase):
                         "each with an independent modulus controlling the face volume and "
                         "gauge coupling. Third, each face supports n_gen = 3 fermion "
                         "generations from the index theorem on the G2 manifold "
-                        f"(n_gen = chi_eff/48 = {int(_REG.chi_eff_total)}/48 -- an UNRULED route: chi_eff has three competing derivations agreeing only at b_3 = 24, and the RULED generation count is n_gen = b_2/4 = rank(Gamma) = 3). The product "
+                        f"(n_gen = chi_eff/48 = {int(_REG.chi_eff_total)}/48 -- under the ruled K3 reading chi_eff = 48 n (D-015) this restates n_gen = b_2/4 = rank(Gamma) = 3; it is not a second derivation). The product "
                         "2 shadows x 4 faces x 3 generations = 24 = b3 provides a "
                         "complete accounting of the cosmological sector structure in terms "
                         "of the topological invariants of the compactification manifold."
@@ -658,7 +658,7 @@ class MultiSectorV16(SimulationBase):
                         "determines the bridge pair count (12 = b3/2) and the variance "
                         "reduction in the breathing dark energy mechanism. The entire "
                         "multi-sector architecture is thus determined by three topological "
-                        f"invariants: b3 = {int(_REG.elder_kads)}, four faces, and chi_eff = {int(_REG.chi_eff_total)} (UNRULED)."
+                        f"invariants: b3 = {int(_REG.elder_kads)}, four faces, and chi_eff = {int(_REG.chi_eff_total)} (ruled K3 reading, D-015)."
                     )
                 ),
             ],
@@ -1096,7 +1096,7 @@ class MultiSectorV16(SimulationBase):
                 "journal": "arXiv preprint",
                 "arxiv": "hep-th/0109152",
                 "url": "https://arxiv.org/abs/hep-th/0109152",
-                "notes": "M-theory on G2 manifolds producing chiral fermions. The b3 associative 3-cycles (read from the adopted seed) are central to the multi-sector decomposition. The generation counting n_gen = chi_eff/48 is an UNRULED route and is reported, not certified; the ruled count is n_gen = b_2/4 = rank(Gamma) = 3.",
+                "notes": "M-theory on G2 manifolds producing chiral fermions. The b3 associative 3-cycles (read from the adopted seed) are central to the multi-sector decomposition. The ruled count is n_gen = b_2/4 = rank(Gamma) = 3; under the ruled K3 reading chi_eff = 48 n (D-015), n_gen = chi_eff/48 restates it and is not a second derivation.",
             },
             {
                 "id": "hori_vafa_2000",

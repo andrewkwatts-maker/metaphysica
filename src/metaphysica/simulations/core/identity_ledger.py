@@ -79,7 +79,7 @@ class Identity(NamedTuple):
     source: str
     #: (b3, b2, chi_eff) -> computed value, or None when not evaluable.
     evaluate: Callable[[int, int, Optional[float]], Any]
-    #: True when the identity references chi_eff, whose route is UNRULED.
+    #: True when the identity references chi_eff (ruled: D-015).
     chi_eff_dependent: bool = False
 
 
@@ -315,7 +315,8 @@ def evaluate_identity(identity: Identity, b3: int, b2: int,
 
     The state is passed in rather than read from the environment so a report
     can cover every branch without process-level flipping. `chi_eff` is
-    optional because its route is UNRULED -- a chi_eff-dependent row reports
+    optional because a chi_eff_route switch setting may name no value (D-015
+    ruled k3_reading) -- a chi_eff-dependent row then reports
     NOT_EVALUABLE rather than picking a side.
     """
     try:
