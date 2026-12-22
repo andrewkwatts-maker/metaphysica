@@ -134,5 +134,8 @@ def test_anchor_rows_do_not_claim_a_topological_derivation():
         GeometricAnchorsSimulation)
     reg = PMRegistry()
     GeometricAnchorsSimulation().execute(reg, verbose=False)
-    derivation = reg._parameters["geometry.w_zero"].metadata["derivation"]
+    derivation = reg._parameters["geometry.alpha_inverse"].metadata["derivation"]
     assert "ANCHOR_FIT = 24" in derivation and "provenance OPEN" in derivation
+    # w_zero does not use the anchor: it is read from the dark-energy mechanism.
+    w_zero = reg._parameters["geometry.w_zero"].metadata["derivation"]
+    assert "not computed at the anchor" in w_zero and "ANCHOR_FIT" not in w_zero

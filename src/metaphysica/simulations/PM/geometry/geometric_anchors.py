@@ -35,6 +35,9 @@ from metaphysica.simulations.base.simulation_base import (
     Formula,
     Parameter,
 )
+from metaphysica.simulations.PM.geometry.anchor_free_rows import (
+    ANCHOR_FREE_DERIVATIONS,
+)
 from metaphysica.simulations.PM.geometry.dimension_rows import (
     DIMENSION_DERIVATIONS,
     DIMENSION_STATUS,
@@ -1179,9 +1182,9 @@ class GeometricAnchorsSimulation(SimulationBase):
                 ),
                 # Geometric constants
                 "c_kaf": (
-                    "EML: ops.div(ops.mul(eml_vec('elder_kads'),"
-                    " ops.sub(eml_vec('elder_kads'), eml_scalar(7.0))),"
-                    " ops.sub(eml_vec('elder_kads'), eml_scalar(9.0)))"
+                    "EML: ops.div(ops.mul(eml_vec('geometry.elder_kads'),"
+                    " ops.sub(eml_vec('geometry.elder_kads'), eml_scalar(7.0))),"
+                    " ops.sub(eml_vec('geometry.elder_kads'), eml_scalar(9.0)))"
                     " — flux constraint c_kaf = b₃(b₃-7)/(b₃-9) from G₂ intersection matrix"
                 ),
                 "f_heh": (
@@ -1195,11 +1198,11 @@ class GeometricAnchorsSimulation(SimulationBase):
                 "delta_lamed": (
                     "EML: ops.div(ops.log(eml_vec('constants.k_gimel')),"
                     " ops.div(ops.mul(eml_scalar(2.0),"
-                    " eml_pi()), eml_vec('elder_kads')))"
+                    " eml_pi()), eml_vec('geometry.elder_kads')))"
                     " — threshold correction δ_lamed = ln(k_gimel) / (2π/b₃)"
                 ),
                 "k_matching": (
-                    "EML: ops.div(eml_vec('elder_kads'), eml_scalar(6.0))"
+                    "EML: ops.div(eml_vec('geometry.elder_kads'), eml_scalar(6.0))"
                     " — matching number, published as the TCS "
                     "k_matching = b₃/6 = 4. On the live seed b₃ = %d, so "
                     "b₃/6 = %g and the identity does not hold there; TCS is "
@@ -1212,7 +1215,7 @@ class GeometricAnchorsSimulation(SimulationBase):
                     " — GUT coupling α_GUT = 1/α_GUT_inv ≈ 0.0412"
                 ),
                 "alpha_gut_inv": (
-                    "EML: ops.add(eml_vec('elder_kads'), eml_scalar(0.3))"
+                    "EML: ops.add(eml_vec('geometry.elder_kads'), eml_scalar(0.3))"
                     " — GUT coupling inverse α_GUT_inv = b₃ + 0.3 ≈ 24.3"
                 ),
                 # Pneuma / Dark Energy
@@ -1226,12 +1229,12 @@ class GeometricAnchorsSimulation(SimulationBase):
                 ),
                 "w_zero": (
                     "EML: ops.add(eml_scalar(-1.0),"
-                    " ops.div(eml_scalar(1.0), eml_vec('elder_kads')))"
+                    " ops.div(eml_scalar(1.0), eml_vec('geometry.elder_kads')))"
                     " — dark energy EoS w₀ = -1 + 1/b₃ = -23/24 ≈ -0.9583"
                 ),
                 "wa": (
                     "EML: ops.neg(ops.div(eml_scalar(1.0),"
-                    " ops.sqrt(eml_vec('elder_kads'))))"
+                    " ops.sqrt(eml_vec('geometry.elder_kads'))))"
                     " — dark energy wa = -1/√b₃ ≈ -0.2041, the CANONICAL pure form."
                     " The ×4 co-associative projection was removed here: the"
                     " 2026-08 ruling in core/canonical_values.py publishes the pure"
@@ -1242,7 +1245,7 @@ class GeometricAnchorsSimulation(SimulationBase):
                 ),
                 "wa_projection_x4": (
                     "EML: ops.mul(ops.neg(ops.div(eml_scalar(1.0),"
-                    " ops.sqrt(eml_vec('elder_kads')))), eml_scalar(4.0))"
+                    " ops.sqrt(eml_vec('geometry.elder_kads')))), eml_scalar(4.0))"
                     " — wa × dim(Ψ) = -4/√b₃ ≈ -0.8165, the co-associative 4-form"
                     " projection. RETRODICTED: the ×4 multiplier was introduced"
                     " after DESI, so it is a spare variable, not a prediction"
@@ -1254,7 +1257,7 @@ class GeometricAnchorsSimulation(SimulationBase):
                 "anomaly_correction": (
                     "EML: ops.sub(eml_scalar(1.0),"
                     " ops.div(eml_scalar(1.0),"
-                    " ops.pow(eml_vec('elder_kads'), eml_scalar(2.0))))"
+                    " ops.pow(eml_vec('geometry.elder_kads'), eml_scalar(2.0))))"
                     " — BRST anomaly correction (1 - 1/b₃²) ≈ 0.998264"
                 ),
                 # Dimensional structure
@@ -1317,15 +1320,15 @@ class GeometricAnchorsSimulation(SimulationBase):
                 ),
                 # v20.6 dual chi_eff / roots structure
                 "chi_eff_total": (
-                    "EML: ops.mul(eml_scalar(6.0), eml_vec('elder_kads'))"
+                    "EML: ops.mul(eml_scalar(6.0), eml_vec('geometry.elder_kads'))"
                     " — total Euler characteristic χ_eff_total = 6×b₃ = 144"
                 ),
                 "chi_eff_sector": (
-                    "EML: ops.mul(eml_scalar(3.0), eml_vec('elder_kads'))"
+                    "EML: ops.mul(eml_scalar(3.0), eml_vec('geometry.elder_kads'))"
                     " — per-sector Euler characteristic χ_eff_sector = 3×b₃ = 72"
                 ),
                 "roots_total": (
-                    "EML: ops.mul(eml_vec('elder_kads'), eml_scalar(12.0))"
+                    "EML: ops.mul(eml_vec('geometry.elder_kads'), eml_scalar(12.0))"
                     " — sector count b₃ × D_shadow_space = 24×12 = 288"
                     " (NOT an E8×E8 root count — E8×E8 has 480 roots)"
                 ),
@@ -1336,7 +1339,7 @@ class GeometricAnchorsSimulation(SimulationBase):
                 # Kaluza-Klein mass scale
                 "m_KK": (
                     "EML: ops.div(eml_vec('m_planck_4d'),"
-                    " ops.mul(eml_vec('elder_kads'),"
+                    " ops.mul(eml_vec('geometry.elder_kads'),"
                     " ops.pow(eml_vec('constants.k_gimel'), eml_scalar(2.0))))"
                     " — KK mass m_KK = M_Pl/(b₃ × k_gimel²) ≈ 3.4e15 GeV"
                     " (NOTE: the TeV-scale KK claim elsewhere uses the warped"
@@ -1362,8 +1365,8 @@ class GeometricAnchorsSimulation(SimulationBase):
                     "EML: eml_scalar(0.315) — total matter density Ω_m = 0.315 (Planck 2018)"
                 ),
                 "Omega_baryon": (
-                    "EML: ops.div(eml_vec('elder_kads'),"
-                    " ops.add(ops.mul(eml_scalar(5.0), eml_vec('elder_kads')),"
+                    "EML: ops.div(eml_vec('geometry.elder_kads'),"
+                    " ops.add(ops.mul(eml_scalar(5.0), eml_vec('geometry.elder_kads')),"
                     " eml_scalar(1.0)))"
                     " — baryon density Ω_b = b₃/(5b₃+1) = 24/121 ≈ 0.1983"
                     " (NOTE: observed Ω_b ≈ 0.0493 — this anchor over-predicts ×4)"
@@ -1422,7 +1425,7 @@ class GeometricAnchorsSimulation(SimulationBase):
                 "alpha_T": (
                     "EML: ops.div(ops.mul(eml_scalar(2.0),"
                     " ops.mul(eml_pi(), eml_vec('constants.k_gimel'))),"
-                    " ops.sub(eml_vec('elder_kads'), eml_scalar(1.0)))"
+                    " ops.sub(eml_vec('geometry.elder_kads'), eml_scalar(1.0)))"
                     " — thermal time scaling α_T = 2π k_gimel/(b₃-1) ≈ 3.36"
                 ),
                 "alpha_T_phenomenological": (
@@ -1431,7 +1434,7 @@ class GeometricAnchorsSimulation(SimulationBase):
                 ),
                 "alpha_R_squared": (
                     "EML: ops.div(eml_scalar(1.0),"
-                    " ops.pow(ops.mul(eml_vec('elder_kads'), eml_vec('constants.k_gimel')),"
+                    " ops.pow(ops.mul(eml_vec('geometry.elder_kads'), eml_vec('constants.k_gimel')),"
                     " eml_scalar(2.0)))"
                     " — modified gravity R² coefficient α_R² = 1/(b₃ k_gimel)²"
                 ),
@@ -1442,7 +1445,7 @@ class GeometricAnchorsSimulation(SimulationBase):
                 # CKM matrix elements
                 "V_us": (
                     "EML: ops.div(eml_vec('constants.k_gimel'),"
-                    " ops.mul(eml_vec('elder_kads'),"
+                    " ops.mul(eml_vec('geometry.elder_kads'),"
                     " ops.mul(eml_vec('phi'), ops.sqrt(eml_scalar(2.0)))))"
                     " — CKM |V_us| = k_gimel/(b₃ φ √2) ≈ 0.225 (Cabibbo angle)"
                 ),
@@ -1502,7 +1505,7 @@ class GeometricAnchorsSimulation(SimulationBase):
                     " — GW dispersion η = 1/(10 k_gimel) ≈ 0.008"
                 ),
                 "xi_breathing": (
-                    "EML: ops.mul(ops.div(eml_vec('phi'), eml_vec('elder_kads')),"
+                    "EML: ops.mul(ops.div(eml_vec('phi'), eml_vec('geometry.elder_kads')),"
                     " eml_scalar(0.1))"
                     " — breathing mode amplitude ξ = φ/(b₃)×0.1 ≈ 0.0067"
                 ),
@@ -1521,11 +1524,11 @@ class GeometricAnchorsSimulation(SimulationBase):
                     " — swampland distance parameter a = √(2/3)×φ ≈ 1.32"
                 ),
                 "lambda_swampland": (
-                    "EML: ops.div(eml_scalar(1.0), ops.sqrt(eml_vec('elder_kads')))"
+                    "EML: ops.div(eml_scalar(1.0), ops.sqrt(eml_vec('geometry.elder_kads')))"
                     " — swampland dS parameter λ = 1/√b₃ ≈ 0.204"
                 ),
                 "landscape_entropy": (
-                    "EML: ops.mul(eml_vec('topology.elder_kads'),"
+                    "EML: ops.mul(eml_vec('geometry.elder_kads'),"
                     " ops.log(eml_scalar(6.204484017332394e23)))"
                     " — landscape entropy S = b₃ ln(b₃!) = 24 ln(24!) ="
                     " 1314.8335. The operand is 24! written out: EML has no"
@@ -1553,7 +1556,7 @@ class GeometricAnchorsSimulation(SimulationBase):
                 "alpha_inverse": (
                     "EML: ops.add(ops.sub("
                     " ops.pow(eml_vec('constants.k_gimel'), eml_scalar(2.0)),"
-                    " ops.div(eml_vec('elder_kads'), eml_vec('phi'))),"
+                    " ops.div(eml_vec('geometry.elder_kads'), eml_vec('phi'))),"
                     " ops.div(eml_vec('phi'),"
                     " ops.mul(eml_scalar(4.0),"
                     " eml_pi())))"
@@ -1563,12 +1566,12 @@ class GeometricAnchorsSimulation(SimulationBase):
                 "alpha_s": (
                     "EML: ops.mul("
                     " ops.div(eml_vec('constants.k_gimel'),"
-                    " ops.add(ops.mul(eml_vec('elder_kads'),"
+                    " ops.add(ops.mul(eml_vec('geometry.elder_kads'),"
                     " ops.add(eml_pi(), eml_scalar(1.0))),"
                     " ops.div(eml_vec('constants.k_gimel'), eml_scalar(2.0)))),"
                     " ops.add(eml_scalar(1.0),"
                     " ops.div(eml_scalar(1.0),"
-                    " ops.mul(eml_vec('elder_kads'),"
+                    " ops.mul(eml_vec('geometry.elder_kads'),"
                     " eml_pi()))))"
                     " — strong coupling αs(MZ) ≈ 0.1182 (Cert C03)"
                 ),
@@ -1580,7 +1583,7 @@ class GeometricAnchorsSimulation(SimulationBase):
                 ),
                 "higgs_vev": (
                     "EML: ops.mul(eml_vec('constants.k_gimel'),"
-                    " ops.sub(eml_vec('elder_kads'), eml_scalar(4.0)))"
+                    " ops.sub(eml_vec('geometry.elder_kads'), eml_scalar(4.0)))"
                     " — Higgs VEV v = k_gimel×(b₃-4) ≈ 246.37 GeV (Cert C07)"
                 ),
                 "m_planck_4d": (
@@ -1594,7 +1597,7 @@ class GeometricAnchorsSimulation(SimulationBase):
                     " ops.div(eml_vec('constants.k_gimel'), eml_pi())),"
                     " ops.mul(eml_scalar(1.5427972),"
                     " ops.add(eml_scalar(1.0),"
-                    " ops.div(eml_scalar(0.57721566), eml_vec('elder_kads')))))"
+                    " ops.div(eml_scalar(0.57721566), eml_vec('geometry.elder_kads')))))"
                     " — proton/electron mass ratio μ = c_kaf² k_gimel/(π × holonomy)"
                     " ≈ 1836.15 (Cert C13)"
                 ),
@@ -1630,7 +1633,7 @@ class GeometricAnchorsSimulation(SimulationBase):
                 ),
                 "unity_seal": (
                     "EML: ops.div(ops.mul(eml_vec('constants.k_gimel'), eml_vec('phi')),"
-                    " ops.sub(eml_vec('elder_kads'), eml_scalar(4.0)))"
+                    " ops.sub(eml_vec('geometry.elder_kads'), eml_scalar(4.0)))"
                     " — unity seal I = k_gimel φ/(b₃-4) ≈ 0.997 (Cert C25)"
                 ),
                 # Cosmological parameters
@@ -1642,7 +1645,7 @@ class GeometricAnchorsSimulation(SimulationBase):
                     " — spectral index n_s = 1 - 2φ²/χ_eff ≈ 0.9636 (Planck 2018)"
                 ),
                 "sigma8": (
-                    "EML: ops.mul(ops.div(eml_vec('constants.k_gimel'), eml_vec('elder_kads')),"
+                    "EML: ops.mul(ops.div(eml_vec('constants.k_gimel'), eml_vec('geometry.elder_kads')),"
                     " eml_vec('phi'))"
                     " — matter fluctuation σ8 = (k_gimel/b₃)×φ ≈ 0.8305"
                 ),
@@ -1651,14 +1654,14 @@ class GeometricAnchorsSimulation(SimulationBase):
                     " ops.mul(ops.sqrt(ops.div(eml_scalar(0.315), eml_scalar(0.3))),"
                     " ops.sub(eml_scalar(1.0),"
                     " ops.div(eml_scalar(1.0),"
-                    " ops.mul(eml_scalar(2.0), eml_vec('elder_kads'))))))"
+                    " ops.mul(eml_scalar(2.0), eml_vec('geometry.elder_kads'))))))"
                     " — structure growth S8 = σ8√(Ω_m/0.3)×(1-1/(2b₃)) ≈ 0.829"
                 ),
                 # Neutrino sector
                 "sum_m_nu": (
                     "EML: ops.div(eml_vec('constants.k_gimel'),"
                     " ops.mul(ops.mul(eml_scalar(2.0),"
-                    " eml_pi()), eml_vec('elder_kads')))"
+                    " eml_pi()), eml_vec('geometry.elder_kads')))"
                     " — neutrino mass sum Σmν = k_gimel/(2π b₃) ≈ 0.082 eV"
                     " (Hopf fibration, DESI 2025)"
                 ),
@@ -1681,7 +1684,7 @@ class GeometricAnchorsSimulation(SimulationBase):
                         "Experimental/observational input, NOT derived from "
                         "b3=24 (see the property docstring for the source)"
                         if is_measured else
-                        DIMENSION_DERIVATIONS.get(name, (
+                        ANCHOR_FREE_DERIVATIONS.get(name, (
                             "Computed at the fitted anchor ANCHOR_FIT = 24, "
                             "not the live b3; topological provenance OPEN"))
                     ),
