@@ -1,9 +1,9 @@
-Next step: Phase 2, last item of `docs/plan/programme/PLAN_2026-12-23.md` (approved by the owner): add the scored layouts as a switch. Brief one Sonnet agent (details under "Phase 2" below).
+Next step: if the owner has approved the commits under "Blocked", rerun `tests/testground`, commit them, then start Phase 4 W2c. If not, start Phase 3 of `docs/plan/programme/PLAN_2026-12-23.md` with `path_status.json`, which does not need them.
 
 State on 2026-12-23
-- `main` is the only branch. Phase 0 is done. No full suite or clean build has run on the commits after `d3fa6d6`; only the affected tests have.
+- `main` is the only branch. Phase 0 is done. No full suite has run on the commits after `d3fa6d6`; only the affected tests have. A clean `--fast` build passed on 2026-12-23 with the layout switch and the uncommitted files under "Blocked" in the tree.
 - **Phase 1 is done** (`580f764`). The 4D action carries the Standard Model and two scalars as declared input, behind `action_matter_sector` and `action_vacuum_sector`. Both set to `none` reproduce the old report. The fork matrix shows no tracked number moving under any of their options. The computed w_a is -0.0587 and the published one is -0.2041; the report states the disagreement and neither is changed.
-- **Phase 2 is scored** (`2d5303b`, `search/LAYOUT_SCORES_1.md`). `L0` (0 of 5) stays the default only because `L1` and `L2` tie at 1. Never edit the pinned gate files `LAYOUT_GATES_1*.md`, and do not reopen a reading because of its outcome.
+- **Phase 2 is done.** The layouts are a switch, `layout` (`design/P8_LAYOUT_SWITCH.md`): 10 options, because classes with identical gate outcomes share one. `L0` stays the default and no option moves a tracked number. The build writes `layout.json`. Totals: 31 forks, 98 options. Scores (`2d5303b`, `search/LAYOUT_SCORES_1.md`). `L0` (0 of 5) stays the default only because `L1` and `L2` tie at 1. Never edit the pinned gate files `LAYOUT_GATES_1*.md`, and do not reopen a reading because of its outcome.
 - **Phase 4, W2b is written but not committed**: see "Blocked".
 - D-018: OT18 is done. SP13 and OT13 each moved a published row the decision does not name, so both were reverted. Do not redo them without an owner decision.
 - The site repo has 11 uncommitted files. They are build output copied from the engine. Leave them until the next site build.
@@ -13,16 +13,10 @@ Blocked: needs the owner's yes
   - Commit 1: `testground/results/patch2.py`, `tests/testground/test_results_patch2.py`.
   - Commit 2: `testground/results/index.py`, `testground/results/publish.py`, `testground/graph/ranking.py`, `theories/pm/results.py`, `tests/testground/test_results_publish.py`, `test_results_index.py`, `test_results_pm_entries.py` (source paths are under `src/metaphysica/`).
 
-Phase 2: layouts as a switch
-- One new fork, `L0` adopted, in `simulations/core/variants/catalogue/` with its reader in `adopted.py`. `bulk_signature` (`catalogue/g2_forms.py`) and `second_time` (`catalogue/action.py`) already exist: do not duplicate them.
-- Options: `L1`, `L2`, and `L3`/`L4` by class id. Each names the gate that stopped it. Decide first how 740 classes appear without adding 1,480 rows to the fork matrix.
-- Move the fork and option pins (30, 88) in the same commit, and regenerate `fork_implications.json` (about 25 minutes).
-- The default does not change.
-
-After Phase 2
-1. Phase 4, `design/P9_PATH_BUILDS.md`: W2c (changes.json, summary additions), W2d (contracts.md), W7, W4, W5, W6, W12, W9, W8, W10. Notes: `D:\ClaudeScratch\metaphysica\w2\handoff.md`. A real publish is refused until the build writes `fingerprint` to `build_status.json`. Values can still be borrowed at `website/index.html:503-532`, `Pages/geometry-to-physics.html:31` and `Pages/paths.html:63-64`.
+Remaining phases
+1. Phase 4 (needs the blocked commits), `design/P9_PATH_BUILDS.md`: W2c (changes.json, summary additions), W2d (contracts.md), W7, W4, W5, W6, W12, W9, W8, W10. Notes: `D:\ClaudeScratch\metaphysica\w2\handoff.md`. A real publish is refused until the build writes `fingerprint` to `build_status.json`. Values can still be borrowed at `website/index.html:503-532`, `Pages/geometry-to-physics.html:31` and `Pages/paths.html:63-64`.
 2. Phase 3: `path_status.json`, text that follows the path, the lint, and the facts in `docs/claude-context.md`. `master_action.py` about lines 1311 and 1423 still types `L_SM + L_portal + L_DM`; also `formula-registry.js:330` and `theory-diagrams.html:922,952`.
-3. Phase 5: clean build, five shards, a manual CI start (CI no longer starts by itself), then release R1.
+3. Phase 5: clean build, five shards, a manual CI start (CI no longer starts by itself), then release R1. Check that the wheel contains `modelspace/data/layout_scores_1.json`: `maturin` is not installed here, so this is unchecked.
 
 Gauge-source step (optional; the scoring did not need it)
 - `scripts/d028_gauge_source.py` saves each class and can be resumed: 38 of 92 classes were done at 04:00. Data and log: `D:\ClaudeScratch\metaphysica\d028\`. Check that no copy is running before starting another.
