@@ -1,9 +1,9 @@
 """
-Fine Structure Constant Geometric Derivation v16.1
+Fine Structure Constant Calibrated Fit v16.1
 ===================================================
-Derives alpha^-1 ≈ 137.035999 from G2 manifold topology.
+Evaluates a fitted (CALIBRATED) formula for alpha^-1; it is not a derivation.
 
-Identity: alpha^-1 = (C_kaf * b3^2) / (k_gimel * pi * S3_projection)
+Formula: alpha^-1 = k_gimel^2 - b3/phi + phi/(4pi), at the fitted anchor 24
 
 In PM, alpha is the Topological Coupling Ratio - the probability
 of a photon interacting with the 7D bulk.
@@ -368,7 +368,7 @@ class AlphaRigorSolver:
                 'status': 'RG_DERIVED' if gap_pct < 10 else 'RG_PLAUSIBLE',
                 'gemini_classification': 'PLAUSIBLE',
             }
-        except Exception as e:
+        except ImportError as e:
             return {'error': str(e), 'status': 'UNAVAILABLE'}
 
     def derive_alpha_inverse_geometric(self) -> float:
@@ -476,7 +476,7 @@ def run_alpha_derivation():
 
     print("\nGeometric Anchors Formula:")
     print("  alpha^-1 = k_gimel^2 - b3/phi + phi/(4*pi)")
-    print("\nInputs (pure geometry, no magic numbers):")
+    print("\nInputs (calibrated fit anchor):")
     print(f"  fit anchor = {result['b3']}; {anchor_provenance_note()}")
     print(f"  k_gimel = {result['k_gimel']:.6f} (b3/2 + 1/pi)")
     print(f"  phi = {result['phi']:.10f} (Golden Ratio)")
@@ -523,7 +523,7 @@ if SCHEMA_AVAILABLE:
                 version="16.1",
                 domain="electromagnetic",
                 title="Fine Structure Constant Derivation",
-                description="Derives alpha^-1 ≈ 137.036 from G2 manifold topology with zero free parameters",
+                description="Calibrated fit for alpha^-1 ≈ 137.037; not derived from G2 topology",
                 section_id="3",
                 subsection_id="3.1"
             )
@@ -555,22 +555,18 @@ if SCHEMA_AVAILABLE:
             return SectionContent(
                 section_id="3",
                 subsection_id="3.1",
-                title="Fine Structure Constant from G2 Geometry",
+                title="Fine Structure Constant: a Calibrated Fit",
                 abstract=(
-                    "The fine structure constant α is NOT a free parameter in PM. "
-                    "It emerges from the intersection topology of the 3-form and dual "
-                    "4-form on the G₂ manifold, yielding α<sup>−1</sup> = 137.036 with zero adjustable parameters."
+                    "A calibrated formula gives α<sup>−1</sup> = 137.037. Its form "
+                    "and integer anchor were chosen to land near the measured "
+                    "value; no derivation from the G₂ manifold is claimed."
                 ),
                 content_blocks=[
                     ContentBlock(
                         type="paragraph",
                         content=(
-                            "In the Principia Metaphysica framework, the fine "
-                            "structure constant emerges as the topological "
-                            "coupling ratio -- the geometric probability of a "
-                            "photon interacting with the 7D bulk. The formula "
-                            "uses the fixed anchors %d, k<sub>ℷ</sub>, and "
-                            "C<sub>kaf</sub>. This paragraph previously called "
+                            "The formula is a calibrated fit using the anchors %d, "
+                            "k<sub>ℷ</sub> and φ. This paragraph previously called "
                             "the first of those \"the fixed topological anchor "
                             "b₃ = 24\"; %s."
                             % (ALPHA_FIT_ANCHOR, anchor_provenance_note())
@@ -612,12 +608,12 @@ if SCHEMA_AVAILABLE:
                     label="(3.1) Fine Structure Constant",
                     latex=r"\alpha^{-1} = k_{\gimel}^2 - \frac{b_3}{\varphi} + \frac{\varphi}{4\pi} \approx 137.037",
                     plain_text="alpha^-1 = k_gimel^2 - b3/phi + phi/(4*pi) = 137.037",
-                    category="GEOMETRIC",
-                    description="Fine structure constant derived from G2 topology using pure geometry (no magic numbers). This is an honest derivation with ~0.0007 deviation from CODATA representing genuine predictive precision.",
+                    category="CALIBRATED",
+                    description="Calibrated fit for the fine structure constant; no derivation from G2 topology is claimed. It misses CODATA 2022 by ~0.0007, far outside the measurement uncertainty.",
                     inputParams=["geometry.elder_kads"],
                     outputParams=["electromagnetic.alpha_inv"],
                     derivation={
-                        "method": "Topological coupling ratio from G2 holonomy projection: the electromagnetic coupling emerges as the geometric probability of photon interaction with the 7D bulk, expressed through a combination of the squared holonomy anchor, golden-ratio modulated Betti correction, and transcendental residual.",
+                        "method": "Numerical fit: three terms chosen to land near the measured value. No physical derivation is known.",
                         "parentFormulas": ["k-gimel-anchor", "betti-numbers"],
                         "steps": [
                             "Start with the fitted anchor %d. SUPERSEDED "
@@ -640,11 +636,11 @@ if SCHEMA_AVAILABLE:
                             "Joyce, D.D. (2000) 'Compact Manifolds with Special Holonomy', OUP",
                             "Kovalev, A. (2003) 'Twisted connected sums and special Riemannian holonomy', J. Reine Angew. Math. 565"
                         ],
-                        "note": "This is an HONEST geometric derivation - the ~0.0007 deviation from CODATA is a real prediction, not a fitting error"
+                        "note": "CALIBRATED: a fit, not a derivation; the ~0.0007 deviation from CODATA is a miss, not a prediction"
                     },
                     terms={
                         r"\alpha^{-1}": {
-                            "description": "Inverse fine structure constant: the dimensionless electromagnetic coupling strength. In QED, alpha = e^2/(4*pi*epsilon_0*hbar*c). Here derived from pure G2 topology.",
+                            "description": "Inverse fine structure constant: the dimensionless electromagnetic coupling strength. In QED, alpha = e^2/(4*pi*epsilon_0*hbar*c). Here given by a calibrated fit.",
                             "units": "dimensionless",
                             "experimental_value": 137.035999177,  # alpha inverse (CODATA 2022 full)
                             "experimental_source": "CODATA 2022"
@@ -738,13 +734,14 @@ if SCHEMA_AVAILABLE:
                     path="electromagnetic.alpha_inv",
                     name="Inverse Fine Structure Constant",
                     units="dimensionless",
-                    status="GEOMETRIC",
+                    status="CALIBRATED",
                     description=(
-                        f"Fine structure constant derived from G2 topology via the Geometric Anchors formula: "
+                        f"Calibrated fit (Geometric Anchors formula), not a derivation: "
                         f"alpha^-1 = k_gimel^2 - b3/phi + phi/(4*pi) = {result['derived_alpha_inv']:.6f}. "
                         f"CODATA 2022 experimental value: 137.035999177(21). "
                         f"Deviation: {result['absolute_error']:.6f} ({result['relative_error_pct']:.6f}%). "
-                        f"This is an honest geometric prediction, not a fitted value."
+                        f"The form and anchor were chosen to land near the measurement. "
+                        f"geometry.alpha_inverse publishes the same number."
                     ),
                     derivation_formula="alpha-inverse-geometric",
                     experimental_bound=137.035999177,  # alpha inverse (CODATA 2022 full)
@@ -782,10 +779,10 @@ if SCHEMA_AVAILABLE:
                     units="dimensionless",
                     status="DERIVED",
                     description=(
-                        f"Absolute error of the geometric alpha^-1 derivation vs CODATA 2022: "
+                        f"Absolute error of the calibrated alpha^-1 fit vs CODATA 2022: "
                         f"|{result['derived_alpha_inv']:.6f} - 137.035999177| = {result['absolute_error']:.6f}. "
-                        f"This error represents the intrinsic precision limit of the 3-term geometric formula "
-                        f"(v22.5 adds a 4th term for exact alignment)."
+                        f"This is the miss of the 3-term fitted formula "
+                        f"(v22.5 added a further fitted term)."
                     ),
                     derivation_formula="alpha-inverse-geometric",
                     no_experimental_value=True,
@@ -908,9 +905,9 @@ if SCHEMA_AVAILABLE:
                                   "Written 'b3=24 (topological integer)'; %s"
                                   % (ALPHA_FIT_ANCHOR,
                                      anchor_provenance_note())),
-                    "condition": "no_fitted_parameters == True",
+                    "condition": "formula_has_no_calibrated_choice == True",
                     "tolerance": 0.0,
-                    "status": "PASS",
+                    "status": "FAIL",
                     "wolfram_query": "N/A",
                     "wolfram_result": "OFFLINE",
                     "sector": "methodology"
@@ -938,8 +935,8 @@ if SCHEMA_AVAILABLE:
                 {
                     "topic": "Fine-structure constant",
                     "url": "https://en.wikipedia.org/wiki/Fine-structure_constant",
-                    "relevance": "The fundamental dimensionless coupling constant of electromagnetism; alpha = e^2/(4*pi*epsilon_0*hbar*c) in QED. The PM framework proposes a geometric origin from G2 topology.",
-                    "validation_hint": "CODATA 2022 value: alpha^-1 = 137.035999177(21); compare against the geometric formula output"
+                    "relevance": "The fundamental dimensionless coupling constant of electromagnetism; alpha = e^2/(4*pi*epsilon_0*hbar*c) in QED. The PM framework has only a calibrated fit, with no derivation from G2 topology.",
+                    "validation_hint": "CODATA 2022 value: alpha^-1 = 137.035999177(21); compare against the fitted formula output"
                 },
                 {
                     "topic": "G2 holonomy and gauge coupling unification",
@@ -950,7 +947,7 @@ if SCHEMA_AVAILABLE:
                 {
                     "topic": "Precision measurements of alpha",
                     "url": "https://physics.nist.gov/cgi-bin/cuu/Value?alphinv",
-                    "relevance": "NIST CODATA database providing the experimental benchmark for validating the geometric prediction",
+                    "relevance": "NIST CODATA database providing the experimental benchmark for checking the calibrated fit",
                     "validation_hint": "Current best: alpha^-1 = 137.035999177(21) with relative uncertainty 1.5e-10"
                 },
                 {
@@ -1112,17 +1109,14 @@ if SCHEMA_AVAILABLE:
             return [
                 {
                     "id": "discovery_alpha_zero_params",
-                    "title": "Fine Structure Constant from Zero Free Parameters",
+                    "title": "Fine Structure Constant: a Calibrated Fit",
                     "description": (
-                        f"The inverse fine structure constant alpha^-1 = {result['derived_alpha_inv']:.6f} "
-                        f"is computed from the single integer anchor "
-                        f"{ALPHA_FIT_ANCHOR} plus mathematical constants (pi, "
-                        f"phi). The earlier wording -- 'derived from the "
-                        f"single topological integer b3 = 24' with 'no "
-                        f"fitted or adjusted parameters' -- overstates it on "
-                        f"two counts: {anchor_provenance_note()}, and the "
-                        f"formula is self-labelled NUMEROLOGICAL_FIT. "
-                        f"Relative error vs CODATA 2022: {result['relative_error_pct']:.6f}%."
+                        f"alpha^-1 = {result['derived_alpha_inv']:.6f} is evaluated "
+                        f"from the integer anchor {ALPHA_FIT_ANCHOR}, pi and phi. "
+                        f"The formula and anchor are calibrated choices: "
+                        f"{anchor_provenance_note()}, and the formula is "
+                        f"self-labelled NUMEROLOGICAL_FIT. Relative error vs "
+                        f"CODATA 2022: {result['relative_error_pct']:.6f}%."
                     ),
                     "significance": "HIGH",
                     "testable": True,
@@ -1130,12 +1124,11 @@ if SCHEMA_AVAILABLE:
                 },
                 {
                     "id": "discovery_alpha_honest",
-                    "title": "Honest Deviation as Genuine Prediction",
+                    "title": "The Fit Misses the Measurement",
                     "description": (
-                        f"The ~{result['absolute_error']:.4f} deviation from CODATA is a REAL prediction, "
-                        f"not a fitting error. This distinguishes the PM approach from numerological "
-                        f"fine-tuning. The 3-term formula has intrinsic precision ~0.0005%; the v22.5 "
-                        f"4-term formula with 7D suppression term closes this gap to ~1.7e-11."
+                        f"The ~{result['absolute_error']:.4f} deviation from CODATA "
+                        f"is far outside the measurement uncertainty. The v22.5 "
+                        f"4-term formula narrows it with a further fitted term."
                     ),
                     "significance": "MEDIUM",
                     "testable": True,
