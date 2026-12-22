@@ -224,6 +224,28 @@ def anchor_note() -> str:
     )
 
 
+#: Status of a row that no Parameter definition (and no MEASURED_ANCHORS entry)
+#: declares. It reports the gap; it claims no derivation.
+UNDECLARED_STATUS = "UNDECLARED"
+
+
+def resolve_anchor_statuses(names, definitions, measured) -> Dict[str, str]:
+    """Status per anchor name: its Parameter definition, else MEASURED input,
+    else UNDECLARED. A measured input defined as anything else raises."""
+    declared = {p.path: p.status for p in definitions}
+    statuses = {}
+    for name in names:
+        status = declared.get(f"geometry.{name}")
+        if name in measured:
+            if status not in (None, "MEASURED"):
+                raise ValueError(
+                    f"geometry.{name} is a measured input but its Parameter "
+                    f"definition says {status}")
+            status = "MEASURED"
+        statuses[name] = status or UNDECLARED_STATUS
+    return statuses
+
+
 class GeometricAnchorsSimulation(SimulationBase):
     """
     Simulation wrapper for GeometricAnchors - builds all fundamental
@@ -971,6 +993,14 @@ class GeometricAnchorsSimulation(SimulationBase):
         }
 
         # Register each anchor to the registry
+        from metaphysica.simulations.PM.geometry.geometric_anchors_core import (
+            MEASURED_ANCHORS,
+        )
+        statuses = resolve_anchor_statuses(
+            all_anchors, self.get_output_param_definitions(), MEASURED_ANCHORS)
+        self.undeclared_rows = sorted(
+            f"geometry.{n}" for n, s in statuses.items() if s == UNDECLARED_STATUS)
+
         for name, value in all_anchors.items():
             param_path = f"geometry.{name}"
 
@@ -1523,25 +1553,15 @@ class GeometricAnchorsSimulation(SimulationBase):
 
             # Build registration kwargs.
             #
-            # Status is PER-PARAMETER. This loop previously stamped
-            # status="GEOMETRIC" with "fundamental": True and
-            # "tuning_free": True onto every anchor without exception, so
-            # the NuFIT mixing angles, the SH0ES H0 and the DESI w0 all
-            # shipped labelled as tuning-free consequences of b3 = 24. The
-            # correct classification already existed in
-            # geometric_anchors_core, inside a method that is never called;
-            # MEASURED_ANCHORS is now the single home for it and this is
-            # the loop that consults it.
-            from metaphysica.simulations.PM.geometry.geometric_anchors_core import (
-                MEASURED_ANCHORS,
-            )
-
-            is_measured = name in MEASURED_ANCHORS
+            # Status is per parameter, as resolve_anchor_statuses reads it
+            # from the definitions; the loop never chooses one itself.
+            status = statuses[name]
+            is_measured = status == "MEASURED"
             reg_kwargs = {
                 "path": param_path,
                 "value": value,
                 "source": self._metadata.id,
-                "status": "MEASURED" if is_measured else "GEOMETRIC",
+                "status": status,
                 "metadata": {
                     "derivation": (
                         "Experimental/observational input, NOT derived from "
@@ -1550,15 +1570,17 @@ class GeometricAnchorsSimulation(SimulationBase):
                         "Computed at the fitted anchor ANCHOR_FIT = 24, "
                         "not the live b3; topological provenance OPEN"
                     ),
-                    "fundamental": not is_measured,
+                    "fundamental": status == "GEOMETRIC",
                     "eml_description": PARAM_EML_DESCRIPTIONS.get(
                         name,
                         f"EML: eml_vec('{name}') — geometric anchor from G₂ TCS (retired reading) topology"
                     )
                 }
             }
-            if not is_measured:
+            if status == "GEOMETRIC":
                 reg_kwargs["metadata"]["tuning_free"] = True
+            elif status == UNDECLARED_STATUS:
+                reg_kwargs["metadata"]["status_undeclared"] = True
 
             # Add experimental reference if available
             if name in experimental_references:
@@ -1618,7 +1640,7 @@ class GeometricAnchorsSimulation(SimulationBase):
                     path=alias_path,
                     value=value,
                     source=f"{self._metadata.id}:alias",
-                    status="GEOMETRIC",
+                    status=registry.get_entry(source_path).status,
                     metadata={
                         "alias_of": source_path,
                         "derivation": "Alias for geometric anchor",
@@ -1629,6 +1651,10 @@ class GeometricAnchorsSimulation(SimulationBase):
 
         if verbose:
             print(f"  [OK] Registered {len(results)} geometric anchor parameters")
+            if self.undeclared_rows:
+                print(f"  [WARN] {len(self.undeclared_rows)} rows have no Parameter "
+                      f"definition, registered {UNDECLARED_STATUS}: "
+                      f"{', '.join(self.undeclared_rows)}")
             print(f"  - k_gimel = {self._anchors.k_gimel:.6f}")
             print(f"  - alpha_inverse = {self._anchors.alpha_inverse:.6f}")
             print(f"  - w_zero = {self._anchors.w_zero:.6f}")
@@ -1838,6 +1864,32 @@ class GeometricAnchorsSimulation(SimulationBase):
                 derivation_formula=None,
                 no_experimental_value=True,
                 eml_description="EML: ops.add(eml_scalar(24.0), eml_scalar(0.3)) — alpha_GUT^-1 ≈ b3 + 0.3",
+            ),
+            Parameter(
+                path="geometry.Omega_baryon",
+                name="Baryon Density Parameter",
+                units="dimensionless",
+                status="ANSATZ",
+                description=(
+                    "Omega_b = b3/(5 b3 + 1) = 24/121 = 0.198, asserted with no "
+                    "derivation; observed Omega_b = 0.0493, so it over-predicts "
+                    "by a factor of 4."),
+                experimental_bound=0.0493,
+                bound_type="measured",
+                bound_source="Planck2018",
+            ),
+            Parameter(
+                path="geometry.Omega_DM",
+                name="Dark Matter Density Parameter",
+                units="dimensionless",
+                status="ANSATZ",
+                description=(
+                    "Omega_DM = Omega_m - Omega_b = 0.117: the measured Omega_m "
+                    "less the Omega_b ansatz, so it carries that ansatz; "
+                    "observed about 0.265."),
+                experimental_bound=0.265,
+                bound_type="measured",
+                bound_source="Planck2018",
             ),
         ]
 

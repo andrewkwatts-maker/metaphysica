@@ -50,6 +50,8 @@ LABEL_CLASS: Dict[str, str] = {
     "DERIVED": CHAIN, "GEOMETRIC": CHAIN, "PREDICTED": CHAIN,
     "PREDICTIONS": CHAIN, "TOPOLOGY_CANDIDATE": CHAIN, "TERMINAL": CHAIN,
     "ANCHORED": CHAIN, "FALSIFIED": CHAIN, "EXACT": CHAIN, "FOUNDATIONAL": CHAIN,
+    # No definition declares a status: the row grounds nothing by itself.
+    "UNDECLARED": CHAIN,
 }
 #: Labels whose meaning is not settled by their name; each is listed for the owner.
 AMBIGUOUS_LABELS = ("VALIDATION", "SYSTEM", "COMPUTED", "TERMINAL", "FOUNDATIONAL",
