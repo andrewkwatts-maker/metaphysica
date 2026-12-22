@@ -400,3 +400,10 @@ def _action_planck_exponent_adopted() -> str:
 
 def _action_sign_convention_adopted() -> str:
     return str(_owner_recommended(5))
+
+
+def _layout_adopted() -> str:
+    """The default of the packed round 1 scores, not typed a second time."""
+    from metaphysica.modelspace.switch import load_scores
+
+    return load_scores()["default"]

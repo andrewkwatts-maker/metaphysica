@@ -268,6 +268,10 @@ STEPS: List[Tuple[str, List[str], bool]] = [
     ("Report executable forks",
      [sys.executable, "-m", "metaphysica.simulations.core.variants"],
      False),
+    # The layout in force with its gate record (design/P8_LAYOUT_SWITCH.md).
+    ("Publish the selected layout",
+     [sys.executable, "-m", "metaphysica.modelspace.switch"],
+     False),
     # Every claimed integer identity, evaluated live per fork state. Cheap
     # (pure arithmetic over the generated seed family), so it runs on every
     # build: the point of the ledger is that the next broken coincidence is

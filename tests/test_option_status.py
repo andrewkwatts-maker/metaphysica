@@ -220,5 +220,6 @@ def test_the_status_population_is_pinned_in_both_directions():
     # P4b-02 (2026-12-22): +1 fork second_time (1 active, 2 disabled: both fail).
     # P4b-03 (D-030): +1 option action_bulk_spinor.weyl_holomorphic (active); weyl -> considered.
     # D-031 to D-033 (2026-12-23): +2 action sector forks (2 active, 3 considered).
-    assert measured == {ACTIVE: 30, CONSIDERED: 44, DISABLED: 14}, measured
-    assert len(FORKS) == 30
+    # P8 (2026-12-23): +1 fork layout (1 active, 9 considered).
+    assert measured == {ACTIVE: 31, CONSIDERED: 53, DISABLED: 14}, measured
+    assert len(FORKS) == 31

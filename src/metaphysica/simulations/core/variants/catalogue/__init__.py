@@ -19,6 +19,7 @@ from . import flavour
 from . import algebra
 from . import policy
 from . import action
+from . import layout
 
 _BY_DOMAIN: Dict[str, Fork] = {}
 _BY_DOMAIN.update(cosmology.FORKS)
@@ -29,6 +30,7 @@ _BY_DOMAIN.update(flavour.FORKS)
 _BY_DOMAIN.update(algebra.FORKS)
 _BY_DOMAIN.update(policy.FORKS)
 _BY_DOMAIN.update(action.FORKS)
+_BY_DOMAIN.update(layout.FORKS)
 
 #: Explicit key order: this is the order the report and every sweep use.
 _ORDER = (
@@ -62,6 +64,7 @@ _ORDER = (
     "second_time",
     "action_matter_sector",
     "action_vacuum_sector",
+    "layout",
 )
 
 FORKS: Dict[str, Fork] = {k: _BY_DOMAIN[k] for k in _ORDER}

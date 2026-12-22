@@ -68,11 +68,12 @@ def test_every_fork_and_every_option_is_enumerated():
     # P4b-02 added second_time: 27 -> 28 forks, 79 -> 82 options.
     # P4b-03 (e21342f, D-030) added action_bulk_spinor:weyl_holomorphic: 82 -> 83 options.
     # D-031 to D-033 (2026-12-23) added action_matter_sector (2) and action_vacuum_sector (3): 30 forks, 88 options.
-    assert len(FORKS) == 30, (
+    # P8 (2026-12-23) added layout (10 options): 31 forks, 98 options.
+    assert len(FORKS) == 31, (
         "the fork count moved to %d; the register and switch_search both "
         "state it, so both need re-reading" % len(FORKS)
     )
-    assert len(rows) == 88, (
+    assert len(rows) == 98, (
         "the option count moved to %d; re-read the ruling that moved it"
         % len(rows)
     )

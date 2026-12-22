@@ -160,7 +160,8 @@ def test_how_many_options_are_inert_is_recorded():
     # P4b-03: action_bulk_spinor gains weyl_holomorphic (read in master_ladder): 82 -> 83.
     # D-031 to D-033: action_matter_sector (2) and action_vacuum_sector (3), both
     # resolved in master_ladder: 83 -> 88, inert unchanged.
-    assert (inert_options, total_options) == (10, 88), (
+    # P8 (2026-12-23): layout (10 options, read in modelspace.switch): 88 -> 98.
+    assert (inert_options, total_options) == (10, 98), (
         "inert/total option counts moved: %s of %s"
         % (inert_options, total_options)
     )

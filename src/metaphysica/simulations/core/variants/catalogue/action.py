@@ -172,11 +172,11 @@ FORKS: Dict[str, Fork] = {
         source="simulations.PM.gauge.master_ladder.SECTOR_FORKS",
         status="RULED", read_adopted=_action_vacuum_sector_adopted,
         options=[
-            _opt("two_scalar_potential", "a massive sigma and an exponential potential for chi",
-                 "Declared input: m_sigma, V0 and lambda_chi; chi couples to no matter "
+            _opt("two_scalar_potential", "a massive scalar, and an exponential potential for a second scalar chi",
+                 "Declared input: the heavy scalar's mass, V0 and lambda_chi; chi couples to no matter "
                  "(assumed).", adopted=True),
-            _opt("constant_lambda", "a massive sigma and a constant -V0",
-                 "Keeps the heavy sigma; the dark energy is a constant."),
+            _opt("constant_lambda", "a massive scalar and a constant -V0",
+                 "Keeps the heavy scalar; the dark energy is a constant."),
             _opt("none", "no scalar term and zero potential",
                  "The action before 2026-12-23: no vacuum energy term."),
         ],
