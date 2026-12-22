@@ -1187,8 +1187,8 @@ class GeometricAnchorsSimulation(SimulationBase):
                     " D_eff = D_shadow_total = 13"
                 ),
                 "spinor_26d": (
-                    "EML: ops.pow(eml_scalar(2.0), eml_scalar(13.0))"
-                    " — Clifford Cl(24,2) spinor dimension = 2^13 = 8192"
+                    "EML: ops.pow(eml_scalar(2.0), eml_scalar(12.0))"
+                    " — Weyl spinor of Cl(24,2), dimension 2^12 = 4096"
                 ),
                 "spinor_4d": (
                     "EML: ops.pow(eml_scalar(2.0), eml_scalar(2.0))"
@@ -1196,7 +1196,7 @@ class GeometricAnchorsSimulation(SimulationBase):
                 ),
                 "spinor_reduction_factor": (
                     "EML: ops.div(eml_vec('spinor_26d'), eml_vec('spinor_4d'))"
-                    " — spinor reduction 26D→4D = 8192/4 = 2048"
+                    " — spinor reduction 26D→4D = 4096/4 = 1024"
                 ),
                 "spinor_13d": (
                     "EML: ops.pow(eml_scalar(2.0), eml_scalar(6.0))"

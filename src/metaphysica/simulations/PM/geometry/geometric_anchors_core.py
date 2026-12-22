@@ -453,11 +453,12 @@ class GeometricAnchors:
     def spinor_26d(self) -> int:
         """
         Spinor dimension in 26D from Clifford algebra Cl(24,2).
-        Cl(24,2) → 2^(26/2) = 2^13 = 8192 Dirac components (Weyl half = 4096)
+        The bulk field is one Weyl spinor of Cl(24,2): 2^(26/2 - 1) = 2^12 = 4096
+        components (the full Dirac representation is 2^13 = 8192).
 
         This is the 'full26D' value in JS files.
         """
-        return 2 ** (D_ANCESTRAL_TOTAL // 2)  # = 8192
+        return 2 ** (D_ANCESTRAL_TOTAL // 2 - 1)  # = 4096
 
     @property
     def spinor_4d(self) -> int:
@@ -469,8 +470,8 @@ class GeometricAnchors:
 
     @property
     def spinor_reduction_factor(self) -> int:
-        """Spinor reduction from 26D to 4D: 8192 / 4 = 2048."""
-        return self.spinor_26d // self.spinor_4d  # = 2048
+        """Spinor reduction from 26D to 4D: 4096 / 4 = 1024."""
+        return self.spinor_26d // self.spinor_4d  # = 1024
 
     @property
     def spinor_13d(self) -> int:
