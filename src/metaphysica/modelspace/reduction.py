@@ -11,6 +11,24 @@ Per internal piece:
   Lambda^3 = 1 + 7 + 27 and Sym^2 = 1 + 27 give b3 - b1 invariant metric deformations,
   and the spinor 8 = 1 + 7 gives 1 + b1 invariant spinors.
 Fields at singular loci, and anything else that no code computes, are named, not filled.
+
+The 11D gravitino Psi_M, on one 7D G2 space (or a flat torus, or the bulk sector of
+T^7/Gamma with Gamma in G2). Spinors of the space are 8 = 1 + 7 under G2.
+- Psi_mu is spin 3/2 in 4D times an internal spinor: one gravitino per zero mode of the
+  Dirac operator, 1 + b1 of them.
+- Psi_m is spin 1/2 in 4D times an internal vector-spinor:
+  7 x (1 + 7) = 1 + 7 + 7 + 14 + 27. On a Ricci-flat G2 space the twisted Dirac operator
+  squares to the Laplacian of the same representations on forms, so its zero modes number
+  b0 + b1 + b1 + (b2 - b1) + (b3 - b0 - b1) = b2 + b3 (14 is Lambda^2_14, 27 is
+  Lambda^3_27). The gamma-trace 1 + 7 is kept: a parallel spinor eta gives the zero mode
+  gamma_m eta (the fermion of the volume modulus), which is not a gauge mode D_m eps.
+- Check: Homma and Semmelmann, "The kernel of the Rarita-Schwinger operator on Riemannian
+  spin manifolds", arXiv:1804.10602 (doi:10.1007/s00220-019-03324-8), Theorem 4.10: on
+  compact G2 manifolds (b1 = 0) the gamma-traceless part 7 + 14 + 27 has kernel dimension
+  b2 + b3 - 1; with the one parallel spinor of the trace this is b2 + b3. b1 > 0 (T^7,
+  invariant sectors) follows from the representation count above, not from that theorem.
+For any other internal space the spin-1/2 modes are named as not built.
+
 For a split layout the counts are per shadow; the split itself is not a zero-mode step.
 
 Copyright (c) 2025-2026 Andrew Keith Watts. All rights reserved.
@@ -29,6 +47,7 @@ from metaphysica.modelspace.layout import Layout, LayoutError, Piece
 SPINOR_KINDS = ("spinor", "weyl_spinor", "dirac_spinor")
 GRAVITINO_GAP = ("spin-1/2 modes of the 11D gravitino (internal vector-spinor zero modes) "
                  "not built")
+G2_KINDS = ("g2_joyce", "flat_orbifold")
 
 
 @dataclass(frozen=True)
@@ -131,6 +150,36 @@ def _counts(fields: Tuple[str, ...], space: Sector) -> Tuple[Dict[str, int], Lis
     return dualise_forms(out, 4), unknown
 
 
+def _has_g2_structure(pieces: Tuple[Piece, ...]) -> bool:
+    """One 7D G2 space or orbifold, or flat tori adding to seven dimensions."""
+    if sum(p.dim for p in pieces) != 7:
+        return False
+    if all(p.kind == "flat_torus" for p in pieces):
+        return True
+    return len(pieces) == 1 and pieces[0].kind in G2_KINDS
+
+
+def _gravitino_modes(space: Sector) -> Dict[str, int]:
+    """4D modes of the 11D gravitino on a G2 structure (module docstring)."""
+    b1, b2, b3 = space.betti[1:4]
+    if space.spinors != 1 + b1:
+        raise LayoutError("%d parallel spinors do not match 1 + b1 = %d"
+                          % (space.spinors, 1 + b1))
+    return {"gravitino": space.spinors, "spinor": b2 + b3}
+
+
+def _replace_gravitino(pieces: Tuple[Piece, ...], space: Sector,
+                       counts: Mapping[str, int]) -> Tuple[Dict[str, int], Tuple[str, ...]]:
+    """The gravitino's modes in place of the generic spinor count, and what is unbuilt."""
+    out = dict(counts)
+    traced = out.pop("spinor")
+    if not _has_g2_structure(pieces):
+        out["gravitino"] = traced
+        return out, (GRAVITINO_GAP,)
+    out.update(_gravitino_modes(space))
+    return out, ()
+
+
 def _loci_gap(record: Optional[Mapping[str, Any]]) -> str:
     text = "fields at the singular loci of Gamma not built"
     if record is None or record.get("error") or "strata" not in record:
@@ -154,8 +203,6 @@ def reduce_layout(layout: Layout, record: Optional[Mapping[str, Any]] = None) ->
     gaps = []
     if any(p.kind == "flat_orbifold" for p in layout.internal):
         gaps.append(_loci_gap(record))
-    if layout.fields == tuple(f.kind for f in SUGRA_11D):
-        gaps.append(GRAVITINO_GAP)
     head = (len(layout.split), sum(p.dim for p in layout.internal))
     missing = [s for s in sectors if isinstance(s, str)]
     if record is not None and record.get("error"):
@@ -168,4 +215,7 @@ def reduce_layout(layout: Layout, record: Optional[Mapping[str, Any]] = None) ->
     counts, unknown = _counts(layout.fields, space)
     if unknown:
         return Content(None, None, *head, tuple(gaps), tuple(unknown))
+    if layout.fields == tuple(f.kind for f in SUGRA_11D):
+        counts, unbuilt = _replace_gravitino(layout.internal, space, counts)
+        gaps.extend(unbuilt)
     return Content(counts, space.moduli, *head, tuple(gaps))

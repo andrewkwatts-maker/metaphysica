@@ -5,6 +5,7 @@ import pytest
 
 from metaphysica.actions.model import Action, Coefficient, Field, Term
 from metaphysica.modelspace import layout as L
+from metaphysica.modelspace import reduction
 from metaphysica.modelspace.gate_background import G1, internal_factor
 from metaphysica.modelspace.gate_gravity import (G2, MASS_INPUT, cassini_excluded, is_ghost)
 
@@ -120,3 +121,30 @@ def test_joyce_theorem_is_accepted_only_for_the_space_it_checked():
     assert not isinstance(internal_factor(y7), str)
     other = replace(y7, betti=((2, 0), (3, 1)))
     assert "checked for seed" in internal_factor(other)
+
+
+def _l4(betti=(1, 0, 0, 7, 7, 0, 0, 1)):
+    record = {"class": 1, "order": 8, "flat_betti": list(betti)}
+    return L.build_l4(1, record), record
+
+
+def test_g1_unbuilt_loci_fields_are_missing_code():
+    got = G1(*_l4())
+    assert (got.status, got.cause) == (L.Status.NOT_EVALUABLE, L.Cause.MISSING_CODE)
+    assert "singular loci" in got.reason and "gravitino" not in got.reason
+
+
+def test_g1_unbuilt_gravitino_is_missing_code(monkeypatch):
+    assert G1(L.build_l2()).status is L.Status.PASS
+    monkeypatch.setattr(reduction, "_has_g2_structure", lambda pieces: False)
+    got = G1(L.build_l2())
+    assert (got.status, got.cause) == (L.Status.NOT_EVALUABLE, L.Cause.MISSING_CODE)
+    assert reduction.GRAVITINO_GAP in got.reason
+
+
+def test_g1_fail_beats_an_unbuilt_part(monkeypatch):
+    monkeypatch.setattr(reduction, "_has_g2_structure", lambda pieces: False)
+    layout, record = _l4()
+    spoiled = replace(layout.actions[0],
+                      terms=layout.actions[0].terms + (_term("V", (), -1),))
+    assert G1(replace(layout, actions=(spoiled,)), record).status is L.Status.FAIL

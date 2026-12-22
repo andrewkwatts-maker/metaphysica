@@ -4,6 +4,8 @@
    residual on an explicit flat (or surface) metric, or the checked Joyce theorem.
 2. A second time must be removed with the engine's own second-time verdict PASS, and a
    4D action, where one is given, must hold the zero modes of the bulk fields.
+A part of the reduction that is not built leaves the 4D field content unknown, so the
+gate cannot PASS (reading 1); a FAIL from another part stands.
 
 Copyright (c) 2025-2026 Andrew Keith Watts. All rights reserved.
 """
@@ -134,7 +136,7 @@ def _steps(layout: Layout, record: Optional[Mapping[str, Any]], found: Findings)
             found.fail("the second time is not removed by the action (engine verdict %s)"
                        % verdict)
     content = reduce_layout(layout, record)
-    for why in content.missing:
+    for why in content.missing + content.not_built:
         found.block(Cause.MISSING_CODE, why)
     if content.counts is not None and layout.reduced_action is not None:
         _compare(layout.reduced_action, content.counts, found)
@@ -146,6 +148,9 @@ def _compare(action: Action, modes: Mapping[str, int], found: Findings) -> None:
     for f in action.fields:
         have[f.kind] = have.get(f.kind, 0) + f.copies
     have.pop("form:3", None)
+    if "gravitino" in modes:  # actions have no gravitino field kind
+        found.block(Cause.MISSING_CODE, "comparing a 4D action with gravitini not built")
+        return
     want = {k: v for k, v in modes.items() if k != "form:3"}
     if have != want:
         found.fail("the 4D field content %s is not the zero-mode content %s" % (have, want))
