@@ -148,3 +148,10 @@ def test_g1_fail_beats_an_unbuilt_part(monkeypatch):
     spoiled = replace(layout.actions[0],
                       terms=layout.actions[0].terms + (_term("V", (), -1),))
     assert G1(replace(layout, actions=(spoiled,)), record).status is L.Status.FAIL
+
+
+def test_g2_unbuilt_loci_fields_are_missing_code_even_with_a_declared_mass():
+    layout, record = _l4()
+    result = G2(replace(layout, declared_inputs=(MASS_INPUT,)), record)
+    assert (result.status, result.cause) == (L.Status.NOT_EVALUABLE, L.Cause.MISSING_CODE)
+    assert "singular loci" in result.reason

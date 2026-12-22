@@ -101,7 +101,7 @@ def G2(layout: Layout, record: Optional[Mapping[str, Any]] = None) -> GateResult
         found.block(Cause.PHYSICS, "ghosts from the second time are not ruled out, because "
                     "its removal is not derived")
     content = reduce_layout(layout, record)
-    for why in content.missing:
+    for why in content.missing + content.not_built:
         found.block(Cause.MISSING_CODE, why)
     _modulus(layout, content.internal_dim, found)
     return found.result("the Einstein term has the right sign, with no ghost and no "
