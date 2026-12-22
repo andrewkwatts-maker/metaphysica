@@ -860,7 +860,7 @@ class CoreFormulas:
         },
         derivation=FormulaDerivation(
             parent_formulas=[],
-            established_physics=["virasoro-anomaly", "string-theory"],
+            established_physics=["string-theory"],
             steps=[
                 "Start with 26D(24,2) = 24 space + 2 times (one per shadow)",
                 "Include one Weyl spinor for the fermionic DOF (4096 components of Cl(24,2)) with kinetic term (1/2)(Psi^T C Gamma^M D_M Psi + h.c.); a bulk mass and quartic are left out because they have no coefficient source",
@@ -928,10 +928,15 @@ class CoreFormulas:
         html="c<sub>total</sub> = c<sub>matter</sub> + c<sub>ghost</sub> = D + (-26) = 0 ⟹ D = 26",
         latex="c_{\\text{total}} = c_{\\text{matter}} + c_{\\text{ghost}} = D + (-26) = 0 \\quad \\Rightarrow \\quad D = 26",
         plain_text="c_total = c_matter + c_ghost = D + (-26) = 0 ⟹ D = 26",
-        category=FormulaCategory.DERIVED,
-        description="Virasoro anomaly cancellation fixes critical dimension to 26",
+        category=FormulaCategory.SPECULATIVE,
+        description=(
+            "RETIRED as a derivation of the bulk dimension (signature ruling 2026-08-31): "
+            "the count c = D - 26 = 0 is the one-time (25,1) bosonic string result. The "
+            "bulk's 26 at signature (24,2) is a ruled choice (fork bulk_signature), not derived; the two-time "
+            "critical dimension is 27-28."
+        ),
         section="2",
-        status="EXACT MATCH",
+        status="RETIRED (signature ruling 2026-08-31)",
         terms={
             "c_total": FormulaTerm("Total Central Charge", "Must vanish for consistent string"),
             "c_matter": FormulaTerm("Matter Central Charge", "= D (spacetime dimension)"),
