@@ -238,9 +238,10 @@ class ChiralitySpinorSimulation(SimulationBase):
         # The proposal reads the 7/8 ratio physically: 7 of 8 spinor
         # components pair up and gain mass via torsion coupling, while 1
         # remains massless as the chiral fermion of each generation (OPEN).
-        # ABANDONED route, still computed: int(b3 / 8) is what
-        # chirality.generation_count publishes -- 5 on the adopted b_3 = 43,
-        # not 3. It equalled 24/8 = 3 only at the off-path seed.
+        # ABANDONED route, still computed and published untruncated:
+        # chirality.generation_count is b3 / 8 -- 5.375 on the adopted b_3 = 43.
+        # It is not an integer, so not a generation count; it is FALSIFIED
+        # against the measured 3. It equalled 3 only at the off-path seed.
         generation_count = b3 / spinor_dim
 
         # Saturation ratio: (b3/8) * 8 / b3, so 1 by construction on every
@@ -260,7 +261,7 @@ class ChiralitySpinorSimulation(SimulationBase):
             "chirality.zero_modes_left": zero_modes_left,
             "chirality.zero_modes_right": zero_modes_right,
             "chirality.imbalance": imbalance,
-            "chirality.generation_count": int(generation_count),
+            "chirality.generation_count": generation_count,
             "chirality.saturation_ratio": saturation_ratio,
 
             # Metadata for validation
@@ -855,7 +856,7 @@ class ChiralitySpinorSimulation(SimulationBase):
                 eml_tree_str="ops.div(b3_leaf(), eml_scalar(8.0))",
                 eml_latex=r"n_{\text{gen}} = \mathrm{ops.div}(b_3,\; \mathrm{eml\_scalar}(8))",
                 eml_description=f"EML: ABANDONED n_gen = ops.div(b3, spinor_dof) = ops.div(b3_leaf(), eml_scalar(8.0)) = eml_scalar({int(_REG.elder_kads) / 8.0:.3f})",
-                category="PREDICTED",
+                category="FALSIFIED",
                 description=(
                     f"ABANDONED ROUTE, kept on the books. Number of fermion "
                     f"generations from spinor saturation: the third Betti number gives "
@@ -866,9 +867,9 @@ class ChiralitySpinorSimulation(SimulationBase):
                     f"b_3 = {int(_REG.elder_kads)} it gives "
                     f"{int(_REG.elder_kads) / 8.0:.3f}. The RULED generation count is "
                     f"n_gen = b_2/4 = rank(Gamma) = 3. The output "
-                    f"chirality.generation_count is int(b_3/8) = "
-                    f"{int(_REG.elder_kads) // 8}, a by-product of this route and "
-                    f"not the generation count (topology.n_gen)."
+                    f"chirality.generation_count is b_3/8 = "
+                    f"{int(_REG.elder_kads) / 8.0:.3f}, unrounded: a by-product of this "
+                    f"route, FALSIFIED, and not the generation count (topology.n_gen)."
                 ),
                 inputParams=["topology.elder_kads", "chirality.spinor_dimension"],
                 outputParams=["chirality.generation_count", "chirality.saturation_ratio"],
@@ -1027,17 +1028,17 @@ class ChiralitySpinorSimulation(SimulationBase):
                 path="chirality.generation_count",
                 name="Generation Count",
                 units="dimensionless",
-                status="PREDICTED",
+                status="FALSIFIED",
                 description=(
-                    f"ABANDONED route, still computed: int(b_3 / spinor_DOF). It gave "
+                    f"FALSIFIED. ABANDONED route, still computed: b_3 / spinor_DOF. It gave "
                     f"24 / 8 = 3 only at the off-path seed b_3 = 24; on the seed in force "
                     f"b_3 = {int(_REG.elder_kads)} it gives "
-                    f"int({int(_REG.elder_kads) / 8.0:.3f}) = {int(int(_REG.elder_kads) / 8.0)}, "
+                    f"{int(_REG.elder_kads) / 8.0:.3f}, not an integer, "
                     f"and 8 divides no Joyce-reachable b_3 (all are odd). This value is "
-                    f"not a generation count. The ruled count is n_gen = b_2/4, the "
-                    f"number of singular involutions."
+                    f"not a generation count. The ruled count is n_gen = b_2/4 = 3 "
+                    f"(topology.n_gen), the number of singular involutions."
                 ),
-                eml_description="EML: ops.div(eml_scalar(24.0), eml_scalar(8.0)) — b3/spinor_DOF generation count",
+                eml_description="EML: ops.div(eml_vec('topology.elder_kads'), eml_scalar(8.0)) — abandoned b3/spinor_DOF route",
                 derivation_formula="spinor-saturation-generations",
                 experimental_bound=3,
                 uncertainty=0,
@@ -1055,7 +1056,7 @@ class ChiralitySpinorSimulation(SimulationBase):
                     "saturation. The saturation claim, (3 x 8) / 24 = 1, held only at the "
                     "off-path seed b_3 = 24. No experimental measurement."
                 ),
-                eml_description="EML: ops.div(ops.mul(eml_scalar(3.0), eml_scalar(8.0)), eml_scalar(24.0)) — completeness check",
+                eml_description="EML: ops.div(ops.mul(ops.div(eml_vec('topology.elder_kads'), eml_scalar(8.0)), eml_scalar(8.0)), eml_vec('topology.elder_kads')) — identity, 1 by construction",
                 derivation_formula="spinor-saturation-generations",
                 no_experimental_value=True
             ),

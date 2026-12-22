@@ -11,9 +11,9 @@ T^7/(Z/2)^3, with (b_2, b_3) = (12, 43), b_3 = 7 + 3 b_2, and
 n_gen = b_2/4 = 3 (the singular involutions). Two formulas here were written
 for the off-path seed b_3 = 24 and are labelled OFF-PATH: b_3 = chi_eff/2
 (P.11/P.12) and n_gen = b_3/8 (P.12/P.13). run() still computes
-g2_holonomy.n_gen = b_3 // 8, which is 5 at b_3 = 43 -- not a generation
-count; the value is kept and labelled OFF-PATH (n_gen_source =
-b3_over_dim_O). chi_eff = 2 x sum chi(K3) = 48 n (the K3 reading, D-015) is
+g2_holonomy.n_gen = b_3 / 8, which is 5.375 at b_3 = 43 -- not an integer, so
+not a generation count; the value is kept, FALSIFIED, and labelled ABANDONED /
+OFF-PATH (n_gen_source = b3_over_dim_O). chi_eff = 2 x sum chi(K3) = 48 n (the K3 reading, D-015) is
 not the Euler characteristic of Y_7, which is 0.
 
 This appendix provides the mathematical foundations for understanding why G2
@@ -206,14 +206,14 @@ class AppendixPG2Holonomy(SimulationBase):
         # the registry instead of restating a non-theorem.
         b2 = registry.get_param("topology.b2")
 
-        # OFF-PATH (n_gen_source = b3_over_dim_O): n_gen = b3 // 8 is the
+        # OFF-PATH (n_gen_source = b3_over_dim_O): n_gen = b3 / 8 is the
         # retired route ("8 spinor components per generation"). It gives 3
         # only at the off-path seed b3 = 24; 8 divides no reachable b3 (all
-        # odd). At the adopted b3 = 43 it publishes g2_holonomy.n_gen = 5,
-        # which is NOT the generation count -- that is n_gen = b2/4 = 3
-        # (topology.n_gen). The value is kept as computed and listed for the
-        # off-path register (D-013).
-        n_gen = b3 // 8
+        # odd). At the adopted b3 = 43 it publishes g2_holonomy.n_gen = 5.375,
+        # unrounded and FALSIFIED: NOT the generation count -- that is
+        # n_gen = b2/4 = 3 (topology.n_gen). The value is kept as computed and
+        # listed for the off-path register (D-013).
+        n_gen = b3 / 8
 
         return {
             "g2_holonomy.dim_g2": dim_g2,
@@ -596,8 +596,8 @@ class AppendixPG2Holonomy(SimulationBase):
                         "b3_over_dim_O): the formula below is the retired route, which counted "
                         "8 spinor components per generation on the b<sub>3</sub> 3-cycles. It gives "
                         "3 only at {off_path_seed}; 8 divides no reachable b<sub>3</sub> (all are "
-                        "odd), so the value g2_holonomy.n_gen still computed from it is not a "
-                        "generation count:",
+                        "odd), so the value g2_holonomy.n_gen = b<sub>3</sub>/8 still computed "
+                        "from it is not an integer and not a generation count:",
                         "html",
                     )
                 ),
@@ -1018,14 +1018,15 @@ class AppendixPG2Holonomy(SimulationBase):
                 id="fermion-generations-v19",
                 label="(P.12)",
                 latex=r"n_{\text{gen}} = \frac{b_3}{8} = \frac{24}{8} = 3",
-                plain_text="Three fermion generations from topology",
+                plain_text="ABANDONED: n_gen = b3/8 gave 3 only at the off-path seed b3 = 24",
                 eml_tree_str="ops.div(eml_vec('b3'), eml_scalar(8.0))",
                 category="PREDICTED",
                 description=(
                     "OFF-PATH (n_gen_source = b3_over_dim_O): the retired route "
                     "n_gen = b_3/8, which gives 3 only at the off-path seed b_3 = 24; "
                     "8 divides no reachable b_3 (all odd). g2_holonomy.n_gen is still "
-                    "computed from it and is not a generation count at the adopted seed. "
+                    "computed as b_3/8, unrounded: ABANDONED, not an integer at the "
+                    "adopted seed, so not a generation count. "
                     "The adopted route is n_gen = b_2/4 = 3 (topology.n_gen)."
                 ),
                 input_params=["topology.elder_kads"],
@@ -1156,14 +1157,14 @@ class AppendixPG2Holonomy(SimulationBase):
                 path="g2_holonomy.n_gen",
                 name="Fermion Generations",
                 units="dimensionless",
-                status="PREDICTIONS",
+                status="FALSIFIED",
                 description=(
-                    "OFF-PATH (n_gen_source = b3_over_dim_O): computed as b3 // 8, the "
-                    "retired route. It equals 3 only at the off-path seed b3 = 24 and is "
-                    "not the generation count at the adopted seed. The adopted count is "
-                    "n_gen = b_2/4 = 3 (topology.n_gen)."
+                    "FALSIFIED. ABANDONED / OFF-PATH (n_gen_source = b3_over_dim_O): "
+                    "computed as b3 / 8, unrounded. It equals 3 only at the off-path seed "
+                    "b3 = 24; at the adopted seed it is not an integer, so not a "
+                    "generation count. The ruled count is n_gen = b_2/4 = 3 (topology.n_gen)."
                 ),
-                eml_description="EML: ops.div(eml_vec('b3'), eml_scalar(8.0))",
+                eml_description="EML: ops.div(eml_vec('topology.elder_kads'), eml_scalar(8.0))",
                 experimental_bound=3,
                 bound_type="measured",
                 bound_source="PDG2024",
@@ -1471,7 +1472,7 @@ def main():
     # NOT "b2 should be 0": holonomy G2 forces b1 = 0, not b2, and Joyce's
     # examples span b2 in [0, 28]. What must hold is that this appendix agrees
     # with the b2 the rest of the framework uses. The 4 and the n_gen == 3
-    # (from b3 // 8 at the typed 24) below are this demo's off-path seed
+    # (from b3 / 8 at the typed 24) below are this demo's off-path seed
     # values; the adopted path has b2 = 12 and n_gen = b2/4 = 3.
     assert results["g2_holonomy.b2"] == 4, (
         "g2_holonomy.b2 disagrees with topology.b2 = 4"
