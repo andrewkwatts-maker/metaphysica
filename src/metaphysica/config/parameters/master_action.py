@@ -13,7 +13,7 @@ class MasterActionParameters:
     """
     v21.0/v22.0: Master Action parameters for the 26D(24,2) theory.
 
-    S_26D = ∫d²⁶X √|G| [(M_*²⁴/2) R + Ψ̄_P(iΓ·D - m)Ψ_P + L_bridge]
+    S_26D = ∫d²⁶X √|G| [(M_*²⁴/2) R + (1/2)(Ψ_P^T C Γ^M D_M Ψ_P + h.c.)]
     (√|G|: det G > 0 for two times; exponent D-2 = 24. A definite action is
     NOT written down here: see PrincipiaMetaphysica docs/plan/geometry/master_action_audit.md)
 

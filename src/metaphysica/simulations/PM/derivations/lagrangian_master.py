@@ -95,6 +95,7 @@ project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(_
 sys.path.insert(0, project_root)
 
 from metaphysica.simulations.PM.gauge.master_ladder_render import formula_latex, ladder_step
+from metaphysica.simulations.PM.gauge.master_ladder_steps import HOLOMORPHIC_KINETIC_LATEX
 from metaphysica.simulations.core.triple_helpers import closed_form
 from metaphysica.simulations.base import (
     SimulationBase,
@@ -583,7 +584,10 @@ class LagrangianMasterDerivation(SimulationBase):
         print("""
         The fermionic sector with Dirac spinors:
 
-        S_Dirac = integral d^26x sqrt|g_26| Psi_bar Gamma^M D_M Psi
+        S_Dirac = integral d^26x sqrt|g_26| (1/2)(Psi^T C Gamma^M D_M Psi + h.c.)
+
+        With two times the Dirac-adjoint bilinear vanishes for one Weyl
+        spinor of Cl(24,2). Whether the action is real is open.
 
         where:
         - Gamma^M = e^M_a Gamma^a (curved gamma matrices)
@@ -660,7 +664,7 @@ class LagrangianMasterDerivation(SimulationBase):
         S_26 = integral d^26x sqrt|g_26| [
             (M_*^24 / 2) R_26                           (gravity)
             -(1/4g^2) Tr(F_MN F^MN)                     (gauge)
-            +Psi_bar Gamma^M D_M Psi                    (fermion)
+            +(1/2)(Psi^T C Gamma^M D_M Psi + h.c.)      (fermion)
             -K_{T bar{T}} d_M T d^M bar{T} - V(T)       (moduli)
             +lambda (Pneuma constraint)                 (stabilization)
         ]
@@ -787,15 +791,14 @@ class LagrangianMasterDerivation(SimulationBase):
         print("-" * 70)
 
         print("""
-        Varying S_Dirac with respect to Psi_bar:
+        Varying S_Dirac with respect to Psi:
 
-        S_Dirac = integral d^26x sqrt(-g) Psi_bar Gamma^M D_M Psi
+        S_Dirac = integral d^26x sqrt|g_26| (1/2)(Psi^T C Gamma^M D_M Psi + h.c.)
 
         Euler-Lagrange equation:
-        Gamma^M D_M Psi = 0  (massless Dirac)
+        Gamma^M D_M Psi = 0
 
-        With mass term:
-        Gamma^M D_M Psi - m Psi = 0
+        No bulk mass term: it has no coefficient source.
 
         The covariant derivative includes:
         D_M Psi = (d_M + (1/4) omega_M^ab Gamma_ab + i A_M) Psi
@@ -1668,14 +1671,14 @@ class LagrangianMasterDerivation(SimulationBase):
             id="dirac-26d",
             non_numeric='action density or field equation: a functional with no single number to check',
             label="(2.1.8)",
-            latex=r"S_{Dirac} = \int d^{26}x\,\sqrt{|g_{26}|}\,\bar{\Psi}\Gamma^M D_M\Psi",
-            plain_text="S_Dirac = integral d^26x sqrt|g_26| Psi_bar Gamma^M D_M Psi",
+            latex=r"S_{Dirac} = \int d^{26}x\,\sqrt{|g_{26}|}\," + HOLOMORPHIC_KINETIC_LATEX,
+            plain_text="S_Dirac = integral d^26x sqrt|g_26| (1/2)(Psi^T C Gamma^M D_M Psi + h.c.)",
             category="ANSATZ",
             description=(
                 "Dirac action in 26D with spinor covariant derivative D_M = d_M + (1/4) omega_M^ab "
                 "Gamma_ab. The curved gamma matrices Gamma^M = e^M_a Gamma^a use the vielbein to "
                 "map from the flat Clifford algebra Cl(24,2). Weyl spinor dimension is 2^13/2 = 4096 "
-                "from the Clifford algebra in 26D with (24,2) signature (3 derivation steps)."
+                "from the Clifford algebra in 26D with (24,2) signature (3 derivation steps). With two times the Dirac-adjoint bilinear vanishes for one such spinor, so the holomorphic term is used; whether the action is real is open."
             ),
             inputParams=[],
             outputParams=[],
@@ -1683,7 +1686,7 @@ class LagrangianMasterDerivation(SimulationBase):
                 "steps": [
                     "Define curved gamma matrices Gamma^M = e^M_a Gamma^a using the vielbein, satisfying {Gamma^M, Gamma^N} = 2 g^MN",
                     "Construct the spinor covariant derivative D_M = d_M + (1/4) omega_M^ab Gamma_ab where Gamma_ab = (1/2)[Gamma_a, Gamma_b] are Lorentz generators in the spinor representation",
-                    "Form the diffeomorphism-invariant and locally Lorentz-invariant Dirac action S_Dirac = integral d^26x sqrt|g_26| Psi_bar Gamma^M D_M Psi"
+                    "Form the diffeomorphism-invariant and locally Lorentz-invariant action S_Dirac = integral d^26x sqrt|g_26| (1/2)(Psi^T C Gamma^M D_M Psi + h.c.)"
                 ],
                 "method": "Minimal coupling of spinors to gravity via vielbein and spin connection (Carroll Ch. 3.4)",
                 "parentFormulas": ["vielbein-metric-relation", "spin-connection-definition"]

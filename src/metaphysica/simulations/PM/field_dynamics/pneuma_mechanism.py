@@ -531,7 +531,7 @@ class PneumaMechanismV16(SimulationBase):
             ),
             ContentBlock(
                 type="formula",
-                content="S = &int; d<sup>26</sup>X &radic;(&minus;G) [R + &Psi;&#772;<sub>P</sub> (i&Gamma;<sup>M</sup> D<sub>M</sub> &minus; m)&Psi;<sub>P</sub> + &#8466;<sub>bridge</sub>]",
+                content="S = &int; d<sup>26</sup>X &radic;(&minus;G) [(M<sub>*</sub><sup>24</sup>/2)R + (1/2)(&Psi;<sub>P</sub><sup>T</sup> C &Gamma;<sup>M</sup> D<sub>M</sub> &Psi;<sub>P</sub> + h.c.)]",
                 label="Main Equation"
             ),
         ])
@@ -550,11 +550,11 @@ class PneumaMechanismV16(SimulationBase):
             ),
             ContentBlock(
                 type="heading",
-                content="Dirac Adjoint"
+                content="Transpose Pairing"
             ),
             ContentBlock(
                 type="paragraph",
-                content="The Dirac adjoint of the Pneuma field: Ψ̄<sub>P</sub> = Ψ<sub>P</sub><sup>&dagger;</sup> &Gamma;<sup>0</sup>. Required for Lorentz-invariant bilinears in higher dimensions."
+                content="The bulk kinetic term pairs the Pneuma field with its transpose through the charge-conjugation matrix C. With two times the Dirac-adjoint bilinear vanishes for one Weyl spinor of Cl<sub>(24,2)</sub>, so the term in force is (1/2)(&Psi;<sub>P</sub><sup>T</sup> C &Gamma;<sup>M</sup> D<sub>M</sub> &Psi;<sub>P</sub> + h.c.). Whether the action is real is open."
             ),
             ContentBlock(
                 type="heading",
@@ -570,7 +570,7 @@ class PneumaMechanismV16(SimulationBase):
             ),
             ContentBlock(
                 type="paragraph",
-                content="The covariant Dirac operator: &Gamma;<sup>M</sup>D<sub>M</sub> where M runs over all 26 bulk dimensions (the 24 bridge-pair directions and the 2 times). &Gamma;<sup>M</sup> are the Cl<sub>(24,2)</sub> gamma matrices (8192&times;8192 in the Dirac representation, pairing the two 4096-component chiralities), reducing to 64&times;64 in the effective dual shadow Cl<sub>(12,1)</sub> after OR reduction. (The older count of 25 bridge+time dimensions, 12&times;2+1, belongs to the retired single-time form.)"
+                content="The covariant Dirac operator: &Gamma;<sup>M</sup>D<sub>M</sub> where M runs over all 26 bulk dimensions (the 24 bridge-pair directions and the 2 times). &Gamma;<sup>M</sup> are the Cl<sub>(24,2)</sub> gamma matrices (8192&times;8192 in the Dirac representation, pairing the two 4096-component chiralities), reducing to 64&times;64 in the effective dual shadow Cl<sub>(12,1)</sub> after OR reduction. (The older count of 25 bridge+time dimensions, 12&times;2+1, belongs to the retired single-time form.) The term in force is (1/2)(&Psi;<sub>P</sub><sup>T</sup> C &Gamma;<sup>M</sup> D<sub>M</sub> &Psi;<sub>P</sub> + h.c.)."
             ),
             ContentBlock(
                 type="heading",
@@ -578,7 +578,7 @@ class PneumaMechanismV16(SimulationBase):
             ),
             ContentBlock(
                 type="paragraph",
-                content="The fundamental mass parameter m<sub>P</sub> for the Pneuma field. Sets the scale for Pneuma condensation and influences 4D fermion masses through dimensional reduction."
+                content="No bulk mass is a term of the adopted action: it has no coefficient source. This is not a statement that it vanishes."
             ),
             ContentBlock(
                 type="heading",
@@ -586,7 +586,7 @@ class PneumaMechanismV16(SimulationBase):
             ),
             ContentBlock(
                 type="paragraph",
-                content="In the 26D bulk of signature (24,2), whose space directions form the Euclidean bridge pairs: coupling constant g times the bridge coordinates. The Euclidean bridge enables thermal time emergence through OR reduction; ghost control of the second time is OPEN."
+                content="In the 26D bulk of signature (24,2), whose space directions form the Euclidean bridge pairs: coupling constant g times the bridge coordinates. The Euclidean bridge enables thermal time emergence through OR reduction; ghost control of the second time is OPEN. This coupling is not a term of the adopted action."
             ),
             ContentBlock(
                 type="heading",
@@ -594,7 +594,7 @@ class PneumaMechanismV16(SimulationBase):
             ),
             ContentBlock(
                 type="paragraph",
-                content="Self-interaction term with coupling constant λ. Responsible for Pneuma condensation and dynamical mass generation through spontaneous symmetry breaking."
+                content="Self-interaction with coupling constant λ, used in the condensation discussion below. It is not a term of the adopted action: it has no coefficient source."
             ),
         ])
 
@@ -1113,7 +1113,7 @@ class PneumaMechanismV16(SimulationBase):
             ContentBlock(
                 type="formula",
                 content=r"""\begin{aligned}
-\textbf{Level 1} \; (26D): \quad & S_{26} = \int d^{26}X \sqrt{|G|} \left[ R_{26} + \bar{\Psi}_P (i\Gamma^M D_M - m_P)\Psi_P \right] \\
+\textbf{Level 1} \; (26D): \quad & S_{26} = \int d^{26}X \sqrt{|G|} \left[ \frac{M_*^{24}}{2} R_{26} + \tfrac{1}{2}\left(\Psi_P^{T} C\,\Gamma^M D_M \Psi_P + \mathrm{h.c.}\right) \right] \\
 & \text{Signature: } (24,2) = 12 \times (2,0) \oplus (0,2) \\[6pt]
 & \downarrow \; \text{OR reduction via } R_\perp = \bigotimes_{i=1}^{12} R_\perp^{(i)} \\[6pt]
 \textbf{Level 2} \; (2 \times 13D): \quad & \mathcal{L}_{13} = M_*^{11} R_{13} + \bar{\Psi}_{64} (i\gamma^\mu \nabla_\mu - m_{\text{eff}})\Psi_{64} + \mathcal{L}_{\text{flux}} \\
@@ -1463,8 +1463,8 @@ class PneumaMechanismV16(SimulationBase):
             Formula(
                 id="lagrangian-hierarchy-complete",
                 label="(3.10)",
-                latex=r"\begin{aligned} \textbf{L1}\;(26D): & \; S_{26} = \int d^{26}X \sqrt{|G|} [\frac{M_*^{24}}{2}R_{26} + \bar{\Psi}_P(i\Gamma^M D_M - m_P)\Psi_P] \\ \textbf{L2}\;(13D): & \; \mathcal{L}_{13} = \frac{M_{13}^{11}}{2}R_{13} + \bar{\Psi}_{64}(i\gamma^\mu\nabla_\mu - m_{\text{eff}})\Psi_{64} \\ \textbf{L3}\;(4D): & \; f(R,T,\tau) = R + \alpha_F R^2 + \beta_F T + \gamma_F R\tau \\ \textbf{L4}\;(DE): & \; \mathcal{L}_\phi = -\tfrac{1}{2}(\partial\phi)^2 - V(\phi_M) \end{aligned}",
-                plain_text="L1(26D): S_26 bulk action; L2(13D): dual shadow effective; L3(4D): f(R,T,τ) gravity; L4(DE): quintessence",
+                latex=r"\begin{aligned} \textbf{L1}\;(26D): & \; S_{26} = \int d^{26}X \sqrt{|G|} [\frac{M_*^{24}}{2}R_{26} + \tfrac{1}{2}\left(\Psi_P^{T} C\,\Gamma^M D_M \Psi_P + \mathrm{h.c.}\right)] \\ \textbf{L2}\;(13D): & \; \mathcal{L}_{13} = \frac{M_{13}^{11}}{2}R_{13} + \bar{\Psi}_{64}(i\gamma^\mu\nabla_\mu - m_{\text{eff}})\Psi_{64} \\ \textbf{L3}\;(4D): & \; f(R,T,\tau) = R + \alpha_F R^2 + \beta_F T + \gamma_F R\tau \\ \textbf{L4}\;(DE): & \; \mathcal{L}_\phi = -\tfrac{1}{2}(\partial\phi)^2 - V(\phi_M) \end{aligned}",
+                plain_text="L1(26D): S_26 = (M*^24/2)R_26 + (1/2)(Psi^T C Gamma^M D_M Psi + h.c.); L2(13D): dual shadow effective; L3(4D): f(R,T,τ) gravity; L4(DE): quintessence",
                 category="DERIVED",
                 description="Complete dimensional descent: 26D → 13D x 2 -> 4D -> dark energy sector",
                 input_params=["topology.elder_kads", "topology.mephorash_chi", "geometry.D_bulk"],
@@ -1474,7 +1474,7 @@ class PneumaMechanismV16(SimulationBase):
                     "method": "dimensional_descent",
                     "parentFormulas": ["pneuma-lagrangian", "null-constraints-2t"],
                     "steps": [
-                        "L1 (26D): Construct 2T bulk action S_26 with Pneuma spinor Psi_P in Cl(24,2) Clifford algebra; bulk dimension D_bulk = 26 with signature (24,2): one time per 13D shadow, (12,1) + (12,1) = 26 (the identity D_bulk = b3 + 2 held only at the off-path seed b3 = 24)",
+                        "L1 (26D): Construct 2T bulk action S_26: gravity plus (1/2)(Psi^T C Gamma^M D_M Psi + h.c.) for the Weyl Pneuma spinor Psi_P of Cl(24,2) (whether the action is real is open); bulk dimension D_bulk = 26 with signature (24,2): one time per 13D shadow, (12,1) + (12,1) = 26 (the identity D_bulk = b3 + 2 held only at the off-path seed b3 = 24)",
                         "L1 -> L2: Apply OR reduction via R_perp = tensor_{i=1}^{12} R_perp^{(i)} to reduce 12 bridge pairs, yielding dual 13D(12,1) shadows with one time each (a shared T^1 time fibre is retired, signature ruling 2026-08-31)",
                         "L2 (13D): In each shadow, the 4096-component Weyl spinor of Cl(24,2) reduces to a 64-component effective spinor of Cl(12,1) per shadow (64 × 64 = 4096: the two shadow spinors tensor to the bulk Weyl spinor); flux terms L_flux do not fix the moduli at leading order on Y_7 (the G4 flux potential is positive and runs away, CG.6), so the moduli, Re(T) included, are OPEN",
                         "L2 -> L3: Perform Kaluza-Klein reduction over the 9-dimensional G2 x T^2 internal space, integrating out massive KK modes to obtain 4D effective field theory",
@@ -1499,10 +1499,13 @@ class PneumaMechanismV16(SimulationBase):
                     "V(φ_M)": {"symbol": "V(\\phi_M)", "description": "Mashiach attractor potential"},
                 },
                 eml_tree_str=(
-                    "ops.add(eml_vec('S_26_bulk'), ops.add(eml_vec('L_13_shadow'), ops.add(ops.add(eml_vec('R_4D'), ops.mul(eml_vec('alpha_F'), ops.pow(eml_vec('R_4D'), eml_scalar(2.0)))), ops.neg(ops.add(ops.mul(eml_scalar(0.5), ops.pow(eml_vec('partial_phi'), eml_scalar(2.0))), eml_vec('V_phi_M'))))))"
+                    "ops.add(ops.add(ops.mul(ops.div(eml_vec('M_star_24'), eml_scalar(2.0)), eml_vec('R_26D')), "
+                    "ops.div(ops.add(ops.mul(eml_vec('Psi_T_C'), ops.mul(eml_vec('Gamma_D'), eml_vec('Psi'))), "
+                    "eml_vec('Psi_kin_hc')), eml_scalar(2.0))), "
+                    "ops.add(eml_vec('L_13_shadow'), ops.add(ops.add(eml_vec('R_4D'), ops.mul(eml_vec('alpha_F'), ops.pow(eml_vec('R_4D'), eml_scalar(2.0)))), ops.neg(ops.add(ops.mul(eml_scalar(0.5), ops.pow(eml_vec('partial_phi'), eml_scalar(2.0))), eml_vec('V_phi_M'))))))"
                 ),
                 eml_description=(
-                    "EML: 4-level descent L1(26D bulk) + L2(13D shadow) + L3(f(R,T,tau)) + L4(DE quintessence)"
+                    "EML: 4-level descent L1(26D bulk: gravity plus holomorphic Weyl kinetic term) + L2(13D shadow) + L3(f(R,T,tau)) + L4(DE quintessence)"
                 ),
                 # NOTE: value 27 = b3 + 3 is the retired M^27 count at the off-path
                 # seed b3 = 24; the adopted bulk is 26D (24,2). A value fix is

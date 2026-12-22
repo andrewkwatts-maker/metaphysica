@@ -6,6 +6,8 @@ formulas or strings were changed by the move.
 
 from typing import Dict, List, Any
 
+from metaphysica.simulations.PM.gauge.master_ladder_render import formula_latex
+
 from .version import VERSION
 from .formula import Formula, FormulaCategory, FormulaDerivation, FormulaDerivationStep, FormulaInfoItem, FormulaReference, FormulaSubComponent, FormulaTerm, LearningResource
 
@@ -843,11 +845,11 @@ class CoreFormulas:
         id="master-action-26d",  # canonical since 2026-11-01; the id master-action-27d is retired
         output_params=['dimensions.D_BULK'],
         label="(2.1) Master Action",
-        html="S<sub>26</sub> = ∫ d<sup>26</sup>X √|G| [(M<sub>*</sub><sup>24</sup>/2)R<sub>26</sub> + Ψ̄ iΓ<sup>M</sup>D<sub>M</sub> Ψ]",
-        latex="S_{26} = \\int d^{26}X \\sqrt{|G_{(24,2)}|} \\left[ \\frac{M_*^{24}}{2} R_{26} + \\bar{\\Psi}\\, i\\Gamma^M D_M \\Psi \\right]",
-        plain_text="S_26 = ∫ d²⁶X √|G| [(M*²⁴/2)R₂₆ + Ψ̄ iΓᴹD_M Ψ]",
+        html="S<sub>26</sub> = ∫ d<sup>26</sup>X √|G| [(M<sub>*</sub><sup>24</sup>/2)R<sub>26</sub> + (1/2)(Ψ<sup>T</sup> C Γ<sup>M</sup>D<sub>M</sub> Ψ + h.c.)]",
+        latex=formula_latex("master-action-26d"),
+        plain_text="S_26 = ∫ d²⁶X √|G| [(M*²⁴/2)R₂₆ + (1/2)(Psi^T C Gamma^M D_M Psi + h.c.)]",
         category=FormulaCategory.THEORY,
-        description="Master action for the 26D(24,2) bulk: gravity plus one Weyl spinor. Selected 2026-11-01 (docs/plan/MASTER_ACTION_SELECTION_2026-11-01.md); statements A to E are SUPERSEDED by it",
+        description="Master action for the 26D(24,2) bulk: gravity plus one Weyl spinor. Selected 2026-11-01 (docs/plan/MASTER_ACTION_SELECTION_2026-11-01.md); statements A to E are SUPERSEDED by it. The kinetic term is the holomorphic one: with two times the Dirac-adjoint bilinear vanishes for a single Weyl spinor of Cl(24,2). Whether the action is real is open",
         section="2",
         status="ANSATZ",
         terms={
@@ -861,7 +863,7 @@ class CoreFormulas:
             established_physics=["virasoro-anomaly", "string-theory"],
             steps=[
                 "Start with 26D(24,2) = 24 space + 2 times (one per shadow)",
-                "Include one Weyl spinor for the fermionic DOF (4096 components of Cl(24,2)); m and the quartic vanish for a Weyl field",
+                "Include one Weyl spinor for the fermionic DOF (4096 components of Cl(24,2)) with kinetic term (1/2)(Psi^T C Gamma^M D_M Psi + h.c.); a bulk mass and quartic are left out because they have no coefficient source",
                 "The 12 bridge pairs are geometry of the metric, not a separate Lagrangian; dropped terms return only with a definition, a coefficient source and a ladder check that can fail"
             ],
             verification_page="sections.html#2"
@@ -2025,7 +2027,7 @@ class CoreFormulas:
         latex="T_{MN}^{(\\text{Pneuma})} = \\frac{i}{4}\\left[\\bar{\\Psi}_P\\Gamma_{(M}D_{N)}\\Psi_P - D_{(M}\\bar{\\Psi}_P\\Gamma_{N)}\\Psi_P\\right] - g_{MN}\\mathcal{L}_{\\Psi}",
         plain_text="T_MN^(Pneuma) = (i/4)[Ψ̄_P Γ_(M D_N) Ψ_P - D_(M Ψ̄_P Γ_N) Ψ_P] - g_MN ℒ_Ψ",
         category=FormulaCategory.DERIVED,
-        description="Pneuma field stress-energy tensor sourcing 26D geometry (Mach's principle)",
+        description="Pneuma field stress-energy tensor sourcing 26D geometry (Mach's principle). OPEN: this expression is the older Dirac-adjoint form and has not been re-derived from the adopted holomorphic kinetic term",
         section="2.5",
         status="THEORETICAL",
         terms={
@@ -2034,7 +2036,7 @@ class CoreFormulas:
             "Γ_(M": FormulaTerm("Symmetrized Gamma", "Clifford gamma matrices with symmetrized indices"),
             "D_M": FormulaTerm("Covariant Derivative", "Gauge and spin covariant derivative"),
             "g_MN": FormulaTerm("26D Metric", "v22: Metric tensor in signature (24,2)"),
-            "ℒ_Ψ": FormulaTerm("Pneuma Lagrangian", "Lagrangian density = Ψ̄(iΓD - m)Ψ"),
+            "ℒ_Ψ": FormulaTerm("Pneuma Lagrangian", "Adopted bulk density (1/2)(Ψ^T C Γ^M D_M Ψ + h.c.); no bulk mass (no coefficient source). T_MN is not re-derived from it: OPEN"),
         },
         derivation=FormulaDerivation(
             parent_formulas=["master-action-26d"],
