@@ -1,8 +1,10 @@
-"""The PM master action as a checked ladder: 26D -> 13D -> 6D -> 4D.
+"""The PM master action as a checked ladder: 26D -> 13D -> 4D.
 
 Builds on `metaphysica.actions` (L1). It decides no physics: owner items stay explicit in
 `OWNER_ITEMS`, the ladder runs under the recommended option of each, and any term that
 depends on an unresolved item is reported OPEN. Audit: `master_action_audit.md`.
+26D -> 13D is two (12,1) shadows (the `second_time` fork); 13D -> 4D is one reduction over
+internal 7 + 2 (Y_7 and K_2, the `residual_space` fork).
 
 Usage: `python -m metaphysica.simulations.PM.gauge.master_ladder OUT.json`
 
@@ -14,7 +16,7 @@ from __future__ import annotations
 import json
 import sys
 from dataclasses import replace
-from typing import Any, Dict, List, Mapping, Optional
+from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 from metaphysica.actions.correspondence import Correspondence
 from metaphysica.actions.ladder import Ladder, Step
@@ -178,14 +180,23 @@ def _spinor_bilinear_checks(bulk: Action) -> tuple:
         for c in check_spinor_bilinears(bulk))
 
 
-def _internals() -> List[InternalSpace]:
+# the factors of the one 13D -> 4D internal space: Y_7 (G2) and K_2
+INTERNAL_FACTORS: Tuple[int, int] = (7, 2)
+
+
+def _internals(k2: str) -> List[InternalSpace]:
+    """The 26D -> 13D bridge and the internal product Y_7 x K_2 under the K_2 option.
+
+    The product is one `InternalSpace`, with one volume symbol standing for Vol_7 Vol_2.
+    Its `betti` are those of Y_7 alone, which the present zero-mode counts use.
+    """
     from metaphysica.simulations.PM.geometry.b3_path import resolve_path, seed_values
 
     b3, b2 = seed_values(resolve_path())
     betti = {0: 1, 1: 0, 2: b2, 3: b3}
     return [InternalSpace("bridge", 13, True, None, "Vol_13"),
-            InternalSpace("G2_Y7", 7, True, betti, "Vol_7"),
-            InternalSpace("KK", 2, False, None, "Vol_2")]  # PM declares no KK space
+            InternalSpace("G2_Y7_x_K2[%s]" % k2, sum(INTERNAL_FACTORS), k2 == "flat_t2",
+                          betti, "Vol_7_Vol_2")]
 
 
 def _item1_terms() -> Dict[str, set]:
@@ -212,20 +223,19 @@ def build_ladder(opts: Mapping[int, Any]) -> Ladder:
     conv = _CONVENTION[opts[5]]
     a26 = _apply_sectors(S.action_26(opts[2], int(opts[4]), conv), opts[1])
     a13 = _apply_sectors(S.action_13(conv), opts[1])
-    a6, a4 = S.action_6(conv), S.action_4(conv)
-    bridge, g2, kk = _internals()
+    a4 = S.action_4(conv)
     k2 = ruled_choices()["residual_space"]
+    bridge, internal = _internals(k2)
     r13 = Reduction(a26, a13, bridge, {"M13_11": "M_star_24*Vol_13"}, signature_change=True)
-    r6 = Reduction(a13, a6, g2, {"M6_4": "M13_11*Vol_7"},
-                   zero_mode_rule=Z.zero_mode_rule_for(a13, a6))
-    r4 = Reduction(a6, a4, kk, {"M_Pl_2": "M6_4*Vol_2"})
+    r4 = Reduction(a13, a4, internal, {"M_Pl_2": "M13_11*Vol_7_Vol_2"},
+                   zero_mode_rule=Z.zero_mode_rule_for(a13, a4))
     return Ladder((
         Step("26D", a26, None, _spinor_bilinear_checks(a26)),
         Step("13D", a13, r13, (_product_check("26D", a26, 13, 13),
                                _item6_gate(a26, a13, k2)) + V.correspondences(a13, k2)),
-        Step("6D", a6, r6, (_product_check("13D", a13, 6, 7),
-                            Z.nonabelian_gauge_source(a6, a4, g2.betti[2]))),
-        Step("4D", a4, r4, (_product_check("6D", a6, 4, 2), _leaf_check(a4))),
+        Step("4D", a4, r4, (_product_check("13D", a13, 4, sum(INTERNAL_FACTORS)),
+                            Z.nonabelian_gauge_source(a4, internal.betti[2]),
+                            _leaf_check(a4))),
     ))
 
 
@@ -257,7 +267,7 @@ def _assumptions() -> Dict[str, str]:
 
 
 def _spinor_counts() -> Dict[str, Any]:
-    sigs = {"26D": (24, 2), "13D": (12, 1), "6D": (5, 1), "4D": (3, 1)}
+    sigs = {"26D": (24, 2), "13D": (12, 1), "4D": (3, 1)}
     return {k: {"dirac": dirac_dim(sum(s)),
                 "weyl": weyl_dim(sum(s)) if sum(s) % 2 == 0 else None,
                 "majorana_allowed": majorana_allowed(*s),

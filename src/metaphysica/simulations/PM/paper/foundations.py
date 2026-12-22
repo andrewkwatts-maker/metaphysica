@@ -780,9 +780,9 @@ class FoundationsV16_2(SimulationBase):
             ContentBlock(
                 type="paragraph",
                 content=(
-                    "On the adopted path each 13D(12,1) shadow splits as 13 = 7 + 6: the "
-                    "internal 7-manifold and a 6D external space, with 6 = 4 + 2 (the bulk ruling "
-                    "of 2026-08-31). OFF-PATH: earlier versions instead routed the descent through "
+                    "On the adopted path each 13D(12,1) shadow splits as 13 = 4 + 7 + 2: "
+                    "4D spacetime, the internal 7-manifold and 2 residual dimensions (the bulk "
+                    "ruling of 2026-08-31). OFF-PATH: earlier versions instead routed the descent through "
                     "a <strong>6-dimensional Calabi-Yau intermediate</strong> inside the internal "
                     "space &mdash; the Calabi&ndash;Yau building block of the twisted-connected-sum "
                     "construction &mdash; which was said to act as a &lsquo;diffraction "
@@ -860,8 +860,8 @@ class FoundationsV16_2(SimulationBase):
                 content=_r(
                     "<h4>The Descent Path Summary</h4>"
                     "<p>M<sup>26</sup>(24,2) = 12×(2,0) ⊕ (0,2) → [bridges split by OR "
-                    "reduction] → 2×13D(12,1) → 13 = 7 + 6: the internal {manifold} "
-                    "({construction}, {betti_pair}) and a 6D external space → 4D</p>"
+                    "reduction] → 2×13D(12,1) → 4D, over internal 7 + 2: the {manifold} "
+                    "({construction}, {betti_pair}) and 2 residual dimensions</p>"
                     "<p>Every arrow is a postulate of the model except the internal geometry, "
                     "which is selected and certified (Introduction &sect;1.3.2; Section 2.4). The "
                     "earlier picture of 125 &lsquo;residues&rsquo; extracted as spectral "

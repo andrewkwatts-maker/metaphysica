@@ -69,7 +69,7 @@ def step_actions() -> Dict[str, Action]:
     opts = L.resolve_options()
     conv = L._CONVENTION[opts[5]]
     return {"26D": S.action_26(opts[2], int(opts[4]), conv), "13D": S.action_13(conv),
-            "6D": S.action_6(conv), "4D": S.action_4(conv)}
+            "4D": S.action_4(conv)}
 
 
 def defined_action(step_id: str) -> Action:

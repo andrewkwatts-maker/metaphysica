@@ -1,4 +1,4 @@
-"""The PM chain 26D (24,2) -> 13D (12,1) -> 6D (5,1) -> 4D (3,1) as engine actions.
+"""The PM chain 26D (24,2) -> 13D (12,1) -> 4D (3,1) as engine actions.
 
 Step builders for `master_ladder`. Terms follow `master_action_audit.md` section 3;
 every undefined term is OPEN with its audit reference, never filled in here.
@@ -47,8 +47,7 @@ UNDEFINED_SYMBOLS: Dict[str, str] = {
 # child coefficient -> the relation between rungs it rests on; assumed, never derived
 RUNG_RELATIONS: Dict[str, str] = {
     "M13_11": "M_13^11 = M_*^24 Vol_13",
-    "M6_4": "M_6^4 = M_13^11 Vol_7",
-    "M_Pl_2": "M_Pl^2 = M_6^4 Vol_2",
+    "M_Pl_2": "M_Pl^2 = M_13^11 Vol_7 Vol_2",
 }
 
 
@@ -67,8 +66,6 @@ TERM_LATEX: Dict[str, str] = {
     "A13:R": r"\frac{M_{13}^{11}}{2}R_{13}",
     "A13:psi_kin": r"\bar\Psi_P\, i\gamma^m D_m \Psi_P",
     "A13:V_face": r"V_{\mathrm{face}}^{(f)}",
-    "A6:R": r"\frac{M_{6}^{4}}{2}R_{6}",
-    "A6:psi_kin": r"\bar\Psi_P\, i\gamma^a D_a \Psi_P",
     "A4:R": r"\frac{M_{\mathrm{Pl}}^{2}}{2}R",
     "A4:psi_kin": r"\bar\Psi_P\, i\gamma^\mu D_\mu \Psi_P",
     "A4:L_SM": r"\mathcal{L}_{\mathrm{SM}}",
@@ -146,10 +143,6 @@ def _simple(aid, dim, sig, comps, grav_sym, grav_dim, extra, convention):
 def action_13(convention: str) -> Action:
     return _simple("A13", 13, (12, 1), dirac_dim(13), "M13_11", 11,
                    (_open("A13", "V_face", 13),), convention)
-
-
-def action_6(convention: str) -> Action:
-    return _simple("A6", 6, (5, 1), dirac_dim(6), "M6_4", 4, (), convention)
 
 
 def action_4(convention: str) -> Action:

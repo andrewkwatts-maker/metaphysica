@@ -149,15 +149,15 @@ def test_map_fails_on_an_unmapped_formula():
 
 def test_g2_zero_modes_and_gauge_source_are_reported_not_patched():
     steps = {s["step"]: {c["id"]: c for c in s["checks"]} for s in ML.report()["ladder"]["steps"]}
-    six = steps["6D"]
-    assert six["zero_modes:G"]["holds"] and six["zero_modes:Psi"]["holds"]
-    assert not six["zero_modes:scalar"]["holds"]
-    assert "expected 43 components, child has None" in six["zero_modes:scalar"]["detail"]
-    gs = six["nonabelian_gauge_source"]
+    four = steps["4D"]
+    assert four["zero_modes:G"]["holds"] and four["zero_modes:Psi"]["holds"]
+    assert not four["zero_modes:scalar"]["holds"]
+    assert "expected 43 components, child has None" in four["zero_modes:scalar"]["detail"]
+    gs = four["nonabelian_gauge_source"]
     assert not gs["holds"] and "SU(2)^12" in gs["detail"] and "A4:L_SM" in gs["detail"]
 
 
-MIN_ESTABLISHED_REPRODUCED = 29  # ratchet: only rises. Recorded 2026-10-27 (E1).
+MIN_ESTABLISHED_REPRODUCED = 21  # ratchet: only rises. P4b-07 removed the 6D action (was 29).
 
 
 def test_established_ratchet_and_blockers_name_open_terms():

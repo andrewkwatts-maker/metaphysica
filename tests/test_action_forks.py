@@ -72,8 +72,8 @@ def test_wrong_planck_exponent_breaks_the_gravity_dimension(default, exponent):
 def test_mostly_minus_flips_established_checks_to_fails(default):
     rep = _under("action_sign_convention", "mostly_minus")
     assert default["established_counts"]["FAILS"] == 0
-    assert rep["established_counts"]["FAILS"] == 8
-    assert rep["established_counts"]["REPRODUCED"] == 21
+    assert rep["established_counts"]["FAILS"] == 6  # two per action: 26D, 13D, 4D
+    assert rep["established_counts"]["REPRODUCED"] == 15
     assert rep["failing_checks"] == default["failing_checks"]
 
 

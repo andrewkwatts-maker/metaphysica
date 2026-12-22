@@ -1,4 +1,6 @@
-"""Lane L3a: zero modes and the nonabelian gauge source on the G2 step of the master ladder.
+"""Lane L3a: zero modes and the nonabelian gauge source on the 13D -> 4D step of the master ladder.
+
+The counts are those of Y_7 alone; the K_2 content of the zero modes is not counted here.
 
 What the adopted G2 geometry gives is computed (`metaphysica.actions.zero_modes`) and
 compared with what PM's actions declare. A mismatch is a failing check, never patched.
@@ -67,9 +69,9 @@ def active_scan() -> Dict[str, object]:
             "smooth_b2_b3": (rec["betti"][2], rec["betti"][3])}
 
 
-def nonabelian_gauge_source(a6: Action, a4: Action, b2: int) -> Correspondence:
+def nonabelian_gauge_source(a4: Action, b2: int) -> Correspondence:
     def compute():
-        claims = declared_nonabelian(a6, a4)
+        claims = declared_nonabelian(a4)
         scan = active_scan()
         detail = ("smooth G2 gives U(1)^%d only; PM declares SU(3)/SU(2) in %s; source class: %s. "
                   "Active Z2^3 with its 12 A1 loci kept: %s with b1 = %s adjoint chirals "
@@ -79,4 +81,4 @@ def nonabelian_gauge_source(a6: Action, a4: Action, b2: int) -> Correspondence:
         holds = not claims or GAUGE_SOURCE_CLASS is not None
         return ("no source" if claims and not holds else "ok"), holds, detail
 
-    return Correspondence("nonabelian_gauge_source", "6D", GAUGE_REF, compute)
+    return Correspondence("nonabelian_gauge_source", "4D", GAUGE_REF, compute)
