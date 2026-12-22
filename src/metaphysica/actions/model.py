@@ -22,6 +22,13 @@ KINDS = ("scalar", "vector", "spinor", "metric")
 CURVATURE, DERIVATIVE = "R", "d"
 HERMITIAN, HOLOMORPHIC = "hermitian", "holomorphic"
 BILINEARS = (None, HERMITIAN, HOLOMORPHIC)  # None: the hermitian Psi-bar form
+REDUCTION, DECLARED_SECTOR = "reduction", "declared_sector"
+ORIGINS = (None, REDUCTION, DECLARED_SECTOR)
+EXP = "exp"
+FUNCTIONS = (None, EXP)
+SU3_DIMS = (1, 3, -3)  # -3 is the conjugate representation 3bar
+SU2_DIMS = (1, 2)
+SINGLET = (1, 1, Fraction(0))
 
 
 class ModelError(ValueError):
@@ -32,6 +39,19 @@ def _is_form(kind: str) -> bool:
     return kind.startswith("form:") and kind[5:].isdigit()
 
 
+def _checked_rep(name: str, rep) -> Tuple[int, int, Fraction]:
+    """(SU(3) dim, SU(2) dim, hypercharge); only the dimensions whose indices are computed."""
+    if not isinstance(rep, tuple) or len(rep) != 3:
+        raise ModelError("field %s: rep must be (su3, su2, Y), got %r" % (name, rep))
+    su3, su2, y = rep
+    if su3 not in SU3_DIMS or su2 not in SU2_DIMS:
+        raise ModelError("field %s: rep %r needs su3 in %s and su2 in %s"
+                         % (name, rep, SU3_DIMS, SU2_DIMS))
+    if not isinstance(y, (int, Fraction)):
+        raise ModelError("field %s: hypercharge must be an int or Fraction, got %r" % (name, y))
+    return su3, su2, Fraction(y)
+
+
 @dataclass(frozen=True)
 class Field:
     name: str
@@ -39,6 +59,8 @@ class Field:
     components: int
     mass_dim: Fraction
     chirality: Optional[str] = None  # "weyl" for a chiral spinor; None otherwise
+    rep: Optional[Tuple[int, int, Fraction]] = None  # (su3, su2, Y); -3 is 3bar
+    copies: int = 1  # identical copies (generations)
 
     def __post_init__(self):
         if self.chirality not in (None, "weyl"):
@@ -47,6 +69,15 @@ class Field:
             raise ModelError("field %s: unknown kind %r" % (self.name, self.kind))
         if self.name in (CURVATURE, DERIVATIVE):
             raise ModelError("field name %r is reserved" % self.name)
+        if not isinstance(self.copies, int) or self.copies < 1:
+            raise ModelError("field %s: copies must be a positive int" % self.name)
+        if self.rep is None:
+            return
+        if self.kind not in ("spinor", "scalar"):
+            raise ModelError("field %s: only a spinor or scalar takes a rep" % self.name)
+        if self.kind == "spinor" and self.chirality != "weyl":
+            raise ModelError("field %s: a spinor with a rep must be a Weyl spinor" % self.name)
+        object.__setattr__(self, "rep", _checked_rep(self.name, self.rep))
 
 
 @dataclass(frozen=True)
@@ -89,10 +120,23 @@ class Term:
     open: bool = False
     latex: Optional[str] = None  # display form of the summand, without its sign
     bilinear: Optional[str] = None  # spinor bilinear form: "hermitian" or "holomorphic"
+    origin: Optional[str] = None  # "reduction" or "declared_sector" (put in by hand)
+    function: Optional[str] = None  # "exp": coefficient * exp(-argument * product of factors)
+    argument: Optional[str] = None  # symbol of the constant in the exponent; needs function
 
     def __post_init__(self):
         if self.bilinear not in BILINEARS:
             raise ModelError("term %s: unknown bilinear %r" % (self.id, self.bilinear))
+        if self.origin not in ORIGINS:
+            raise ModelError("term %s: unknown origin %r" % (self.id, self.origin))
+        if self.function not in FUNCTIONS:
+            raise ModelError("term %s: unknown function %r" % (self.id, self.function))
+        if self.argument is not None and self.function is None:
+            raise ModelError("term %s: an argument needs a function" % self.id)
+        plain = not self.derivatives and not {CURVATURE, DERIVATIVE} & set(self.factors)
+        if self.function == EXP and not (self.factors and plain):
+            raise ModelError("term %s: exp takes field factors only, without derivatives"
+                             % self.id)
 
 
 @dataclass(frozen=True)
@@ -120,6 +164,8 @@ class Action:
             for f in t.factors:
                 if f not in names and f not in (CURVATURE, DERIVATIVE):
                     raise ModelError("term %s: unknown field %r" % (t.id, f))
+            if t.function == EXP and any(self.field(f).kind != "scalar" for f in t.factors):
+                raise ModelError("term %s: exp takes scalar factors only" % t.id)
 
     def field(self, name: str) -> Field:
         return next(f for f in self.fields if f.name == name)
@@ -127,6 +173,8 @@ class Action:
     def term_dim(self, term: Term) -> Fraction:
         """Mass dimension of a term: coefficient + fields + derivatives (R is 2)."""
         total = Fraction(term.coefficient.mass_dim) + term.derivatives
+        if term.function == EXP:  # the factors form a dimensionless argument
+            return total
         for f in term.factors:
             if f == CURVATURE:
                 total += 2

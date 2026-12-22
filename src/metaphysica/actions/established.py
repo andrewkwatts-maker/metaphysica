@@ -3,7 +3,9 @@
 An `EstablishedCheck` names the roles it needs (a gravity R term, a spinor kinetic term, a
 vector field strength, ...). `run(action, checks)` gives BLOCKED when a needed term is
 missing or OPEN (naming the term and its audit reference), otherwise REPRODUCED or FAILS
-with the computed residual. Nothing here imports `simulations`, `generators` or `website`.
+with the computed residual. A check that holds, but whose needed role is supplied only by
+closed `declared_sector` terms (put in by hand), gives HOLDS_BY_INPUT, not REPRODUCED.
+Nothing here imports `simulations`, `generators` or `website`.
 
 Copyright (c) 2025-2026 Andrew Keith Watts. All rights reserved.
 """
@@ -13,9 +15,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
-from metaphysica.actions.model import CURVATURE, DERIVATIVE, Action, Term
+from metaphysica.actions.model import (CURVATURE, DECLARED_SECTOR, DERIVATIVE, EXP, Action,
+                                       Term)
 
 REPRODUCED, FAILS, BLOCKED = "REPRODUCED", "FAILS", "BLOCKED"
+HOLDS_BY_INPUT = "HOLDS_BY_INPUT"
 NO_REF = "no audit reference supplied"
 
 
@@ -69,8 +73,10 @@ def _is_gauge_sm(a: Action, t: Term) -> bool:
 
 
 def _is_potential(a: Action, t: Term) -> bool:
-    return (len(_fields_of(a, t, ("scalar",))) >= 2 and DERIVATIVE not in t.factors
-            and CURVATURE not in t.factors)
+    scalars = len(_fields_of(a, t, ("scalar",)))
+    if t.function == EXP:  # every power of the field is present
+        return scalars >= 1
+    return scalars >= 2 and DERIVATIVE not in t.factors and CURVATURE not in t.factors
 
 
 # role -> (predicate on a closed term, term ids that would supply it if they were not open)
@@ -97,6 +103,13 @@ def _blockers(action: Action, role: str, refs: Mapping[str, str],
     return named or [("%s:<no %s term>" % (action.id, role), "role %s absent" % role)]
 
 
+def _by_input(action: Action, role: str) -> bool:
+    """Every closed term supplying the role was declared by hand."""
+    pred = ROLES[role][0]
+    supply = [t for t in action.terms if not t.open and pred(action, t)]
+    return bool(supply) and all(t.origin == DECLARED_SECTOR for t in supply)
+
+
 def _verdict(check: EstablishedCheck, action: Action, refs: Mapping[str, str],
              role_open: Optional[Mapping[str, str]] = None) -> Verdict:
     blocked: List[Tuple[str, str]] = []
@@ -107,8 +120,12 @@ def _verdict(check: EstablishedCheck, action: Action, refs: Mapping[str, str],
             "%s (%s)" % b for b in blocked)
         return Verdict(check.id, check.area, check.ref, BLOCKED, "-", detail, tuple(blocked))
     measured, holds, detail = check.compute(action)
-    return Verdict(check.id, check.area, check.ref, REPRODUCED if holds else FAILS,
-                   str(measured), detail)
+    verdict = REPRODUCED if holds else FAILS
+    inputs = [r for r in check.needs if _by_input(action, r)]
+    if holds and inputs:
+        verdict = HOLDS_BY_INPUT
+        detail += "; supplied by declared input: " + ", ".join(inputs)
+    return Verdict(check.id, check.area, check.ref, verdict, str(measured), detail)
 
 
 def run(action: Action, checks: Sequence[EstablishedCheck],

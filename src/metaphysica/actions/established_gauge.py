@@ -87,24 +87,57 @@ def yang_mills_compute(action: Action, symmetric: bool = False):
 
 
 def anomaly_sums(content) -> dict:
-    """Left-handed Weyl content -> the six anomaly sums (all must vanish)."""
-    y3 = sum(c * w * y ** 3 for _, c, w, y in content)
-    grav = sum(c * w * y for _, c, w, y in content)
-    su3 = sum(Fr(1, 2) * w * y for _, c, w, y in content if c == 3)
-    su2 = sum(Fr(1, 2) * c * y for _, c, w, y in content if w == 2)
-    doublets = sum(c for _, c, w, y in content if w == 2)
+    """Left-handed Weyl (name, su3, su2, Y) rows -> the six anomaly sums (all must vanish).
+
+    su3 is signed: 3 and -3 (3bar) count alike except in the cubic index, +1 and -1.
+    """
+    y3 = sum(abs(c) * w * y ** 3 for _, c, w, y in content)
+    grav = sum(abs(c) * w * y for _, c, w, y in content)
+    su3 = sum(Fr(1, 2) * w * y for _, c, w, y in content if abs(c) == 3)
+    su2 = sum(Fr(1, 2) * abs(c) * y for _, c, w, y in content if w == 2)
+    doublets = sum(abs(c) for _, c, w, y in content if w == 2)
+    cubic = sum((1 if c == 3 else -1) * w for _, c, w, y in content if abs(c) == 3)
     return {"U1^3": y3, "grav^2 U1": grav, "SU3^2 U1": su3, "SU2^2 U1": su2,
-            "witten_parity": doublets % 2}
+            "witten_parity": doublets % 2, "SU3^3": cubic}
+
+
+def _signed_generation() -> List[Tuple]:
+    """SM_GENERATION with u^c and d^c written as 3bar (-3)."""
+    return [(n, -c if c == 3 and n.endswith("^c") else c, w, y) for n, c, w, y in SM_GENERATION]
+
+
+def _own_content(action: Action, drop: str) -> List[Tuple]:
+    """One row per copy of each Weyl field with a rep; `drop` removes an SM_GENERATION rep."""
+    gone = [row[1:] for row in _signed_generation() if row[0] == drop]
+    return [(f.name,) + f.rep for f in action.fields
+            if f.kind == "spinor" and f.rep is not None and f.rep not in gone
+            for _ in range(f.copies)]
+
+
+def _anomaly_result(content, detail: str, problem: str = ""):
+    sums = anomaly_sums(content)
+    shown = str({k: str(v) for k, v in sums.items()})
+    if problem:
+        return problem, False, "%s; %s" % (problem, detail)
+    return shown, all(v == 0 for v in sums.values()), detail
 
 
 def anomaly_compute(action: Action, drop: str = ""):
-    content = [f for f in SM_GENERATION if f[0] != drop]
-    sums = anomaly_sums(content)
-    n3 = sum(w for n, c, w, y in content if c == 3 and not n.endswith("^c"))
-    nbar = sum(w for n, c, w, y in content if c == 3 and n.endswith("^c"))
-    sums["SU3^3"] = n3 - nbar  # 3 and 3bar contribute +1 and -1 to the cubic index
-    return str({k: str(v) for k, v in sums.items()}), all(v == 0 for v in sums.values()), \
-        "one generation (x3 identical), Q(3,2,1/6) u^c d^c L e^c"
+    """The action's own Weyl fields when any field has a rep, else one SM generation."""
+    if all(f.rep is None for f in action.fields):
+        content = [row for row in _signed_generation() if row[0] != drop]
+        return _anomaly_result(content, "one generation (x3 identical), Q(3,2,1/6) u^c d^c L e^c")
+    content = _own_content(action, drop)
+    bare = [f.name for f in action.fields
+            if f.kind == "spinor" and f.chirality == "weyl" and f.rep is None]
+    problem = ""
+    if bare:
+        problem = "Weyl fields without a rep: %s" % ", ".join(bare)
+    elif not content:
+        problem = "no Weyl field carries a rep"
+    names = ", ".join("%s(%d,%d,%s)x%d" % ((f.name,) + f.rep + (f.copies,))
+                      for f in action.fields if f.kind == "spinor" and f.rep is not None)
+    return _anomaly_result(content, "the action's own Weyl fields: %s" % names, problem)
 
 
 def higgs_compute(action: Action, doublet: bool = True):
