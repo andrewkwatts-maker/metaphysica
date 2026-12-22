@@ -1,29 +1,22 @@
 """Does a discrete ansatz freeze a metric-dependent parameter? Measured: no.
 
-RE-MEASURED 2026-11-11 (PT-02). Commits 7af0d85, 38a9339 and 6bad1bd
-relabelled rows of PM/algebra, portals and consciousness CALIBRATED or ANSATZ,
-which put them in the free set; PT-01 (66a3a55) and PT-03 (bed94cc) gave
-closure_ledger a rule for each. Measured on the source tree at c595db1, with
-the values of the fast build of 249f362 (METAPHYSICA_OUT set to that build):
+RE-MEASURED 2026-12-22. An edge now needs a module that READS the source and
+OUTPUTS the target (``row_data_flow``); naming both in one file is not enough.
 
-  * no row is UNCLASSIFIED;
-  * the continuous count is 24 (9 METRIC_DEPENDENT + 13 FLAVOUR +
-    2 FLUX_DEPENDENT);
-  * the non-knob sources are 22 (13 DISCRETE_CHOICE + 9 EXPERIMENTAL);
-  * 23 candidate edges are traced, every one from an EXPERIMENTAL anchor:
-    21 to METRIC_DEPENDENT rows and 2 to FLUX_DEPENDENT ones;
-  * no DISCRETE_CHOICE -> METRIC_DEPENDENT candidate edge exists,
-    ``tightening`` is 0 and ``demonstrated_freezings`` is empty.
+  * no candidate edge of either mechanism is traced, ``tightening`` is 0 and
+    ``demonstrated_freezings`` is empty.
+
+Under the co-mention rule the same tree gave 32 DISCRETE_CHOICE edges and as
+many anchor ones. The DISCRETE_CHOICE pairs were read one by one: no value of
+a target uses its source. The shared files define rows
+(geometric_anchors.py), quote them (conclusions.py, results.py,
+observables.py) or map them to names (generate_js_constants.py). The anchor
+edges of the earlier pins below were of the same kind.
 
 The rows calibrated on a path that is not in force (OFF_PATH_CALIBRATED) and
 the rows fitted with no data (NON_GEOMETRIC_CALIBRATED) are layers of their
 own and are in none of the counts above; tests/test_closure_ledger.py pins
 them by name.
-
-The anchor edges are not a tightening even if one were demonstrated -- an
-anchor determining a modulus is a FIT, not a derivation. They are recorded
-because a measured constant being read in the same module that computes a
-modulus deserves someone's attention.
 
 History of the pins (both directions of the transient were measured):
 
@@ -112,11 +105,17 @@ def test_the_continuous_count_is_twenty_four():
     #     consciousness.dice_branches, consciousness.dice_entropy).
     # The OFF_PATH_CALIBRATED and NON_GEOMETRIC_CALIBRATED rows are in neither
     # number: a quantity calibrated on another path is not counted on this one.
+    #
+    # 2026-12-22, n_non_knobs 22 -> 34 = 23 DISCRETE_CHOICE + 11 EXPERIMENTAL:
+    # the label corrections of 69bca7b, 68da26f, 77f7c2b, 1065088, 1c43e95,
+    # ca6e7af and 3f51117, less the duplicates of ee92214, plus Lambda_obs
+    # (ab42081). The continuous count is 24 again: ee92214 counts
+    # electromagnetic.alpha_inv once with geometry.alpha_inverse.
     report = adg.dependency_report()
     assert report["continuous_count"] == 24
     assert report["continuous_breakdown"] == {
         "METRIC_DEPENDENT": 9, "FLAVOUR": 13, "FLUX_DEPENDENT": 2}
-    assert report["n_non_knobs"] == 22
+    assert report["n_non_knobs"] == 34
 
 
 def test_row_names_are_matched_whole():
@@ -201,57 +200,57 @@ def test_no_discrete_ansatz_reaches_a_metric_dependent_row():
     assert report["tightening"] == 0
 
 
-def test_every_edge_comes_from_an_anchor():
-    """MEASURED 2026-11-11 (PT-02): 23 edges, ALL anchors (21 metric, 2 flux).
+_ROOT_MODULE = """
+_OUTPUT_PARAMS = ["geometry.n_s", "cosmology.racetrack_Re_T"]
+QUOTED = [("Re(T)", "cosmology.racetrack_Re_T"), ("n_s", "geometry.n_s")]
+"""
 
-    History. 2026-09-27 on the rebuilt tree: 20 edges, all anchors;
-    2026-10-26: 23. Before the b3_seed ruling every traced edge was an
-    EXPERIMENTAL_ANCHOR one. The two exceptions of 2026-09-22 were the
-    free_set.py co-occurrences read in
-    test_no_discrete_ansatz_reaches_a_metric_dependent_row; an ansatz edge is
-    excluded here by mechanism and pinned there by name, so neither test can
-    absorb a new one silently.
+_COMPUTING_MODULE = """
+def run(registry):
+    n_s = registry.get_param("geometry.n_s")
+    return {"cosmology.racetrack_Re_T": 2 * n_s}
+"""
+
+
+def test_defining_or_quoting_two_rows_is_not_an_edge():
+    texts = {"root.py": _ROOT_MODULE}
+    assert adg.modules_linking(
+        "geometry.n_s", "cosmology.racetrack_Re_T", texts) == []
+
+
+def test_reading_one_row_and_outputting_another_is_an_edge():
+    """The control: the detector must report a dependency that is there."""
+    texts = {"root.py": _ROOT_MODULE, "run.py": _COMPUTING_MODULE}
+    assert adg.modules_linking(
+        "geometry.n_s", "cosmology.racetrack_Re_T", texts) == ["run.py"]
+    edges = adg.candidate_edges(texts)["edges"]
+    assert [(e["source"], e["target"], e["shared_modules"])
+            for e in edges] == [
+        ("geometry.n_s", "cosmology.racetrack_Re_T", ["run.py"])]
+
+
+def test_a_real_dependency_in_the_tree_is_found():
+    """eta_baryon is computed from the registered Re(T); neither is a source
+    row, so this is asked of the linker directly."""
+    texts = adg._source_texts()
+    assert adg.modules_linking(
+        "cosmology.racetrack_Re_T", "cosmology.eta_baryon_geometric",
+        texts) == ["simulations/PM/cosmology/baryon_asymmetry.py"]
+
+
+def test_every_edge_comes_from_an_anchor():
+    """MEASURED 2026-12-22: no edge of either mechanism.
+
+    History. The earlier pins (20, then 23 anchor edges) counted modules that
+    only named both rows. An empty graph is checked against a broken tracer by
+    the two control tests above.
     """
     graph = adg.candidate_edges()
-    assert graph["n_candidate_edges"] > 0, (
-        "no edge at all was traced, which means the tracer is broken rather "
-        "than the graph being empty"
+    found = [(e["mechanism"], e["source"], e["target"]) for e in graph["edges"]]
+    assert found == [], (
+        "a module now reads a non-knob and outputs a modulus or coupling; "
+        "read it before pinning it: %s" % found
     )
-    anchors = [e for e in graph["edges"]
-               if e["mechanism"] == "EXPERIMENTAL_ANCHOR"]
-    ansatz = [e for e in graph["edges"]
-              if e["mechanism"] == "DISCRETE_ANSATZ"]
-    assert len(anchors) + len(ansatz) == len(graph["edges"]), (
-        "a third edge mechanism appeared: %s"
-        % sorted({e["mechanism"] for e in graph["edges"]})
-    )
-    # MEASURED 2026-09-27 on the rebuilt adopted-seed tree: 20 edges, ALL
-    # of mechanism EXPERIMENTAL_ANCHOR, and ZERO of mechanism
-    # DISCRETE_ANSATZ. The two ansatz edges this file was written around
-    # both pointed into cosmology.wa_thawing, which left the free set once
-    # its -4/sqrt(b_3) identity reproduced against a seed-consistent
-    # artifact. So the answer to "does choosing a discrete ansatz freeze a
-    # metric parameter" is now a clean NO with no candidate edges at all,
-    # where before it was "no, but two co-occurrences need reading".
-    assert len(ansatz) == 0, (
-        "a DISCRETE_ANSATZ edge reappeared (%s); that is a claim an ansatz "
-        "choice reaches a metric row and needs a reading"
-        % [(e["source"], e["target"]) for e in ansatz]
-    )
-    # 20 -> 23 on 2026-10-26: the three anchors H0_early, H0_local and
-    # theta_13 -> cosmology.eta_baryon_geometric, a METRIC row since D-015.
-    #
-    # 2026-11-11 (PT-02): still 23, re-measured with adg.candidate_edges() on
-    # the source tree at c595db1, values from the fast build of 249f362:
-    # 21 anchor -> METRIC_DEPENDENT and 2 anchor -> FLUX_DEPENDENT (H0_early
-    # and H0_local -> geometry.alpha_inverse). The new METRIC_DEPENDENT row
-    # algebra.gaugino_racetrack_T_min shares no module with any of the 9
-    # anchors, so it adds no edge.
-    assert len(anchors) == 23
-    assert len([e for e in anchors
-                if e["target_layer"] == "METRIC_DEPENDENT"]) == 21
-    assert len([e for e in anchors
-                if e["target_layer"] == "FLUX_DEPENDENT"]) == 2
 
 
 def test_an_anchor_edge_is_not_counted_as_a_tightening():
