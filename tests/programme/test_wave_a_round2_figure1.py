@@ -105,7 +105,7 @@ def test_forced_one_time_option_has_no_shadow_split():
     assert "1 Timelike Dimension" in texts
     assert r"$ds^2 = - dt_1^2 + \sum_{i=1}^{25} dy_i^2$" in texts
     assert not any("Shadow" in text or "Bridge Pairs" in text for text in texts)
-    assert [dim for dim, _ in f1.descent_chain(25, 1)] == ["$26D$", "$7D$", "$4D$"]
+    assert [dim for dim, _ in f1.descent_steps(25, 1)] == ["$26D$", "$7D$", "$4D$"]
 
 
 def test_option_of_another_shape_raises(monkeypatch):

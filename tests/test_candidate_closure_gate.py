@@ -15,7 +15,10 @@ import math
 
 import pytest
 
+from metaphysica.simulations.core.active_path import topology
+from metaphysica.simulations.core.variants import selection
 from metaphysica.simulations.PM.validation.candidate_closure_gate import (
+    PROPOSAL_B3,
     _THETA_12_SIGMA,
     evaluate_all_candidates,
     write_report,
@@ -240,3 +243,19 @@ def test_theta12_is_the_one_that_matches_its_claim(by_id):
     assert abs(v.computed - v.anchor) / _THETA_12_SIGMA > 10
 
 
+
+
+def test_path_seed_does_not_move_the_verdict_values():
+    """``computed`` stays at the proposals' seed; only ``computed_on_path``
+    follows the path's b3."""
+    on_default = {v.candidate_id: v for v in evaluate_all_candidates()}
+    with selection.forced({"b3_seed": "seed_24"}):
+        on_seed_24 = {v.candidate_id: v for v in evaluate_all_candidates()}
+    assert topology().b3 != PROPOSAL_B3, "the two seeds are the same"
+    for cid, v in on_default.items():
+        assert v.computed == on_seed_24[cid].computed
+        assert v.verdict == on_seed_24[cid].verdict
+        assert on_seed_24[cid].computed_on_path == v.computed
+    weinberg = on_default["weinberg-d5-running"]
+    assert weinberg.computed_on_path != weinberg.computed
+    assert on_default["majorana-eta-picard"].computed_on_path is None

@@ -4,8 +4,8 @@ Each test fails on the code before the close-out:
 * XP-01 verify_tzimtzum_fraction compared sigma_T with a typed 23/24, so any
   dark_energy_betti option other than n = 24 was a violation;
 * XP-04 two docstrings quoted the seed_24 H0 71.55;
-* XP-07 the sterile parity identity was counted in the preflight and a broken
-  identity blocked the lock.
+* XP-07 the sterile parity identity was counted in the preflight.
+A violation recorded by an identity still blocks the lock; it is not scored.
 """
 import inspect
 
@@ -63,23 +63,24 @@ def test_parity_identity_is_not_counted_in_the_preflight(capsys):
     guard.run_preflight()
     names = [fn.__name__ for _, fn in guard.preflight_checks()]
     identities = [n for n in names if n in dlg.RETIRED_FROM_PAPER]
-    assert guard.tally["identities_not_counted"] == len(identities) == 2
-    assert guard.tally["scored_total"] == len(names) - 2
+    assert sorted(identities) == sorted(dlg.RETIRED_FROM_PAPER)
+    assert guard.tally["identities_not_counted"] == len(identities)
+    assert guard.tally["scored_total"] == len(names) - len(identities)
     out = capsys.readouterr().out
     assert "Sterile Parity" in out and "not counted" in out
 
 
-def test_a_broken_parity_identity_does_not_block_the_lock():
+def test_a_broken_parity_identity_blocks_the_lock_but_is_not_scored():
     guard = _guard()
-    guard.run_preflight()
-    baseline = (guard.tally["scored_passed"], list(guard.violations))
+    assert guard.run_preflight() is True
     broken = _guard()
     broken.verify_sterile_parity = _broken_identity(broken)
     broken.verify_sterile_parity.__name__ = "verify_sterile_parity"
-    broken.run_preflight()
-    assert (broken.tally["scored_passed"], broken.violations) == baseline
-    assert any(w.startswith("IDENTITY (not scored): PARITY")
-               for w in broken.warnings)
+    assert broken.run_preflight() is False
+    for key in ("scored_passed", "scored_total", "identities_not_counted"):
+        assert broken.tally[key] == guard.tally[key]
+    assert broken.tally["identities_broken"] == 1
+    assert broken.violations == guard.violations + ["PARITY ERROR: forced"]
 
 
 def _broken_identity(guard):

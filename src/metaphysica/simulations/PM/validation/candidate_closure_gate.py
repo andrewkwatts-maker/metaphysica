@@ -37,6 +37,12 @@ ALREADY_INTEGRATED   the proposal restates something the codebase already has
 OPEN_PROPOSAL        a structural idea with no numerical content to test;
                      adopting it is an author ruling, not an arithmetic check
 
+TWO SEEDS, KEPT APART
+---------------------
+The proposals were written at b3 = 24, so each is checked at that seed
+(``computed``, which the verdict rests on). The same expression at the seed of
+the path in force is recorded beside it as ``computed_on_path``.
+
 Copyright (c) 2025-2026 Andrew Keith Watts. All rights reserved.
 """
 from __future__ import annotations
@@ -44,11 +50,12 @@ from __future__ import annotations
 import json
 import math
 import os
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 __all__ = [
+    "PROPOSAL_B3",
     "CandidateVerdict",
     "evaluate_all_candidates",
     "write_report",
@@ -83,6 +90,16 @@ _H0_PLANCK = 67.4
 _VEV_FACTOR_CLAIMED = 1.5859
 #: GUT calibration coefficient the proposal claims to replace: 1/(10*pi).
 _ALPHA_GUT_COEFF = 1.0 / (10.0 * math.pi)
+#: [[24,12,8]] code distance used by two proposals (format-exception integer).
+_GOLAY_D = 8.0
+
+# ── The proposals' seed: off the path in force, not a value the framework uses ──
+#: b3 the proposals were written with.
+PROPOSAL_B3 = 24
+#: chi_eff the proposals were written with.
+PROPOSAL_CHI_EFF = 144
+#: b3_seed option under which the registry gives the H0 the proposals quoted.
+_PROPOSAL_SEED = "seed_24"
 
 
 @dataclass(frozen=True)
@@ -96,30 +113,114 @@ class CandidateVerdict:
     verdict: str  # see module docstring
     note: str
     extras: Dict[str, Any] = field(default_factory=dict)
+    #: The same expression at the seed of the path in force (reported only; the
+    #: verdict rests on ``computed``). None where not evaluable.
+    computed_on_path: Optional[float] = None
 
 
-def _seeds():
-    """SSOT inputs: b3 and chi_eff come from the canonical-values module."""
-    from metaphysica.simulations.core.canonical_values import B3, CHI_EFF
+@dataclass(frozen=True)
+class _Seed:
+    """The seed-dependent inputs of the proposed expressions."""
 
-    return float(B3), float(CHI_EFF)
+    b3: float
+    chi_eff: float
+    h0_local: float
+
+    @property
+    def alpha_leak(self) -> float:
+        return 1.0 / math.sqrt(self.chi_eff / self.b3)
+
+    @property
+    def k_beth(self) -> float:
+        """k_beth as DEFINED BY THE PROPOSAL (b3^1.5 + 1/pi); not a registry value."""
+        return self.b3 ** 1.5 + 1.0 / math.pi
 
 
-def evaluate_all_candidates() -> List[CandidateVerdict]:
-    b3, chi_eff = _seeds()
-    pi = math.pi
-    alpha_leak = 1.0 / math.sqrt(6.0)
-    # k_beth as DEFINED BY THE PROPOSAL (b3^1.5 + 1/pi); not a registry value.
-    k_beth = b3 ** 1.5 + 1.0 / pi
-    out: List[CandidateVerdict] = []
+def _proposal_seed() -> _Seed:
+    """The seed the proposals were written with (b3 = PROPOSAL_B3)."""
+    from metaphysica.simulations.core.FormulasRegistry import FormulasRegistry
+    from metaphysica.simulations.core.variants import selection
 
-    # 1. VEV factor = (26/10) * (1 - 1/b3^2)^(3/2), claimed ~ 1.5859
+    with selection.forced({"b3_seed": _PROPOSAL_SEED}):
+        registry = FormulasRegistry()
+        if registry.elder_kads != PROPOSAL_B3:
+            raise ValueError(
+                "b3_seed %r gives b3 = %r, not the proposals' b3 = %d"
+                % (_PROPOSAL_SEED, registry.elder_kads, PROPOSAL_B3))
+        h0_local = float(registry.calculate_h0_local())
+    return _Seed(float(PROPOSAL_B3), float(PROPOSAL_CHI_EFF), h0_local)
+
+
+def _path_seed() -> _Seed:
+    """The seed of the path in force, for ``computed_on_path`` only."""
+    from metaphysica.simulations.core.active_path import topology
+    from metaphysica.simulations.core.FormulasRegistry import FormulasRegistry
+
+    topo = topology()
+    return _Seed(float(topo.b3), float(topo.chi_eff),
+                 float(FormulasRegistry().calculate_h0_local()))
+
+
+def _vev(seed: _Seed) -> float:
     from metaphysica.simulations.core.FormulasRegistry import get_registry
 
     reg = get_registry()
     d_bulk = float(reg.D_ancestral_total)  # 26 under the current ruling
     decad = float(reg.DECAD)               # 10
-    vev = (d_bulk / decad) * (1.0 - 1.0 / b3 ** 2) ** 1.5
+    return (d_bulk / decad) * (1.0 - 1.0 / seed.b3 ** 2) ** 1.5
+
+
+#: The evaluable expression of each candidate, as a function of the seed.
+_EXPRESSIONS: Dict[str, Callable[[_Seed], float]] = {
+    "vev-factor-dimension-ratio": _vev,
+    "alpha-gut-s5-volume":
+        lambda s: 1.0 / (math.pi ** 3 * (s.k_beth / s.chi_eff)),
+    "vol-s5-ten-pi-coincidence": lambda s: math.pi ** 3,
+    "baryogenesis-golay-prefactor":
+        lambda s: _J_CP / (6.0 * _GOLAY_D ** 3) * (s.b3 / s.chi_eff),
+    "lambda-golay-capacity":
+        lambda s: (s.b3 / s.chi_eff) * (s.k_beth / 2.0 ** s.b3),
+    "hubble-shift-alpha-leak":
+        lambda s: s.h0_local * (1.0 - ((s.b3 - 1.0) / s.b3) ** s.alpha_leak),
+    "weinberg-d5-running":
+        lambda s: (3.0 / 8.0) * (1.0 - 2.0 / (s.b3 * math.pi)),
+    "soft-susy-golay-suppression":
+        lambda s: _M_PL_REDUCED_GEV * math.exp(
+            -2.0 * math.pi * s.chi_eff / (s.b3 * _GOLAY_D)),
+    "pmns-theta13-leak":
+        lambda s: math.degrees(math.asin(s.alpha_leak / (s.b3 * math.pi))),
+    "pmns-theta12-golden":
+        lambda s: math.degrees(math.atan(1.0 / math.sqrt(5.0))),
+    "muon-g2-torsion":
+        lambda s: _ALPHA_EM / (2.0 * math.pi * s.b3 * s.k_beth),
+}
+
+
+def evaluate_all_candidates() -> List[CandidateVerdict]:
+    """Verdicts at the proposals' seed, each with the value on the path in force."""
+    seed = _proposal_seed()
+    value = {cid: fn(seed) for cid, fn in _EXPRESSIONS.items()}
+    verdicts = (_gauge_candidates(value)
+                + _majorana_candidates(seed)
+                + _cosmology_candidates(value)
+                + _hubble_candidates(value, seed)
+                + _weinberg_and_soft_candidates(value)
+                + _flavour_candidates(value)
+                + _record_candidates())
+    path = _path_seed()
+    return [
+        replace(v, computed_on_path=_EXPRESSIONS[v.candidate_id](path))
+        if v.candidate_id in _EXPRESSIONS else v
+        for v in verdicts
+    ]
+
+
+def _gauge_candidates(value: Dict[str, float]) -> List[CandidateVerdict]:
+    pi = math.pi
+    out: List[CandidateVerdict] = []
+
+    # 1. VEV factor = (26/10) * (1 - 1/b3^2)^(3/2), claimed ~ 1.5859
+    vev = value["vev-factor-dimension-ratio"]
     out.append(CandidateVerdict(
         candidate_id="vev-factor-dimension-ratio",
         expression="(D_bulk/10) * (1 - 1/b3^2)^(3/2)",
@@ -132,7 +233,7 @@ def evaluate_all_candidates() -> List[CandidateVerdict]:
     ))
 
     # 2. alpha_GUT coefficient from Vol(S^5) = pi^3 wrapping a D5 singularity
-    computed_coeff = 1.0 / (pi ** 3 * (k_beth / chi_eff))
+    computed_coeff = value["alpha-gut-s5-volume"]
     vol_s5_ratio = pi ** 3 / (10.0 * pi)  # = pi^2/10
     out.append(CandidateVerdict(
         candidate_id="alpha-gut-s5-volume",
@@ -160,8 +261,15 @@ def evaluate_all_candidates() -> List[CandidateVerdict]:
               "theta_13."),
     ))
 
+    return out
+
+
+def _majorana_candidates(seed: _Seed) -> List[CandidateVerdict]:
+    pi = math.pi
+    out: List[CandidateVerdict] = []
+
     # 3. Majorana phase eta = pi*sqrt(det/chi_eff) + 2pi/b3 with det = -25
-    det_ratio = -25.0 / chi_eff
+    det_ratio = -25.0 / seed.chi_eff
     out.append(CandidateVerdict(
         candidate_id="majorana-eta-picard",
         expression="pi*sqrt(-25/chi_eff) + 2*pi/b3, claimed = 5*pi/12",
@@ -175,9 +283,14 @@ def evaluate_all_candidates() -> List[CandidateVerdict]:
               "lattice data present in this codebase."),
     ))
 
+    return out
+
+
+def _cosmology_candidates(value: Dict[str, float]) -> List[CandidateVerdict]:
+    out: List[CandidateVerdict] = []
+
     # 4. Baryogenesis prefactor J_CP / (Vol(G2)^2 * d^3) * (b3/chi_eff)
-    golay_d = 8.0  # [[24,12,8]] code distance -- format-exception integer
-    baryo = _J_CP / (6.0 * golay_d ** 3) * (b3 / chi_eff)
+    baryo = value["baryogenesis-golay-prefactor"]
     out.append(CandidateVerdict(
         candidate_id="baryogenesis-golay-prefactor",
         expression="J_CP / (Vol(G2)^2 * d^3) * (b3/chi_eff)",
@@ -191,7 +304,7 @@ def evaluate_all_candidates() -> List[CandidateVerdict]:
     ))
 
     # 5. Lambda = (b3/chi_eff) * k_beth / 2^b3, claimed ~ 1.17e-120
-    lam = (b3 / chi_eff) * (k_beth / 2.0 ** b3)
+    lam = value["lambda-golay-capacity"]
     out.append(CandidateVerdict(
         candidate_id="lambda-golay-capacity",
         expression="(b3/chi_eff) * k_beth / 2^b3",
@@ -204,12 +317,15 @@ def evaluate_all_candidates() -> List[CandidateVerdict]:
               "this gate exists."),
     ))
 
-    # 6. Hubble shift = H0 * (1 - (w0/-1)^alpha_leak), claimed 4.15
-    from metaphysica.simulations.core.canonical_values import all_canonical
+    return out
 
-    h0_local = float(all_canonical()["H0_km_s_Mpc"]["value"])  # 71.55, FITTED
-    w0 = -(b3 - 1.0) / b3
-    shift = h0_local * (1.0 - (w0 / -1.0) ** alpha_leak)
+
+def _hubble_candidates(value: Dict[str, float], seed: _Seed) -> List[CandidateVerdict]:
+    out: List[CandidateVerdict] = []
+
+    # 6. Hubble shift = H0 * (1 - (w0/-1)^alpha_leak), claimed 4.15
+    h0_local = seed.h0_local  # FITTED composite, at the proposals' seed
+    shift = value["hubble-shift-alpha-leak"]
     out.append(CandidateVerdict(
         candidate_id="hubble-shift-alpha-leak",
         expression="H0_local * (1 - (23/24)^(1/sqrt(6)))",
@@ -222,8 +338,15 @@ def evaluate_all_candidates() -> List[CandidateVerdict]:
               "claim rests on wrong arithmetic."),
     ))
 
+    return out
+
+
+def _weinberg_and_soft_candidates(value: Dict[str, float]) -> List[CandidateVerdict]:
+    pi = math.pi
+    out: List[CandidateVerdict] = []
+
     # 7. Weinberg angle = (3/8) * (1 - 2/(b3*pi)), claimed ~ 0.2312
-    weinberg = (3.0 / 8.0) * (1.0 - 2.0 / (b3 * pi))
+    weinberg = value["weinberg-d5-running"]
     out.append(CandidateVerdict(
         candidate_id="weinberg-d5-running",
         expression="(3/8) * (1 - 2/(b3*pi))",
@@ -237,7 +360,7 @@ def evaluate_all_candidates() -> List[CandidateVerdict]:
     ))
 
     # 8. m_soft = M_Pl * exp(-2*pi*chi_eff/(b3*d)), the one that self-checks
-    m_soft = _M_PL_REDUCED_GEV * math.exp(-2.0 * pi * chi_eff / (b3 * golay_d))
+    m_soft = value["soft-susy-golay-suppression"]
     out.append(CandidateVerdict(
         candidate_id="soft-susy-golay-suppression",
         expression="M_Pl_reduced * exp(-2*pi*chi_eff/(b3*d))",
@@ -251,8 +374,14 @@ def evaluate_all_candidates() -> List[CandidateVerdict]:
               "candidate, not a prediction that can currently be tested."),
     ))
 
+    return out
+
+
+def _flavour_candidates(value: Dict[str, float]) -> List[CandidateVerdict]:
+    out: List[CandidateVerdict] = []
+
     # 9. theta_13 = arcsin(alpha_leak/(b3*pi)), claimed 8.618 deg
-    t13 = math.degrees(math.asin(alpha_leak / (b3 * pi)))
+    t13 = value["pmns-theta13-leak"]
     out.append(CandidateVerdict(
         candidate_id="pmns-theta13-leak",
         expression="arcsin((1/sqrt(6)) / (b3*pi))",
@@ -265,7 +394,7 @@ def evaluate_all_candidates() -> List[CandidateVerdict]:
     ))
 
     # 10. theta_12 = arctan(1/sqrt(5)), claimed a victory at 24.09 deg
-    t12 = math.degrees(math.atan(1.0 / math.sqrt(5.0)))
+    t12 = value["pmns-theta12-golden"]
     t12_sigmas = abs(t12 - _THETA_12_DEG) / _THETA_12_SIGMA
     out.append(CandidateVerdict(
         candidate_id="pmns-theta12-golden",
@@ -279,7 +408,7 @@ def evaluate_all_candidates() -> List[CandidateVerdict]:
     ))
 
     # 11. Muon g-2: Delta a_mu = alpha_EM / (2*pi*b3*k_beth), claimed 24.9e-10
-    damu = _ALPHA_EM / (2.0 * pi * b3 * k_beth)
+    damu = value["muon-g2-torsion"]
     out.append(CandidateVerdict(
         candidate_id="muon-g2-torsion",
         expression="alpha_EM / (2*pi*b3*k_beth)",
@@ -291,6 +420,12 @@ def evaluate_all_candidates() -> List[CandidateVerdict]:
               "have largely dissolved the g-2 tension, so 'resolving' it is "
               "no longer the win the proposal assumes."),
     ))
+
+    return out
+
+
+def _record_candidates() -> List[CandidateVerdict]:
+    out: List[CandidateVerdict] = []
 
     # 12. Axion-mass b3 link / BabyIAXO window: already in the codebase
     out.append(CandidateVerdict(
@@ -347,12 +482,15 @@ def write_report(
         "schema_version": 1,
         "count": len(verdicts),
         "n_pass": 0,
+        "proposal_b3": PROPOSAL_B3,
         "n_fail": counts.get("FALSIFIED", 0) + counts.get("ILL_FORMED", 0),
         "verdict_counts": counts,
         "candidates": [asdict(v) for v in verdicts],
         "note": (
             "Externally proposed closed-form parameter closures, evaluated "
-            "from SSOT inputs before any integration. Most fail their own "
+            "at the seed they were written with (computed) and, for "
+            "comparison, on the path in force (computed_on_path), before "
+            "any integration. Most fail their own "
             "claimed numbers; per the framework's standing rule, falsified "
             "candidates stay on the books labelled FALSIFIED so the same "
             "dead end is never explored twice. n_pass is 0 by construction: "
@@ -373,10 +511,12 @@ def main() -> int:
     print("=" * 74)
     for v in verdicts:
         comp = f"{v.computed:.4g}" if v.computed is not None else "--"
+        onp = (f"{v.computed_on_path:.4g}"
+               if v.computed_on_path is not None else "--")
         clm = f"{v.claimed:.4g}" if v.claimed is not None else "--"
         print(f"  [{v.verdict:20}] {v.candidate_id}")
         print(f"      {v.expression}")
-        print(f"      computed={comp}  claimed={clm}  ({v.anchor_source})")
+        print(f"      computed={comp}  on_path={onp}  claimed={clm}  ({v.anchor_source})")
     out = write_report(verdicts)
     counts: Dict[str, int] = {}
     for v in verdicts:

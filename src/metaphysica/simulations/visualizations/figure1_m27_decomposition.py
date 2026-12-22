@@ -175,7 +175,7 @@ def time_labels(space: int, times: int) -> list[Label]:
     return labels
 
 
-def descent_chain(space: int, times: int) -> list[tuple[str, str]]:
+def descent_steps(space: int, times: int) -> list[tuple[str, str]]:
     """``(dimension, caption)`` steps from the bulk down to 4D spacetime."""
     chain = [(rf"${space + times}D$", "Full Bulk")]
     shadow = shadow_signature(space, times)
@@ -192,7 +192,7 @@ def _descent_xs(steps: int) -> np.ndarray:
 
 def descent_labels(space: int, times: int) -> list[Label]:
     """Labels of the dimensional descent chain, arrows included."""
-    chain = descent_chain(space, times)
+    chain = descent_steps(space, times)
     labels = [Label(5, 3.0, "Dimensional Descent Chain:",
                     {"fontsize": 14, "fontweight": "bold"})]
     for index, x in enumerate(_descent_xs(len(chain))):
@@ -276,7 +276,7 @@ def generate_figure1_m27_decomposition(
     ax.set_xlim(0, 10)
     ax.set_ylim(0, 10)
     ax.axis("off")
-    _draw_boxes(ax, len(descent_chain(space, times)))
+    _draw_boxes(ax, len(descent_steps(space, times)))
     _draw_labels(ax, figure1_labels(b3, space, times))
 
     # Save both PNG and PDF
