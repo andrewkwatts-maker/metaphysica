@@ -135,7 +135,7 @@ def test_a_seedless_artifact_declines_the_removal_rather_than_crashing(bundled):
 
 
 def test_the_free_parameter_counts_are_pinned_in_both_directions(bundled):
-    """68 ledger rows, and what a reseeded probe can and cannot establish.
+    """114 ledger rows, and what a reseeded probe can and cannot establish.
 
     IMPORTANT, and the reason this test does not pin an "adopted-path free
     parameter count": `_seeded` sets `particle.b3` on a snapshot whose OTHER
@@ -158,8 +158,38 @@ def test_the_free_parameter_counts_are_pinned_in_both_directions(bundled):
     # ledger now counts it as the fit it always was.
     # 68 -> 70 and each free size +2 on 2026-10-26: gauge.qcd_cycle_type and gauge.weak_cycle_type became ANSATZ (C4),
     # discrete rows nothing removes. The removed counts are unchanged.
-    assert seedless["ledger_rows"] == 70
-    assert seedless["free_set_size"] == 42, (
+    #
+    # 70 -> 114 and each free size +44, dated 2026-12-22. The count rose
+    # because labels and the ledger sweep were corrected, NOT because the
+    # model gained parameters: these quantities were already in the tree and
+    # were not counted as underived. No row left; removed counts unchanged.
+    #   commit    rows
+    #   7af0d85   5  portals.alp_{mass_ev, decay_constant_gev,
+    #                fifth_force_range_m, nucleon_coupling_gev_inv,
+    #                photon_coupling_gev_inv}
+    #   38a9339  12  algebra.{e7_alp_mass_gev, e7_alpha_leak,
+    #                e8_heterotic_spectral_proxy, e8_hidden_condensate,
+    #                e8_portal_coupling, gaugino_W_np_1, gaugino_W_np_2,
+    #                gaugino_condensate_ratio, gaugino_lambda_eff,
+    #                gaugino_racetrack_T_min},
+    #                consciousness.{dice_branches, dice_entropy}
+    #   6bad1bd   3  consciousness.{coherence_boost, tau_baseline, tau_gnosis}
+    #   25f333e   2  consciousness.{shielded_tau_ms, shielding_factor}
+    #   69bca7b   2  geometry.{Omega_DM, Omega_baryon}
+    #   062ed3e   2  constants.{demiurgic_coupling, k_gimel}
+    #   68da26f   3  geometry.{alpha_gut, alpha_gut_inv, n_s}
+    #   77f7c2b   1  electromagnetic.alpha_inv
+    #   1065088   5  geometry.{G_F_matched, T_CMB, elder_kads, mu_pe,
+    #                unity_seal}
+    #   85b6dd6   1  cosmology.w0_thawing
+    #   ca6e7af   4  geometry.{M_star, m_planck_4d},
+    #                topology.{K_MATCHING, d_over_R}
+    #   1c43e95   2  geometry.{m_KK_central, n_generations}
+    #   12068f7   2  topology.orientation_sum, dynamical_lambda.Lambda_obs
+    # Some of these are one quantity under two names and are still counted
+    # twice; the reduction has not been taught them.
+    assert seedless["ledger_rows"] == 114
+    assert seedless["free_set_size"] == 86, (
         "the seedless reduction moved; this is the number a bare process "
         "reports, and it is NOT the adopted path's count"
     )
@@ -167,11 +197,11 @@ def test_the_free_parameter_counts_are_pinned_in_both_directions(bundled):
     # The reseeded probes: the retired-wa removal lands in both, so the
     # dead-code fix is what these numbers demonstrate.
     # Each +1 on 2026-10-01: eta_baryon_geometric counted as CALIBRATED (D-015).
-    assert (adopted["free_set_size"], adopted["removed_count"]) == (41, 29)
-    assert off_path["free_set_size"] == 40
+    assert (adopted["free_set_size"], adopted["removed_count"]) == (85, 29)
+    assert off_path["free_set_size"] == 84
 
     # And the probe's own inconsistency is asserted rather than hidden, so
-    # nobody reads 39 as a verified adopted-path count.
+    # nobody reads 85 as a verified adopted-path count.
     assert "algebra.freudenthal_quartic" in adopted["unverified_claims"], (
         "the reseeded probe stopped being internally inconsistent -- if the "
         "bundled snapshot is now built at the adopted seed, this test and the "
