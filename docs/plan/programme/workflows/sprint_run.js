@@ -90,7 +90,7 @@ const repairPrompt = (c, defects) => [
   JSON.stringify(defects, null, 1),
 ].join('\n')
 
-const exec = (label, ph, schema) => ({ label, phase: ph, schema, agentType: 'executor', model: 'fable' })
+const exec = (label, ph, schema) => ({ label, phase: ph, schema, agentType: 'executor', model: 'sonnet' })
 
 const runChain = ph => async c => {
   const records = []

@@ -1,35 +1,25 @@
-Next step: collect the five running workflows as their notifications arrive (do not poll), push `main` after each; when the sprint plan (run 5) returns, commit `BOARD.md` and `sprints/`, then launch sprint 1 as one executor workflow (one chain per file-owner group, all on the one checkout of `main`); then run the wave A boundary (clean-clone build 5 and full pytest).
+Next step: check `git log` for the three coder lanes started on 2026-12-22 (below), review what they landed, confirm the CI run on `main` gets past the "Parameter ledger" step, then start the next steps of chain S1-02.
 
-One checkout (owner, 2026-11-11, repeated): `main` is the only branch and the only worktree. No feature branch, no worktree, no `isolation: 'worktree'` in any script. Lanes run side by side by owning different files; `workflows/sprint_check.py` refuses a sprint file where two chains share a file or a file is in flight. Checked at 006540f: one branch, one worktree, local equals `origin/main`.
+State on 2026-12-22
+- `main` is the only branch and worktree. The seven upstream commits (Rust splits, pruned docs) are merged. `BOARD.md`, `sprints/` and the P8 design are committed.
+- Models (owner, 2026-12-22): Opus 5.6 for design, planning and art; Sonnet 5.6 for coding agents; never Fable; at most 3 agents. The workflow scripts now set `sonnet`.
+- The workflows listed as running in the November handoff have ended; nothing needs collecting.
+- Preprint review done: `PREPRINT_REVIEW_2026-12.md`. Result: on a Ricci-flat Y_7 the three-term window is 1/4 < AC/B^2 < 9/35, and it is a no-go on the adopted path because Y_7 has one spin structure. Nothing is cited on the site.
 
-Scratch (owner rule): new scratch goes in `D:\ClaudeScratch\metaphysica`, nothing new on C:. The older clone `pmv` and the `triage` and `p7try` folders are still in the C: scratchpad because running workflows read them; move them when those runs end.
+Lanes started 2026-12-22 (Sonnet, each commits and pushes to `main` per step)
+1. CI ledger label `NOT_EVALUABLE`; `moduli_scaling_screen.py`; one prose-lint overrun (289 against 288).
+2. S1-02 geometry: L2-01 to L2-05, XP-11a, L2-10 to L2-16, L2-18 to L2-20.
+3. S1-03 theory: P4b-01 to P4b-08.
 
-State on 2026-11-11, about 17:40
-- Branch: `main`. `site-review` was merged into `main` and deleted (merge dd899b4, pushed). All work is on `main` from here; no side branch.
-- Owner, this session: no usage limit to plan around; agents on Fable 5.2 (in a workflow script leave `model` out or set `model: 'fable'`); as many parallel agents as the todos need; keep committing, pushing and merging to `main`.
-- `main` CI will stay red on pytest until the second round lands (47 known failures, diagnosed in `PYTEST_TRIAGE.md`). Check the Actions run once after the second round is pushed.
+After them
+1. S1-02 remainder: L2-17, L2-23 to L2-29, XP-11c, then L3, L4 and L5 steps. S1-01 (reader levels) and the single-step chains S1-04 onward can run beside it if the files do not overlap.
+2. Wave A boundary: clean-clone full build and full pytest with `PM_PUBLISHED_ROOT` set to the clone (rebuild the native extension first).
+3. Owner questions for P8: section 10 of `design/P8_MODEL_SEARCH.md`, defaults given there.
+4. Release R1 (2.5.0) when the gates of "Release and publish" hold.
 
-Running workflows (each can be resumed from its script with `resumeFromRunId`)
-1. `workflows/wave_a_xv.js`, run wf_86516413-505 (task w0ljkoff7): validation-data close-out. Its scribe writes `progress/validation-data.md` and `progress/build-fresh.md`. When done: PT-09 (candidate closure gate, planner default 1 in `PYTEST_TRIAGE.md`), what XV-16 leaves of PT-10, the XA-10 loader data entry (L7, `source_unverified`).
-2. P7 gap-fill, `workflows/p7_history_gaps.js`, run wf_5bed9bc7-199 (task w69x8n924), 16 lanes. When done: look at declined lanes and open gaps; commit the lane files in `ideas/`; `p7_rows.py split docs/plan/programme/ideas <scratch>/p7` and `p7_rows.py forks <scratch>/p7`; re-word the context line of `workflows/p7_history_merge.js` (it still says "wrong chat sorry"; use the wording of `wave_a_round2.js` line 80 and set the agents to Fable); launch it with `{rows: <scratch>/p7}`; commit `ideas/ledger_*.md` and `IDEAS_LEDGER.md`; update the P7 row.
-3. Wave A second round, `workflows/wave_a_round2.js`, run wf_72dc6a47-5df (task wqznk5r4x), args `{clone: <scratch>/pmv, triage: <scratch>/triage}`. When done: write `needs_other_lane`, `blocked` and the defects left into `WAVE_A_ROUND2.md`; push.
-4. P8 design, `workflows/p8_model_search_design.js`, run wf_4fdb9802-48e (task wym9xjdg8), args `{scratch: <scratch>}`. Writes `design/p8_map/*.md`, `design/P8_proposal_*.md`, `design/P8_MODEL_SEARCH.md`. When done: read the result, commit `design/`, put the owner questions with their defaults to the owner, turn the work packages into lanes after wave B.
+Not investigated, seen in CI run 45477289915: "OMEGA HASH FAILED", a missing `GATES_CERTIFICATES.json` warning, one LaTeX parse error and eight rows that did not evaluate.
 
-5. Sprint plan, `workflows/sprint_plan.js`, run wf_ef23b0be-905 (task wz98x0dcy), no args. Seven scouts cut waves B, C, D, P9, P10, the leftovers with the release gates, and the programme rows into one-target items (`sprints/items_*.json`); one lists the files in flight (`sprints/inflight.json`); a board agent writes `BOARD.md`, `sprints/sprint1.json` (can start now) and `sprints/sprint2.json` (waits for the wave A boundary); two checks and one repair. When done: read the defaults it took for open decisions, commit, and run sprint 1 with an executor workflow that takes a sprint file as `args` (to write: one `pipeline()` chain per sprint chain, a reviewer and one repair per chain, canary first, the git rules of `wave_a_round2.js`).
-
-Done since the last handoff
-- P9 and P10 designs: `design/P9_PATH_BUILDS.md`, `design/P10_READER_LEVELS.md` (commit 7ae6e0d).
-- Pytest triage with planner defaults: `PYTEST_TRIAGE.md`; lane leftovers: `WAVE_A_ROUND2.md` (commit 621bda5).
-- The owner's directive on generic checks, sweep speed and the model search is a section of `PROGRAMME_2026-11-11.md` (gates G1 to G6, tolerance default, stop rule).
-- Disk incident: `tests/conftest.py` copied `AutoGenerated` (41 MB) into a new temp folder at every pytest start and never removed it; C: reached 0 bytes and blocked other sessions. Fixed in 4371243 (`tests/_artifact_staging.py`: removed at exit, orphans swept at the next start, `METAPHYSICA_TEST_STAGE_DIR` moves it). 359 orphaned copies deleted, 15 GB free.
-
-After the four runs
-1. Wave A boundary: clean clone of `main` in the scratchpad, full build (not `--fast`), full pytest with `PM_PUBLISHED_ROOT` set to the clone; rebuild the native extension first (PT-19: `cargo` is present, `maturin` is not). Zero failed steps and a green suite close wave A; update the P2 row.
-2. Refine the wave B briefs in `FIX_BRIEFS.md` (blocked XP and XA items, rulings D-030, the probable racetrack duplicate, the readers of the closure-ledger layers), then wave B (L2, L3, L4 with P4b, then L5), wave C (L8, L9, L10 with the P10 reader levels), wave D.
-3. Release R1 (2.5.0) when the gates of "Release and publish" hold; then the P8 search rounds, P9 path builds and site switcher, P11 findings paper, release R2, the live site.
-
-Shell notes
-- Every Bash command starts with `cd /h/Projects/MathsPhysicsEcosystem/metaphysica && `; git commands need a long timeout under load.
-- `git rev-parse --short` takes one revision.
-- Workflow script syntax check: wrap the body in `(async()=>{ ... })()` with stub `args`, `log`, `phase`, `agent`, `pipeline`, `parallel`, replace `export const meta` by `const meta`, then `node --check`.
+Notes
+- Scratch: `D:\ClaudeScratch\metaphysica`; TEMP and TMP: `D:\ClaudeTemp`. D: had 8 GB free on 2026-12-22, so check before a clean-clone build; H: had 91 GB.
+- `test_ansatz_dependency_graph.py` takes about four minutes; run it beside other groups.
 - Commits: owner as author and committer, no attribution; `git add -- <paths> && git commit -m ... -- <paths>`.

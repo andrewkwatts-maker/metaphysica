@@ -94,7 +94,7 @@ const LAYOUT = [
   'No "|" inside a cell. A falsified or withdrawn idea keeps its row. Record, do not judge.',
 ].join('\n')
 
-const opts = (label, ph, schema) => ({ label, phase: ph, schema, agentType: 'executor', model: 'fable' })
+const opts = (label, ph, schema) => ({ label, phase: ph, schema, agentType: 'executor', model: 'sonnet' })
 
 const merge = ([kind, code]) => agent([
   `Target: write ${IDEAS}/ledger_${kind}.md, the merged ledger of the ideas of kind \`${kind}\`. One target, one file.`,

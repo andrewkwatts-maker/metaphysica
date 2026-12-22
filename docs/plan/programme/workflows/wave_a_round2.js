@@ -251,7 +251,7 @@ const CHAINS = [
   ] },
 ]
 
-const opts = (label, ph, schema) => ({ label, phase: ph, schema, agentType: 'executor', model: 'fable' })
+const opts = (label, ph, schema) => ({ label, phase: ph, schema, agentType: 'executor', model: 'sonnet' })
 
 const runChain = async c => {
   const records = []
