@@ -18,7 +18,7 @@ import sympy as sp
 
 from metaphysica.actions.controls import four_d
 from metaphysica.actions.established import EstablishedCheck
-from metaphysica.actions.model import INPUT, Action, Coefficient, Term
+from metaphysica.actions.model import INPUT, Action, Coefficient, Field, Term
 
 REF_PS = "Peskin & Schroeder (1995), ch. 2, 15, 20, 21"
 REF_AN = "Bilal, arXiv:0802.0634 (anomalies); Peskin & Schroeder ch. 19-20"
@@ -30,11 +30,14 @@ SM_GENERATION = (("Q", 3, 2, Fr(1, 6)), ("u^c", 3, 1, Fr(-2, 3)), ("d^c", 3, 1, 
 
 
 def sm_gauge_action() -> Action:
-    """The 4D SM-like control action plus a closed SU(3)xSU(2)xU(1) gauge term."""
+    """The 4D SM-like control action, a closed SU(3)xSU(2)xU(1) gauge term and one generation."""
     base = four_d.standard_model_like_action()
     coef = Coefficient("1/4g^2", base.terms[1].coefficient.mass_dim, INPUT, "input:g")
     ym = Term("ym_sm", coef, ("A", "d", "A", "d"))
-    return Action("sm_gauge_4d", 4, (3, 1), base.fields, base.terms + (ym,), base.convention)
+    matter = tuple(Field(n, "spinor", 2, Fr(3, 2), "weyl", rep=(c, w, y))
+                   for n, c, w, y in _signed_generation())
+    return Action("sm_gauge_4d", 4, (3, 1), base.fields + matter, base.terms + (ym,),
+                  base.convention)
 
 
 def maxwell_compute(action: Action, control: bool = False):
@@ -123,10 +126,7 @@ def _anomaly_result(content, detail: str, problem: str = ""):
 
 
 def anomaly_compute(action: Action, drop: str = ""):
-    """The action's own Weyl fields when any field has a rep, else one SM generation."""
-    if all(f.rep is None for f in action.fields):
-        content = [row for row in _signed_generation() if row[0] != drop]
-        return _anomaly_result(content, "one generation (x3 identical), Q(3,2,1/6) u^c d^c L e^c")
+    """The anomaly sums of the action's own Weyl fields; an action without any does not pass."""
     content = _own_content(action, drop)
     bare = [f.name for f in action.fields
             if f.kind == "spinor" and f.chirality == "weyl" and f.rep is None]

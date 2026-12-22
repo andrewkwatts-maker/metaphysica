@@ -131,9 +131,18 @@ def test_reps_on_scalars_only_do_not_pass_vacuously():
     assert G.anomaly_compute(bosons)[:2] == ("no Weyl field carries a rep", False)
 
 
-def test_control_action_still_uses_one_generation():
+def test_an_action_without_reps_does_not_borrow_textbook_content():
+    bare = dataclasses.replace(SM, fields=tuple(
+        dataclasses.replace(f, rep=None) for f in SM.fields))
+    assert not G.anomaly_compute(bare)[1]
+    none = dataclasses.replace(bare, fields=tuple(f for f in bare.fields if f.kind != "spinor"),
+                               terms=tuple(t for t in bare.terms if t.id == "R"))
+    assert G.anomaly_compute(none)[:2] == ("no Weyl field carries a rep", False)
+
+
+def test_control_action_carries_its_own_generation():
     measured, holds, detail = G.anomaly_compute(G.sm_gauge_action())
-    assert holds and detail.startswith("one generation")
+    assert holds and "Q(3,2,1/6)x1" in detail
 
 
 def _anomaly(action):
@@ -146,11 +155,31 @@ def test_declared_role_gives_holds_by_input():
     assert got.verdict == E.HOLDS_BY_INPUT and "gauge_sm" in got.detail
 
 
-def test_underived_role_is_reproduced_and_failure_stays_failure():
-    plain = dataclasses.replace(SM, terms=tuple(
-        dataclasses.replace(t, origin=None) if t.id == "ym_u1" else t for t in SM.terms))
-    assert _anomaly(plain).verdict == E.REPRODUCED  # one supplier is not declared
+def _underived(action, *ids):
+    return dataclasses.replace(action, terms=tuple(
+        dataclasses.replace(t, origin=None) if t.id in ids else t for t in action.terms))
+
+
+def test_one_underived_term_does_not_hide_the_inputs():
+    """The matter is still put in by hand, so the anomaly result still rests on it."""
+    assert _anomaly(_underived(SM, "ym_u1")).verdict == E.HOLDS_BY_INPUT
+
+
+def test_check_that_holds_without_the_declared_terms_is_reproduced():
+    kept = ["ym_u1"] + ["kin_" + n for n, _ in REPS]
+    action = _underived(SM, *kept)
+    assert any(t.origin == DECLARED_SECTOR for t in action.terms)
+    assert _anomaly(action).verdict == E.REPRODUCED
+
+
+def test_declared_failure_stays_a_failure():
     assert _anomaly(_without(SM, "ec")).verdict == E.FAILS
+
+
+def test_without_declared_drops_orphan_fields_only():
+    bare = E.without_declared(_underived(SM, "kin_L"))
+    assert [f.name for f in bare.fields] == ["G", "L"]
+    assert [t.id for t in bare.terms] == ["R", "kin_L"]
 
 
 def test_exp_term_supplies_the_potential_role():

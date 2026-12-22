@@ -20,7 +20,9 @@ from __future__ import annotations
 import argparse
 import json
 import multiprocessing as mp
+import os
 import pickle
+import time
 from collections import Counter
 
 from metaphysica.simulations.PM.geometry import orbifold_gauge_scan as o
@@ -160,6 +162,47 @@ def write_md(path, rows, tally_all, tally_hit, n_hits, n_c7, n_meet):
     open(path, "w", encoding="utf8").write("\n".join(L) + "\n")
 
 
+def _done(path, todo):
+    """Finished classes from an earlier run; a torn last line is dropped."""
+    if not os.path.exists(path):
+        return {}
+    done, wanted = {}, {r["class"] for r in todo}
+    with open(path, encoding="utf8") as fh:
+        for line in fh:
+            if line.endswith("\n"):
+                rec = _int_keys(json.loads(line))
+                done[rec["class"]] = rec
+    if not set(done) <= wanted:
+        raise ValueError("%s holds classes that are not in this record set" % path)
+    return done
+
+
+def _int_keys(rec):
+    """JSON turns the integer keys of a_loci_through into strings."""
+    for p in rec["points"]:
+        p["a_loci_through"] = {int(k): v for k, v in p["a_loci_through"].items()}
+    return rec
+
+
+def _compute(todo, packed, path, procs):
+    """Every class once, largest first, each saved to *path* as it finishes (resumable)."""
+    done = _done(path, todo)
+    left = sorted((r for r in todo if r["class"] not in done), key=lambda r: -r["order"])
+    t0 = time.time()
+    with open(path, "w", encoding="utf8") as fh, mp.Pool(procs) as pool:
+        for rec in done.values():
+            fh.write(json.dumps(rec, default=str) + "\n")
+        jobs = pool.imap_unordered(_job, [(r["class"], packed[r["class"]]) for r in left])
+        for rec in jobs:
+            line = json.dumps(rec, default=str)
+            fh.write(line + "\n")
+            fh.flush()
+            done[rec["class"]] = _int_keys(json.loads(line))
+            print("%d/%d class %d (elapsed %.0fs)" % (len(done), len(todo), rec["class"],
+                                                      time.time() - t0), flush=True)
+    return done
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("records")
@@ -174,10 +217,7 @@ def main():
     packed, _ = pickle.load(open(a.classes, "rb"))
     for r in todo:
         assert len(packed[r["class"]][2]) == r["order"], r["class"]
-    with mp.Pool(a.procs) as pool:
-        res = pool.map(_job, [(r["class"], packed[r["class"]]) for r in todo],
-                       chunksize=1)
-    comp = {x["class"]: x for x in res}
+    comp = _compute(todo, packed, a.out + ".partial.jsonl", a.procs)
     rows = build_rows(hits, comp)
     n_meet = sum(1 for x in rows if x["su3_su2_points"])
     summary = {"n_records": len(recs), "n_hits": len(hits),

@@ -3,8 +3,8 @@
 An `EstablishedCheck` names the roles it needs (a gravity R term, a spinor kinetic term, a
 vector field strength, ...). `run(action, checks)` gives BLOCKED when a needed term is
 missing or OPEN (naming the term and its audit reference), otherwise REPRODUCED or FAILS
-with the computed residual. A check that holds, but whose needed role is supplied only by
-closed `declared_sector` terms (put in by hand), gives HOLDS_BY_INPUT, not REPRODUCED.
+with the computed residual. A check that holds, but no longer holds once the closed
+`declared_sector` terms (put in by hand) are removed, gives HOLDS_BY_INPUT, not REPRODUCED.
 Nothing here imports `simulations`, `generators` or `website`.
 
 Copyright (c) 2025-2026 Andrew Keith Watts. All rights reserved.
@@ -12,7 +12,7 @@ Copyright (c) 2025-2026 Andrew Keith Watts. All rights reserved.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from metaphysica.actions.model import (CURVATURE, DECLARED_SECTOR, DERIVATIVE, EXP, Action,
@@ -103,11 +103,27 @@ def _blockers(action: Action, role: str, refs: Mapping[str, str],
     return named or [("%s:<no %s term>" % (action.id, role), "role %s absent" % role)]
 
 
-def _by_input(action: Action, role: str) -> bool:
-    """Every closed term supplying the role was declared by hand."""
-    pred = ROLES[role][0]
-    supply = [t for t in action.terms if not t.open and pred(action, t)]
-    return bool(supply) and all(t.origin == DECLARED_SECTOR for t in supply)
+def without_declared(action: Action) -> Action:
+    """The action with its closed hand-declared terms removed, and the fields only they used."""
+    gone = [t for t in action.terms if t.origin == DECLARED_SECTOR and not t.open]
+    terms = tuple(t for t in action.terms if t not in gone)
+    orphans = ({f for t in gone for f in t.factors} - {f for t in terms for f in t.factors})
+    return replace(action, terms=terms,
+                   fields=tuple(f for f in action.fields if f.name not in orphans))
+
+
+def _declared_roles(check: "EstablishedCheck", action: Action) -> List[str]:
+    """Needed roles to which a closed declared term contributes."""
+    return [r for r in check.needs
+            if any(t.origin == DECLARED_SECTOR and not t.open and ROLES[r][0](action, t)
+                   for t in action.terms)]
+
+
+def _holds_without_inputs(check: "EstablishedCheck", action: Action) -> bool:
+    bare = without_declared(action)
+    if any(_blockers(bare, role, {}) for role in check.needs):
+        return False
+    return bool(check.compute(bare)[1])
 
 
 def _verdict(check: EstablishedCheck, action: Action, refs: Mapping[str, str],
@@ -121,8 +137,8 @@ def _verdict(check: EstablishedCheck, action: Action, refs: Mapping[str, str],
         return Verdict(check.id, check.area, check.ref, BLOCKED, "-", detail, tuple(blocked))
     measured, holds, detail = check.compute(action)
     verdict = REPRODUCED if holds else FAILS
-    inputs = [r for r in check.needs if _by_input(action, r)]
-    if holds and inputs:
+    inputs = _declared_roles(check, action) if holds else []
+    if inputs and not _holds_without_inputs(check, action):
         verdict = HOLDS_BY_INPUT
         detail += "; supplied by declared input: " + ", ".join(inputs)
     return Verdict(check.id, check.area, check.ref, verdict, str(measured), detail)
