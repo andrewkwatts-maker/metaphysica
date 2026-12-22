@@ -183,9 +183,14 @@ def _load(name: str):
 # 184 + 9 + 1 = 194, ambiguous 10 + 2 = 12. The ratchet bites in both
 # directions from here: rooted may only grow, the other three may only fall.
 # Tighten all four when real trees replace the placeholders.
-_ARITHMA_BASELINE_WITH_BACKEND = {"total": 583, "b3_rooted_min": 377,
-                                  "non_b3_max": 194, "ambiguous_max": 12,
-                                  "degraded_max": 148}
+#: 2026-12-23, clean fast build of 587c690: total 583 -> 585. Two formulas shared
+#: an id with another and were hidden by it; they now have their own
+#: (generations-b3-over-8-abandoned, breathing-variance-reduction-pairs-faces).
+#: b3_rooted 377 -> 409, non_b3 194 -> 164 and degraded 148 -> 145 are tightened to
+#: the measurement: no formula lost its root against the previous build.
+_ARITHMA_BASELINE_WITH_BACKEND = {"total": 585, "b3_rooted_min": 409,
+                                  "non_b3_max": 164, "ambiguous_max": 12,
+                                  "degraded_max": 145}
 #: Measured 2026-09-14 on a build with the PyPI stub arithma. b3_rooted is
 #: HIGHER here and that is not better coverage: with no tree to walk the
 #: walker falls back to scanning human-written latex, where prose mentioning
@@ -229,9 +234,12 @@ _ARITHMA_BASELINE_WITH_BACKEND = {"total": 583, "b3_rooted_min": 377,
 #: `leaf_placeholder` (b3_leaf standing for a literal 24, or a loop beta
 #: function) and two `no_operator`. Without a tree the walker reads the "24"
 #: in the latex. The former b3 roots were the false reading, not this one.
-_ARITHMA_BASELINE_NO_BACKEND = {"total": 583, "b3_rooted_min": 397,
+#: 2026-12-23: total 583 -> 585 (the two ids above), degraded_max 264 -> 259. Walking
+#: the build of 587c690 with every arithma tree removed gives 410 / 153 / 22 / 259;
+#: the same walk on the build before it gives the recorded 408 / 153 / 22.
+_ARITHMA_BASELINE_NO_BACKEND = {"total": 585, "b3_rooted_min": 397,
                                 "non_b3_max": 161, "ambiguous_max": 22,
-                                "degraded_max": 264}
+                                "degraded_max": 259}
 #: UNSTABLE, and that instability is the finding. Measured three times on
 #: 2026-09-22/23 over the same tree: b3_rooted 101, then 134, then 113.
 #: A coverage metric that swings 33% between runs of identical code is not
@@ -277,8 +285,15 @@ _ARITHMA_BASELINE_NO_BACKEND = {"total": 583, "b3_rooted_min": 397,
 #: 389 -> 390, total unchanged. Diffed artifact chains: the one formula that
 #: left is euler-characteristic. D-015 rules chi_eff = 48 n, which does not
 #: read b_3, so its tree no longer has a b_3 leaf. A ruling, not lost coverage.
-_EML_BASELINE = {"total": 583, "b3_rooted_min": 192,
-                 "non_b3_max": 390, "ambiguous_max": 1}
+#: 2026-12-23, clean fast build of 587c690: total 583 -> 585, b3_rooted 192 -> 187,
+#: non_b3 390 -> 397. Diffed artifact chains. Six rows left, each because its object
+#: is not b_3: dimensional-projection-matrix, gauge-unitarity-condition and
+#: symmetry-shattering-rule read the bulk's 12 + 1 (D-018 OT18);
+#: chirality-index-theorem and three-generations read chi_eff (D-015); and
+#: fermion-generations-v19 is now the ruled b_2/4 row, which the abandoned b_3/8 row
+#: had hidden under the same id. That row returns, rooted, under its own id.
+_EML_BASELINE = {"total": 585, "b3_rooted_min": 187,
+                 "non_b3_max": 397, "ambiguous_max": 1}
 
 
 def _arithma_baseline(d):
