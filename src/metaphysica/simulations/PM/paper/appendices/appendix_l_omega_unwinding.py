@@ -613,8 +613,7 @@ class AppendixLOmegaUnwinding(SimulationBase):
                 label="(L.1)",
                 latex=r"\Psi_M = \frac{276}{288} = 95.83\%",
                 plain_text="Psi_M = 276/288 = 95.83%",
-                # T4 (b): 276 = b3(b3-1)/2, 288 = 12·b3 → expose b3_leaf
-                eml_tree_str="ops.div(ops.div(ops.mul(b3_leaf(), ops.sub(b3_leaf(), eml_scalar(1.0))), eml_scalar(2.0)), ops.mul(eml_scalar(12.0), b3_leaf()))",
+                eml_tree_str="ops.div(eml_vec('topology.so24_generators'), eml_vec('topology.ancestral_roots'))",
                 category="DERIVED",
                 description=(
                     "Metric Null basin potential: the fraction of ancestral roots belonging to "
