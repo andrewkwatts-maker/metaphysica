@@ -1,4 +1,4 @@
-Next step: if the owner has approved the commits under "Blocked", rerun `tests/testground`, commit them, then start Phase 4 W2c. If not, continue Phase 3 item 2 of `docs/plan/programme/PLAN_2026-12-23.md` with `cosmology/cosmology_intro.py` (findings below), then the other cosmology sections and the appendices. Follow the method under "Making a section follow the path".
+Next step: if the owner has approved the commits under "Blocked", rerun `tests/testground`, commit them, then start Phase 4 W2c. If not, continue Phase 3 item 2 of `docs/plan/programme/PLAN_2026-12-23.md` with the next cosmology section (`cosmology/baryon_asymmetry.py`, then `dark_energy_thawing.py`), then the appendices. Follow the method under "Making a section follow the path".
 
 End goal and route (the owner asked on 2026-12-23 for end goals, status updates and a commit and push per working feature)
 - End goal: release R1. One default path, paper and site text that follow the selected path, green suite and CI, then PyPI and the live site.
@@ -11,13 +11,12 @@ End goal and route (the owner asked on 2026-12-23 for end goals, status updates 
 | 3 | W10: build and publish every option | 3.6 to 7.9 h if serial |
 | 4 | Phase 5: clean build, five shards, CI, release | 1 to 2 h if green first time |
 
-`cosmology_intro.py`: read, not edited
-- The before dump is in `D:\ClaudeScratch\metaphysica\cosmo\before`. Make others with `python -X utf8 -P D:/ClaudeScratch/metaphysica/sec_dump.py MODULE CLASS OUTDIR` (set `METAPHYSICA_OUT`, `TEMP` and `TMP`). Only 3 of 553 lines change between seeds, and none on the other forks.
-- `_REG` at module level is the registry of the first seed, so on `seed_24` the text still prints b_3 = 43 (get_formulas 2, learning material 1, validate_self check 3). Read the seed per call, as `results_text.live_b3()` does.
-- On `seed_24`, text calls the calibration "off-path", names Joyce's orbifold as the construction in force, and cites CG.5, CG.6, CG.8 and CG.10. Of these CG.5, CG.6 and CG.8 fail there. Reuse `introduction_text.is_reachable()` and `moduli_status()`.
-- The w_0 text is typed at 23/24 whatever `dark_energy_betti` and `dark_energy_mechanism` say. Reuse `w0_basis()` and `w0_against_desi()` from `results_text.py`.
-- Its tests: `tests/programme/test_cosmology_intro_spinor_count.py`, `tests/test_dimensionful_rows.py`, `tests/test_m_pl_4d_full_mass.py`.
-- Typed-value counts, highest first: `predictions_aggregator` 41, `speed_of_light` 38, `baryon_asymmetry` 34, `cosmology_intro` 29, `appendix_z` 28, `appendix_h` 24, `dark_energy_thawing` 22, appendices s, q, p and d_alignment 20 each, `foundations` 15.
+Notes for the remaining sections
+- Dump a section with `python -X utf8 -P D:/ClaudeScratch/metaphysica/sec_dump.py MODULE CLASS OUTDIR` (set `METAPHYSICA_OUT`, `TEMP` and `TMP`).
+- A module-level `_REG` is the registry of the first seed. Read the seed per call, as `results_text.live_b3()` does.
+- Reuse `cosmology/cosmology_intro_text.py`: `construction_in_force()`, `no_racetrack()`, `calibrated()`, `volume_open()`, `bridges()`, `published_w0_note()`.
+- Tests: give each parallel pytest process its own `--basetemp`; sharing one makes unrelated tests fail with FileNotFoundError. Run one process per path case. A certificate render takes 30 s or more per case.
+- Typed-value counts, highest first: `predictions_aggregator` 41, `speed_of_light` 38, `baryon_asymmetry` 34, `appendix_z` 28, `appendix_h` 24, `dark_energy_thawing` 22, appendices s, q, p and d_alignment 20 each, `foundations` 15.
 - Also noted: the section 4 table types theta_13 = 8.67 (the build gives 4.835); `methodology.py` and `integrity.py` carry "ledger-derived compression ratio" text.
 
 State on 2026-12-23
@@ -30,6 +29,8 @@ State on 2026-12-23
 - **Phase 3, item 2: the abstract is done** (`b6072fd`). `geometry_narration.generation_route()` gives the n_gen ratio in force; the `construction`, `structure` and `n_gen_route` fragments follow the path everywhere they are used. `core_text` claims the holonomy-G2 metric only when CG.13 holds and the real form allows it, and names CG.5, CG.9, CG.10 and CG.11 only when they hold. On the default path the abstract changed by one phrase ("The model starts from"). Formula (0.1), the beginner text and the text checks in `abstract.py` follow too. 23 affected test files ran: 273 passed, 5 skipped. No build has run on it.
 - **Phase 3, item 2: the introduction is done** (`0de7b28`). The core introduction, beginner text and foundations follow the selection, through the new `paper/introduction_text.py`. The extended introduction is pinned text (sha256 in `test_core_paper.py`): it always describes the default geometry, and on another seed, n_gen source or chi_eff route it opens with a note saying so. New fragment `b3_total`; `b3_split` and `chi_eff` are now true on `seed_24`. On the default path two texts changed: the status paragraph (it now names the last published path comparison) and one phrase in the generations foundation. The affected tests passed with `METAPHYSICA_OUT` set to this repo, 63 of them new. No build has run on it.
 - **Phase 3, item 2: the results section is done** (`3319938`). H0, w0, their distances from data, the formula rows, certificates and `validate_self` are computed through the new `paper/results_text.py`. The H0 check now fails under `seed_7_joyce`, `ricci_flow` and `kk_bridge`, as it should. The v2.1.0 scorecard is kept as a labelled record beside this build's values. The withdrawn 0.48 sigma claim is gone from the formula rows. The superseded callout names the seed in force. 72 new test cases and the affected suites passed; the lint ceiling failure listed below remains. No build has run on it.
+- **Phase 3, item 2: `cosmology_intro.py` is done** (`0f4e1b9`), through the new `cosmology/cosmology_intro_text.py`. b_3, the construction, the certificate rows cited, the bridge correspondence and the published w_0 follow the selection. The shared fragments now call b_3 = 24 "the retired seed" when it is the live seed, in every section that uses them. On the default path only a few phrases changed. 56 new cases and the 37 affected test files passed. No build has run on it.
+- **Owner request, 2026-12-23, not started:** a range of seeds, descents and scales as switches, and generalized formulas and simulations with an A/B guard. Proposal and three owner decisions: `design/P8_GENERALIZED_DESCENTS.md`.
 - **Phase 4, W2b is written but not committed**: see "Blocked".
 - D-018: OT18 is done. SP13 and OT13 each moved a published row the decision does not name, so both were reverted. Do not redo them without an owner decision.
 - The site repo has 11 uncommitted files. They are build output copied from the engine. Leave them until the next site build.
