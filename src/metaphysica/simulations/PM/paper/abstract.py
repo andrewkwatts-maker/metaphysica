@@ -6,33 +6,14 @@ DOI: 10.5281/zenodo.18079602
 
 Licensed under the MIT License. See LICENSE file for details.
 
-v24.2: M^{26}(24,2) structure with two shadow-time directions.
-       4096-component Primordial Spinor Field from Cl(24,2).
-       Dual 13D(12,1) shadows with OR reduction operator R_perp.
+Section 0 (the abstract) of Principia Metaphysica, a speculative model that has
+not been peer reviewed. This module computes no physics. It supplies the
+abstract's text (read from `core_text`), an overview formula and a plain-language
+explanation that follow the variant selection in force, the supporting
+references, and checks on that text.
 
-Provides section content for the Abstract (Section 0).
-
-This simulation provides the abstract narrative for Principia Metaphysica v24.2,
-the M^{26}(24,2) dual-shadow framework with Euclidean bridge where 125 physical
-constants are proposed to emerge as spectral residues of G2 manifold compactification. It does
-not compute physics parameters, but instead generates the narrative content and
-cross-references for the paper's abstract section.
-
-SECTION: 0 (Abstract)
-
-v24.2 TOPOLOGICALLY ANCHORED: 125 constants from EDOF=3 seeds (131:1 compression after v25.0+v26.0 closures).
-
-OUTPUTS:
-    - abstract.total_constants (125)
-    - abstract.pure_predictions (55)
-    - abstract.calibration_inputs, validation.calibrated_count and
-      validation.free_variable_count (all three read the free-variable ledger),
-      abstract.fitted_pmns (2)
-    - abstract.vev_coefficient, abstract.alpha_gut_coefficient
-    - abstract.alpha_inv_pred, abstract.alpha_inv_codata, abstract.alpha_inv_theory_sigma
-    - abstract.theta23_io_central, abstract.theta23_sigma_io
-    - abstract.tau_p_display, abstract.tau_p_bound_display
-    - abstract.desi_w0_uncertainty, abstract.dark_force_pleak
+`run()` registers display values for data-pm-value spans; several are typed
+literals awaiting an owner ruling.
 
 Copyright (c) 2025-2026 Andrew Keith Watts. All rights reserved.
 
@@ -41,6 +22,7 @@ Dedicated To:
     Our Messiah: Jesus Of Nazareth
 """
 
+import re
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
@@ -115,22 +97,253 @@ if TYPE_CHECKING:
     from metaphysica.simulations.base import PMRegistry
 
 
+def _strip_tags(text: str) -> str:
+    return " ".join(re.sub(r"<[^>]+>", " ", text).split())
+
+
+def _required_terms() -> List[str]:
+    """Terms the abstract must contain, on the selection in force."""
+    from metaphysica.simulations.PM.geometry.geometry_narration import (
+        fragments,
+    )
+
+    live = fragments("html")
+    terms = [live[k] for k in ("manifold", "betti_pair", "n_gen_route")]
+    return [_strip_tags(t) for t in terms] + ["speculative",
+                                              "does not fit the data"]
+
+
+def _missing_terms(text: str) -> List[str]:
+    """Required terms absent from `text` (tags ignored on both sides)."""
+    plain = _strip_tags(text)
+    return [t for t in _required_terms() if t not in plain]
+
+
+def _check(name: str, passed: bool, lower: int, upper: int, message: str,
+           level: str = "ERROR") -> Dict[str, Any]:
+    return {
+        "name": name,
+        "passed": passed,
+        "confidence_interval": {"lower": lower, "upper": upper, "sigma": 0.0},
+        "log_level": "INFO" if passed else level,
+        "message": message,
+    }
+
+
+def _formula_context() -> Dict[str, Any]:
+    """The seed, generation route and fragments every statement here reads."""
+    from metaphysica.simulations.PM.geometry.b3_path import (
+        PATHS, resolve_path, seed_values,
+    )
+    from metaphysica.simulations.PM.geometry.geometry_narration import (
+        fragments, generation_route,
+    )
+
+    seed = resolve_path()
+    b3, b2 = seed_values(seed)
+    route = generation_route(seed)
+    reachable = PATHS[seed]["reachable_by_joyce"]
+    symbol = route["symbol_plain"]
+    return {
+        "b3": b3, "b2": b2, "route": route, "reachable": reachable,
+        # A1-family wording needs both the construction and the b_2 route.
+        "families": reachable and symbol == "b_2",
+        "n_txt": "%g" % route["n_gen"],
+        "ratio": "%s/%d" % (symbol, route["denominator"]),
+        "text": fragments("plain", seed),
+    }
+
+
+def _short_symbol(route: Dict[str, Any]) -> str:
+    """b_2 -> b2, as the eml trees name it; other symbols unchanged."""
+    return route["symbol_plain"].replace("b_", "b")
+
+
+def _eml_call(route: Dict[str, Any]) -> str:
+    return "ops.div(eml_scalar(%s), eml_scalar(%.1f))" % (
+        _short_symbol(route), route["denominator"])
+
+
+def _overview_formula(ctx: Dict[str, Any]) -> Formula:
+    route = ctx["route"]
+    num, den = route["numerator"], route["denominator"]
+    short = _short_symbol(route)
+    value = route["n_gen"]
+    refs = ['joyce2000'] if ctx["reachable"] else []
+    return Formula(
+        id="abstract-framework-overview",
+        label="(0.1)",
+        latex=(r"M^{26}(24,2) \;\xrightarrow{\text{OR}}\; 2 \times 13\text{D}(12,1) "
+               r"\;\xrightarrow{Y_7}\; 2 \times 4\text{D} \quad \Rightarrow \quad "
+               r"n_{\text{gen}} = \frac{%s}{%d} = \frac{%d}{%d} = %s"
+               % (route["symbol_latex"], den, num, den, ctx["n_txt"])),
+        plain_text=("M^26(24,2) -> 2 x 13D(12,1) -> 2 x 4D on Y_7 => "
+                    "n_gen = %s/%d = %d/%d = %s"
+                    % (short, den, num, den, ctx["n_txt"])),
+        category="DERIVED",
+        references=refs + ['acharya_witten2001'],
+        description=_overview_description(ctx),
+        eml_tree_str=_eml_call(route),
+        eml_latex=(r"n_{\text{gen}} = \mathrm{ops.div}(\mathrm{eml\_scalar}(%s),\; "
+                   r"\mathrm{eml\_scalar}(%d))" % (route["symbol_latex"], den)),
+        eml_description=_eml_text(ctx),
+        input_params=[route["input_param"]],
+        output_params=["topology.n_gen"],
+        derivation={
+            "steps": [_bulk_step(), _reduction_step(), _internal_step(ctx),
+                      _generation_step(ctx), _bridge_step()],
+            "method": "dimensional_descent",
+            "parentFormulas": [
+                "intro-division-algebra-decomposition",
+                "g2-holonomy",
+                "laplacian-eigenvalue",
+            ]
+        },
+        terms=_overview_terms(ctx),
+        arithma=_arithma_div(_arithma_num(float(num)), _arithma_num(float(den))),
+        eml=_eml_div(_eml_scalar(float(num)), _eml_scalar(float(den))),
+        value=value)
+
+
+def _eml_text(ctx: Dict[str, Any]) -> str:
+    route = ctx["route"]
+    head = "EML: n_gen = ops.div(%s, %d) -- " % (route["symbol_plain"],
+                                                route["denominator"])
+    if ctx["families"]:
+        return head + ("four resolved A1 families per singular involution, so "
+                       "b_2/4 counts the singular involutions (ruled route)")
+    return head + "%s, the route in force, read as %s" % (ctx["ratio"],
+                                                        route["meaning"])
+
+
+def _overview_description(ctx: Dict[str, Any]) -> str:
+    intro = (
+        "Framework overview. The bulk is 26-dimensional with signature "
+        "(24,2): 24 space directions, grouped as 12 bridge pairs "
+        "B_i^(2,0), and 2 times, one per shadow (a postulate; signature "
+        "ruling 2026-08-31). The OR reduction gives each shadow one "
+        "coordinate of every bridge pair and its own time, so the bulk "
+        "splits into two 13D(12,1) shadows. ")
+    pair = "(b_2, b_3) = (%d, %d)" % (ctx["b2"], ctx["b3"])
+    if not ctx["reachable"]:
+        return intro + (
+            "Each shadow's seven internal dimensions form Y_7, taken on this "
+            "seed to have %s; no construction of such a manifold is claimed "
+            "here. The generation count is n_gen = %s = %s, %s (the route in "
+            "force)." % (pair, ctx["ratio"], ctx["n_txt"],
+                         ctx["route"]["meaning"]))
+    count = "the number of singular involutions of Gamma = (Z/2)^3 (the ruled route)" \
+        if ctx["families"] else ctx["route"]["meaning"]
+    return intro + (
+        "Each shadow's seven internal dimensions form Y_7, Joyce's resolution "
+        "of T^7/(Z/2)^3 with %s: a compact 7-manifold with a torsion-free "
+        "G2-structure, pi_1 = 1 and Euler characteristic 0 (certificate "
+        "CG.1-CG.4). The generation count is n_gen = %s = %s, %s. The route "
+        "through chi_eff/(2 b_3) held only at the off-path seed b_3 = 24 and "
+        "is retired." % (pair, ctx["ratio"], ctx["n_txt"], count))
+
+
+def _bulk_step() -> Dict[str, str]:
+    return {"description": "Bulk: 26 dimensions with signature (24,2) -- 24 space directions grouped as 12 bridge pairs B_i^(2,0), plus 2 times, one per shadow. A postulate of the model (signature ruling 2026-08-31).", "formula": r"M^{26}(24,2) = \bigoplus_{i=1}^{12} B_i^{(2,0)} \oplus T^{(0,2)}"}
+
+
+def _reduction_step() -> Dict[str, str]:
+    return {"description": "OR reduction: each bridge pair B_i^(2,0) carries a Moebius double-cover operator R_perp^i (R_perp^2 = -I) that sends one coordinate to Shadow_Aleph and the other to Shadow_Beth. With its own time, each shadow is 13D(12,1).", "formula": r"R_\perp^{\text{full}} = \bigotimes_{i=1}^{12} R_\perp^i \;\Rightarrow\; 2 \times 13\text{D}(12,1)"}
+
+
+def _bridge_step() -> Dict[str, str]:
+    return {"description": "The bridge directions are spacelike, ds^2 = dy_1^2 + dy_2^2 > 0. Ghost control of the second time is an OPEN problem: the appeal to Bars' Sp(2,R) ghost-freedom theorem was withdrawn (signature ruling 2026-08-31).", "formula": r"\text{ds}^2_{\text{bridge}} = dy_1^2 + dy_2^2 > 0"}
+
+
+def _internal_step(ctx: Dict[str, Any]) -> Dict[str, str]:
+    b2, b3 = ctx["b2"], ctx["b3"]
+    if not ctx["reachable"]:
+        return {
+            "description": ("Internal space: each shadow's seven internal "
+                            "dimensions form Y_7, taken on this seed to have "
+                            "(b_2, b_3) = (%d, %d). No construction is claimed."
+                            % (b2, b3)),
+            "formula": r"(b_2, b_3) = (%d, %d)" % (b2, b3)}
+    return {
+        "description": ("Internal space: each shadow's seven internal dimensions form Y_7, Joyce's resolution of T^7/(Z/2)^3, Gamma = (Z/2)^3 being the diagonal stabiliser of phi. Betti numbers (1, 0, %d, %d, %d, %d, 0, 1) with b_3 = 7 + 3 b_2; pi_1 = 1; Euler characteristic 0 (certificate CG.1-CG.4)." % (b2, b3, b3, b2)),
+        "formula": r"Y_7 = \widetilde{T^7/(\mathbb{Z}_2)^3}, \quad (b_2, b_3) = (%d, %d)" % (b2, b3)}
+
+
+def _generation_step(ctx: Dict[str, Any]) -> Dict[str, str]:
+    route = ctx["route"]
+    formula = r"n_{\text{gen}} = \frac{%s}{%d} = \frac{%d}{%d} = %s" % (
+        route["symbol_latex"], route["denominator"], route["numerator"],
+        route["denominator"], ctx["n_txt"])
+    if ctx["families"]:
+        text = ("Generations: b_2 = 4n counts the resolved A1 families, four for each singular involution, so n_gen = b_2/4 = n, the number of singular involutions (the ruled route). The earlier route chi_eff/(2 b_3) = 144/48 held only at the off-path seed b_3 = 24 and is retired.")
+    else:
+        text = "Generations: n_gen = %s = %s, %s (the route in force)." % (
+            ctx["ratio"], ctx["n_txt"], route["meaning"])
+    return {"description": text, "formula": formula}
+
+
+def _overview_terms(ctx: Dict[str, Any]) -> Dict[str, str]:
+    pair = "(b_2, b_3) = (%d, %d)" % (ctx["b2"], ctx["b3"])
+    terms = {
+        "M^{26}(24,2)": "26-dimensional bulk of signature (24,2): 24 space directions (12 bridge pairs B_i^(2,0)) and 2 times, one per shadow (a postulate)",
+        "13D(12,1)": "13-dimensional shadow: one spatial coordinate from each of the 12 bridge pairs, and its own time",
+        "Y_7": "The internal seven-manifold, %s" % pair,
+        "n_gen": "Number of fermion generations per shadow: %s, %s" % (
+            ctx["ratio"], ctx["route"]["meaning"]),
+        "b_2": "Second Betti number of Y_7",
+        "b_3": "Third Betti number of Y_7",
+        "chi_eff": ctx["text"]["chi_eff"],
+        "OR": "Orthogonal Reduction operator R_perp providing per-pair Moebius double-cover (R_perp^2 = -I) for cross-shadow coordinate selection",
+    }
+    if ctx["reachable"]:
+        terms["Y_7"] = "The internal seven-manifold: Joyce's resolution of T^7/(Z/2)^3, %s" % pair
+        terms["b_2"] += ": four resolved A1 families for each singular involution"
+        terms["b_3"] += ": b_3 = 7 + 3 b_2 (7 flat classes plus 3 for each A1 family)"
+        terms["G_2"] = "Exceptional Lie group G2 = Aut(O); Y_7 carries a torsion-free G2-structure"
+    return terms
+
+
+def _beginner_concepts(ctx: Dict[str, Any]) -> List[Dict[str, str]]:
+    from metaphysica.simulations.PM.paper.core_text import _fit_text
+
+    route, text = ctx["route"], ctx["text"]
+    known = (" A mathematician, Joyce, showed how to build a space of this "
+             "kind." if ctx["reachable"] else
+             " No construction of this space is claimed here.")
+    return [
+        {"name": "From 26 Dimensions to 4", "explanation": (
+            "The starting space has 24 directions of space and 2 of time. "
+            "Each of its two shadows keeps one time. Seven of a shadow's "
+            "dimensions are hidden, curled up too small to see, and four are "
+            "the space and time we live in.")},
+        {"name": "The Hidden Shape", "explanation": (
+            "The seven hidden dimensions form a shape called %s, with %s. "
+            "These Betti numbers count the independent holes of different "
+            "kinds in the shape.%s" % (text["manifold"], text["betti_pair"],
+                                       known))},
+        {"name": "Counting Generations", "explanation": (
+            "Matter particles come in families, or generations. The model "
+            "computes their number as %s = %d/%d = %s, where this is %s. It "
+            "is still open whether these are the chiral generations seen in "
+            "nature." % (ctx["ratio"], route["numerator"],
+                         route["denominator"], ctx["n_txt"],
+                         route["meaning"]))},
+        {"name": "How It Compares With Data", "explanation": (
+            "Measured against experiment, the current scoreboard is: %s. The "
+            "model does not fit the data globally. Chirality (why nature "
+            "treats left and right differently), moduli stabilisation (what "
+            "holds the hidden shape still), dark energy and flavour (why "
+            "particle masses differ) are all open problems." % _fit_text())},
+    ]
+
+
 class AbstractV17_2(SimulationBase):
     """
-    Abstract section (Section 0) for Principia Metaphysica v24.2.
+    Abstract section (Section 0).
 
-    This simulation provides the abstract narrative content that summarizes
-    the M^{26}(24,2) dual-shadow framework with Euclidean bridge. It describes
-    the dimensional descent from 26D ancestral bulk through dual 13D(12,1)
-    shadows to observable 4D via G2 compactification, yielding exactly 3
-    fermion generations from n_gen = chi_eff/(2*b3) = 144/48 = 3.
-
-    The abstract references 26 Standard Model parameter predictions (24 within
-    1-sigma; see results section for full table),
-    reproducibility certificates, and key testable outputs including
-    w0 = -23/24 (consistent with DESI 2025 thawing direction).
-
-    This is a narrative-only section: run() returns an empty dict.
+    Supplies the abstract's narrative content, an overview formula, a
+    plain-language explanation, references and text checks. The statements
+    that depend on the variant selection are read from live sources.
     """
 
     # No formula references - abstract is pure narrative
@@ -144,7 +357,7 @@ class AbstractV17_2(SimulationBase):
             version="24.2",
             domain="abstract",
             title="Abstract",
-            description="Paper abstract for Principia Metaphysica v24.2 M^{26}(24,2) dual-shadow framework with Euclidean bridge - 125 spectral residues from G2 compactification with EDOF=3 (1 geometric + 2 calibrations)",
+            description="Paper abstract for Principia Metaphysica v24.2, a speculative model: narrative text, overview formula and plain-language explanation",
             section_id="0",
             subsection_id=None
         )
@@ -561,80 +774,9 @@ class AbstractV17_2(SimulationBase):
         )
 
     def get_formulas(self) -> List[Formula]:
-        """Return framework overview formulas for the abstract.
-
-        Returns a summary formula capturing the dimensional descent chain
-        and a generation-count formula. These reference the detailed
-        derivations in the geometric, fermion, and cosmology sectors.
-        """
-        from metaphysica.simulations.PM.geometry.b3_path import seed_values
-
-        b3, b2 = seed_values()
-        n_gen = b2 / 4.0
-        n_txt = "%g" % n_gen
-        return [
-            Formula(
-                id="abstract-framework-overview",
-                label="(0.1)",
-                latex=(r"M^{26}(24,2) \;\xrightarrow{\text{OR}}\; 2 \times 13\text{D}(12,1) "
-                       r"\;\xrightarrow{Y_7}\; 2 \times 4\text{D} \quad \Rightarrow \quad "
-                       r"n_{\text{gen}} = \frac{b_2}{4} = \frac{%d}{4} = %s" % (b2, n_txt)),
-                plain_text=("M^26(24,2) -> 2 x 13D(12,1) -> 2 x 4D on Y_7 => "
-                            "n_gen = b2/4 = %d/4 = %s" % (b2, n_txt)),
-                category="DERIVED",
-                references=['joyce2000', 'acharya_witten2001'],
-                description=(
-                    "Framework overview. The bulk is 26-dimensional with signature "
-                    "(24,2): 24 space directions, grouped as 12 bridge pairs "
-                    "B_i^(2,0), and 2 times, one per shadow (a postulate; signature "
-                    "ruling 2026-08-31). The OR reduction gives each shadow one "
-                    "coordinate of every bridge pair and its own time, so the bulk "
-                    "splits into two 13D(12,1) shadows. Each shadow's seven internal "
-                    "dimensions form Y_7, Joyce's resolution of T^7/(Z/2)^3 with "
-                    "(b_2, b_3) = (%d, %d): a compact 7-manifold with a torsion-free "
-                    "G2-structure, pi_1 = 1 and Euler characteristic 0 (certificate "
-                    "CG.1-CG.4). The generation count is n_gen = b_2/4 = %s, the "
-                    "number of singular involutions of Gamma = (Z/2)^3 (the ruled "
-                    "route). The route through chi_eff/(2 b_3) held only at the "
-                    "off-path seed b_3 = 24 and is retired." % (b2, b3, n_txt)
-                ),
-                eml_tree_str="ops.div(eml_scalar(b2), eml_scalar(4.0))",
-                eml_latex=r"n_{\text{gen}} = \mathrm{ops.div}(\mathrm{eml\_scalar}(b_2),\; \mathrm{eml\_scalar}(4))",
-                eml_description=(
-                    "EML: n_gen = ops.div(b_2, 4) -- four resolved A1 families "
-                    "per singular involution, so b_2/4 counts the singular "
-                    "involutions (ruled route)"
-                ),
-                input_params=["topology.b2"],
-                output_params=["topology.n_gen"],
-                derivation={
-                    "steps": [
-                        {"description": "Bulk: 26 dimensions with signature (24,2) -- 24 space directions grouped as 12 bridge pairs B_i^(2,0), plus 2 times, one per shadow. A postulate of the model (signature ruling 2026-08-31).", "formula": r"M^{26}(24,2) = \bigoplus_{i=1}^{12} B_i^{(2,0)} \oplus T^{(0,2)}"},
-                        {"description": "OR reduction: each bridge pair B_i^(2,0) carries a Moebius double-cover operator R_perp^i (R_perp^2 = -I) that sends one coordinate to Shadow_Aleph and the other to Shadow_Beth. With its own time, each shadow is 13D(12,1).", "formula": r"R_\perp^{\text{full}} = \bigotimes_{i=1}^{12} R_\perp^i \;\Rightarrow\; 2 \times 13\text{D}(12,1)"},
-                        {"description": "Internal space: each shadow's seven internal dimensions form Y_7, Joyce's resolution of T^7/(Z/2)^3, Gamma = (Z/2)^3 being the diagonal stabiliser of phi. Betti numbers (1, 0, %d, %d, %d, %d, 0, 1) with b_3 = 7 + 3 b_2; pi_1 = 1; Euler characteristic 0 (certificate CG.1-CG.4)." % (b2, b3, b3, b2), "formula": r"Y_7 = \widetilde{T^7/(\mathbb{Z}_2)^3}, \quad (b_2, b_3) = (%d, %d)" % (b2, b3)},
-                        {"description": "Generations: b_2 = 4n counts the resolved A1 families, four for each singular involution, so n_gen = b_2/4 = n, the number of singular involutions (the ruled route). The earlier route chi_eff/(2 b_3) = 144/48 held only at the off-path seed b_3 = 24 and is retired.", "formula": r"n_{\text{gen}} = \frac{b_2}{4} = \frac{%d}{4} = %s" % (b2, n_txt)},
-                        {"description": "The bridge directions are spacelike, ds^2 = dy_1^2 + dy_2^2 > 0. Ghost control of the second time is an OPEN problem: the appeal to Bars' Sp(2,R) ghost-freedom theorem was withdrawn (signature ruling 2026-08-31).", "formula": r"\text{ds}^2_{\text{bridge}} = dy_1^2 + dy_2^2 > 0"},
-                    ],
-                    "method": "dimensional_descent",
-                    "parentFormulas": [
-                        "intro-division-algebra-decomposition",
-                        "g2-holonomy",
-                        "laplacian-eigenvalue",
-                    ]
-                },
-                terms={
-                    "M^{26}(24,2)": "26-dimensional bulk of signature (24,2): 24 space directions (12 bridge pairs B_i^(2,0)) and 2 times, one per shadow (a postulate)",
-                    "13D(12,1)": "13-dimensional shadow: one spatial coordinate from each of the 12 bridge pairs, and its own time",
-                    "Y_7": "The internal seven-manifold: Joyce's resolution of T^7/(Z/2)^3, (b_2, b_3) = (%d, %d)" % (b2, b3),
-                    "n_gen": "Number of fermion generations per shadow: b_2/4, the number of singular involutions of Gamma",
-                    "b_2": "Second Betti number of Y_7: four resolved A1 families for each singular involution",
-                    "b_3": "Third Betti number of Y_7: b_3 = 7 + 3 b_2 (7 flat classes plus 3 for each A1 family)",
-                    "chi_eff": "Effective index chi_eff = 144 = 48 n by the ruled K3 reading (D-015), a choice of reading; not the Euler characteristic of Y_7, which is 0",
-                    "OR": "Orthogonal Reduction operator R_perp providing per-pair Moebius double-cover (R_perp^2 = -I) for cross-shadow coordinate selection",
-                    "G_2": "Exceptional Lie group G2 = Aut(O); Y_7 carries a torsion-free G2-structure",
-                },
-            arithma=_arithma_div(_arithma_num(float(b2)), _arithma_num(4.0)), eml=_eml_div(_eml_scalar(float(b2)), _eml_scalar(4.0)), value=n_gen)
-        ]
+        """Return the overview formula: dimensional descent and generation
+        count, on the route and seed in force."""
+        return [_overview_formula(_formula_context())]
 
     def get_output_param_definitions(self) -> List[Parameter]:
         """Return parameter definitions for abstract section.
@@ -1113,81 +1255,37 @@ class AbstractV17_2(SimulationBase):
 
     def get_beginner_explanation(self) -> Dict[str, Any]:
         """
-        Return a beginner-friendly explanation of the abstract's key claims.
+        Plain-language explanation of the abstract for non-experts, on the
+        variant selection in force.
 
         Returns:
-            Dictionary with title, summary, and key concepts suitable for
-            non-experts encountering the Principia Metaphysica framework.
+            Dictionary with title, summary, explanation, key concepts and
+            why_it_matters.
         """
+        ctx = _formula_context()
         return {
             "title": "What does this abstract say?",
             "summary": (
-                "The abstract summarizes a theory that claims the fundamental constants "
-                "of physics (like particle masses and force strengths) are not arbitrary "
-                "numbers but are mathematically determined by the shape of a hidden "
-                "higher-dimensional space."
+                "A speculative model, not peer reviewed, that asks whether some "
+                "features of particle physics can be read from the shape of "
+                "hidden dimensions."
             ),
             "explanation": (
-                "Principia Metaphysica proposes that our familiar 4D universe is a "
-                "'shadow' of a 27-dimensional space. When this larger space folds down "
-                "to what we observe, the folding pattern fixes all the physical constants "
-                "we measure in experiments -- they emerge as mathematical harmonics of "
-                "the folded geometry, much like how a drum's shape determines the notes "
-                "it can produce."
+                "Principia Metaphysica starts by assuming a space with 26 "
+                "dimensions, two of which are times. This is an assumption, not "
+                "something the model derives. The space splits into two "
+                "13-dimensional halves, called shadows. Each has our familiar "
+                "four dimensions plus seven hidden ones; the model makes no "
+                "claim here about the remaining directions. The model then asks "
+                "what follows from the shape of the seven hidden dimensions."
             ),
-            "key_concepts": [
-                {
-                    "name": "27 Dimensions to 4 Dimensions",
-                    "explanation": (
-                        "The theory starts with a 27-dimensional space that splits into "
-                        "two 13-dimensional 'shadows' connected by a 2D bridge. Each "
-                        "shadow then compactifies (folds up 9 of its dimensions) to give "
-                        "the 4D spacetime we experience. The specific way the folding "
-                        "happens is governed by G2 holonomy -- a precise mathematical "
-                        "structure that leaves no room for adjustable parameters."
-                    )
-                },
-                {
-                    "name": "125 Constants from Geometry",
-                    "explanation": (
-                        "Rather than treating constants like the electron mass or the "
-                        "strength of gravity as independent inputs, the theory proposes "
-                        "geometric expressions for all 125 of them as 'spectral residues' "
-                        "-- the natural resonant frequencies of the folded 7-dimensional "
-                        "internal manifold."
-                    )
-                },
-                {
-                    "name": "Testable Predictions",
-                    "explanation": (
-                        "The abstract highlights several predictions that experiments can "
-                        "check. 41 of 67 scored comparisons land within 1 sigma of the "
-                        "measurement, dark energy may behave as 'thawing' (consistent with "
-                        "DESI 2025 data), and proton decay at a rate testable by the "
-                        "Hyper-Kamiokande detector. Taken together, though, the fit is poor: "
-                        "chi^2 = 126,748.86 over 65 scoring rows, p = 0, POOR_FIT. Five "
-                        "candidates have already been falsified outright, including three "
-                        "attempts at the Cabibbo angle."
-                    )
-                },
-                {
-                    "name": "Three Generations of Matter",
-                    "explanation": (
-                        "One of physics' unsolved puzzles is why matter comes in exactly "
-                        "3 families (electron/muon/tau and their associated particles). "
-                        "This theory derives n_gen = 3 from the topology of the internal "
-                        "manifold: chi_eff/(2*b3) = 144/48 = 3. The number 3 is not "
-                        "put in by hand -- it is derived from the geometry."
-                    )
-                },
-            ],
+            "key_concepts": _beginner_concepts(ctx),
             "why_it_matters": (
-                "If correct, this framework would represent a fundamental advance in "
-                "theoretical physics: it would mean that the constants of nature are not "
-                "arbitrary but are fixed by topological and geometric constraints within this framework. The "
-                "theory makes specific, falsifiable predictions that upcoming experiments "
-                "can test."
-            )
+                "If it were right, some facts that physics now takes as given, "
+                "such as how many families of matter particles exist, would "
+                "follow from geometry. The current fit to data does not support "
+                "that: the model does not fit the data globally."
+            ),
         }
 
     # -------------------------------------------------------------------------
@@ -1215,7 +1313,7 @@ class AbstractV17_2(SimulationBase):
                 "year": 2001,
                 "arxiv": "hep-th/0109152",
                 "url": "https://arxiv.org/abs/hep-th/0109152",
-                "notes": "Foundation for chirality from G2 compactification cited in abstract",
+                "notes": "Background on how chiral fermions can arise from G2 compactification; chirality is open in this model.",
             },
             {
                 "id": "desi_2025_thawing",
@@ -1224,7 +1322,7 @@ class AbstractV17_2(SimulationBase):
                 "year": 2025,
                 "journal": "Physical Review Letters",
                 "url": "https://arxiv.org/abs/2503.14738",
-                "notes": "PM prediction w0 = -23/24 falls within BAO-only uncertainty range"
+                "notes": "Measurements needed to compare the dark-energy equation of state discussed in the paper with data."
             },
             {
                 "id": "planck2018",
@@ -1245,7 +1343,7 @@ class AbstractV17_2(SimulationBase):
                 "title": "NuFIT 6.0: Updated Global Analysis of Neutrino Oscillation Parameters",
                 "year": 2024,
                 "url": "http://www.nu-fit.org/",
-                "notes": "PMNS mixing angle and delta_CP data referenced in abstract; theta_13 and delta_CP fitted pending explicit Yukawa calculation"
+                "notes": "Neutrino oscillation data needed to read the paper's comparisons of mixing angles and delta_CP."
             },
         ]
 
@@ -1256,15 +1354,9 @@ class AbstractV17_2(SimulationBase):
         formula derivation completeness to certify the abstract meets
         structural and content quality requirements.
         """
-        section = self.get_section_content()
-        blocks = section.content_blocks if section else []
-        paragraph_blocks = [b for b in blocks if b.type == "paragraph"]
-        total_text = " ".join(b.content for b in paragraph_blocks)
+        _, total_text = self._abstract_text()
         word_count = len(total_text.split())
-        has_key_terms = all(
-            term in total_text
-            for term in ["27", "G\u2082", "dual-shadow", "125", "certificates"]
-        )
+        has_key_terms = not _missing_terms(total_text)
         formulas = self.get_formulas()
         formulas_have_derivation = all(
             f.derivation and len(f.derivation.get("steps", [])) >= 3
@@ -1285,7 +1377,7 @@ class AbstractV17_2(SimulationBase):
             },
             {
                 "id": "CERT_ABSTRACT_KEY_TERMS",
-                "assertion": "Abstract references key framework terms (26D, G2, dual-shadow, 125 constants, certificates)",
+                "assertion": "Abstract states the manifold, Betti pair and generation route in force, that it is speculative and that it does not fit the data",
                 "condition": f"all key terms present: {has_key_terms}",
                 "tolerance": "exact",
                 "status": "PASS" if has_key_terms else "FAIL",
@@ -1311,139 +1403,77 @@ class AbstractV17_2(SimulationBase):
             {
                 "topic": "G2 holonomy manifolds",
                 "url": "https://en.wikipedia.org/wiki/G2_manifold",
-                "relevance": "The abstract claims all 125 constants arise as spectral residues of G2 compactification; G2 holonomy is the key mathematical structure",
-                "validation_hint": "G2 holonomy yields Ricci-flat 7-manifolds with exactly the right structure for chirality"
+                "relevance": "Needed to follow what the abstract says about the seven hidden dimensions",
+                "validation_hint": "G2 holonomy manifolds are Ricci-flat 7-manifolds; a smooth compact one alone does not give chiral fermions"
             },
             {
                 "topic": "Dark energy equation of state",
                 "url": "https://en.wikipedia.org/wiki/Equation_of_state_(cosmology)",
-                "relevance": "Abstract predicts w0 = -23/24 thawing dark energy; understanding the equation of state parameter w is essential for interpreting this prediction",
-                "validation_hint": "w = -1 is cosmological constant; w > -1 indicates thawing quintessence (consistent with DESI 2025)"
+                "relevance": "Needed to read the paper's discussion of dark energy, which the abstract lists as open",
+                "validation_hint": "w = -1 is a cosmological constant; other values mean dark energy changes with time"
             },
             {
                 "topic": "Fermion generations in the Standard Model",
                 "url": "https://en.wikipedia.org/wiki/Generation_(particle_physics)",
-                "relevance": "The abstract derives n_gen = 3 from topology; this addresses a longstanding open question in particle physics",
+                "relevance": "Needed to understand the generation count, a longstanding open question in particle physics",
                 "validation_hint": "LEP Z-width measurement confirms exactly 3 light neutrino generations"
             },
         ]
 
-    def validate_self(self) -> Dict[str, Any]:
-        """Validate abstract section integrity.
-
-        Performs structural and content checks to ensure the abstract
-        meets minimum quality standards: word count, block count,
-        key term coverage, formula integrity, and reference completeness.
-        """
-        checks = []
-
+    def _abstract_text(self):
+        """(content blocks, tag-stripped paragraph text) of Section 0."""
         section = self.get_section_content()
         blocks = section.content_blocks if section else []
-        paragraph_blocks = [b for b in blocks if b.type == "paragraph"]
-        total_text = " ".join(b.content for b in paragraph_blocks)
-        word_count = len(total_text.split())
+        return blocks, _strip_tags(" ".join(
+            b.content for b in blocks if b.type == "paragraph"))
 
-        # Check 1: Word count minimum
-        wc_ok = word_count >= 100
-        checks.append({
-            "name": "Abstract word count meets minimum (>=100)",
-            "passed": wc_ok,
-            "confidence_interval": {
-                "lower": 100,
-                "upper": 500,
-                "sigma": 0.0
-            },
-            "log_level": "INFO" if wc_ok else "ERROR",
-            "message": f"Word count = {word_count} (minimum 100)"
-        })
-
-        # Check 2: Content block count
-        blocks_ok = len(blocks) >= 3
-        checks.append({
-            "name": "Abstract has at least 3 content blocks",
-            "passed": blocks_ok,
-            "confidence_interval": {
-                "lower": 3,
-                "upper": 10,
-                "sigma": 0.0
-            },
-            "log_level": "INFO" if blocks_ok else "ERROR",
-            "message": f"Content blocks = {len(blocks)} (minimum 3)"
-        })
-
-        # Check 3: Key framework terms present in abstract text
-        required_terms = ["27", "G\u2082", "dual-shadow", "125", "certificates"]
-        present_terms = [t for t in required_terms if t in total_text]
-        missing_terms = [t for t in required_terms if t not in total_text]
-        terms_ok = len(missing_terms) == 0
-        checks.append({
-            "name": "Abstract contains all key framework terms",
-            "passed": terms_ok,
-            "confidence_interval": {
-                "lower": len(required_terms),
-                "upper": len(required_terms),
-                "sigma": 0.0
-            },
-            "log_level": "INFO" if terms_ok else "ERROR",
-            "message": (
-                f"Key terms present: {len(present_terms)}/{len(required_terms)}"
-                + (f" (missing: {missing_terms})" if missing_terms else "")
-            )
-        })
-
-        # Check 4: Formula definitions present and well-formed
-        formulas = self.get_formulas()
-        formulas_ok = len(formulas) >= 1
-        formulas_have_derivation = all(
-            f.derivation and len(f.derivation.get("steps", [])) >= 3
-            for f in formulas
-        )
-        checks.append({
-            "name": "Abstract formula definitions present with derivation steps",
-            "passed": formulas_ok and formulas_have_derivation,
-            "confidence_interval": {
-                "lower": 1,
-                "upper": 3,
-                "sigma": 0.0
-            },
-            "log_level": "INFO" if (formulas_ok and formulas_have_derivation) else "ERROR",
-            "message": f"Formulas = {len(formulas)}, all have >=3 derivation steps: {formulas_have_derivation}"
-        })
-
-        # Check 5: References provided
-        refs = self.get_references()
-        refs_ok = len(refs) >= 2
-        checks.append({
-            "name": "At least 2 bibliographic references provided",
-            "passed": refs_ok,
-            "confidence_interval": {
-                "lower": 2,
-                "upper": 10,
-                "sigma": 0.0
-            },
-            "log_level": "INFO" if refs_ok else "ERROR",
-            "message": f"References = {len(refs)} (minimum 2)"
-        })
-
-        # Check 6: Learning materials provided
-        materials = self.get_learning_materials()
-        materials_ok = len(materials) >= 2
-        checks.append({
-            "name": "At least 2 learning materials provided",
-            "passed": materials_ok,
-            "confidence_interval": {
-                "lower": 2,
-                "upper": 10,
-                "sigma": 0.0
-            },
-            "log_level": "INFO" if materials_ok else "WARNING",
-            "message": f"Learning materials = {len(materials)} (minimum 2)"
-        })
-
+    def validate_self(self) -> Dict[str, Any]:
+        """Validate abstract section integrity: word and block counts, key
+        terms, formula integrity, references and learning materials."""
+        blocks, total_text = self._abstract_text()
+        checks = self._text_checks(blocks, total_text) + self._support_checks()
         return {
             "passed": all(c["passed"] for c in checks),
             "checks": checks
         }
+
+    def _text_checks(self, blocks, total_text) -> List[Dict[str, Any]]:
+        word_count = len(total_text.split())
+        terms = _required_terms()
+        missing = _missing_terms(total_text)
+        return [
+            _check("Abstract word count is between 100 and 250",
+                   100 <= word_count <= 250, 100, 250,
+                   f"Word count = {word_count} (100 to 250)"),
+            _check("Abstract has at least 1 content block",
+                   len(blocks) >= 1, 1, 10,
+                   f"Content blocks = {len(blocks)} (minimum 1)"),
+            _check("Abstract contains all key framework terms",
+                   not missing, len(terms), len(terms),
+                   f"Key terms present: {len(terms) - len(missing)}/{len(terms)}"
+                   + (f" (missing: {missing})" if missing else "")),
+        ]
+
+    def _support_checks(self) -> List[Dict[str, Any]]:
+        formulas = self.get_formulas()
+        derived = all(
+            f.derivation and len(f.derivation.get("steps", [])) >= 3
+            for f in formulas
+        )
+        refs = self.get_references()
+        materials = self.get_learning_materials()
+        return [
+            _check("Abstract formula definitions present with derivation steps",
+                   bool(formulas) and derived, 1, 3,
+                   f"Formulas = {len(formulas)}, all have >=3 derivation steps: {derived}"),
+            _check("At least 2 bibliographic references provided",
+                   len(refs) >= 2, 2, 10,
+                   f"References = {len(refs)} (minimum 2)"),
+            _check("At least 2 learning materials provided",
+                   len(materials) >= 2, 2, 10,
+                   f"Learning materials = {len(materials)} (minimum 2)",
+                   level="WARNING"),
+        ]
 
     def get_gate_checks(self) -> List[Dict[str, Any]]:
         """Return gate check results for abstract section.
@@ -1452,16 +1482,11 @@ class AbstractV17_2(SimulationBase):
         abstract narrative, including word count, key term coverage,
         and formula/reference availability.
         """
-        section = self.get_section_content()
-        blocks = section.content_blocks if section else []
+        blocks, total_text = self._abstract_text()
         paragraph_blocks = [b for b in blocks if b.type == "paragraph"]
-        import re as _re_g
-        total_text = _re_g.sub(
-            r"<[^>]+>", " ", " ".join(b.content for b in paragraph_blocks))
         word_count = len(total_text.split())
 
-        required_terms = ["27", "G\u2082", "dual-shadow", "125", "certificates"]
-        has_key_terms = all(term in total_text for term in required_terms)
+        has_key_terms = not _missing_terms(total_text)
         formulas = self.get_formulas()
         refs = self.get_references()
         passed = 50 <= word_count <= 250 and has_key_terms and len(formulas) >= 1

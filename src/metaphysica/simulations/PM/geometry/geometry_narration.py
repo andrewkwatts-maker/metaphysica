@@ -57,6 +57,7 @@ __all__ = [
     "fork_reads_degraded",
     "fragments",
     "render",
+    "generation_route",
     "FRAGMENT_KEYS",
 ]
 
@@ -451,6 +452,99 @@ def chi_eff_claim(branch: Optional[str] = None) -> Dict[str, Any]:
     }
 
 
+# ---------------------------------------------------------- generation route
+#: source -> (symbol plain, latex, html, denominator, registry path, meaning).
+_ROUTES = {
+    "b2_over_faces": ("b_2", "b_2", "b<sub>2</sub>", 4, "topology.b2",
+                      "the number of singular involutions"),
+    "b3_over_dim_O": ("b_3", "b_3", "b<sub>3</sub>", 8, "topology.elder_kads",
+                      "b_3 over the dimension of the octonions"),
+    "chi_over_24": ("chi_eff_sector", r"\chi_{\rm eff,sector}",
+                    "&chi;<sub>eff,sector</sub>", 24,
+                    "geometry.chi_eff_sector",
+                    "a restatement of the per-sector effective index"),
+    "chi_eff_over_48": ("chi_eff", r"\chi_{\rm eff}", "&chi;<sub>eff</sub>",
+                        48, "geometry.chi_eff_total",
+                        "a restatement of the effective index"),
+}
+_NO_INVOLUTIONS = "a ratio with no singular involutions behind it"
+
+
+def _route_numerator(source: str, seed: str) -> int:
+    """The integer divided on this route, from where `_n_gen_value` reads it."""
+    from metaphysica.simulations.PM.geometry.b3_path import seed_values
+
+    if source in ("b2_over_faces", "b3_over_dim_O"):
+        b3, b2 = seed_values(seed)
+        return b2 if source == "b2_over_faces" else b3
+    from metaphysica.simulations.core.FormulasRegistry import get_registry
+
+    reg = get_registry()
+    return int(reg.chi_eff_sector if source == "chi_over_24"
+               else reg.chi_eff_total)
+
+
+def generation_route(seed: Optional[str] = None) -> Dict[str, Any]:
+    """Which ratio gives n_gen on the seed and n_gen_source in force."""
+    from metaphysica.simulations.PM.geometry.b3_path import (
+        PATHS,
+        n_gen_report,
+        resolve_path,
+    )
+
+    seed = seed or resolve_path()
+    report = n_gen_report(seed)
+    source = report["declared_source"]
+    if source not in _ROUTES:
+        raise ValueError("unknown n_gen_source %r" % (source,))
+    plain, latex, html, denominator, param, meaning = _ROUTES[source]
+    if source == "b2_over_faces" and not PATHS[seed]["reachable_by_joyce"]:
+        meaning = _NO_INVOLUTIONS
+    return {
+        "source": source,
+        "n_gen": float(report["n_gen"]),
+        "numerator": _route_numerator(source, seed),
+        "denominator": denominator,
+        "symbol_plain": plain,
+        "symbol_latex": latex,
+        "symbol_html": html,
+        "input_param": param,
+        "meaning": meaning,
+    }
+
+
+def _geometry_phrases(register: str, seed: str) -> Dict[str, str]:
+    """construction, structure and n_gen_route: what depends on the path."""
+    from metaphysica.simulations.PM.geometry.b3_path import PATHS
+
+    torus, g2, lead = {
+        "plain": ("T^7/(Z/2)^3", "G2", "n_gen = {sym}/{den} = {n}"),
+        "html": ("T<sup>7</sup>/(&#8484;/2)<sup>3</sup>", "G<sub>2</sub>",
+                 "n<sub>gen</sub> = {sym}/{den} = {n}"),
+        "latex": (r"$T^7/(\mathbb{Z}_2)^3$", "$G_2$",
+                  r"$n_{{\rm gen}} = {sym}/{den} = {n}$"),
+    }[register]
+    route = generation_route(seed)
+    symbol = route["symbol_" + register]
+    meaning = route["meaning"]
+    if route["source"] == "b3_over_dim_O":
+        shown = "$%s$" % symbol if register == "latex" else symbol
+        meaning = meaning.replace("b_3", shown)
+    ratio = lead.format(sym=symbol, den=route["denominator"],
+                        n="%g" % route["n_gen"])
+    if PATHS[seed]["reachable_by_joyce"]:
+        apostrophe = "&rsquo;" if register == "html" else "'"
+        construction = "Joyce%ss resolution of %s" % (apostrophe, torus)
+        structure = ("a compact 7-manifold with a torsion-free %s-structure"
+                     % g2)
+    else:
+        construction = "a 7-manifold with no known construction"
+        structure = ("a compact 7-manifold whose torsion-free %s-structure "
+                     "is assumed" % g2)
+    return {"construction": construction, "structure": structure,
+            "n_gen_route": "%s, %s" % (ratio, meaning)}
+
+
 # ---------------------------------------------------------------- fragments
 #: Keys every register provides. `render` refuses any other key, so a typo in
 #: a template fails loudly instead of printing a literal brace.
@@ -491,21 +585,18 @@ def fragments(register: str = "plain",
     k3 = chi_eff_claim()["may_claim_a_derivation"]
     chi_val = "%g" % (48 * n_gen)
 
+    path_phrases = _geometry_phrases(register, seed)
+
     if register == "html":
         return {
             "b2": str(b2), "b3": str(b3), "n_gen": n_txt,
             "manifold": "Y<sub>7</sub>",
-            "construction": ("Joyce&rsquo;s resolution of "
-                             "T<sup>7</sup>/(&#8484;/2)<sup>3</sup>"),
-            "structure": ("a compact 7-manifold with a torsion-free "
-                          "G<sub>2</sub>-structure"),
+            **path_phrases,
             "betti_pair": ("(b<sub>2</sub>, b<sub>3</sub>) = (%d, %d)"
                            % (b2, b3)),
             "betti_sequence": seq_txt,
             "b3_split": ("b<sub>3</sub> = 7 + 3b<sub>2</sub> = 7 + %d"
                          % (3 * b2)),
-            "n_gen_route": ("n<sub>gen</sub> = b<sub>2</sub>/4 = %s, the "
-                            "number of singular involutions" % n_txt),
             "chi_eff": (("the effective index &chi;<sub>eff</sub> = 48n = "
                          "%s (the K3 reading; the Euler characteristic of "
                          "Y<sub>7</sub> is 0)" % chi_val) if k3 else
@@ -523,14 +614,10 @@ def fragments(register: str = "plain",
         return {
             "b2": str(b2), "b3": str(b3), "n_gen": n_txt,
             "manifold": r"$Y_7$",
-            "construction": r"Joyce's resolution of $T^7/(\mathbb{Z}_2)^3$",
-            "structure": (r"a compact 7-manifold with a torsion-free "
-                          r"$G_2$-structure"),
+            **path_phrases,
             "betti_pair": r"$(b_2, b_3) = (%d, %d)$" % (b2, b3),
             "betti_sequence": r"$%s$" % seq_txt,
             "b3_split": r"$b_3 = 7 + 3b_2 = 7 + %d$" % (3 * b2),
-            "n_gen_route": (r"$n_{\rm gen} = b_2/4 = %s$, the number of "
-                            r"singular involutions" % n_txt),
             "chi_eff": ((r"the effective index $\chi_{\rm eff} = 48n = %s$ "
                          r"(the K3 reading; the Euler characteristic of $Y_7$ "
                          r"is 0)" % chi_val) if k3 else
@@ -545,13 +632,10 @@ def fragments(register: str = "plain",
     return {
         "b2": str(b2), "b3": str(b3), "n_gen": n_txt,
         "manifold": "Y_7",
-        "construction": "Joyce's resolution of T^7/(Z/2)^3",
-        "structure": "a compact 7-manifold with a torsion-free G2-structure",
+        **path_phrases,
         "betti_pair": "(b_2, b_3) = (%d, %d)" % (b2, b3),
         "betti_sequence": seq_txt,
         "b3_split": "b_3 = 7 + 3 b_2 = 7 + %d" % (3 * b2),
-        "n_gen_route": ("n_gen = b_2/4 = %s, the number of singular "
-                        "involutions" % n_txt),
         "chi_eff": (("the effective index chi_eff = 48n = %s (the K3 "
                      "reading; the Euler characteristic of Y_7 is 0)"
                      % chi_val) if k3 else

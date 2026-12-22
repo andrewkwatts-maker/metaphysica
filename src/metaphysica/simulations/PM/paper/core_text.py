@@ -72,13 +72,14 @@ def _compare() -> str:
             else "it does not fit the data better")
 
 
-def _values() -> Dict[str, str]:
+def _values(cert: Optional[Dict[str, Dict[str, Any]]] = None
+            ) -> Dict[str, str]:
     """Placeholder values shared by the abstract and the introduction."""
     from metaphysica.simulations.PM.geometry.geometry_narration import (
         fragments,
     )
 
-    cert = _cert()
+    cert = cert or _cert()
     t13, t10, t11 = cert["(CG.13)"], cert["(CG.10)"], cert["(CG.11)"]
     ev = t13["evidence"]
     vals = dict(fragments("html"))
@@ -96,22 +97,41 @@ def _values() -> Dict[str, str]:
     return vals
 
 
-_ABSTRACT = (
+_HEAD = (
     "<p>Principia Metaphysica is a speculative geometric model and has not "
     "been peer reviewed.</p>"
-    "<p><strong>Assumed.</strong> {bulk}, split into two shadows. This is a "
-    "postulate; nothing below derives it.</p>"
+    "<p><strong>Assumed.</strong> The model starts from {bulk}, split into "
+    "two shadows. This is a postulate; nothing below derives it.</p>"
     "<p><strong>Geometry.</strong> The internal space of each shadow is "
     "{manifold}, {construction}: a closed manifold with {betti_pair} and "
-    "{n_gen_route}. A metric of holonomy exactly G<sub>2</sub> exists by "
-    "{joyce}: {n_held} of {n_hyp} hypotheses are measured on the active seed "
-    "and hold ({verdict}). No explicit metric is claimed; none is known for "
-    "any compact G<sub>2</sub> manifold.</p>"
-    "<p><strong>What follows.</strong> Read from the topology: the gauge content {cg5}, one K3 "
-    "surface per singular involution {cg9} and {chi_eff}. Two results are "
-    "negative: holonomy exactly G<sub>2</sub> excludes the confining sector "
-    "that racetrack stabilisation needs {cg10}, and the leading flux "
-    "potential cannot accelerate the universe {cg11}.</p>"
+    "{n_gen_route}. "
+)
+_EXISTS = (
+    "A metric of holonomy exactly G<sub>2</sub> exists by {joyce}: {n_held} "
+    "of {n_hyp} hypotheses are measured on the active seed and hold "
+    "({verdict})."
+)
+_NOT_ESTABLISHED = (
+    "A metric of holonomy exactly G<sub>2</sub> is not established on this "
+    "path: {n_held} of {n_hyp} hypotheses of {joyce} hold."
+)
+_NO_METRIC = (
+    " No explicit metric is claimed; none is known for any compact "
+    "G<sub>2</sub> manifold.</p>"
+)
+_GAUGE = "the gauge content {cg5}"
+_K3 = "one K3 surface per singular involution {cg9}"
+_NO_GAUGE_K3 = (
+    "The gauge content and the K3 surfaces are not established on this path. "
+)
+_NEGATIVE_G2 = (
+    "holonomy exactly G<sub>2</sub> excludes the confining sector that "
+    "racetrack stabilisation needs {cg10}"
+)
+_NEGATIVE_FLUX = (
+    "the leading flux potential cannot accelerate the universe {cg11}"
+)
+_TAIL = (
     "<p><strong>Against data.</strong> Scoreboard: {fit}. The model does not "
     "fit the data globally. Chirality, moduli stabilisation, dark energy and "
     "flavour are open.</p>"
@@ -165,9 +185,39 @@ def _fill(template: str, vals: Dict[str, str]) -> str:
     return template.format(**vals)
 
 
+def _existence_claimed(cert: Dict[str, Dict[str, Any]]) -> bool:
+    """CG.13 holds and the real form in force has a G2 holonomy to speak of."""
+    from metaphysica.simulations.PM.geometry.geometry_narration import (
+        holonomy_claim,
+    )
+
+    return bool(cert["(CG.13)"]["holds"]
+                and holonomy_claim()["may_claim_g2_holonomy"])
+
+
+def _follows(cert: Dict[str, Dict[str, Any]]) -> str:
+    """The "What follows" paragraph, naming only statements that hold."""
+    named = [text for label, text in (("(CG.5)", _GAUGE), ("(CG.9)", _K3))
+             if cert[label]["holds"]]
+    lead = "" if named else _NO_GAUGE_K3
+    items = named + ["{chi_eff}"]
+    listed = " and ".join(filter(None, [", ".join(items[:-1]), items[-1]]))
+    negative = [text for label, text in (("(CG.10)", _NEGATIVE_G2),
+                                         ("(CG.11)", _NEGATIVE_FLUX))
+                if cert[label]["holds"]]
+    count = {0: "", 1: " One result is negative: %s.",
+             2: " Two results are negative: %s, and %s."}[len(negative)]
+    return ("<p><strong>What follows.</strong> " + lead
+            + "Read from the topology: " + listed + "."
+            + count % tuple(negative) + "</p>")
+
+
 def abstract_parts() -> Tuple[str, Dict[str, str]]:
     """The abstract template and its live placeholder values."""
-    return _ABSTRACT, _values()
+    cert = _cert()
+    existence = _EXISTS if _existence_claimed(cert) else _NOT_ESTABLISHED
+    template = _HEAD + existence + _NO_METRIC + _follows(cert) + _TAIL
+    return template, _values(cert)
 
 
 def abstract_html() -> str:
@@ -178,11 +228,14 @@ def abstract_html() -> str:
 
 def abstract_summary() -> str:
     """One-sentence abstract for the section header."""
-    vals = _values()
+    cert = _cert()
+    existence = ("existing by {joyce}" if _existence_claimed(cert) else
+                 "with existence of a holonomy-G<sub>2</sub> metric not "
+                 "established on this path")
     return _fill(
         "A speculative geometric model: {bulk}, split into two shadows, each "
-        "with internal space {manifold}, {betti_pair}, existing by {joyce}. "
-        "The model does not fit the data globally.", vals)
+        "with internal space {manifold}, {betti_pair}, " + existence + ". "
+        "The model does not fit the data globally.", _values(cert))
 
 
 def chain_items() -> List[str]:
