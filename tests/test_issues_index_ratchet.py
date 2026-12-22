@@ -26,6 +26,7 @@ import pathlib
 import pytest
 
 from metaphysica.generators.generate_issues_index import build_index
+from tests._register import register_text
 
 #: Measured 2026-09-20 from docs/OUTSTANDING_ISSUES.md. Every value is a status
 #: word the register itself uses; UNLABELLED means the entry declares none.
@@ -79,7 +80,7 @@ def _register_text():
     for root in roots:
         candidate = root / "docs" / "OUTSTANDING_ISSUES.md"
         if candidate.is_file():
-            return candidate.read_text(encoding="utf-8")
+            return register_text(candidate)
     return None
 
 

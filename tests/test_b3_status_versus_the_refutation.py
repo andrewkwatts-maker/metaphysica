@@ -29,6 +29,7 @@ from pathlib import Path
 import pytest
 
 from tests._artifact_search import repo_file
+from tests._register import register_text
 
 _RECORDED_STATUS = {
     "particle.b3": "DERIVED",
@@ -177,6 +178,6 @@ def test_the_withdrawal_is_recorded_in_the_register():
     reg = repo_file("docs/OUTSTANDING_ISSUES.md")
     if reg is None:
         pytest.skip("register not available")
-    text = reg.read_text(encoding="utf-8", errors="replace")
+    text = register_text(reg)
     assert "REFUTED" in text            # the history stays visible
     assert "WITHDRAWN" in text          # and so does the correction
