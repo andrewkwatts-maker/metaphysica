@@ -48,7 +48,8 @@ them is named by a rule (a CALIBRATED status alone selects no layer):
 OFF_PATH_CALIBRATED
                   Calibrated on a path that is not in force: the gaugino, E8
                   and ALP rows, which their own sims declare CALIBRATED at the
-                  off-path seed because no gaugino racetrack exists on Y_7.
+                  off-path seed because no gaugino racetrack exists on Y_7;
+                  also the rows evaluated at the retired fit anchor b3 = 24.
                   A quantity is never borrowed from another path.
 
 NON_GEOMETRIC_CALIBRATED
@@ -126,8 +127,10 @@ LAYERS: Dict[str, Dict[str, Any]] = {
         "needs": ("a construction that exists on the path in force; the one "
                   "in hand was calibrated on a path that is not"),
         "available": False,
-        "note": ("declared CALIBRATED at the off-path seed by its own sim: no "
-                 "gaugino racetrack exists on Y_7 (CG.5, CG.10). Its own "
+        "note": ("declared CALIBRATED at the off-path seed by its own sim: the "
+                 "gaugino rows because no gaugino racetrack exists on Y_7 (CG.5, "
+                 "CG.10), the anchor rows because they are evaluated at the "
+                 "retired b3 = 24. Its own "
                  "bucket, not counted among the continuous knobs of the path "
                  "in force: a quantity is never borrowed from another path"),
     },
@@ -163,6 +166,25 @@ _ORCH_OR_SHIELDING_ROWS = frozenset({
     "consciousness.shielding_factor",
     "consciousness.shielded_tau_ms",
 })
+_FIT_ANCHOR_ROWS = frozenset({
+    "constants.k_gimel",
+    "constants.demiurgic_coupling",
+    "geometry.mu_pe",
+    "geometry.G_F_matched",
+    "geometry.T_CMB",
+})
+_RETIRED_SEED_ROWS = frozenset({"geometry.elder_kads"})
+#: Numbers typed in from measurement. m_planck_4d and M_Pl_4D are one quantity.
+_MEASURED_INPUT_ROWS = frozenset({
+    "geometry.m_planck_4d",
+    "cosmology.M_Pl_4D",
+    "geometry.m_KK_bound",
+    "geometry.omega_Lambda_Planck",
+    "geometry.w0_error_DESI",
+    "geometry.w0_observed_DESI",
+    "geometry.wa_observed_DESI",
+})
+_TYPED_FORMULA_ROWS = frozenset({"abstract.alpha_gut_coefficient"})
 _GNOSIS_CHAIN_ROWS = frozenset({
     "consciousness.tau_baseline",
     "consciousness.tau_gnosis",
@@ -170,11 +192,16 @@ _GNOSIS_CHAIN_ROWS = frozenset({
 })
 
 
+def _named(names: frozenset, status: str):
+    """A rule for rows named one by one that still declare `status`."""
+    def predicate(name: str, row: Dict[str, Any]) -> bool:
+        return name in names and row.get("status") == status
+    return predicate
+
+
 def _named_calibrated(names: frozenset):
     """A rule for rows named one by one that still declare CALIBRATED."""
-    def predicate(name: str, row: Dict[str, Any]) -> bool:
-        return name in names and row.get("status") == "CALIBRATED"
-    return predicate
+    return _named(names, "CALIBRATED")
 
 
 #: Ordered rules. First match wins; each states WHY, so the result is auditable.
@@ -189,7 +216,26 @@ _RULES = [
      and row.get("role") in ("COMPARISON_ONLY", "LOAD_BEARING_INPUT"),
      "declared MEASURED and consumed as an anchor"),
 
-    # The four named rules sit before the name patterns below, so that a
+    ("EXPERIMENTAL", _named(_MEASURED_INPUT_ROWS, "MEASURED"),
+     "a number typed in from measurement (the Planck mass, a KK bound, the "
+     "DESI and Planck data and error bar): an input or a comparison datum, "
+     "not a model output, whatever role the consumer sweep resolved"),
+
+    ("DISCRETE_CHOICE", _named_calibrated(_TYPED_FORMULA_ROWS),
+     "the coefficient 1/(10 pi), typed in: the value is arithmetic on pi and "
+     "the freedom is the choice of that formula, which nothing derives"),
+
+    ("OFF_PATH_CALIBRATED", _named_calibrated(_FIT_ANCHOR_ROWS),
+     "evaluated at the retired fit anchor b3 = 24 (the live b3 is 43): "
+     "k_gimel = b3/2 + 1/pi and its alias, and mu_pe (with a factor "
+     "back-computed from CODATA), G_F_matched (chosen loop factor) and T_CMB "
+     "(fitting formula), which are built on it"),
+
+    ("OFF_PATH_CALIBRATED", _named_calibrated(_RETIRED_SEED_ROWS),
+     "elder_kads = 24 is the retired-seed anchor itself (the live b3 is 43); "
+     "its removal awaits an owner ruling"),
+
+    # The named calibrated rules sit before the name patterns below, so that a
     # pattern cannot claim one of these rows by accident.
     ("OFF_PATH_CALIBRATED", _named_calibrated(_OFF_PATH_GAUGINO_ROWS),
      "a gaugino-condensate row that gaugino_condensation and e8x8_splitting "

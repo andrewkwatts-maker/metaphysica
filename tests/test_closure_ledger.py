@@ -26,6 +26,7 @@ from metaphysica.simulations.core.closure_ledger import (
     closure_ledger,
     closure_report,
 )
+from metaphysica.simulations.core.free_set import build_free_set
 
 
 #: The buckets of the report. Together they partition the free set.
@@ -72,6 +73,30 @@ MOVED_OUT_OF_FLAVOUR = {
     "algebra.gaugino_lambda_eff": "OFF_PATH_CALIBRATED",
 }
 
+#: The rows evaluated at, or equal to, the retired fit anchor b3 = 24.
+ANCHOR_CALIBRATED = (
+    "constants.k_gimel",
+    "constants.demiurgic_coupling",
+    "geometry.mu_pe",
+    "geometry.G_F_matched",
+    "geometry.T_CMB",
+    "geometry.elder_kads",
+)
+
+#: Row -> (status it declares, layer). Several are removed by the free-set
+#: reduction, so they are pinned on the classifier and not only on the ledger.
+CLASSIFIED_BY_NAME = {
+    **{name: ("CALIBRATED", "OFF_PATH_CALIBRATED") for name in ANCHOR_CALIBRATED},
+    "abstract.alpha_gut_coefficient": ("CALIBRATED", "DISCRETE_CHOICE"),
+    "geometry.m_planck_4d": ("MEASURED", "EXPERIMENTAL"),
+    "cosmology.M_Pl_4D": ("MEASURED", "EXPERIMENTAL"),
+    "geometry.m_KK_bound": ("MEASURED", "EXPERIMENTAL"),
+    "geometry.omega_Lambda_Planck": ("MEASURED", "EXPERIMENTAL"),
+    "geometry.w0_error_DESI": ("MEASURED", "EXPERIMENTAL"),
+    "geometry.w0_observed_DESI": ("MEASURED", "EXPERIMENTAL"),
+    "geometry.wa_observed_DESI": ("MEASURED", "EXPERIMENTAL"),
+}
+
 #: The Higgs rows the `lambda_0`, `lambda_eff` and `m_higgs` alternatives of
 #: the FLAVOUR rule were written for. Measured the same way, same date.
 HIGGS_FLAVOUR_ROWS = (
@@ -84,6 +109,29 @@ HIGGS_FLAVOUR_ROWS = (
 @pytest.fixture(scope="module")
 def report():
     return closure_report()
+
+
+@pytest.mark.parametrize("name", sorted(CLASSIFIED_BY_NAME))
+def test_each_named_row_takes_its_layer(name):
+    status, layer = CLASSIFIED_BY_NAME[name]
+    row = classify_row(name, {"status": status, "role": "UNRESOLVED"})
+    assert row["layer"] == layer, row
+    other = classify_row(name, {"status": "DERIVED", "role": "UNRESOLVED"})
+    assert other["layer"] == "UNCLASSIFIED", other
+
+
+def test_a_count_of_fitted_parameters_has_no_layer():
+    """abstract.fitted_pmns counts fits; no layer describes a count."""
+    row = classify_row("abstract.fitted_pmns",
+                       {"status": "CALIBRATED", "role": "COMPARISON_ONLY"})
+    assert row["layer"] == "UNCLASSIFIED", row
+
+
+def test_the_free_set_reduction_ran():
+    """Without it duplicates stay in the ledger and every layer count is wrong
+    (112 rows and 29 FLAVOUR instead of 13, measured 2026-12-22)."""
+    free = build_free_set()
+    assert free["reduction_ran"], free["parameters_source"]
 
 
 def test_every_free_row_is_classified(report):
@@ -151,9 +199,11 @@ def test_the_buckets_sum_to_n_free(report):
     assert report["blocked_on_objects_the_framework_lacks"] == (
         by_layer.get("FLAVOUR", 0) + by_layer.get("FLUX_DEPENDENT", 0))
     # 15 rows that were UNCLASSIFIED and the one that was FLAVOUR by accident
-    # (PT-03): 16 names, and no other row is in the two calibrated layers.
-    named = set(NEWLY_CALIBRATED) | set(MOVED_OUT_OF_FLAVOUR)
-    assert len(named) == 16
+    # (PT-03) are 16 names; the anchor rows add 6. No other row is in the two
+    # calibrated layers.
+    named = (set(NEWLY_CALIBRATED) | set(MOVED_OUT_OF_FLAVOUR)
+             | set(ANCHOR_CALIBRATED))
+    assert len(named) == 22
     in_new_layers = {r["name"] for r in report["ledger"] if r["layer"] in (
         "OFF_PATH_CALIBRATED", "NON_GEOMETRIC_CALIBRATED")}
     assert in_new_layers == named, sorted(in_new_layers ^ named)
