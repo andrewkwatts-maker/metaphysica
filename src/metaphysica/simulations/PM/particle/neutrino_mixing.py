@@ -2339,26 +2339,9 @@ assert _validation_instance.metadata.id == "neutrino_mixing_v17_2", \
 assert _validation_instance.metadata.version == "17.2", \
     f"NeutrinoMixing: unexpected version {_validation_instance.metadata.version}"
 
-# Validate formulas exist
-# EML is an OPTIONAL dependency (simulations/__init__ imports these modules
-# inside try/except ImportError and warns on failure). get_formulas() builds
-# EML trees, so calling it at import time hard-requires eml-math and takes
-# down the whole import chain when it is absent - which broke pytest
-# collection in CI. Only run the formula self-check when EML is available.
-try:  # pragma: no cover - availability probe
-    from metaphysica.simulations.core.eml_integration import (
-        EML_AVAILABLE as _EML_OK,
-    )
-except Exception:  # pragma: no cover
-    _EML_OK = False
-
-if _EML_OK:
-    assert len(_validation_instance.get_formulas()) >= 5, \
-    f"NeutrinoMixing: expected at least 5 formulas, got {len(_validation_instance.get_formulas())}"
-
-# Validate output parameter definitions exist
-assert len(_validation_instance.get_output_param_definitions()) >= 4, \
-    f"NeutrinoMixing: expected at least 4 output params, got {len(_validation_instance.get_output_param_definitions())}"
+# Formulas and output definitions are NOT requested here: both read the seed and
+# n_gen source in force, so on a path the engine refuses they raised at import and
+# hid the refusal. tests/test_neutrino_mixing_import.py makes both checks.
 
 # ARITHMETIC PROBE AT FIXED INPUTS -- NOT A STATEMENT ABOUT THE ADOPTED SEED.
 #
