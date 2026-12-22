@@ -20,7 +20,7 @@ from typing import Any, List, Mapping, Optional, Tuple
 
 from metaphysica.testground.theory import RunReading
 
-__all__ = ["PmRanking", "chi2_of", "ladder_of", "gates_of"]
+__all__ = ["PmRanking", "prediction_sigma", "chi2_of", "ladder_of", "gates_of"]
 
 #: Rows that are not predictions, by registry status or by verdict.
 NOT_PREDICTIONS = frozenset({"INPUT", "CALIBRATED", "CALIBRATION_CHECK"})
@@ -35,18 +35,30 @@ def _load(root: Path, name: str) -> Optional[Mapping[str, Any]]:
     return doc if isinstance(doc, dict) else None
 
 
+def prediction_sigma(row: Mapping[str, Any]) -> Optional[float]:
+    """The sigma of a validation row that predicts, else None.
+
+    The one statement of the scoring exclusions: `chi2_of` and the adapter's
+    `scored_rows` both read rows through it.
+    """
+    sigma = row.get("sigma")
+    if not isinstance(sigma, (int, float)) or isinstance(sigma, bool):
+        return None
+    if row.get("scoring_exclusion_reason"):
+        return None
+    if NOT_PREDICTIONS & {row.get("registry_status"), row.get("verdict")}:
+        return None
+    return float(sigma)
+
+
 def chi2_of(report: Mapping[str, Any]) -> Tuple[float, int]:
     """(chi-squared, rows used) over the prediction rows of a validation report."""
     total, used = 0.0, 0
     for r in report.get("validations") or ():
-        sigma = r.get("sigma")
-        if not isinstance(sigma, (int, float)) or isinstance(sigma, bool):
+        sigma = prediction_sigma(r)
+        if sigma is None:
             continue
-        if r.get("scoring_exclusion_reason"):
-            continue
-        if NOT_PREDICTIONS & {r.get("registry_status"), r.get("verdict")}:
-            continue
-        total += float(sigma) ** 2
+        total += sigma ** 2
         used += 1
     return total, used
 

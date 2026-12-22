@@ -18,6 +18,11 @@ fork are listed under ``unranked``, never ordered with the paths. The theory dec
 is None and listed under `missing`; it sorts after every known value and is
 never filled in.
 
+Tier 4 is each path's own-row chi-squared. Beside it every row shows
+`chi2_common` over the rows all computed paths scored, and `rows_lost` against
+the selected path; `changes` lists what moved since the file at `--out`
+(`rank_compare`). Neither changes the order.
+
 Output: `path_ranking.json`, schema `path_ranking/1`
 (docs/plan/paths/track_s_selection.md).
 
@@ -32,6 +37,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
+from metaphysica.testground.rank_compare import (ALIGNMENT_KEYS,
+                                                 CHANGE_KEYS, alignment,
+                                                 changes_between,
+                                                 nogo_paths)
 from metaphysica.testground.results.path_ids import context_for
 from metaphysica.testground.sweep.selections import sweep_forks
 from metaphysica.testground.rank_effects import (option_effects,
@@ -54,7 +63,7 @@ REASONABLE_RULE = ("consistent, ladder_failed <= selected, delta_chi2 <= %g"
                    % REASONABLE_DELTA_CHI2)
 _ROW_KEYS = ("path_id", "selection", "rank", "consistent", "ladder_failed",
              "ladder_total", "gates_failed", "gates_applicable", "chi2", "dof",
-             "delta_chi2", "reasonable", "missing")
+             "delta_chi2", "reasonable", "missing") + ALIGNMENT_KEYS
 
 
 @dataclass(frozen=True)
@@ -66,6 +75,15 @@ class RankEntry:
     row_ids: Optional[Tuple[str, ...]] = None
     #: scored rows whose id is only their list index (never matched).
     rows_unkeyed: int = 0
+    #: the sigma of each of ``row_ids``, in the same order.
+    row_sigmas: Tuple[float, ...] = ()
+    #: all rows the run reported, scored or not; None = unreadable.
+    rows_total: Optional[int] = None
+
+    def __post_init__(self) -> None:
+        if len(self.row_sigmas) != len(self.row_ids or ()):
+            raise ValueError("%s: %d row ids but %d sigmas" % (
+                self.path_id, len(self.row_ids or ()), len(self.row_sigmas)))
 
 
 def _sort_key(r: RunReading) -> Tuple[float, float, float, float]:
@@ -133,10 +151,12 @@ def rank_entries(entries: Sequence[RankEntry], selected: str,
     chosen = by_id[selected].reading
     ranked = [e for e in entries if not reasons[e.path_id]]
     ordered = sorted(ranked, key=lambda e: (_sort_key(e.reading), e.path_id))
+    beside = alignment(entries, selected)
     rows: List[Dict[str, Any]] = []
     for i, e in enumerate(ordered):
         tied = i > 0 and _sort_key(e.reading) == _sort_key(ordered[i - 1].reading)
-        rows.append(_row(e, rows[-1]["rank"] if tied else i + 1, chosen))
+        row = _row(e, rows[-1]["rank"] if tied else i + 1, chosen)
+        rows.append({**row, **beside[e.path_id]})
     unranked = [{"path_id": e.path_id, "selection": dict(e.selection),
                  "reason": reasons[e.path_id]}
                 for e in sorted(entries, key=lambda e: e.path_id)
@@ -146,7 +166,7 @@ def rank_entries(entries: Sequence[RankEntry], selected: str,
             "searched": len(rows), "selected": selected,
             "verdict": _verdict(rows),
             "n_not_evaluated": len(not_evaluated), "not_evaluated": not_evaluated,
-            "rows": rows, "unranked": unranked,
+            "rows": rows, "unranked": unranked, "changes": [],
             "option_effects": option_effects(entries, selected, forks)}
 
 
@@ -170,6 +190,12 @@ def validate_ranking(doc: Mapping[str, Any]) -> List[str]:
         bad.append("selected is not a row")
     if not isinstance(doc.get("unranked"), list):
         bad.append("unranked is not a list")
+    changes = doc.get("changes")
+    if not isinstance(changes, list):
+        bad.append("changes is not a list")
+    elif any(not isinstance(c, dict) or set(c) != set(CHANGE_KEYS)
+             for c in changes):
+        bad.append("a changes row does not hold %s" % ",".join(CHANGE_KEYS))
     missing = [r.get("path_id") for r in rows if r.get("missing")]
     if doc.get("not_evaluated") != missing or doc.get("n_not_evaluated") != len(missing):
         bad.append("not_evaluated does not list the rows with missing parts")
@@ -190,17 +216,23 @@ def _finished(root: Path) -> Optional[Dict[str, Any]]:
     return run[0] if run and run[1].get("status") in DONE_STATUSES else None
 
 
-def _scored_ids(theory: Theory, root: Path) -> Tuple[Optional[Tuple[str, ...]], int]:
-    """``(keyed row ids, unkeyed count)`` of the rows that carry a sigma."""
+def _scored_rows(theory: Theory, root: Path) -> Dict[str, Any]:
+    """The row fields of a `RankEntry`; empty when the run has no readable rows.
+
+    A readable report that is malformed (ValueError) raises.
+    """
     if theory.anchors is None:
-        return None, 0
+        return {}
     try:
         rows = theory.anchors.scored_rows(root)
-    except (OSError, ValueError, KeyError):
-        return None, 0
-    scored = [(str(i), r.id) for i, r in enumerate(rows) if r.sigma is not None]
-    keyed = tuple(rid for i, rid in scored if rid != i)
-    return keyed, len(scored) - len(keyed)
+    except OSError:
+        return {}
+    scored = [(str(i), r) for i, r in enumerate(rows) if r.sigma is not None]
+    keyed = [r for i, r in scored if r.id != i]
+    return {"row_ids": tuple(r.id for r in keyed),
+            "row_sigmas": tuple(float(r.sigma) for r in keyed),
+            "rows_unkeyed": len(scored) - len(keyed),
+            "rows_total": len(rows)}
 
 
 def load_entries(theory: Theory, fp_dir: Path) -> List[RankEntry]:
@@ -217,7 +249,7 @@ def load_entries(theory: Theory, fp_dir: Path) -> List[RankEntry]:
         sel = {str(k): str(v) for k, v in stamp["selection"].items()}
         pid = context.id_of(sel)
         out.append(RankEntry(pid, sel, theory.ranking.read(root, sel),
-                             *_scored_ids(theory, root)))
+                             **_scored_rows(theory, root)))
     return out
 
 
@@ -258,21 +290,36 @@ def add_parsers(sub: Any) -> None:
     p.add_argument("--out", required=True, help="path_ranking.json to write")
 
 
+def _previous(out: Path) -> Optional[Mapping[str, Any]]:
+    """The ranking about to be overwritten, or None when there is none."""
+    if not out.is_file():
+        return None
+    doc = json.loads(out.read_text(encoding="utf-8"))
+    if not isinstance(doc, dict) or doc.get("schema") != SCHEMA:
+        raise ValueError("%s is not a %s file; not overwriting it"
+                         % (out, SCHEMA))
+    return doc
+
+
 def cmd_rank(args: Any, theory: Theory) -> int:
     fp_dir = _fingerprint_dir(theory, Path(args.runs_dir), args.fingerprint)
     entries = load_entries(theory, fp_dir)
-    doc = rank_entries(entries, _selected_id(entries),
-                       forks=theory.switches.forks())
+    forks = theory.switches.forks()
+    doc = rank_entries(entries, _selected_id(entries), forks=forks)
+    out = Path(args.out)
+    nogo = nogo_paths(entries, forks, list(theory.switches.constraints()))
+    doc["changes"] = changes_between(_previous(out), doc, nogo, forks,
+                                     "rank")
     problems = validate_ranking(doc)
     if problems:
         raise ValueError("ranking does not validate: " + "; ".join(problems))
-    out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n",
                    encoding="utf-8")
     n_ok = sum(1 for r in doc["rows"] if r["reasonable"])
-    print("rank: %d paths searched, %d reasonable, selected %s is rank %d; %s"
-          % (doc["searched"], n_ok, doc["selected"],
-             next(r["rank"] for r in doc["rows"]
-                  if r["path_id"] == doc["selected"]), doc["verdict"]))
+    chosen = next(r for r in doc["rows"] if r["path_id"] == doc["selected"])
+    print("rank: %d paths searched, %d reasonable, selected %s is rank %d "
+          "(%s common rows), %d changes; %s"
+          % (doc["searched"], n_ok, doc["selected"], chosen["rank"],
+             chosen["n_common"], len(doc["changes"]), doc["verdict"]))
     return 0
