@@ -3,7 +3,9 @@
 A layout is a bulk signature, a split, an internal space, the bulk field content and
 a gauge source. Signatures, Betti numbers and group orders come from the engine or
 from a D-028 record. Each layout is judged on its own reduced 4D action
-(readings, item 1); none is built yet, so every builder gives `reduced_action=None`.
+(readings, item 1). No 4D action object is built, so every builder gives
+`reduced_action=None`; `actions` holds the higher-dimensional actions above it
+(bulk first, then the shadow's), which `reduction` and the gates read.
 
 Copyright (c) 2025-2026 Andrew Keith Watts. All rights reserved.
 """
@@ -16,7 +18,7 @@ from math import comb
 from typing import Any, Mapping, Optional, Tuple, Union
 
 from metaphysica.actions.controls.g2_zero_modes import SUGRA_11D
-from metaphysica.actions.model import Action
+from metaphysica.actions.model import Action, Coefficient, Term
 from metaphysica.generators.formula_lint import DIMENSION_SIGNATURES
 from metaphysica.simulations.core.variants import resolve
 from metaphysica.simulations.PM.gauge import master_ladder, second_time
@@ -55,6 +57,7 @@ class GateResult:
 
     status: Status
     cause: Optional[Cause] = None
+    reason: str = ""
 
     def __post_init__(self) -> None:
         if not isinstance(self.status, Status):
@@ -95,6 +98,7 @@ class Layout:
     gamma_order: int
     declared_inputs: Tuple[str, ...]
     reduced_action: Optional[Action] = None
+    actions: Tuple[Action, ...] = ()  # bulk action first, then the shadow's
 
     def __post_init__(self) -> None:
         if class_of(self.id) != self.class_id:
@@ -109,6 +113,14 @@ class Layout:
         if len(set(self.declared_inputs)) != len(self.declared_inputs):
             raise LayoutError("a declared input is listed twice: %s" % (self.declared_inputs,))
         self._check_reduced()
+        self._check_actions()
+
+    def _check_actions(self) -> None:
+        for index, action in enumerate(self.actions):
+            allowed = (self.bulk,) if index == 0 else self.split
+            if not isinstance(action, Action) or action.signature not in allowed:
+                raise LayoutError("action %d of %s has a signature outside %s"
+                                  % (index, self.id, allowed))
 
     def _check_dimensions(self) -> None:
         if not self.split or not self.internal:
@@ -174,6 +186,28 @@ def _checked_record(class_id: Union[int, str], record: Mapping[str, Any]) -> str
     return str(class_id)
 
 
+# ------------------------------------------------------------------ actions
+
+def _ladder_actions() -> Tuple[Action, Action]:
+    """The engine's bulk (24,2) and shadow (12,1) actions."""
+    ladder = master_ladder.build_ladder(master_ladder.resolve_options())
+    return ladder.steps[0].action, ladder.steps[1].action
+
+
+def sugra_action() -> Action:
+    """The bosonic terms and gravitino kinetic term of 11D supergravity (Cremmer, Julia
+    and Scherk, Phys. Lett. B76 (1978) 409); declared, mostly plus."""
+    def term(tid, factors, sign=1):
+        coefficient = Coefficient("k_" + tid, 9 if tid == "R" else 0, "DECLARED",
+                                  "Cremmer-Julia-Scherk 1978")
+        return Term(tid, coefficient, factors, sign=sign)
+
+    terms = (term("R", ("R",)), term("C_kin", ("C", "C", "d", "d"), -1),
+             term("psi_kin", ("psi", "psi", "d")),
+             term("CS", ("C", "d", "C", "d", "C")))
+    return Action("SUGRA11", 11, DIMENSION_SIGNATURES[11], SUGRA_11D, terms)
+
+
 # ------------------------------------------------------------------ builders
 
 def _second_time_inputs() -> Tuple[str, ...]:
@@ -187,14 +221,16 @@ def _two_shadows(layout_id: str, internal: Tuple[Piece, ...], gauge: str,
                  class_id: Optional[str], order: int) -> Layout:
     shadow = second_time.SHADOW_SIGNATURE
     return Layout(layout_id, DIMENSION_SIGNATURES[26], (shadow, shadow), internal,
-                  ("metric", "weyl_spinor"), gauge, class_id, order, _second_time_inputs())
+                  ("metric", "weyl_spinor"), gauge, class_id, order, _second_time_inputs(),
+                  actions=_ladder_actions())
 
 
 def _m_theory(layout_id: str, internal: Piece, gauge: str,
               class_id: Optional[str], order: int) -> Layout:
     bulk = DIMENSION_SIGNATURES[11]
     return Layout(layout_id, bulk, (bulk,), (internal,),
-                  tuple(f.kind for f in SUGRA_11D), gauge, class_id, order, ())
+                  tuple(f.kind for f in SUGRA_11D), gauge, class_id, order, (),
+                  actions=(sugra_action(),))
 
 
 def build_l0() -> Layout:
@@ -204,7 +240,7 @@ def build_l0() -> Layout:
 def build_l1() -> Layout:
     bulk = second_time.SHADOW_SIGNATURE
     return Layout("L1", bulk, (bulk,), (_y7(), _t2()), ("metric", "dirac_spinor"),
-                  "none", None, _y7_order(), ())
+                  "none", None, _y7_order(), (), actions=_ladder_actions()[1:])
 
 
 def build_l2() -> Layout:
