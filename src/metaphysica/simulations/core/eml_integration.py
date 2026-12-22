@@ -165,16 +165,30 @@ def eml_sub(a: Union[_Num, "EMLPoint"], b: Union[_Num, "EMLPoint"]) -> "EMLPoint
     return ops.sub(_ensure_eml(a), _ensure_eml(b))
 
 
+def _split_sign(p: "EMLPoint") -> "tuple[bool, EMLPoint]":
+    """(is negative, |p|). ``ops.mul``/``div``/``inv`` go through ln and drop signs."""
+    negative = p.tension() < 0
+    return negative, (ops.neg(p) if negative else p)
+
+
+def _signed(op, a: "EMLPoint", b: "EMLPoint") -> "EMLPoint":
+    """Apply a log-space product or quotient to |a|, |b|, then restore the sign."""
+    a_negative, a_abs = _split_sign(a)
+    b_negative, b_abs = _split_sign(b)
+    result = op(a_abs, b_abs)
+    return ops.neg(result) if a_negative != b_negative else result
+
+
 def eml_mul(a: Union[_Num, "EMLPoint"], b: Union[_Num, "EMLPoint"]) -> "EMLPoint":
     """a × b via EML operator tree."""
     require_eml()
-    return ops.mul(_ensure_eml(a), _ensure_eml(b))
+    return _signed(ops.mul, _ensure_eml(a), _ensure_eml(b))
 
 
 def eml_div(a: Union[_Num, "EMLPoint"], b: Union[_Num, "EMLPoint"]) -> "EMLPoint":
     """a / b via EML operator tree."""
     require_eml()
-    return ops.div(_ensure_eml(a), _ensure_eml(b))
+    return _signed(ops.div, _ensure_eml(a), _ensure_eml(b))
 
 
 def eml_neg(x: Union[_Num, "EMLPoint"]) -> "EMLPoint":
@@ -186,7 +200,8 @@ def eml_neg(x: Union[_Num, "EMLPoint"]) -> "EMLPoint":
 def eml_inv(x: Union[_Num, "EMLPoint"]) -> "EMLPoint":
     """1/x via EML operator tree."""
     require_eml()
-    return ops.inv(_ensure_eml(x))
+    negative, magnitude = _split_sign(_ensure_eml(x))
+    return ops.neg(ops.inv(magnitude)) if negative else ops.inv(magnitude)
 
 
 def eml_sqrt(x: Union[_Num, "EMLPoint"]) -> "EMLPoint":
