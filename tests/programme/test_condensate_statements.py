@@ -52,3 +52,26 @@ def test_g2_geometry_does_not_state_the_barred_massive_bulk_term(stale):
 def test_g2_geometry_states_the_holomorphic_bulk_term():
     source = _read("simulations/PM/geometry/g2_geometry.py")
     assert "(1/2)(Ψ_P^T C Γ^M D_M Ψ_P + h.c.)" in source
+
+
+@pytest.mark.parametrize("stale", [
+    "1 timelike", "One timelike", "geometry emerges from its condensate. Key",
+    "emerge from spinor bilinears</li>", "where geometry emerges from",
+    "from which geometry emerges", "geometry emerges from condensate",
+    "Geometry Emergent</h4>", "(geometry emerges)", "Spinor Condensate</a>",
+])
+def test_dirac_page_states_emergence_as_open_and_two_times(stale):
+    assert stale not in _read("website/foundations/dirac-equation.html")
+
+
+@pytest.mark.parametrize("stale", [
+    "&Gamma;<sub>mn</sub> Ψ<sub>P</sub>&rang", "The stable condensate forms",
+    'content="&Delta; &gt; 0 establishes',
+])
+def test_pneuma_does_not_derive_geometry_from_the_condensate(stale):
+    assert stale not in _read("simulations/PM/field_dynamics/pneuma_mechanism.py")
+
+
+@pytest.mark.parametrize("stale", ["[M_*^24 R_26", "ℒ_OR", "L<sub>OR</sub>"])
+def test_g2_action_has_halved_gravity_and_no_or_term(stale):
+    assert stale not in _read("simulations/PM/geometry/g2_geometry.py")

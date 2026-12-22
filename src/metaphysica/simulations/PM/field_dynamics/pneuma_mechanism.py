@@ -667,7 +667,7 @@ class PneumaMechanismV16(SimulationBase):
             ),
             ContentBlock(
                 type="paragraph",
-                content="The Pneuma field Ψ<sub>P</sub> is not merely a matter field living on a fixed background — it is the fundamental source of spacetime itself. Through its bilinear condensates: g<sub>mn</sub> &prop; &langle;Ψ̄<sub>P</sub> &Gamma;<sub>mn</sub> Ψ<sub>P</sub>&rangle;, these vacuum expectation values generate the metric structure of the internal manifold K<sub>Pneuma</sub>, effectively determining the geometry of the extra dimensions."
+                content="The model proposes that the Pneuma field Ψ<sub>P</sub> is not merely a matter field on a fixed background but the source of the geometry of K<sub>Pneuma</sub> through its condensates. This is OPEN: Γ<sub>[mn]</sub> is antisymmetric and the symmetrised Γ<sub>m</sub>Γ<sub>n</sub> is g<sub>mn</sub> times the identity, so neither yields a metric."
             ),
             ContentBlock(
                 type="paragraph",
@@ -792,7 +792,7 @@ class PneumaMechanismV16(SimulationBase):
                 type="callout",
                 callout_type="info",
                 title="Condensate Stability and Geometric Emergence",
-                content="&Delta; &gt; 0 establishes condensate stability: the positive gap ensures the Pneuma field develops a non-trivial vacuum expectation value, breaking the original symmetry spontaneously. K<sub>Pneuma</sub> Geometry: The stable condensate forms the internal geometry K<sub>Pneuma</sub>. (An earlier sentence here read &chi; = 72 as an Euler characteristic arising from a Hodge number h<sup>3,1</sup>; that is retired: the Euler characteristic of Y<sub>7</sub> is 0, a Joyce orbifold has no h<sup>3,1</sup>, and 72 is &chi;<sub>eff</sub> per shadow under the K3 reading, 24n at n = 3.) Swampland note: the finite gap &Delta; gaps the condensate; it does not fix the moduli of Y<sub>7</sub>, which are OPEN at leading order (CG.6). An infinite or zero gap would signal pathological behavior incompatible with quantum gravity."
+                content="Within the illustrative gap equation only, &Delta; &gt; 0 establishes condensate stability: the positive gap ensures the Pneuma field develops a non-trivial vacuum expectation value, breaking the original symmetry spontaneously. K<sub>Pneuma</sub> Geometry: That a stable condensate forms the internal geometry K<sub>Pneuma</sub> is a proposal and is OPEN. (An earlier sentence here read &chi; = 72 as an Euler characteristic arising from a Hodge number h<sup>3,1</sup>; that is retired: the Euler characteristic of Y<sub>7</sub> is 0, a Joyce orbifold has no h<sup>3,1</sup>, and 72 is &chi;<sub>eff</sub> per shadow under the K3 reading, 24n at n = 3.) Swampland note: the finite gap &Delta; gaps the condensate; it does not fix the moduli of Y<sub>7</sub>, which are OPEN at leading order (CG.6). An infinite or zero gap would signal pathological behavior incompatible with quantum gravity."
             ),
             ContentBlock(
                 type="callout",
