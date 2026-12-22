@@ -56,6 +56,18 @@ def test_appendix_f_text_has_no_stale_literals(tmp_path, monkeypatch):
     assert set(a._gate_text()) >= {"locked", "testable", "open_ids", "chi2"}
 
 
+@pytest.mark.parametrize("headline, expected", [
+    ({}, "not available in this build"),
+    ({"gates_open_ids": []}, "none"),
+    ({"gates_open_ids": ["2", "5"]}, "G2, G5"),
+])
+def test_appendix_f_open_ids_text(monkeypatch, headline, expected):
+    from metaphysica.generators import headline_stats as hs
+    from metaphysica.simulations.PM.paper.appendices import appendix_f_72gates as a
+    monkeypatch.setattr(hs, "find_headline", lambda: headline)
+    assert a._gate_text()["open_ids"] == expected
+
+
 def _artifacts(folder, n):
     """Write both headline sources into ``folder`` with ``n`` scoring rows."""
     folder.mkdir(parents=True)

@@ -59,6 +59,16 @@ from metaphysica.simulations.PM.paper.appendices.gate_paths import (
 )
 
 
+def _open_ids_text(ids) -> str:
+    """'G2, G5' for open gate ids, 'none' for an empty list, NOT_AVAILABLE if absent."""
+    from metaphysica.generators.headline_stats import NOT_AVAILABLE
+    if ids is None:
+        return NOT_AVAILABLE
+    if not ids:
+        return "none"
+    return ", ".join("G" + i for i in ids)
+
+
 def _gate_text() -> dict:
     """Headline strings for Appendix F, each 'not available in this build' if absent."""
     from metaphysica.generators.headline_stats import NOT_AVAILABLE, find_headline
@@ -71,8 +81,7 @@ def _gate_text() -> dict:
         "declarative": g("gates_declarative"),
         "computed_pass": g("gates_computed_pass"),
         "computed_fail": g("gates_computed_fail"),
-        "open_ids": ", ".join("G" + i for i in h["gates_open_ids"])
-        if h.get("gates_open_ids") else NOT_AVAILABLE,
+        "open_ids": _open_ids_text(h.get("gates_open_ids")),
         "chi2": ("%.4g" % chi) if chi is not None else NOT_AVAILABLE,
         "rows": g("rows"), "p": g("p_value"), "verdict": g("verdict"),
     }
@@ -1852,7 +1861,7 @@ class Appendix72Gates(SimulationBase):
             abstract=(
                 "Sterile certification framework with hard locks organized into 6 symmetry "
                 "blocks. Current tally: %(locked)s/%(testable)s testable gates LOCKED, open "
-                "gates %(open_ids)s, %(axiom)s axiomatic, %(declarative)s declarative "
+                "gates: %(open_ids)s, %(axiom)s axiomatic, %(declarative)s declarative "
                 "(no executable form)." % _gate_text()
             ),
             content_blocks=content_blocks,
