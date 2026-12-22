@@ -121,7 +121,7 @@ const FORMULA_DATABASE = {
         description: '26D master action',
         longDescription: 'Complete 26-dimensional bulk action before Sp(2,R) gauge fixing',
         category: 'actions',
-        formula: 'S<sub>26D</sub> = ∫ d<sup>26</sup>x √|G| [M<sub>*</sub><sup>24</sup>R<sub>26</sub> + Ψ̄<sub>P</sub>(iΓ<sup>M</sup>D<sub>M</sub> - m)Ψ<sub>P</sub> + ℒ<sub>Sp(2,R)</sub>]',
+        formula: 'S<sub>26D</sub> = ∫ d<sup>26</sup>x √|G| [(M<sub>*</sub><sup>24</sup>/2)R<sub>26</sub> + (1/2)(Ψ<sub>P</sub><sup>T</sup> C Γ<sup>M</sup>D<sub>M</sub>Ψ<sub>P</sub> + h.c.)]',
         occurrences: 15,
         usedIn: ['geometric-framework', 'pneuma-lagrangian', 'paper'],
         foundational: true

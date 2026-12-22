@@ -91,11 +91,11 @@ const TheoryDerivations = {
 
         // Pneuma Lagrangian with orthogonal time coupling
         lagrangian: {
-            formula: `ℒ = Ψ̄ i Γ^M (D_M + g t_ortho) Ψ + λ (Ψ̄Ψ)²`,
+            formula: `ℒ = (1/2)(Ψ^T C Γ^M D_M Ψ + h.c.)`,
             components: {
-                kineticTerm: "Ψ̄ i Γ^M D_M Ψ",
-                orthogonalCoupling: "g t_ortho Ψ̄ Ψ",
-                selfInteraction: "λ (Ψ̄Ψ)²"
+                kineticTerm: "(1/2)(Ψ^T C Γ^M D_M Ψ + h.c.)",
+                orthogonalCoupling: "not a term of the adopted action (no coefficient source)",
+                selfInteraction: "not a term of the adopted action (no coefficient source)"
             },
             gammaMatrices: "Γ^M in (24,2) signature"
         },

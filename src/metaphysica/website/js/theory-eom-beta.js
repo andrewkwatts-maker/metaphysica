@@ -61,22 +61,16 @@ Full modified Einstein equation:
 
         // Pneuma field equation
         pneumaEquation: {
-            fullForm: `(iΓ^M D_M + g·t_ortho - m_eff)Ψ_P = 0`,
+            fullForm: `Γ^M D_M Ψ_P = 0`,
             derivation: `
 From Lagrangian:
-  ℒ_Pneuma = Ψ̄_P(iΓ^M D_M + g·t_ortho - m_P)Ψ_P + λ(Ψ̄_PΨ_P)²
+  ℒ_Pneuma = (1/2)(Ψ_P^T C Γ^M D_M Ψ_P + h.c.)
 
-Euler-Lagrange equation (vary w.r.t. Ψ̄):
-  ∂ℒ/∂Ψ̄ - D_M(∂ℒ/∂(D_M Ψ̄)) = 0
+Varying the Weyl spinor gives:
+  Γ^M D_M Ψ_P = 0
 
-This gives:
-  (iΓ^M D_M + g·t_ortho - m_P)Ψ_P + 2λ(Ψ̄_PΨ_P)Ψ_P = 0
-
-In mean-field approximation: ⟨Ψ̄_PΨ_P⟩ = v²
-
-Effective mass: m_eff = m_P - 2λv²
-
-Final equation: (iΓ^M D_M + g·t_ortho - m_eff)Ψ_P = 0
+No bulk mass, quartic or orthogonal-time coupling is included (no coefficient source).
+Whether the action is real is open.
             `,
             covariantDerivative: {
                 formula: `D_M = ∂_M + ω_M + A_M`,

@@ -35,8 +35,7 @@ CODE_FILES = (
     "config/parameters/master_action.py",
     "simulations/PM/derivations/lagrangian_master.py",
 )
-# Still barred: next step is the website files. Remove each name when its file is fixed.
-WEB_FILES_STILL_BARRED = (
+WEB_FILES = (
     "website/index.html",
     "website/foundations/dirac-equation.html",
     "website/js/formula-registry.js",
@@ -45,12 +44,13 @@ WEB_FILES_STILL_BARRED = (
     "website/js/theory-derivations.js",
     "website/js/theory-eom-beta.js",
 )
-NEXT_STEP = pytest.mark.xfail(strict=True, reason="next step: website / g2_geometry")
 # Entries labelled 13D or superseded inside the files above.
 NOT_BULK = (r"\mathcal{L}_{Pneuma} = ", r"\\mathcal{L}_{Pneuma} = ",
             "ℒ<sub>Pneuma</sub> = ",
             # superseded master-action-26d-full and two-layer entries
-            "Include the Dirac fermion sector", "Psi_bar Gamma D Psi - K")
+            "Include the Dirac fermion sector", "Psi_bar Gamma D Psi - K",
+            # 13D action in formula-registry.js
+            r"S_D = \\int d^{13}x")
 
 
 def _plain(text: str) -> str:
@@ -115,8 +115,7 @@ def test_no_pneuma_section_states_the_barred_bulk_term_or_a_bulk_mass():
     assert not [s for s in strings if MASS_PROSE in s or r"- m_P" in s]
 
 
-@pytest.mark.parametrize("name", CODE_FILES + tuple(
-    pytest.param(path, marks=NEXT_STEP) for path in WEB_FILES_STILL_BARRED))
+@pytest.mark.parametrize("name", CODE_FILES + WEB_FILES)
 def test_file_does_not_state_the_barred_bulk_term(name):
     lines = (SRC / name).read_text(encoding="utf-8").splitlines()
     live = [line for line in lines if not any(mark in line for mark in NOT_BULK)]

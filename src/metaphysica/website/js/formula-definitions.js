@@ -345,19 +345,18 @@ const PM_FORMULAS = {
 
         masterAction26D: {
             id: "master-action-26d",
-            html: "S = ∫ d<sup>26</sup>X √|G<sub>(24,2)</sub>| [M̅²₂₆ R₂₆ + Ψ̄₂₆(iΓ<sup>A</sup>∇<sub>A</sub> - M)Ψ₂₆ + ℒ<sub>Sp(2,ℝ)</sub>]",
-            latex: "S = \\int d^{26}X \\sqrt{|G_{(24,2)}|} [\\bar{M}^2_{26} R_{26} + \\bar{\\Psi}_{26}(i\\Gamma^A \\nabla_A - M)\\Psi_{26} + \\mathcal{L}_{Sp(2,\\mathbb{R})}]",
+            html: "S = ∫ d<sup>26</sup>X √|G<sub>(24,2)</sub>| [(M<sub>*</sub><sup>24</sup>/2)R<sub>26</sub> + (1/2)(Ψ<sup>T</sup> C Γ<sup>M</sup>D<sub>M</sub>Ψ + h.c.)]",
+            latex: "S = \\int d^{26}X \\sqrt{|G|} \\left[\\frac{M_*^{24}}{2} R_{26} + \\tfrac{1}{2}\\left(\\Psi_P^{T} C\\,\\Gamma^M D_M \\Psi_P + \\mathrm{h.c.}\\right)\\right]",
             label: "(1.1) Master 26D Action",
             category: "THEORY",
             attribution: "Principia Metaphysica",
-            description: "The fundamental action in 26-dimensional spacetime with signature (24,2), incorporating Einstein-Hilbert gravity, Pneuma fermion kinetic term, and Sp(2,R) gauge symmetry for ghost elimination.",
+            description: "Action in 26-dimensional spacetime with signature (24,2): gravity plus one Weyl spinor. The kinetic term is the holomorphic one: the Dirac-adjoint bilinear vanishes for one Weyl spinor of Cl(24,2). No bulk mass or quartic (no coefficient source). Whether the action is real is open.",
             status: "FOUNDATIONAL",
             v12_7_status: "fundamental - no calibration",
             terms: {
-                "M̅²₂₆": { name: "26D Planck Mass Squared", description: "Fundamental mass scale in 26D" },
+                "M<sub>*</sub><sup>24</sup>": { name: "26D Planck Scale (24th power)", description: "Fundamental mass scale in 26D" },
                 "R₂₆": { name: "26D Ricci Scalar", description: "Curvature in signature (24,2)" },
-                "Ψ₂₆": { name: "Pneuma Spinor Field", description: "8192 components in Cl(24,2) before gauge fixing" },
-                "ℒ<sub>Sp(2,ℝ)</sub>": { name: "Sp(2,R) Gauge Lagrangian", description: "Ghost elimination for two-time physics" }
+                "Ψ": { name: "Pneuma Spinor Field", description: "One Weyl spinor of Cl(24,2): 4096 components" }
             },
             derivation: "First-principles geometric action from Clifford algebra Cl(24,2) spinor structure",
             references: ["pneuma-lagrangian.html", "einstein-hilbert-term.html"]
@@ -440,19 +439,18 @@ const PM_FORMULAS = {
 
         pneumaLagrangian26D: {
             id: "pneuma-lagrangian-26d",
-            html: "ℒ<sub>Pneuma</sub><sup>26D</sup> = Ψ̄<sub>P</sub>(iΓ<sup>M</sup>D<sub>M</sub> - m<sub>P</sub> + g<sub>T</sub>·t<sub>ortho</sub>)Ψ<sub>P</sub>",
-            latex: "\\mathcal{L}_{Pneuma}^{26D} = \\bar{\\Psi}_P(i\\Gamma^M D_M - m_P + g_T \\cdot t_{ortho})\\Psi_P",
+            html: "ℒ<sub>Pneuma</sub><sup>26D</sup> = (1/2)(Ψ<sub>P</sub><sup>T</sup> C Γ<sup>M</sup>D<sub>M</sub>Ψ<sub>P</sub> + h.c.)",
+            latex: "\\mathcal{L}_{Pneuma}^{26D} = \\tfrac{1}{2}\\left(\\Psi_P^{T} C\\,\\Gamma^M D_M \\Psi_P + \\mathrm{h.c.}\\right)",
             label: "(3.1) Pneuma Lagrangian [26D]",
             category: "THEORY",
             attribution: "Principia Metaphysica",
-            description: "26D Pneuma with orthogonal time coupling g_T·t_ortho",
+            description: "26D Pneuma kinetic term. The kinetic term is the holomorphic one: the Dirac-adjoint bilinear vanishes for one Weyl spinor of Cl(24,2). No bulk mass or quartic (no coefficient source). Whether the action is real is open.",
             status: "FOUNDATIONAL",
             v12_7_status: "fundamental fermion sector",
             terms: {
-                "ℒ<sub>Pneuma</sub><sup>26D</sup>": { name: "26D Lagrangian", description: "Full two-time Pneuma action" },
-                "Ψ̄<sub>P</sub>": { name: "Conjugate", description: "8192-component (gauge-reduced to 64)" },
-                "Γ<sup>M</sup>": { name: "26D Gammas", description: "8192×8192 matrices" },
-                "g<sub>T</sub>·t<sub>ortho</sub>": { name: "Time Coupling", description: "Orthogonal time interaction" }
+                "ℒ<sub>Pneuma</sub><sup>26D</sup>": { name: "26D Lagrangian", description: "Bulk Pneuma density" },
+                "Ψ<sub>P</sub><sup>T</sup> C": { name: "Holomorphic Pairing", description: "Transpose with charge conjugation C; one Weyl spinor, 4096 components" },
+                "Γ<sup>M</sup>": { name: "26D Gammas", description: "Gamma matrices of Cl(24,2)" }
             }
         },
 

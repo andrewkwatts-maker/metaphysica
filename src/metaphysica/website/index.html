@@ -651,21 +651,15 @@
          <span class="formula-var" data-term="S" style="position: relative;">S<span class="var-tooltip" style="z-index: 9999;">S - Action<br/>26D Pneuma master action functional</span></span>
          <span class="formula-op"> = </span>
          <span class="formula-var" data-term="integral">∫d<sup>26</sup>X<span class="var-tooltip"><span class="var-name">∫d<sup>26</sup>X - Integration</span><span class="var-description">Integration over 26-dimensional spacetime M<sup>26</sup>(24,2)</span></span></span>
-         <span class="formula-var" data-term="sqrt-G">√(-G)<span class="var-tooltip"><span class="var-name">√(-G) - Metric Determinant</span><span class="var-description">Square root of negative metric determinant for covariant volume element</span></span></span>
+         <span class="formula-var" data-term="sqrt-G">√|G|<span class="var-tooltip"><span class="var-name">√|G| - Metric Determinant</span><span class="var-description">Square root of the metric determinant for the covariant volume element</span></span></span>
          <span class="formula-op">[</span>
-         <a class="formula-var highlight" href="Pages/paper.html#einstein-hilbert" style="text-decoration: none; color: inherit;">R<span class="var-tooltip"><span class="var-name">R - Ricci Scalar</span><span class="var-description">26D Einstein-Hilbert scalar curvature - gravity sector</span><span class="var-units">Length<sup>-2</sup></span><span style="margin-top: 0.5rem; color: var(--accent-secondary); font-size: 0.8rem; display: block;">Click for details</span></span></a>
+         <a class="formula-var highlight" href="Pages/paper.html#einstein-hilbert" style="text-decoration: none; color: inherit;">(M<sub>*</sub><sup>24</sup>/2)R<span class="var-tooltip"><span class="var-name">R - Ricci Scalar</span><span class="var-description">26D Einstein-Hilbert scalar curvature - gravity sector</span><span class="var-units">Length<sup>-2</sup></span><span style="margin-top: 0.5rem; color: var(--accent-secondary); font-size: 0.8rem; display: block;">Click for details</span></span></a>
          <span class="formula-op"> + </span>
-         <a class="formula-var highlight" href="Pages/paper.html#pneuma-field" style="text-decoration: none; color: inherit;"><span style="text-decoration: overline;">Ψ</span><sub>P</sub>(iΓ<sup>M</sup>D<sub>M</sub> - m)Ψ<sub>P</sub><span class="var-tooltip"><span class="var-name">Ψ<sub>P</sub> - Pneuma Spinor</span><span class="var-description">4096-component Weyl spinor of Cl(24,2). Source of all fermionic matter.</span><span class="var-units">Mass<sup>12.5</sup></span><span style="margin-top: 0.5rem; color: var(--accent-secondary); font-size: 0.8rem; display: block;">Click for Pneuma field theory</span></span></a>
-         <span class="formula-op"> + </span>
-         <span class="formula-var" data-term="lambda">λ(<span style="text-decoration: overline;">Ψ</span><sub>P</sub>Ψ<sub>P</sub>)<sup>2</sup><span class="var-tooltip"><span class="var-name">λ - Quartic Term</span><span class="var-description">Quartic self-interaction for fermion condensation and mass generation</span></span></span>
-         <span class="formula-op"> + </span>
-         <span class="formula-var" data-term="bridge">g·Φ<sub>bridge</sub>·<span style="text-decoration: overline;">Ψ</span><sub>P</sub>Ψ<sub>P</sub><span class="var-tooltip"><span class="var-name">Φ<sub>bridge</sub> - Bridge Coupling</span><span class="var-description">Euclidean bridge coupling between dual shadows via R<sub>⊥</sub> reduction</span></span></span>
-         <span class="formula-op"> + </span>
-         <a class="formula-var" href="Pages/paper.html#bridge-mechanism" style="text-decoration: none; color: inherit;"><i>L</i><sub>bridge</sub><span class="var-tooltip"><span class="var-name"><i>L</i><sub>bridge</sub> - Bridge Lagrangian</span><span class="var-description">12×(2,0) bridge pairs warp to create dual 13D(12,1) shadows, each with its own time</span><span style="margin-top: 0.5rem; color: var(--accent-secondary); font-size: 0.8rem; display: block;">Click for bridge details</span></span></a>
+         <a class="formula-var highlight" href="Pages/paper.html#pneuma-field" style="text-decoration: none; color: inherit;">(1/2)(Ψ<sub>P</sub><sup>T</sup> C Γ<sup>M</sup>D<sub>M</sub>Ψ<sub>P</sub> + h.c.)<span class="var-tooltip"><span class="var-name">Ψ<sub>P</sub> - Pneuma Spinor</span><span class="var-description">4096-component Weyl spinor of Cl(24,2). Source of all fermionic matter.</span><span class="var-units">Mass<sup>12.5</sup></span><span style="margin-top: 0.5rem; color: var(--accent-secondary); font-size: 0.8rem; display: block;">Click for Pneuma field theory</span></span></a>
          <span class="formula-op">]</span>
         </div>
         <div style="background: rgba(0,0,0,0.2); padding: 0.75rem 1rem; border-radius: 8px; margin-top: 1rem; font-family: monospace; font-size: 0.85rem; color: var(--text-muted);">
-         <strong>LaTeX:</strong> S = ∫d²⁶X √(-G) [R + Ψ̄ₚ(iΓᴹDₘ - m)Ψₚ + λ(Ψ̄ₚΨₚ)² + g·Φ_bridge·Ψ̄ₚΨₚ + ℒ_{bridge}]
+         <strong>LaTeX:</strong> S = ∫d²⁶X √|G| [(M*²⁴/2)R + (1/2)(Ψₚᵀ C ΓᴹDₘ Ψₚ + h.c.)]
         </div>
        </div><!-- /normal -->
 
@@ -675,19 +669,16 @@
         <div class="formula-display" style="font-family: monospace; font-size: 1.0rem; text-align: center; line-height: 2.0; color: var(--accent-secondary);">
          <code style="font-size: 1.05rem;">S = ops.integral_26d(</code><br/>
          <code style="padding-left: 2rem;">ops.mul(</code><br/>
-         <code style="padding-left: 4rem;">ops.sqrt(ops.neg(det_G)),</code><br/>
+         <code style="padding-left: 4rem;">ops.sqrt(ops.abs(det_G)),</code><br/>
          <code style="padding-left: 4rem;">ops.add(</code><br/>
-         <code style="padding-left: 6rem;">R_scalar,</code><br/>
-         <code style="padding-left: 6rem;">ops.kinetic_dirac(Psi_P, Gamma_M, D_M, m),</code><br/>
-         <code style="padding-left: 6rem;">ops.mul(eml_scalar(lambda), ops.pow(ops.bilinear(Psi_P, Psi_P), eml_scalar(2))),</code><br/>
-         <code style="padding-left: 6rem;">ops.mul(eml_scalar(g), Phi_bridge, ops.bilinear(Psi_P, Psi_P)),</code><br/>
-         <code style="padding-left: 6rem;">L_bridge_12pairs</code><br/>
+         <code style="padding-left: 6rem;">ops.mul(ops.div(M_star_24, eml_scalar(2)), R_scalar),</code><br/>
+         <code style="padding-left: 6rem;">ops.div(ops.add(ops.mul(Psi_T_C, ops.mul(Gamma_D, Psi_P)), hc), eml_scalar(2))</code><br/>
          <code style="padding-left: 4rem;">)</code><br/>
          <code style="padding-left: 2rem;">)</code><br/>
          <code>)</code>
         </div>
         <div style="background: rgba(0,0,0,0.2); padding: 0.75rem 1rem; border-radius: 8px; margin-top: 1rem; font-family: monospace; font-size: 0.82rem; color: var(--text-muted);">
-         <strong>EML Tree (flat):</strong> ops.integral_26d(ops.mul(ops.sqrt(ops.neg(det_G)), ops.add(R, L_dirac(Psi_P), ops.mul(lambda, ops.pow(ops.bilinear(Psi_P,Psi_P),2)), L_bridge)))
+         <strong>EML Tree (flat):</strong> ops.integral_26d(ops.mul(ops.sqrt(ops.abs(det_G)), ops.add(ops.mul(ops.div(M_star_24, 2), R), ops.div(ops.add(ops.mul(Psi_T_C, ops.mul(Gamma_D, Psi_P)), hc), 2))))
         </div>
         <div style="margin-top: 0.6rem; padding: 0.5rem 0.8rem; background: rgba(139,127,255,0.08); border-radius: 6px; font-size: 0.82rem; color: var(--text-muted);">
          <span style="color: var(--accent-secondary); font-weight: 600;">EML identity:</span>
@@ -699,6 +690,7 @@
         This is the fundamental action of Principia Metaphysica. The 4096-component Pneuma spinor Ψ<sub>P</sub>
         from Cl(24,2) unifies gravity, matter, and gauge forces in 26D spacetime M<sup>26</sup>(24,2).
         The 24 spatial dimensions carry the spinor physics; the two times — one per 13D shadow — mediate inter-shadow correlation under an Sp(2,ℝ) gauge constraint (structural).
+        The kinetic term is the holomorphic one; no bulk mass or quartic is included (no coefficient source), and whether the action is real is open.
        </p>
       </div>
      </div>
