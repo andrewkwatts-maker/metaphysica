@@ -9,6 +9,7 @@ the values this emits; none may carry a fallback literal.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -157,11 +158,24 @@ def display_value(value: Any) -> Any:
     return NOT_AVAILABLE if value is None else value
 
 
-def find_headline() -> Optional[Dict[str, Any]]:
-    """Headline dict from the newest artifact dir holding both sources, or None."""
+def _headline_dirs() -> List[Path]:
+    """The build's output dir when METAPHYSICA_OUT is set, else every candidate."""
+    if os.environ.get("METAPHYSICA_OUT"):
+        from metaphysica.generators._common import autogen_dir
+        return [autogen_dir()]
     from metaphysica.simulations.core.parameter_artifact import candidate_paths
-    pairs = [(p.parent / "statistical_rigor_report.json",
-              p.parent / "GATES_CERTIFICATES.json") for p in candidate_paths()]
+    return [p.parent for p in candidate_paths()]
+
+
+def find_headline() -> Optional[Dict[str, Any]]:
+    """Headline dict from the newest artifact dir holding both sources, or None.
+
+    With ``METAPHYSICA_OUT`` set (a build), only that build's ``autogen_dir()``
+    is read, so another checkout's numbers are never published; None until it
+    holds both files.
+    """
+    pairs = [(d / "statistical_rigor_report.json",
+              d / "GATES_CERTIFICATES.json") for d in _headline_dirs()]
     found = [(r, c) for r, c in pairs if r.is_file() and c.is_file()]
     if not found:
         return None
