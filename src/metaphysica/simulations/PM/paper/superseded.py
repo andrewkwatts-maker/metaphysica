@@ -38,14 +38,27 @@ def _sentence(text: str) -> str:
     return text[:1].upper() + text[1:]
 
 
+def _active_path() -> str:
+    """Which seed this build runs, and what stands behind it."""
+    from metaphysica.simulations.PM.geometry.b3_path import PATHS, resolve_path
+    from metaphysica.simulations.core.variants import FORKS
+
+    seed = resolve_path()
+    if seed == FORKS["b3_seed"].default():
+        return "The active path is %s, closed by Joyce 11.6.1." % seed
+    if PATHS[seed]["reachable_by_joyce"]:
+        return ("This build runs %s, which Joyce's construction reaches but "
+                "which is not the default path." % seed)
+    return "This build runs %s, which is not the default path." % seed
+
+
 def superseded_text() -> str:
     """The shared callout statement (HTML), identical wherever it appears."""
     return (
         "<strong>%s.</strong> The text below describes the retired "
-        "seed_24/TCS path (b<sub>3</sub> = 24). The active path is "
-        "seed_43_joyce, closed by Joyce 11.6.1. seed_24 has no closure "
+        "seed_24/TCS path (b<sub>3</sub> = 24). %s seed_24 has no closure "
         "theorem. %s (<a href=\"%s\">path comparison</a>)."
-        % (MARK, _sentence(_comparison()), LINK))
+        % (MARK, _active_path(), _sentence(_comparison()), LINK))
 
 
 def superseded(old_text: str) -> str:

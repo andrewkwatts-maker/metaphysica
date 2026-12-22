@@ -11,10 +11,12 @@ are cross-consistent confirmations, three are worse-than-prior derivations, and
 one is a documented open tension on soft-SUSY gravitino mass).
 
 This simulation generates the content for Section 3 of the paper:
-  3.1 The Hubble Tension: A 1.4σ Residual
-  3.2 Dark Energy Dynamics: The w₀ = -23/24 Geometric Inevitability
-  3.3 Vacuum Stability: The 10⁻⁵⁰ Floor from Brane-Tension Cancellation
+  3.1 The Hubble Tension
+  3.2 Dark Energy Dynamics
+  3.3 Vacuum Stability
   3.4 Predictions Summary Table
+
+Every value that depends on the path comes from `results_text.py`.
 
 SECTION: 3 (Cosmological Results and Alignment)
 
@@ -75,21 +77,10 @@ def _arithma_div(a, b):
 def _arithma_inv(a):
     return None if a is None else 1.0 / a
 import math as _math
+from metaphysica.simulations.PM.geometry.geometry_narration import render as _render
+from metaphysica.simulations.PM.paper import results_text as _text
+from metaphysica.simulations.PM.paper.core_text import _fit_text
 from metaphysica.simulations.PM.paper.superseded import superseded
-
-
-def _adopted_b3() -> int:
-    """b3 on the active path (seed_43_joyce), read from the registry."""
-    from metaphysica.simulations.core.FormulasRegistry import get_registry
-    return int(get_registry().elder_kads)
-
-
-def _adopted_w0(b3: int) -> float:
-    """w0 on the active path: dark_energy_thawing.calculate_w_params_w0(b3)."""
-    from metaphysica.simulations.PM.cosmology.dark_energy_thawing import (
-        DarkEnergyEvolution,
-    )
-    return DarkEnergyEvolution().calculate_w_params_w0(b3)
 
 
 class ResultsV16_2(SimulationBase):
@@ -97,9 +88,9 @@ class ResultsV16_2(SimulationBase):
     Section 3: Cosmological Results and Alignment (v24.2).
 
     Provides the empirical validation of the sterile model:
-    - 3.1: The 1.4σ Geometric Residual (Hubble Tension)
-    - 3.2: Dark Energy Dynamics (w₀ = -23/24)
-    - 3.3: Vacuum Stability (10⁻⁵⁰ Floor)
+    - 3.1: Hubble tension
+    - 3.2: Dark energy dynamics
+    - 3.3: Vacuum stability
     """
 
     @property
@@ -109,7 +100,7 @@ class ResultsV16_2(SimulationBase):
             version="24.2",
             domain="results",
             title="Cosmological Results and Alignment",
-            description="The Hubble tension, dark energy dynamics w₀ = -23/24, and vacuum stability (v24.2 Topologically Anchored Framework with EDOF=3)",
+            description="The Hubble tension, dark energy dynamics and vacuum stability, evaluated on the path in force",
             section_id="3",
             subsection_id="3.7"  # v19.0: Unique subsection (Cosmological Results) (3.1-3.4 used by gauge_unification)
         )
@@ -165,20 +156,14 @@ class ResultsV16_2(SimulationBase):
         content_blocks = [
             ContentBlock(
                 type="paragraph",
-                content=(
-                    "<strong>Seed notice.</strong> The numbers quoted in this section's prose "
-                    "(w<sub>0</sub> = &minus;23/24, b<sub>3</sub> = 24, chi = 144) belong to the superseded "
-                    "seed_24 path. On the adopted path (seed_43_joyce, (b<sub>2</sub>, b<sub>3</sub>) = (12, 43)) "
-                    "formula (3.1) computes w<sub>0</sub> = &minus;42/43; H<sub>0</sub> = 71.55 km/s/Mpc "
-                    "is a calibrated literal that no code computes on the adopted path (OPEN)."
-                ),
+                content=_text.path_notice(),
             ),
             # ================================================================
             # 3.1 Hubble Tension
             # ================================================================
             ContentBlock(
                 type="heading",
-                content="The Hubble Tension: A 1.4σ Geometric Residual",
+                content="The Hubble Tension: %s from SH0ES" % _text.h0_sigma(),
                 level=2,
                 label="3.1"
             ),
@@ -190,14 +175,17 @@ class ResultsV16_2(SimulationBase):
                     "67.4 ± 0.5 km/s/Mpc) and that measured in the late universe via the "
                     "Cepheid–supernova distance ladder (SH0ES 2022: H₀ = 73.04 ± 1.04 km/s/Mpc). "
                     "At ~4–5σ, this tension either signals new physics or unresolved systematics. "
-                    "The PM Topologically Anchored Framework (<strong>EDOF=3</strong>: 1 geometric seed b₃ + 2 calibrations) provides a "
-                    "geometrically motivated intermediate value, though it does not fully resolve the tension."
+                    + _text.h0_comparison() + " " + _text.h0_resolves_nothing()
                 )
             ),
             ContentBlock(
                 type="heading",
-                content="3.1.1 The Geometric H₀ Prediction",
+                content="3.1.1 The H₀ Value",
                 level=3
+            ),
+            ContentBlock(
+                type="paragraph",
+                content=_text.h0_basis(),
             ),
             ContentBlock(
                 type="paragraph",
@@ -226,31 +214,21 @@ class ResultsV16_2(SimulationBase):
             ContentBlock(
                 type="paragraph",
                 content=(
-                    "The PM prediction H₀ = 71.55 km/s/Mpc is 1.4σ below SH0ES 2022 and "
-                    "8.3σ above Planck 2018. It lies within the DESI 2025 BAO-only range "
-                    "(H₀ = 68.5 ± 2.0 km/s/Mpc) at 1.5σ. This is a per-observable statement and "
-                    "should not be read as a global one: the computed global fit across the "
-                    "validation registry is χ² = 126,748.86 over 65 scoring rows (p = 0, POOR_FIT), "
-                    "or χ² = 5,790.62 over 60 rows excluding the five FALSIFIED candidates "
-                    "(<code>statistical_rigor_report.json</code>, <code>chi_squared_from_rows</code>). "
+                    _text.h0_comparison() + " This is a per-observable statement and "
+                    "should not be read as a global one: over the whole validation registry the "
+                    "last published build counts " + _fit_text() + ". "
                     "The &lsquo;0.48σ weighted mean deviation across 26 parameters&rsquo; previously "
                     "quoted here was never computed from the registry and is withdrawn. "
-                    "The PM framework <em>does not eliminate</em> the Hubble tension; rather, "
-                    "it contributes a geometric prediction that must be compared against future "
-                    "high-precision measurements. A DESI or CMB-S4 measurement at H₀ ≈ 71–72 "
-                    "km/s/Mpc would strongly favor this framework over ΛCDM."
+                    + _text.h0_resolves_nothing()
                 )
             ),
             ContentBlock(
                 type="note",
                 content=(
                     "<h4>Caveat: Hubble Tension Status</h4>"
-                    "<p>PM predicts H₀ = 71.55 km/s/Mpc from the G₂ topology without a free "
-                    "parameter. This is 1.4σ from SH0ES and 8.3σ from Planck. The 0.48σ global "
-                    "alignment figure refers to the full 26-parameter comparison table, not to "
-                    "H₀ alone. Independent resolution of the Hubble tension would require the "
-                    "O'Dowd formula derivation to match both CMB and local distance ladder — "
-                    "currently not achieved. This remains an open prediction.</p>"
+                    "<p>" + _text.h0_basis() + " Independent resolution of the Hubble tension "
+                    "would require one derivation that matches both the CMB and the local distance "
+                    "ladder. That is not achieved, so this remains open.</p>"
                 ),
                 label="hubble-caveat"
             ),
@@ -260,7 +238,7 @@ class ResultsV16_2(SimulationBase):
             # ================================================================
             ContentBlock(
                 type="heading",
-                content="Dark Energy Dynamics: The w₀ = −23/24 Geometric Derivation",
+                content="Dark Energy Dynamics: w₀ = %s" % _text.w0_fraction(),
                 level=2,
                 label="3.2"
             ),
@@ -271,15 +249,22 @@ class ResultsV16_2(SimulationBase):
                     "observable. ΛCDM assumes w₀ = −1 exactly (a true cosmological constant), but "
                     "DESI 2025 BAO-only data favor a slight deviation: w₀ = −0.957 ± 0.067 "
                     "(BAO-only) at 0.64σ from −1, consistent with thawing quintessence. "
-                    "Principia Metaphysica v24.2 derives w₀ from G₂ manifold topology with "
-                    "<strong>EDOF=3</strong> (1 geometric seed b₃ + 2 calibrations), achieving <strong>a ledger-derived compression ratio (not available in this build)</strong> (5 genuinely new derived constants from 1 geometric seed, with classifications ranging from DERIVED through MOTIVATED to FITTED; the earlier thirteen-closure / 131:1 claim is retired). "
-                    "(The complete geometric derivation from dimensional reduction is presented in Section 5.2; here we summarize the result and experimental comparison.)"
+                    + _text.w0_basis() + " "
+                    "(Section 5.2 gives the argument; here we summarize the result and the experimental comparison.)"
                 )
             ),
             ContentBlock(
                 type="heading",
                 content="3.2.1 The b₃ Cycle Flux Mechanism",
                 level=3
+            ),
+            ContentBlock(
+                type="paragraph",
+                content=(
+                    _text.w0_basis() + " The step from the compactification to "
+                    "w₀ = −1 + 1/n rests on a maximum-entropy argument that is not "
+                    "derived anywhere in the engine."
+                ),
             ),
             ContentBlock(
                 type="paragraph",
@@ -307,6 +292,10 @@ class ResultsV16_2(SimulationBase):
             ),
             ContentBlock(
                 type="paragraph",
+                content=_text.w0_against_desi(),
+            ),
+            ContentBlock(
+                type="paragraph",
                 content=superseded(
                     "The PM geometric prediction "
                     "<Normal>w₀ = −23/24 ≈ −0.9583 (from the Topologically Anchored Framework with <strong>EDOF=3</strong>)</Normal>"
@@ -321,13 +310,14 @@ class ResultsV16_2(SimulationBase):
             ContentBlock(
                 type="note",
                 content=(
-                    "<h4>DESI 2025 Consistency (Topologically Anchored, EDOF=3)</h4>"
-                    "<p>PM predicts w₀ = −23/24 ≈ −0.9583 from <strong>EDOF=3</strong> (1 geometric seed b₃ + 2 calibrations), "
-                    "matches the DESI 2025 BAO-only fit (w₀ = −0.957 ± 0.067, 0.02σ) but is in tension with DESI DR2. "
-                    "Both the PM framework and DESI independently favor thawing dark energy (w₀ > −1) over ΛCDM. "
-                    "The combined DESI+CMB constraints (w₀ = −0.76 ± 0.09, from the wₐ sector) are tighter, "
-                    "but the BAO-only w₀ measurement is the most model-independent comparison point. "
-                    "The PM framework also predicts wₐ ≈ −0.204 from the same G₂ Ricci-flow dynamics (Section 5).</p>"
+                    "<h4>Reading the DESI comparison</h4>"
+                    "<p>" + _text.w0_against_desi() + " A value w₀ &gt; −1 is on the thawing "
+                    "side of ΛCDM, which is also the side DESI favours; that is a sign, not a "
+                    "measurement of this model. The combined DESI+CMB constraint "
+                    "(w₀ = −0.76 ± 0.09, from the wₐ sector) is close to DR2. The published wₐ is "
+                    "<span class=\"pm-value\" data-pm-value=\"cosmology.wa_derived\">not available "
+                    "in this build</span>. The four-dimensional action gives a different wₐ, and "
+                    "that disagreement is open.</p>"
                 ),
                 label="desi-consistency"
             ),
@@ -337,7 +327,7 @@ class ResultsV16_2(SimulationBase):
             # ================================================================
             ContentBlock(
                 type="heading",
-                content="Vacuum Stability: The 10⁻⁵⁰ Floor and Brane-Tension Cancellation",
+                content="Vacuum Stability: Brane-Tension Cancellation",
                 level=2,
                 label="3.3"
             ),
@@ -348,13 +338,13 @@ class ResultsV16_2(SimulationBase):
                     "(ρ<sub>Λ</sub> ≈ 10⁻⁴⁷ GeV⁴) is 120 orders of magnitude smaller than the naive "
                     "Planck-scale estimate (ρ<sub>Pl</sub> ~ 10⁷⁴ GeV⁴)—is one of the deepest unsolved "
                     "problems in theoretical physics. Standard approaches require either "
-                    "extraordinary fine-tuning or anthropic selection. The PM Topologically Anchored Framework (<strong>EDOF=3</strong>: 1 geometric seed b₃ + 2 calibrations, <strong>a ledger-derived compression ratio (not available in this build)</strong>) "
+                    "extraordinary fine-tuning or anthropic selection. The framework "
                     "offers a qualitative geometric mechanism: brane-tension cancellation within the G₂ compactification."
                 )
             ),
             ContentBlock(
                 type="heading",
-                content="3.3.1 The 10⁻⁵⁰ Stability Floor",
+                content="3.3.1 The Exponential Suppression Formula",
                 level=3
             ),
             ContentBlock(
@@ -362,8 +352,8 @@ class ResultsV16_2(SimulationBase):
                 content=(
                     "In the v24.2 framework, the vacuum energy is the ground-state residue of "
                     "the M<sup>26</sup>(24,2) bulk after dimensional descent. The 26D bulk tension "
-                    "(ρ<sub>bulk</sub> ∝ M<sub>Pl</sub>⁴ ≈ 10⁷⁴ GeV⁴) is exponentially screened by the "
-                    "b₃ × χ = 24 × 144 = 3456 flux quanta threading the G₂ manifold cycles. "
+                    "(ρ<sub>bulk</sub> ∝ M<sub>Pl</sub>⁴ ≈ 10⁷⁴ GeV⁴) is taken to be exponentially screened by "
+                    "b₃ · χ<sub>eff</sub> flux quanta threading the cycles of the internal manifold. "
                     "The residual vacuum energy density is:"
                 )
             ),
@@ -374,9 +364,8 @@ class ResultsV16_2(SimulationBase):
             ContentBlock(
                 type="paragraph",
                 content=(
-                    "Evaluating: ρ<sub>vacuum</sub> ~ M<sub>Pl</sub>⁴ × e<sup>−b₃·χ</sup> = M<sub>Pl</sub>⁴ × e<sup>−3456</sup>. "
-                    "Numerically, e<sup>−3456</sup> ≈ 10<sup>−1500</sup>, which oversuppresses by far. "
-                    "The formula as stated is therefore a qualitative illustration of the "
+                    _text.vacuum_evaluation() + " "
+                    "The formula as stated is at most a qualitative illustration of the "
                     "mechanism—exponential suppression from topological flux quanta—rather "
                     "than a precision calculation. A complete treatment requires specifying "
                     "the dilaton field value and the exact G₂ instanton contributions, "
@@ -402,7 +391,8 @@ class ResultsV16_2(SimulationBase):
                     "residue. The v24.2 model asserts that any universe descending from a "
                     "M<sup>26</sup>(24,2) bulk via per-shadow G₂ compactification with this topology "
                     "must exhibit a positive cosmological constant of this specific magnitude "
-                    "(within an O(1) factor set by the dilaton VEV)."
+                    "(within an O(1) factor set by the dilaton VEV). "
+                    + _text.vacuum_uniqueness()
                 )
             ),
             ContentBlock(
@@ -430,6 +420,22 @@ class ResultsV16_2(SimulationBase):
                 label="3.3b"
             ),
             ContentBlock(
+                type="callout",
+                callout_type="warning",
+                title="A record, not this build's result",
+                content=(
+                    "Sections 3.3b.1 to 3.3b.4 record the v2.1.0 audit. Its counts, values and "
+                    "verdicts were taken at " + _render("{off_path_seed}", "html") + " and are kept as "
+                    "written. The table compares the audited values with this build's. Where they "
+                    "differ, the audit's verdict no longer applies."
+                )
+            ),
+            ContentBlock(
+                type="table",
+                headers=["Quantity", "v2.1.0 audit", "This build", "Measured"],
+                rows=_text.scorecard_rows()
+            ),
+            ContentBlock(
                 type="paragraph",
                 content=(
                     "Sprints 4&ndash;6 of the v2.1.0 refactor landed thirteen candidate derivations "
@@ -443,7 +449,7 @@ class ResultsV16_2(SimulationBase):
                     "than the prior chain, and 1 documented open tension</strong>. This is still a "
                     "respectable lift, and the fact that the validation harness flagged the conflicts "
                     "automatically is itself a methodological win &mdash; but the earlier "
-                    "earlier thirteen-closure / 131:1-compression headline overcounts and is retired in favour "
+                    "thirteen-closure / 131:1-compression headline overcounts and is retired in favour "
                     "of the breakdown below."
                 )
             ),
@@ -466,14 +472,14 @@ class ResultsV16_2(SimulationBase):
                     "<code>particle/strong_cp_axion.py::solve_strong_cp</code> realises the "
                     "Peccei&ndash;Quinn mechanism geometrically: G<sub>2</sub> instanton dynamics drive "
                     "the axion VEV to the CP-conserving minimum with "
-                    "<Normal>θ_QCD = <span class=\"pm-value\" data-pm-value=\"particle.theta_qcd\">0</span> "
+                    "<Normal>θ_QCD = 0 "
                     "(&lt; 10⁻¹⁰)</Normal>"
                     "<EML>θ_QCD = ops.min(V_inst(θ)) ≈ eml_scalar(0)</EML>, with f_a inherited from the "
                     "Re(T) sector. No separate PQ input is required.",
                     "<strong>Re(T) VEV gap &mdash; closed to 0.0000%.</strong> "
                     "<code>geometry/re_t_sector.py::close_vev_gap</code> drives the 3.4% v24.2 gap to "
                     "<Normal>|ΔVEV/VEV| = "
-                    "<span class=\"pm-value\" data-pm-value=\"geometry.vev_gap_percent\">0.0000</span>%</Normal> "
+                    "0.0000%</Normal> "
                     "via combined flux + gaugino-condensate stabilization "
                     "<EML>ΔVEV = ops.sub(W_flux(ReT), W_inst(ReT)); minimised at ReT⋆</EML>. "
                     "ReT⋆ = 174.033 GeV; consistent with v_EW = 246 GeV up to the √2 factor.",
@@ -486,14 +492,14 @@ class ResultsV16_2(SimulationBase):
                     "<code>cosmology/mirror_dm_relic</code> Boltzmann freeze-out across the 12&times;(2,0) "
                     "bridge coupling yields "
                     "<Normal>Ω_mirror·h² = "
-                    "<span class=\"pm-value\" data-pm-value=\"cosmology.omega_mirror_h2\">9.6&times;10⁻⁵</span></Normal>, "
+                    "9.6&times;10⁻⁵</Normal>, "
                     "well below the Planck 2018 cold-DM bound (Ω_DM·h² &lt; 0.12). The sector is "
                     "viable as a sub-component of the dark sector without further tuning.",
                     "<strong>Higgs mass &mdash; m_h = 125.08 GeV from MSSM diagonalisation.</strong> "
                     "<code>particle/higgs_sector.py::derive_higgs_spectrum</code> performs the real "
                     "CP-even MSSM mass-matrix diagonalisation against the v25.0 soft spectrum, giving "
                     "<Normal>m_h = "
-                    "<span class=\"pm-value\" data-pm-value=\"particle.m_higgs_GeV\">125.08</span> GeV</Normal>, "
+                    "125.08 GeV</Normal>, "
                     "within 0.02 GeV of the PDG 2024 average. m_h is now <em>predicted</em>, not "
                     "calibrated."
                 ]
@@ -518,7 +524,7 @@ class ResultsV16_2(SimulationBase):
                     "<strong>PMNS θ₁₃.</strong> New T<sub>4</sub>/24-cell Yukawa texture in "
                     "<code>particle/yukawa_derivation.py</code> gives "
                     "<Normal>θ₁₃ ≈ "
-                    "<span class=\"pm-value\" data-pm-value=\"particle.theta_13_deg\">8.67</span>°</Normal>; "
+                    "8.67°</Normal>; "
                     "older <code>neutrino.theta_13_pred</code> (octonionic mixing) gives 8.65°. "
                     "Both within ~1σ of NuFIT 6.0 IO (8.63° ± 0.11°).",
                     "<strong>Strong CP θ_QCD.</strong> Both the new <code>strong_cp_axion</code> module "
@@ -531,7 +537,7 @@ class ResultsV16_2(SimulationBase):
                     "<strong>Σm<sub>ν</sub> consistency with DESI 2026.</strong> "
                     "<code>neutrino_sector.refine_neutrino_sector</code> tightens "
                     "<Normal>Σm_ν = "
-                    "<span class=\"pm-value\" data-pm-value=\"particle.sum_m_nu_eV\">0.0425</span> eV</Normal>, "
+                    "0.0425 eV</Normal>, "
                     "comfortably below the DESI 2026 + Planck PR4 bound (Σm_ν &lt; 0.072 eV at 95% CL)."
                 ]
             ),
@@ -556,7 +562,7 @@ class ResultsV16_2(SimulationBase):
                     "<strong>n<sub>s</sub> (scalar spectral index).</strong> New "
                     "<code>inflation.derive_observables</code> Re(T) slow-roll formula gives "
                     "<Normal>n_s = "
-                    "<span class=\"pm-value\" data-pm-value=\"cosmology.n_s\">0.9996</span></Normal>, "
+                    "0.9996</Normal>, "
                     "which is scored <strong>8.263σ from Planck 2018 (0.9649 ± 0.0042), "
                     "verdict FAIL</strong> — the row now carries an experimental binding and "
                     "appears in the validation report as a failure rather than as an unscored "
@@ -567,7 +573,7 @@ class ResultsV16_2(SimulationBase):
                     "<strong>η_B (baryon asymmetry).</strong> New "
                     "<code>baryogenesis.compute_eta_B</code> with G<sub>2</sub> entropy dilution gives "
                     "<Normal>η_B = "
-                    "<span class=\"pm-value\" data-pm-value=\"cosmology.eta_B\">2.3&times;10⁻¹⁰</span></Normal>, "
+                    "2.3&times;10⁻¹⁰</Normal>, "
                     "a factor 2.6 below the observed 6&times;10⁻¹⁰. The older "
                     "<code>cosmology.eta_baryon_geometric = 6.19&times;10⁻¹⁰</code> sits within 3%. "
                     "Status: <strong>PARTIAL (factor 2.6)</strong>.",
@@ -606,7 +612,7 @@ class ResultsV16_2(SimulationBase):
                     "diagonalisation) and the one geometric seed b<sub>3</sub>, the framework now "
                     "derives <strong>121 constants from a single integer input</strong> &mdash; an "
                     "<strong>a ledger-derived compression ratio (not available in this build)</strong>. This replaces the earlier "
-                    "earlier thirteen-closure / 131:1 claim, which counted four cross-consistent confirmations "
+                    "thirteen-closure / 131:1 claim, which counted four cross-consistent confirmations "
                     "as new closures and three worse-than-prior derivations as wins. The triple-track "
                     "validation harness flagged the shadow derivations automatically; that the "
                     "framework's own machinery surfaced the overcount is itself the v2.1.0 "
@@ -638,21 +644,24 @@ class ResultsV16_2(SimulationBase):
                     "independent confirmations. <strong>UNTESTED</strong> entries are genuine "
                     "predictions of yet-unmeasured quantities. σ values for CONSISTENT entries "
                     "are theory-level comparisons within PM's estimated theoretical uncertainty "
-                    "(the framework has <strong>EDOF=3</strong>: 1 geometric seed b₃ + 2 calibrations, <strong>a ledger-derived compression ratio (not available in this build)</strong>); "
-                    "they should not be interpreted as standard experimental σ values."
+                    "and "
+                    "they should not be interpreted as standard experimental σ values. The rows for w₀, "
+                    "n<sub>gen</sub> and H₀ are computed on the path in force. The other rows quote "
+                    "v24.2 values, " + _render("{calibrated_at_24}", "html") + ", and have not been "
+                    "recomputed here."
                 )
             ),
             ContentBlock(
                 type="table",
                 headers=["Observable", "PM Prediction", "Experimental Value", "Deviation", "Status"],
                 rows=[
-                    ["w₀ (dark energy EoS)", "−23/24 ≈ −0.9583", "DESI BAO 2025: −0.957 ± 0.067", "0.02σ (BAO-only); >3σ vs DR2", "TENSION"],
+                    _text.w0_row(),
                     ["α⁻¹ (fine structure)", "137.0367 (geometric)", "CODATA 2018: 137.035999177", "~0.05σ (theory-level)", "CONSISTENT"],
-                    ["n<sub>gen</sub> (fermion generations)", "3 (χ<sub>eff</sub>/48 = 144/48)", "LEP Z-width: 3 exactly", "Exact", "CONSISTENT"],
+                    _text.generation_row(),
                     ["sin θ<sub>C</sub> (Cabibbo angle)", "exp(−π/2) ≈ 0.208 (racetrack, N₁=24, k=6)", "PDG 2024: 0.22500 ± 0.00067", "~8% (topology only)", "CONSISTENT"],
                     ["Ω<sub>DM</sub>/Ω<sub>b</sub> (DM ratio)", "5.4 (T'/T ~ 0.57)", "Planck 2018: 5.38 ± 0.15", "0.1σ", "CONSISTENT"],
                     ["θ₂₃ (PMNS atmospheric)", "49.75° (G₂ holonomy SU(3))", "NuFIT 6.0 IO: 49.3° ± ~1°", "0.45σ", "CONSISTENT"],
-                    ["H₀ (Hubble constant)", "71.55 km/s/Mpc (geometric)", "SH0ES 2022: 73.04 ± 1.04", "1.4σ", "CONSISTENT"],
+                    _text.h0_row(),
                     ["τ<sub>p</sub> (proton decay lifetime)", "≈ 4.8 × 10³⁴ yr", "Super-K: > 2.4 × 10³⁴ yr (p→e⁺π⁰, PDG 2024)", "Above current bound", "UNTESTED"],
                     ["m<sub>KK</sub> (KK graviton)", "~4.5 TeV (G₂ KK scale)", "LHC: no signal to ~1 TeV", "—", "UNTESTED"],
                     ["m<sub>a</sub> (QCD axion mass)", "~6 μeV (face-3 moduli)", "ADMX scanning 2–40 μeV", "—", "UNTESTED"],
@@ -662,14 +671,14 @@ class ResultsV16_2(SimulationBase):
             ContentBlock(
                 type="note",
                 content=(
-                    "<h4>Interpretation Note: EDOF=3 Statistical Framework</h4>"
+                    "<h4>Interpretation Note</h4>"
                     "<p><strong>CONSISTENT</strong> entries compare PM geometric predictions against already-measured quantities (postdictions). "
-                    "While 24/26 parameters lie within 1σ of data, this does not constitute statistical confirmation: "
+                    "They are not a statistical confirmation: over all scored rows the last published "
+                    "build counts " + _fit_text() + ", and "
                     "the framework has not been subjected to a rigorous Bayesian model comparison against alternatives. "
                     "<strong>UNTESTED</strong> entries (τ<sub>p</sub>, m<sub>KK</sub>, m<sub>a</sub>, Σm<sub>ν</sub>) represent genuine falsifiable forecasts. "
-                    "The framework has <strong>EDOF=3</strong> (effective degrees of freedom): three calibration seeds "
-                    "(VEV coefficient, α<sub>GUT</sub> coefficient, Re(T) from Higgs mass) anchor the <strong>a ledger-derived compression ratio (not available in this build)</strong> "
-                    "(125 constants from 3 seeds); two PMNS parameters (θ₁₃, δ<sub>CP</sub>) are fitted to NuFIT 6.0 "
+                    "Three calibration inputs (VEV coefficient, α<sub>GUT</sub> coefficient, Re(T) from "
+                    "the Higgs mass) enter; two PMNS parameters (θ₁₃, δ<sub>CP</sub>) are fitted to NuFIT 6.0 "
                     "pending full Yukawa derivation. "
                     "Note: <Normal>α<sub>leak</sub> = 1/√6 ≈ 0.408</Normal>"
                     "<EML>α<sub>leak</sub> = ops.inv(ops.sqrt(eml_scalar(6)))</EML> "
@@ -689,59 +698,62 @@ class ResultsV16_2(SimulationBase):
             subsection_id="3.7",  # v19.0: Unique subsection (Cosmological Results)
             title="Cosmological Results and Alignment",
             abstract=(
-                "Principia Metaphysica v24.2 derives three key cosmological predictions "
-                "from G₂ manifold topology with <strong>EDOF=3</strong> (1 geometric seed b₃ + 2 calibrations), "
-                "achieving <strong>a ledger-derived compression ratio (not available in this build)</strong> (5 real closures + 1 seed; 4 cross-consistent confirmations and 3 documented divergences carried to v27.0): H₀ = 71.55 km/s/Mpc "
-                "(1.4σ from SH0ES, between Planck and local distance ladder values), "
-                "w₀ = −23/24 ≈ −0.958 (in tension with DESI DR2; 0.02σ only against the BAO-only thawing fit), "
-                "and a vacuum energy floor from brane-tension cancellation. "
-                "The global 0.48σ alignment across 26 Standard Model parameter comparisons reflects the geometric coherence of the framework."
+                "Three cosmological quantities are evaluated on the path in force and compared with "
+                "data. " + _text.h0_comparison() + " " + _text.w0_against_desi() + " The vacuum "
+                "energy has a qualitative mechanism, brane-tension cancellation, and no "
+                "quantitative prediction. " + _text.w0_basis()
             ),
             content_blocks=content_blocks
         )
 
     def get_formulas(self) -> List[Formula]:
         """Return formula definitions for cosmological results including Sterile Proofs."""
-        b3 = _adopted_b3()
-        w0 = _adopted_w0(b3)
+        b3 = _text.live_b3()
+        w0 = _text.w0_live()
+        note = _text.retired_arithmetic_note()
+        h0_note = _text.h0_basis()
+        seed_word = "the live seed" if b3 == 24 else "the off-path seed"
+        retired_w0 = ("" if b3 == 24 else
+                      "; -23/24 is the superseded seed_24 value")
         return [
             Formula(
                 id="w0-derivation",
                 label="(3.1)",
                 latex=rf"w_0 = -1 + \frac{{1}}{{b_3}} = -\frac{{{b3 - 1}}}{{{b3}}} \approx {w0:.4f}",
-                plain_text=f"w0 = -1 + 1/b3 = -{b3 - 1}/{b3} ≈ {w0:.4f} (adopted b3 = {b3}; -23/24 is the superseded seed_24 value)",
+                plain_text=f"w0 = -1 + 1/b3 = -{b3 - 1}/{b3} ≈ {w0:.4f} (b3 = {b3} on this path{retired_w0})",
                 category="DERIVED",
                 references=["desi_2025_thawing", "planck2018"],
                 description=(
-                    "Dark energy equation of state w0 = -1 + 1/b3 evaluated on the adopted path "
-                    "(computed by dark_energy_thawing.calculate_w_params_w0 with b3 read from the "
-                    "registry). -23/24 is the superseded seed_24 value. The Maximum Entropy "
-                    "motivation is not derived anywhere in the engine."
+                    "Dark energy equation of state w0 = -1 + 1/b3 evaluated on the live seed "
+                    "(computed by dark_energy_thawing.calculate_w_params_w0). "
+                    + _text.w0_basis() + " The Maximum Entropy motivation is not derived anywhere "
+                    "in the engine."
                 ),
                 input_params=["topology.elder_kads"],
                 output_params=["cosmology.w0_derived"],
-                eml_latex=r"w_0 = \mathrm{ops.add}(\mathrm{ops.neg}(1),\; \mathrm{ops.inv}(b_3)) = \mathrm{ops.div}(-23,\; 24)",
+                eml_latex=(r"w_0 = \mathrm{ops.add}(\mathrm{ops.neg}(1),\; \mathrm{ops.inv}(b_3)) "
+                           r"= \mathrm{ops.div}(-%d,\; %d)" % (b3 - 1, b3)),
                 eml_tree_str=(
                     "# w0 derivation in EML operator tree:\n"
                     "# w0 = ops.add(ops.neg(eml_scalar(1.0)), ops.inv(b3_leaf()))\n"
-                    "#    = ops.div(ops.neg(eml_scalar(23.0)), b3_leaf())"
+                    f"#    = ops.div(ops.neg(eml_scalar({b3 - 1}.0)), b3_leaf())"
                 ),
                 eml_description=(
                     "EML: ops.add(ops.neg(eml_scalar(1.0)), ops.inv(b3)) — "
-                    "-1 + 1/b3 = -23/24; Δw = ops.inv(b3_leaf()) from flux-bearing cycles"
+                    f"-1 + 1/b3 = -{b3 - 1}/{b3}; Δw = ops.inv(b3_leaf()) from flux-bearing cycles"
                 ),
                 derivation={
                     "method": "maximum_entropy_principle",
                     "steps": [
                         "Apply Maximum Entropy Principle to G2 compactification vacuum energy",
                         "Thawing deviation from Lambda: w0 = -1 + 1/b3",
-                        "Evaluate on the adopted seed: w0 = -(b3-1)/b3 = -42/43 (the superseded seed_24 value is -23/24)"
+                        f"Evaluate on the live seed: w0 = -(b3-1)/b3 = -{b3 - 1}/{b3}{retired_w0}"
                     ],
                     "parentFormulas": ["b3-generations"]
                 },
                 terms={
                     "w_0": "Dark energy equation of state parameter at z=0",
-                    r"b_3": {"description": "Third Betti number of G2 manifold (adopted seed)", "value": b3},
+                    r"b_3": {"description": "Third Betti number of the internal manifold (live seed)", "value": b3},
                     r"-1": "Cosmological constant limit (Λ-CDM)",
                     r"1/b_3": "Thawing deviation from MEP on G2 topology"
                 },
@@ -754,8 +766,8 @@ class ResultsV16_2(SimulationBase):
                 category="FITTED",
                 references=["planck2018", "riess_2022"],
                 description=(
-                    "CALIBRATED, NOT COMPUTED, and OPEN: 71.55 is a literal fixed at the off-path seed b3 = 24; "
-                    "nothing in the engine computes it on the adopted path. Z.11 (73.1) is a different, also off-path, route. "
+                    f"CALIBRATED, NOT COMPUTED, and OPEN: 71.55 is a literal fixed at {seed_word} b3 = 24; "
+                    "no route gives it on another seed. " + h0_note + " Z.11 (73.1) is a different, also off-path, route. "
                     "PM geometric Hubble prediction from O'Dowd formula: CMB value modulated "
                     "by mixing angle theta_mix from G2 holonomy. Yields H0 = 71.55 km/s/Mpc, "
                     "between Planck (67.4) and SH0ES (73.04). Comparison: 1.4σ below SH0ES."
@@ -793,8 +805,8 @@ class ResultsV16_2(SimulationBase):
                 category="FITTED",
                 references=["planck2018", "riess_2022"],
                 description=(
-                    "CALIBRATED, NOT COMPUTED, and OPEN: 71.55 is a literal fixed at the off-path seed b3 = 24; "
-                    "nothing in the engine computes it on the adopted path. Z.11 (73.1) is a different, also off-path, route. "
+                    f"CALIBRATED, NOT COMPUTED, and OPEN: 71.55 is a literal fixed at {seed_word} b3 = 24; "
+                    "no route gives it on another seed. " + h0_note + " Z.11 (73.1) is a different, also off-path, route. "
                     "Topological bridge formula: Hubble constant from G2 manifold geometry. "
                     "χ_eff and b₃ fixed by topology; Vol(V₇) set by compactification scale. "
                     "Gives PM geometric prediction H₀ = 71.55 km/s/Mpc (1.4σ below SH0ES 73.04). "
@@ -833,11 +845,11 @@ class ResultsV16_2(SimulationBase):
             Formula(
                 id="vacuum-floor",
                 label="(3.3)",
-                latex=r"\rho_{\text{vacuum}} = \rho_{\text{bulk}} \times e^{-b_3 \cdot \chi} \approx 10^{-50}",
-                plain_text="rho_vacuum = rho_bulk * exp(-b3*chi) ≈ 10^-50",
+                latex=r"\rho_{\text{vacuum}} = \rho_{\text{bulk}} \times e^{-b_3 \cdot \chi_{\rm eff}}",
+                plain_text="rho_vacuum = rho_bulk * exp(-b3*chi_eff)",
                 category="DERIVED",
                 references=["planck2018"],
-                description="OFF-PATH (b3 = 24, chi = 144 literals; adopted b3 = 43, chi_eff = 48 n by ruling D-015): value shown is the retired-seed arithmetic. Vacuum energy floor from brane-tension cancellation.",
+                description=note + "Vacuum energy from brane-tension cancellation, a qualitative mechanism: exp(-3456) is about 10^-1501, not the 10^-50 quoted in earlier versions.",
                 input_params=["topology.elder_kads", "topology.mephorash_chi"],
                 output_params=["cosmology.rho_vacuum"],
                 eml_latex=r"\rho_{vac} = \mathrm{ops.mul}(\rho_{bulk},\; \mathrm{ops.exp}(\mathrm{ops.neg}(\mathrm{ops.mul}(b_3,\; \chi))))",
@@ -848,23 +860,23 @@ class ResultsV16_2(SimulationBase):
                 ),
                 eml_description=(
                     "EML: ops.mul(rho_bulk, ops.exp(ops.neg(ops.mul(b3, chi)))) — "
-                    "exponential suppression from b₃×χ=3456 flux quanta; "
+                    "exponential suppression; b₃×χ=3456 is the retired seed_24 value; "
                     "b3=b3_leaf(), chi=eml_scalar(144)"
                 ),
                 derivation={
                     "method": "brane_tension_cancellation",
                     "steps": [
                         "Start from Planck-scale bulk energy rho_bulk ~ M_Pl^4",
-                        "Apply exponential suppression from b3*chi cycles: exp(-b3*chi) = exp(-24*144)",
-                        "Obtain vacuum floor rho_vacuum ~ 10^-50 (resolves cosmological constant puzzle qualitatively)"
+                        "Apply exponential suppression from b3*chi cycles: exp(-b3*chi) = exp(-24*144) at the retired seed",
+                        "exp(-3456) is about 10^-1501, far below the observed ratio of about 10^-120: the mechanism is qualitative and does not solve the cosmological constant problem"
                     ],
                     "parentFormulas": ["h0-topology-bridge"]
                 },
                 terms={
                     "rho_vacuum": "Observed vacuum energy density",
                     "rho_bulk": "Planck-scale bulk vacuum energy",
-                    "b_3": "Third Betti number (24)",
-                    "chi": "Euler characteristic (144)",
+                    "b_3": "Third Betti number (24 in the value shown)",
+                    "chi": "Effective index chi_eff (144 in the value shown; the Euler characteristic is 0)",
                     "exp(-b3*chi)": "Topological suppression factor"
                 },
             arithma=_arithma_mul(_arithma_num(24.0), _arithma_num(144.0)), eml=_eml_mul(_b3_leaf(), _eml_scalar(144.0)), value=3456.0),
@@ -878,8 +890,8 @@ class ResultsV16_2(SimulationBase):
                 references=["planck2018", "riess_2022", "desi_2025_thawing"],
                 description=(
                     "Global chi-squared alignment of PM predictions vs observations. "
-                    "Sum over all compared observables; PM achieves 0.48σ mean deviation "
-                    "across 26 Standard Model parameters (EDOF=3)."
+                    "Sum over all scored observables; the computed total is in "
+                    "statistical_rigor_report.json."
                 ),
                 input_params=["cosmology.w0_derived", "cosmology.H0_local"],
                 output_params=[],
@@ -899,14 +911,14 @@ class ResultsV16_2(SimulationBase):
                 eml_description=(
                     "EML: ops.div(ops.pow(ops.add(w0_pred, ops.neg(w0_obs)), eml_scalar(2.0)), "
                     "ops.pow(sigma_w0, eml_scalar(2.0))) — "
-                    "chi-squared for w0; global alignment: sum over all 26 parameters"
+                    "chi-squared for w0; global alignment: sum over all scored rows"
                 ),
                 derivation={
                     "method": "chi_squared_test",
                     "steps": [
                         "For each observable i: compute (P_i - O_i)^2 / sigma_i^2",
-                        "Sum over all 26 compared parameters",
-                        "PM mean deviation = 0.48σ (EDOF=3 framework)"
+                        "Sum over all scored rows",
+                        "Read the total and its row count from statistical_rigor_report.json"
                     ],
                     "parentFormulas": ["w0-derivation", "h0-alignment"]
                 },
@@ -925,7 +937,7 @@ class ResultsV16_2(SimulationBase):
                 plain_text="Vol(V7) = (chi/b3) * (c/H0)^7",
                 category="DERIVED",
                 references=["planck2018", "riess_2022"],
-                description="OFF-PATH (b3 = 24, chi = 144 literals; adopted b3 = 43, chi_eff = 48 n by ruling D-015): value shown is the retired-seed arithmetic. Holonomy Volume Constraint: V7 volume locked by topology and H0.",
+                description=note + "Holonomy Volume Constraint: V7 volume locked by topology and H0.",
                 input_params=["topology.mephorash_chi", "topology.elder_kads", "cosmology.H0_local"],
                 output_params=["topology.vol_v7"],
                 eml_tree_str="ops.mul(ops.div(chi, b3), ops.pow(ops.div(c, H0), eml_scalar(7.0)))",
@@ -944,8 +956,8 @@ class ResultsV16_2(SimulationBase):
                 },
                 terms={
                     "Vol(V7)": "Volume of the G2 holonomy manifold",
-                    "χ": "Euler characteristic (144)",
-                    "b3": "Third Betti number (24)",
+                    "χ": "Effective index chi_eff (144 in the value shown; the Euler characteristic is 0)",
+                    "b3": "Third Betti number (24 in the value shown)",
                     "H0": "Hubble constant",
                 },
             arithma=_arithma_div(_arithma_num(144.0), _arithma_num(24.0)), eml=_eml_div(_eml_scalar(144.0), _b3_leaf()), value=6.0),
@@ -958,7 +970,7 @@ class ResultsV16_2(SimulationBase):
                 path="results.w0_geometric",
                 name="Dark energy equation of state w0 (geometric)",
                 units="dimensionless",
-                description="w0 = -1 + 1/b3 = -23/24 derived from maximum entropy principle on G2 topology",
+                description="Dark energy equation of state. " + _text.w0_basis(),
                 status="DERIVED",
                 experimental_bound=-0.957,
                 bound_type="central_value",
@@ -969,7 +981,7 @@ class ResultsV16_2(SimulationBase):
                 path="results.h0_tension_sigma",
                 name="H0 residue alignment (sigma)",
                 units="sigma",
-                description="Alignment of geometric H₀ = 71.55 with SH0ES measurement (1.4σ)",
+                description="Distance of the published H₀ from SH0ES. " + _text.h0_comparison(),
                 status="DERIVED",
                 experimental_bound=73.04,
                 bound_type="central_value",
@@ -992,7 +1004,7 @@ class ResultsV16_2(SimulationBase):
                 "year": 2025,
                 "journal": "Physical Review Letters",
                 "url": "https://arxiv.org/abs/2404.03002",
-                "notes": "DESI BAO measurement; PM prediction w0 = -23/24 falls within BAO-only uncertainty"
+                "notes": "DESI BAO measurement. " + _text.w0_against_desi()
             },
             {
                 "id": "riess_2022",
@@ -1005,7 +1017,7 @@ class ResultsV16_2(SimulationBase):
                 "doi": "10.3847/2041-8213/ac5c5b",
                 "arxiv": "2112.04510",
                 "url": "https://doi.org/10.3847/2041-8213/ac5c5b",
-                "notes": "SH0ES H0 = 73.04 +/- 1.04 km/s/Mpc; PM predicts 71.55 (1.4σ below SH0ES)",
+                "notes": "SH0ES H0 = 73.04 +/- 1.04 km/s/Mpc. " + _text.h0_comparison(),
             },
             {
                 "id": "planck2018",
@@ -1018,36 +1030,38 @@ class ResultsV16_2(SimulationBase):
                 "doi": "10.1051/0004-6361/201833910",
                 "arxiv": "1807.06209",
                 "url": "https://doi.org/10.1051/0004-6361/201833910",
-                "notes": "Planck H0 = 67.4 +/- 0.5; tension with SH0ES reduced by w0 dynamics",
+                "notes": "Planck H0 = 67.4 +/- 0.5",
             },
         ]
 
     def get_certificates(self) -> List[Dict[str, Any]]:
         """Return certificate assertions for results section."""
-        w0_pm = -23/24
-        w0_desi = -0.957
-        w0_sigma = abs(w0_pm - w0_desi) / 0.067
+        w0_pm = _text.w0_published()
+        w0_desi = _text.DESI_BAO_W0[0]
+        w0_sigma = _text.sigma(w0_pm, _text.DESI_BAO_W0)
         w0_ok = w0_sigma < 1.0
+        h0 = _text.h0()
+        h0_sigma = _text.sigma(h0, _text.SHOES_H0)
 
         return [
             {
                 "id": "CERT_RESULTS_W0_DESI",
-                "assertion": "w0 = -23/24 falls within DESI 2025 BAO-only uncertainty at < 1 sigma",
+                "assertion": f"w0 = {w0_pm:.4f} falls within DESI 2025 BAO-only uncertainty at < 1 sigma",
                 "condition": f"|w0_pm - w0_desi|/sigma_desi < 1.0 (actual: {w0_sigma:.4f})",
                 "tolerance": 1.0,
                 "status": "PASS" if w0_ok else "FAIL",
-                "wolfram_query": "-23/24",
-                "wolfram_result": "-0.9583333...",
+                "wolfram_query": _text.w0_fraction().replace("−", "-"),
+                "wolfram_result": f"{w0_pm:.7f}",
                 "sector": "cosmology"
             },
             {
                 "id": "CERT_RESULTS_H0_ALIGNMENT",
-                "assertion": "H0 geometric derivation achieves < 2 sigma alignment with SH0ES",
-                "condition": "1.43 sigma < 2.0 sigma (SH0ES 2022)",
+                "assertion": "The published H0 lies within 2 sigma of SH0ES",
+                "condition": f"|H0 - 73.04|/1.04 < 2.0 (actual: {h0_sigma:.4f})",
                 "tolerance": 2.0,
-                "status": "PASS",
-                "wolfram_query": "|71.55 - 73.04|/1.04",
-                "wolfram_result": "1.4327 (1.4σ below SH0ES)",
+                "status": "PASS" if h0_sigma < 2.0 else "FAIL",
+                "wolfram_query": f"|{h0:.4f} - 73.04|/1.04",
+                "wolfram_result": f"{h0_sigma:.4f}",
                 "sector": "cosmology"
             },
             {
@@ -1068,42 +1082,63 @@ class ResultsV16_2(SimulationBase):
             {
                 "topic": "Dark energy equation of state",
                 "url": "https://en.wikipedia.org/wiki/Equation_of_state_(cosmology)",
-                "relevance": "Section 3 derives w0 = -23/24 from G2 topology; this deviates from Lambda CDM (w=-1) in a thawing direction consistent with DESI 2025",
+                "relevance": "Section 3 compares w0 with DESI. " + _text.w0_basis(),
                 "validation_hint": "w > -1 indicates thawing quintessence; w = -1 is cosmological constant"
             },
             {
                 "topic": "Hubble tension",
                 "url": "https://en.wikipedia.org/wiki/Hubble%27s_law#Hubble_tension",
-                "relevance": "Results section addresses the ~5σ tension between Planck (67.4) and SH0ES (73.04); PM predicts H₀ = 71.55 (1.4σ from SH0ES, 0.48σ global alignment across all 26 parameters)",
-                "validation_hint": "Compare PM H0 = 71.55 with SH0ES 73.04 +/- 1.04 and Planck 67.4 +/- 0.5"
+                "relevance": "Section 3 compares the published H₀ with both sides of the tension. " + _text.h0_comparison(),
+                "validation_hint": f"Compare H0 = {_text.h0():.2f} with SH0ES 73.04 +/- 1.04 and Planck 67.4 +/- 0.5"
             },
             {
                 "topic": "Cosmological constant problem",
                 "url": "https://en.wikipedia.org/wiki/Cosmological_constant_problem",
-                "relevance": "Vacuum floor formula (3.3) addresses the 120-order-of-magnitude discrepancy via exponential topological suppression",
+                "relevance": "Vacuum floor formula (3.3) illustrates exponential suppression; it does not reproduce the observed 120 orders of magnitude",
                 "validation_hint": "QFT predicts ρ_vac ~ M_Pl⁴ ~ 10⁷⁴ GeV⁴; observed is ~10⁻⁴⁷ GeV⁴"
             },
         ]
+
+    @staticmethod
+    def _h0_check() -> Dict[str, Any]:
+        """The published H0 against SH0ES, at the certificate's 2 sigma."""
+        h0 = _text.h0()
+        distance = _text.sigma(h0, _text.SHOES_H0)
+        passed = distance < 2.0
+        return {
+            "name": "H0 SH0ES alignment < 2 sigma",
+            "passed": passed,
+            "confidence_interval": {
+                "lower": _text.SHOES_H0[0] - 2 * _text.SHOES_H0[1],
+                "upper": _text.SHOES_H0[0] + 2 * _text.SHOES_H0[1],
+                "sigma": distance,
+            },
+            "log_level": "INFO" if passed else "ERROR",
+            "message": f"H0 = {h0:.4f}, SH0ES = {_text.SHOES_H0[0]}, "
+                       f"sigma = {distance:.4f}",
+        }
 
     def validate_self(self) -> Dict[str, Any]:
         """Validate results section integrity."""
         checks = []
 
-        w0_pm = -23/24
-        w0_desi = -0.957
-        w0_sigma = abs(w0_pm - w0_desi) / 0.067
+        w0_pm = _text.w0_published()
+        w0_desi = _text.DESI_BAO_W0[0]
+        w0_sigma = _text.sigma(w0_pm, _text.DESI_BAO_W0)
         w0_ok = w0_sigma < 1.0
         checks.append({
             "name": "w0 DESI alignment < 1 sigma",
             "passed": w0_ok,
             "confidence_interval": {
-                "lower": -23/24 - 0.067,
-                "upper": -23/24 + 0.067,
+                "lower": w0_pm - 0.067,
+                "upper": w0_pm + 0.067,
                 "sigma": w0_sigma
             },
             "log_level": "INFO" if w0_ok else "ERROR",
             "message": f"w0 = {w0_pm:.6f}, DESI = {w0_desi}, sigma = {w0_sigma:.4f}"
         })
+
+        checks.append(self._h0_check())
 
         formulas = self.get_formulas()
         f_ok = len(formulas) >= 4
@@ -1141,23 +1176,25 @@ class ResultsV16_2(SimulationBase):
 
     def get_gate_checks(self) -> List[Dict[str, Any]]:
         """Return gate check results for results section."""
-        w0_pm = -23/24
-        w0_desi = -0.957
-        w0_sigma = abs(w0_pm - w0_desi) / 0.067
-        passed = w0_sigma < 1.0 and len(self.get_formulas()) >= 4
+        w0_pm = _text.w0_published()
+        w0_desi = _text.DESI_BAO_W0[0]
+        w0_sigma = _text.sigma(w0_pm, _text.DESI_BAO_W0)
+        h0_sigma = _text.sigma(_text.h0(), _text.SHOES_H0)
+        passed = (w0_sigma < 1.0 and h0_sigma < 2.0
+                  and len(self.get_formulas()) >= 4)
 
         return [
             {
                 "gate_id": "G_RESULTS_COSMOLOGICAL_ALIGNMENT",
                 "simulation_id": self.metadata.id,
-                "assertion": "Results section derives w0, H0, vacuum floor with DESI alignment < 1σ and SH0ES alignment < 2σ",
+                "assertion": "The published w0 lies within 1σ of DESI BAO-only and the published H0 within 2σ of SH0ES",
                 "result": "PASS" if passed else "FAIL",
                 "timestamp": datetime.now().isoformat(),
                 "details": {
                     "w0_pm": w0_pm,
                     "w0_desi": w0_desi,
                     "w0_sigma": w0_sigma,
-                    "h0_alignment_sigma": 1.43,
+                    "h0_alignment_sigma": h0_sigma,
                     "formula_count": len(self.get_formulas()),
                     "section_type": "cosmological_results"
                 }
