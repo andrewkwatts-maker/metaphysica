@@ -10,6 +10,7 @@ from metaphysica.simulations.PM.geometry.chi_eff_branches import N_GEN_DIVISOR
 from metaphysica.simulations.PM.validation import consistency_beacons as cb
 from metaphysica.simulations.PM.validation.CERTIFICATES import PrincipiaValidator
 from metaphysica.simulations.core.FormulasRegistry import get_registry
+from metaphysica.simulations.core import variants
 from metaphysica.simulations.core.variants.selection import forced
 
 JOYCE = sorted(k for k, v in b3_path.PATHS.items() if v.get("reachable_by_joyce"))
@@ -93,10 +94,12 @@ def test_beacon_fails_on_a_wrong_declared_spinor():
 
 def test_forced_dirac_moves_the_expected_spinor():
     weyl = cb.beacon_two_time_bulk_accounting()
+    option = variants.resolve("action_bulk_spinor")
     with forced({"action_bulk_spinor": "dirac"}):
         dirac = cb.beacon_two_time_bulk_accounting()
         dirac_vs_weyl = cb.beacon_two_time_bulk_accounting(spinor=dirac_dim(_bulk_d()) // 2)
-    assert "weyl = %d vs" % (dirac_dim(_bulk_d()) // 2) in weyl.name
+    assert option.startswith("weyl")
+    assert "%s = %d vs" % (option, dirac_dim(_bulk_d()) // 2) in weyl.name
     assert "dirac = %d vs" % dirac_dim(_bulk_d()) in dirac.name and dirac.status == "PASS"
     assert dirac_vs_weyl.status == "FAIL" and dirac_vs_weyl.value == dirac_dim(_bulk_d()) // 2
 
