@@ -148,27 +148,25 @@ _INTRO_PARAS = {
         "where it succeeds and where it does not.</p>"),
     "idea": (
         "<h3>The one idea</h3><p>Physics is read from the topology of one "
-        "compact G<sub>2</sub> manifold, {manifold}, {construction}, with "
+        "compact {space}, {manifold}, {construction}, with "
         "{betti_pair}. The integers counted on it are the inputs to the "
-        "chain below. The only postulate is the bulk: {bulk}, split into two "
-        "shadows. The manifold is {structure}; its existence is a theorem "
-        "(Section 2.4), not an assumption, and no explicit metric is "
-        "claimed.</p>"),
+        "chain below. {postulates} The manifold is {structure}; "
+        "{existence}, and no explicit metric is claimed.</p>"),
     "chain_head": "<h3>The chain of the argument</h3>",
     "status": (
         "<h3>What is proved, calibrated and failing</h3>"
         "<p><strong>Proved.</strong> {cg_held} of {cg_total} statements of "
-        "the closed-geometry certificate hold on the active seed. Existence "
-        "of the holonomy-G<sub>2</sub> metric rests on {joyce}, with "
-        "{n_held} of {n_hyp} hypotheses measured.</p>"
+        "the closed-geometry certificate hold on the active seed. "
+        "{metric}</p>"
         "<p><strong>Calibrated.</strong> A quantity that needs a number the "
         "topology does not fix, such as the K&auml;hler modulus Re(T), is a "
         "calibration. It is labelled CALIBRATED wherever it appears, and a "
         "result computed with it is not a prediction.</p>"
         "<p><strong>Failing.</strong> Scoreboard: {fit}. Chirality, moduli "
-        "stabilisation, dark energy and flavour are open. On the active "
-        "path scores {main_path}; the retired seed scores {seed24_path} "
-        "({compare}). The active path is kept because only it has a closure "
+        "stabilisation, dark energy and flavour are open. "
+        "{this_path}In the last published path comparison the default path "
+        "scores {main_path}; the retired seed scores {seed24_path} "
+        "({compare}). The default path is kept because it has a closure "
         "theorem ({joyce}), which the retired seed lacks "
         "(<a href=\"paths.html#b3_seed--seed_24\">path comparison</a>).</p>"),
     "reading": (
@@ -179,6 +177,38 @@ _INTRO_PARAS = {
         "unchanged as the extended introduction (supplementary). Section 7 "
         "reports the conclusions, including every failure.</p>"),
 }
+
+
+_BULK_ONLY = ("The only postulate is the bulk: {bulk}, split into two "
+              "shadows.")
+_BULK_AND_SPACE = ("Two things are postulated: the manifold itself, and the "
+                   "bulk: {bulk}, split into two shadows.")
+_IS_THEOREM = "its existence is a theorem (Section 2.4), not an assumption"
+_NOT_THEOREM = ("a metric of holonomy exactly G<sub>2</sub> on it is not "
+                "established on this path (Section 2.4)")
+_METRIC_RESTS = ("Existence of the holonomy-G<sub>2</sub> metric rests on "
+                 "{joyce}, with {n_held} of {n_hyp} hypotheses measured.")
+_METRIC_OPEN = ("Existence of a holonomy-G<sub>2</sub> metric is not "
+                "established on this path: {n_held} of {n_hyp} hypotheses of "
+                "{joyce} hold.")
+
+
+def _departures() -> Dict[str, str]:
+    """Fork -> option for every departure from the default path."""
+    from metaphysica.simulations.core import variants
+
+    with variants.untracked():
+        live = {fork: variants.resolve(fork) for fork in variants.FORKS}
+    return variants.selection.canonical_departures(live)
+
+
+def _this_path() -> str:
+    """Names the departures on an alternative path; empty on the default."""
+    rows = sorted(_departures().items())
+    if not rows:
+        return ""
+    return ("This build runs an alternative path (%s). "
+            % ", ".join("%s = %s" % r for r in rows))
 
 
 def _fill(template: str, vals: Dict[str, str]) -> str:
@@ -246,7 +276,21 @@ def chain_items() -> List[str]:
 
 def intro_parts() -> Tuple[Dict[str, str], Dict[str, str]]:
     """Introduction paragraph templates and their live values."""
-    return _INTRO_PARAS, _values()
+    from metaphysica.simulations.PM.paper.introduction_text import (
+        is_reachable,
+    )
+
+    cert = _cert()
+    vals = _values(cert)
+    claimed = _existence_claimed(cert)
+    vals.update(
+        space="G<sub>2</sub> manifold" if claimed else "7-manifold",
+        postulates=_fill(_BULK_ONLY if is_reachable() else _BULK_AND_SPACE,
+                         vals),
+        existence=_IS_THEOREM if claimed else _NOT_THEOREM,
+        metric=_fill(_METRIC_RESTS if claimed else _METRIC_OPEN, vals),
+        this_path=_this_path())
+    return _INTRO_PARAS, vals
 
 
 def intro_blocks_html() -> List[Tuple[str, Any]]:

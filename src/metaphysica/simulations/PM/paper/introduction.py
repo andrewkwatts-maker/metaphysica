@@ -111,10 +111,10 @@ import html as _html_lib
 import re as _re
 
 from metaphysica.simulations.PM.geometry.geometry_narration import (
-    fragments as _fragments,
     holonomy_claim as _holonomy_claim,
     render as _render,
 )
+from metaphysica.simulations.PM.paper import introduction_text as _text
 from metaphysica.simulations.PM.geometry.closed_geometry.provenance import (
     PROVENANCE,
     by_kind,
@@ -221,19 +221,6 @@ def _provenance_items(kind: str) -> List[str]:
     return items
 
 
-def _n_singular() -> int:
-    """The number of singular involutions on the live seed (= b_2/4)."""
-    return int(round(float(_fragments("plain")["n_gen"])))
-
-
-def _w0_live() -> str:
-    """-(b_3 - 1)/b_3 on the live seed: what w_0 = -1 + 1/b_3 gives there."""
-    from metaphysica.simulations.PM.geometry.b3_path import seed_values
-
-    b3, _b2 = seed_values()
-    return "&minus;%d/%d" % (b3 - 1, b3)
-
-
 class IntroductionV16(SimulationBase):
     """
     Introduction section generator.
@@ -310,7 +297,6 @@ class IntroductionV16(SimulationBase):
         Returns:
             Dictionary with title and explanation suitable for non-experts
         """
-        frag = _fragments("plain")
         return {
             "title": "What is Principia Metaphysica?",
             "summary": (
@@ -325,24 +311,14 @@ class IntroductionV16(SimulationBase):
                 "physics comes first: seven extra dimensions curled into a "
                 "special shape leave a four-dimensional world whose forces "
                 "and fields are counted by the shape's holes. Next comes how "
-                "the shape is chosen. A symmetry of the model's basic 3-form "
-                "fixes how a seven-dimensional doughnut is folded, and "
-                "Joyce's recipe for smoothing the folds gives a family of "
-                "possible shapes. Only some of them have no loops that cannot "
-                "be shrunk away, and among those only one lets the model's "
-                "twelve links match the twelve smoothed creases one to one "
-                "(the model identifies each link with one crease, an "
-                "assumption it states openly). That shape has %s "
-                "two-dimensional holes and %s three-dimensional holes, and "
-                "counting the folds that leave creases gives %s generations "
-                "of particles. The model's own assumptions -- "
+                "the shape is chosen. " + _text.beginner_choice()
+                + "The model's own assumptions -- "
                 "a 26-dimensional space with two time directions, split into "
                 "two mirror halves joined by twelve links -- are labelled as "
                 "assumptions. Four problems remain open: why matter tells "
                 "left from right, what fixes the size of the extra "
                 "dimensions, what drives dark energy, and why particles have "
                 "the masses they do."
-                % (frag["b2"], frag["b3"], frag["n_gen"])
             ),
             "key_concepts": [
                 {
@@ -371,11 +347,7 @@ class IntroductionV16(SimulationBase):
                         "Instead of putting particles and forces into spacetime by hand, PM "
                         "proposes that geometry comes from a fundamental field (the 'Pneuma') "
                         "and that the shape of the seven hidden dimensions sets the particle "
-                        "content. The shape it uses is built by Joyce's method: a "
-                        "seven-dimensional doughnut folded by three mirror symmetries, with "
-                        "the creases smoothed out. Its hole counts are %s, and the number of "
-                        "folds that leave creases gives %s generations."
-                        % (frag["betti_pair"], frag["n_gen"])
+                        "content. " + _text.beginner_shape()
                     )
                 },
                 {
@@ -394,8 +366,8 @@ class IntroductionV16(SimulationBase):
                 }
             ],
             "why_it_matters": (
-                "The aim is to replace arbitrary input parameters with geometry. The "
-                "internal shape is now fixed by stated rules rather than by fitting, and "
+                "The aim is to replace arbitrary input parameters with geometry. "
+                + _text.shape_is_fixed() + ", and "
                 "every claim is labelled -- established physics, the model's own "
                 "assumption, a computed finding, a correction, or an open problem -- so a "
                 "reader can see what is claimed and what is not."
@@ -409,7 +381,6 @@ class IntroductionV16(SimulationBase):
         Returns:
             Dictionary mapping principle names to descriptions
         """
-        n = _n_singular()
         foundations = {
             "metric_emergence": (
                 "POSTULATE: spacetime geometry is proposed to emerge from spinor "
@@ -424,20 +395,11 @@ class IntroductionV16(SimulationBase):
                 "(12,1) + (12,1) &mdash; 24 space directions and two times, one per "
                 "13D(12,1) shadow. The space directions pair into 12 bridges, and "
                 "each shadow takes one direction from every bridge plus its own "
-                "time. Each shadow reduces to 4D on the internal space {manifold}, "
-                "{structure} built as {construction}, with {betti_pair}. Ghost "
-                "control of the second time is an open problem."
+                "time. Each shadow reduces to 4D on the internal space "
+            ) + _text.internal_space() + (
+                ". Ghost control of the second time is an open problem."
             ),
-            "moduli_stabilization": _r(
-                "OPEN: the moduli of {manifold}, Re(T) included, are not fixed at "
-                "leading order. The G<sub>4</sub>-flux potential is positive and runs "
-                "away (CG.6); the singular loci carry N = 4 super Yang&ndash;Mills, "
-                "so there is no gaugino condensate and no racetrack on {manifold} "
-                "(CG.5), and no member of the n = 3 line has a confining sector "
-                "(CG.10). Re(T) is an open modulus (author's ruling D-015). The "
-                "racetrack values used by earlier versions (&epsilon; &asymp; 0.2257, "
-                "Re(T) = 7.086) are {calibrated_at_24}."
-            ),
+            "moduli_stabilization": _text.moduli_status(),
             "thermal_time": (
                 "POSTULATE (the thermal-time hypothesis of Connes and Rovelli): "
                 "physical time is identified with the modular flow of the KMS "
@@ -456,22 +418,11 @@ class IntroductionV16(SimulationBase):
                 "physics with a calibrated &alpha;<sub>GUT</sub> coefficient; it is "
                 "not an output of the topology of {manifold}."
             ),
-            "topological_generations": _r(
-                "Three generations: {n_gen_route} of the folding group "
-                "&Gamma; = (&#8484;/2)<sup>3</sup> (the ruled route), with no free "
-                "parameter. The effective index is the K3 reading, "
-                "&chi;<sub>eff</sub> = 2 &Sigma; &chi;(K3) = 48n, one Kummer K3 per "
-                "singular involution counted once per shadow, so "
-                "&chi;<sub>eff</sub> = " + str(48 * n) + " at n = " + str(n)
-                + " (author's ruling D-015). It is not the Euler characteristic of "
-                "{manifold} ({chi_y7}), and n<sub>gen</sub> = &chi;<sub>eff</sub>/48 = n "
-                "restates b<sub>2</sub>/4 rather than deriving it again. How the "
-                "generations become chiral is an open problem."
-            ),
+            "topological_generations": _text.generations_status(),
             "yukawa_hierarchy": _r(
-                "OPEN: flavour needs a chiral sector, which {manifold} does not "
-                "provide &mdash; its singular loci are disjoint, so it has no "
-                "codimension-7 points. The model's Yukawa textures (exponential "
+                "OPEN: flavour needs a chiral sector, "
+            ) + _text.flavour_gap() + (
+                ". The model's Yukawa textures (exponential "
                 "wavefunction-overlap suppression, with &epsilon; = e<sup>&minus;&lambda;</sup> "
                 "and &lambda; = 1.5 an ansatz following Froggatt&ndash;Nielsen) are "
                 "model constructs or fits, not derivations of the fermion mass "
@@ -482,11 +433,9 @@ class IntroductionV16(SimulationBase):
                 "potential cannot accelerate the universe, since "
                 "|&nabla;V|/V &ge; 5&radic;(2/7) &asymp; 2.673 &gt; &radic;2 (CG.11). "
                 "The value w<sub>0</sub> = &minus;23/24 is frozen at {off_path_seed}, "
-                "and w<sub>0</sub> = &minus;1 + 1/b<sub>3</sub> has no derivation; both "
-                "&minus;23/24 and the adopted-seed value "
-            ) + _w0_live() + _r(
-                " lie more than 3&sigma; from the DESI DR2 headline "
-                "w<sub>0</sub> = &minus;0.752 &plusmn; 0.057. The mirror-sector ratio "
+                "and w<sub>0</sub> = &minus;1 + 1/b<sub>3</sub> has no derivation; "
+            ) + _text.w0_comparison() + (
+                ". The mirror-sector ratio "
                 "&Omega;<sub>DM</sub>/&Omega;<sub>b</sub> &asymp; 5.4 rests on a mirror "
                 "temperature ratio calibrated to the Planck abundance, so it is a "
                 "calibration, not a prediction."
@@ -534,6 +483,9 @@ class IntroductionV16(SimulationBase):
         """
         Return the previous Section 1 content, unchanged (D-025).
 
+        It describes the default geometry, so it is rendered on it whatever
+        the selection; on another path a note says so.
+
         The history of unification (1.1, 1.2), then the model top down
         (1.3.1-1.3.6, in the provenance registry's order), then the two
         postulates that need room (1.4, 1.5), then related work and the
@@ -552,7 +504,7 @@ class IntroductionV16(SimulationBase):
         assert foundations, "get_foundations() returned empty content"
         assert len(foundations) >= 6, "get_foundations() must return at least 6 principles"
 
-        n = _n_singular()
+        n = _text.n_singular()
         chi_eff_total = 48 * n
         compact = bool(_holonomy_claim()["may_claim_g2_holonomy"])
 
@@ -1113,11 +1065,9 @@ class IntroductionV16(SimulationBase):
                     "5&radic;(2/7) &asymp; 2.673 &gt; &radic;2, so it cannot drive "
                     "accelerated expansion (CG.11). The dark-energy value w<sub>0</sub> = "
                     "&minus;23/24 is frozen at {off_path_seed}, and w<sub>0</sub> = "
-                    "&minus;1 + 1/b<sub>3</sub> has no derivation; both &minus;23/24 and "
-                    "the adopted-seed value "
-                ) + _w0_live() + (
-                    " lie more than 3&sigma; from the DESI DR2 headline w<sub>0</sub> = "
-                    "&minus;0.752 &plusmn; 0.057 (arXiv:2503.14738)."
+                    "&minus;1 + 1/b<sub>3</sub> has no derivation; "
+                ) + _text.w0_comparison() + (
+                    " (arXiv:2503.14738)."
                 ),
                 label="open-status"
             ),
@@ -1896,7 +1846,7 @@ class IntroductionV16(SimulationBase):
             {
                 "topic": "G2 manifolds and M-theory compactification",
                 "url": "https://en.wikipedia.org/wiki/G2_manifold",
-                "relevance": "Section 1.3 starts from M-theory on a compact 7-manifold with a torsion-free G2-structure; the internal space Y_7 is Joyce's resolution of T^7/(Z/2)^3",
+                "relevance": "Section 1.3 starts from M-theory on a compact 7-manifold with a torsion-free G2-structure; the internal space Y_7 is " + _render("{construction}"),
                 "validation_hint": "A smooth G2 compactification gives 4D N=1 with b_2 vector and b_3 chiral multiplets; chiral fermions need codimension-7 conical points, which Y_7 lacks (chirality is open)"
             },
         ]
@@ -2008,9 +1958,24 @@ class IntroductionExtendedV16(IntroductionV16):
     def get_section_content(self) -> Optional[SectionContent]:
         import dataclasses
 
-        old = self.get_extended_section_content()
+        from metaphysica.simulations.core.variants import forced
+
+        other = _text.off_default()
+        with forced(_text.default_geometry()):
+            old = self.get_extended_section_content()
+            pair = _r("{betti_pair}")
+        blocks = list(old.content_blocks)
+        if other:
+            blocks.insert(0, ContentBlock(
+                type="note", label="default-path-note", content=(
+                    "<h4>This section describes the default path</h4>"
+                    "<p>The extended introduction is kept as written for the "
+                    "default geometry, %s. This paper was built with %s, so "
+                    "the geometry stated below is not the one in force.</p>"
+                    % (pair, ", ".join("%s = %s" % kv
+                                       for kv in sorted(other.items()))))))
         return dataclasses.replace(
-            old, section_id=self.EXTENDED_ID, subsection_id=None,
+            old, content_blocks=blocks, section_id=self.EXTENDED_ID, subsection_id=None,
             title="Extended introduction (supplementary)")
 
     def get_formulas(self) -> List[Formula]:

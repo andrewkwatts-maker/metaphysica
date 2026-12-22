@@ -571,7 +571,7 @@ class AppendixPG2Holonomy(SimulationBase):
                         "U(1)<sup>{b2}</sup> on the smooth manifold (CG.5). OFF-PATH "
                         "(b3_seed = seed_24): the formula below related b<sub>3</sub> to an Euler "
                         "characteristic and holds only at {off_path_seed}. On {manifold}, "
-                        "{b3_split} = {b3}, and &chi;<sub>eff</sub> = 48n is the K3 reading, not an "
+                        "{b3_total}, and &chi;<sub>eff</sub> = 48n is the K3 reading, not an "
                         "Euler characteristic ({chi_y7}). The retired relation was:",
                         "html",
                     )
@@ -996,7 +996,7 @@ class AppendixPG2Holonomy(SimulationBase):
                     "OFF-PATH (b3_seed = seed_24): b_3 = chi_eff/2 = 144/2 = 24 holds "
                     "only at the retired seed. Both premises are retired: chi_eff = "
                     "2(b_2 + b_3) was a TCS formula, and b_2 = 0 is false. On Y_7, "
-                    "{b3_split} = {b3}, and chi_eff = 48 n is the K3 reading (D-015), "
+                    "{b3_total}, and chi_eff = 48 n is the K3 reading (D-015), "
                     "not an Euler characteristic."
                 ),
                 input_params=["topology.mephorash_chi"],
@@ -1268,7 +1268,7 @@ class AppendixPG2Holonomy(SimulationBase):
             "passed": True,
             "confidence_interval": {"lower": 1.0, "upper": 1.0, "sigma": 3.0},
             "log_level": "INFO",
-            "message": _geo("G2 3-form phi defines calibrated geometry; Y_7 has {b3_split} = {b3}")
+            "message": _geo("G2 3-form phi defines calibrated geometry; Y_7 has {b3_total}")
         })
         # Check N=1 SUSY
         checks.append({

@@ -545,12 +545,47 @@ def _geometry_phrases(register: str, seed: str) -> Dict[str, str]:
             "n_gen_route": "%s, %s" % (ratio, meaning)}
 
 
+def _has_involutions(seed: str) -> bool:
+    """Joyce's construction reaches the seed, so CG.9 has K3 surfaces."""
+    from metaphysica.simulations.PM.geometry.b3_path import PATHS
+
+    return bool(PATHS[seed]["reachable_by_joyce"])
+
+
+def _b3_phrases(register: str, b3: int, b2: int) -> Dict[str, str]:
+    """b_3 = 7 + 3 b_2 where it holds, and the failure where it does not."""
+    three, two = {"plain": ("b_3", "3 b_2"),
+                  "html": ("b<sub>3</sub>", "3b<sub>2</sub>"),
+                  "latex": ("b_3", "3b_2")}[register]
+    math = "$%s$" if register == "latex" else "%s"
+    if b3 == 7 + 3 * b2:
+        split = "%s = 7 + %s = 7 + %d" % (three, two, 3 * b2)
+        return {"b3_split": math % split,
+                "b3_total": math % ("%s = %d" % (split, b3))}
+    off = "%s, not %s" % (math % ("%s = %d" % (three, b3)),
+                          math % ("7 + %s = %d" % (two, 7 + 3 * b2)))
+    return {"b3_split": off, "b3_total": off}
+
+
+def _index_only(register: str, value: str) -> str:
+    """chi_eff on a seed with no singular involutions behind the K3 reading."""
+    index, ngen, space = {
+        "plain": ("chi_eff = %s", "n_gen", "Y_7"),
+        "html": ("&chi;<sub>eff</sub> = %s", "n<sub>gen</sub>",
+                 "Y<sub>7</sub>"),
+        "latex": (r"$\chi_{\rm eff} = %s$", r"$n_{\rm gen}$", "$Y_7$"),
+    }[register]
+    return ("the effective index %s (48 times %s; no K3 surfaces are "
+            "established on this path, and the Euler characteristic of %s is "
+            "0)" % (index % value, ngen, space))
+
+
 # ---------------------------------------------------------------- fragments
 #: Keys every register provides. `render` refuses any other key, so a typo in
 #: a template fails loudly instead of printing a literal brace.
 FRAGMENT_KEYS = (
     "b2", "b3", "n_gen", "manifold", "construction", "structure",
-    "betti_pair", "betti_sequence", "b3_split", "n_gen_route", "chi_eff",
+    "betti_pair", "betti_sequence", "b3_split", "b3_total", "n_gen_route", "chi_eff",
     "chi_y7", "off_path_seed", "calibrated_at_24", "bulk",
 )
 
@@ -586,6 +621,9 @@ def fragments(register: str = "plain",
     chi_val = "%g" % (48 * n_gen)
 
     path_phrases = _geometry_phrases(register, seed)
+    path_phrases.update(_b3_phrases(register, b3, b2))
+    index_only = "" if _has_involutions(seed) else _index_only(register,
+                                                               chi_val)
 
     if register == "html":
         return {
@@ -595,9 +633,7 @@ def fragments(register: str = "plain",
             "betti_pair": ("(b<sub>2</sub>, b<sub>3</sub>) = (%d, %d)"
                            % (b2, b3)),
             "betti_sequence": seq_txt,
-            "b3_split": ("b<sub>3</sub> = 7 + 3b<sub>2</sub> = 7 + %d"
-                         % (3 * b2)),
-            "chi_eff": (("the effective index &chi;<sub>eff</sub> = 48n = "
+            "chi_eff": index_only or (("the effective index &chi;<sub>eff</sub> = 48n = "
                          "%s (the K3 reading; the Euler characteristic of "
                          "Y<sub>7</sub> is 0)" % chi_val) if k3 else
                         ("the effective index &chi;<sub>eff</sub> (an open "
@@ -617,8 +653,7 @@ def fragments(register: str = "plain",
             **path_phrases,
             "betti_pair": r"$(b_2, b_3) = (%d, %d)$" % (b2, b3),
             "betti_sequence": r"$%s$" % seq_txt,
-            "b3_split": r"$b_3 = 7 + 3b_2 = 7 + %d$" % (3 * b2),
-            "chi_eff": ((r"the effective index $\chi_{\rm eff} = 48n = %s$ "
+            "chi_eff": index_only or ((r"the effective index $\chi_{\rm eff} = 48n = %s$ "
                          r"(the K3 reading; the Euler characteristic of $Y_7$ "
                          r"is 0)" % chi_val) if k3 else
                         (r"the effective index $\chi_{\rm eff}$ (an open "
@@ -635,8 +670,7 @@ def fragments(register: str = "plain",
         **path_phrases,
         "betti_pair": "(b_2, b_3) = (%d, %d)" % (b2, b3),
         "betti_sequence": seq_txt,
-        "b3_split": "b_3 = 7 + 3 b_2 = 7 + %d" % (3 * b2),
-        "chi_eff": (("the effective index chi_eff = 48n = %s (the K3 "
+        "chi_eff": index_only or (("the effective index chi_eff = 48n = %s (the K3 "
                      "reading; the Euler characteristic of Y_7 is 0)"
                      % chi_val) if k3 else
                     ("the effective index chi_eff (D-015 reading switched "
