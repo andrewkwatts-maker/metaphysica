@@ -93,6 +93,19 @@ source_unverified) | Weinberg-Witten bars composite massless spin-2 and charged 
 current (source_unverified) | Lorentz violation | can: Berry phase and Chern number given a Hamiltonian;
 cannot: make the connection a force of the action.
 
+**M11 Twisted torus with plane tension and flux (not tried).** Nilmanifold with negative curvature,
+negative-tension planes, G4 flux, antiperiodic fermions | 11D sugra; our 26D is not 11D | E8 wall |
+three-family variants claimed at leading order only | negative tension is the declared cost that avoids
+Maldacena-Nunez; needs curvature, so it excludes a Ricci-flat G2 Y_7 | sign of dark energy, light moduli |
+can: scaling powers and window; cannot: planes, warping, KK stability. Reach G1 at most.
+Source read in part: arXiv:2612.30255, not peer reviewed; see `PREPRINT_REVIEW_2026-12.md`.
+
+**M12 Mirror fermions gapped by a pairing field (not tried).** Vectorlike lattice spectrum plus a rotor field |
+none | group is an input | leaves chiral matter only if the spectrum has complex representations;
+generations are an input | our kept-A1 spectrum has SU(2) adjoints only, which are real, so nothing chiral
+is left | mirror states at the cutoff | can: check that representations are complex and anomaly-free;
+cannot: show the gap. Cannot pass G3; see `PREPRINT_REVIEW_2026-12.md`.
+
 ## Mapping onto the project (options; none built)
 Project: 26D (24,2) bulk, two 13D shadows, Y_7 internal.
 - M1: option "internal class = coset"; excludes smooth G2.
