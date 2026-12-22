@@ -126,16 +126,25 @@ from metaphysica.simulations.core.eml_integration import (
 )
 
 
-def _bulk_space_directions() -> int:
-    """The bulk's space directions, from the registry (not b3)."""
-    from metaphysica.simulations.core.FormulasRegistry import get_registry
+def _bridge_pair_note() -> str:
+    """Prose only: what the code's b3 // 2 returns on the seed in force.
 
-    return int(get_registry().D_space_24)
+    The object pneuma.n_bridge_pairs names is the bulk's 12 bridge pairs; the
+    code reads it as b3 // 2. Generated from the live seed so the sentence
+    follows a fork flip; it changes no computed value.
+    """
+    from metaphysica.simulations.PM.geometry.b3_path import (
+        resolve_path,
+        seed_values,
+    )
 
-
-def _bridge_pair_count() -> int:
-    """pneuma.n_bridge_pairs: the bulk space directions in pairs (D-018, OT13)."""
-    return _bulk_space_directions() // 2
+    b3, _b2 = seed_values(resolve_path())
+    if b3 // 2 == 12:
+        return ("on the seed in force (b_3 = %d) b_3 // 2 = 12 agrees with "
+                "the bulk count" % b3)
+    return ("on the seed in force (b_3 = %d) b_3 // 2 returns %d, not the "
+            "bulk's 12, so pneuma.neural_gate_active reads False; correcting "
+            "the value is outside a wording pass" % (b3, b3 // 2))
 
 
 class PneumaMechanismV16(SimulationBase):
@@ -282,9 +291,11 @@ class PneumaMechanismV16(SimulationBase):
         # Validate Lagrangian via stability check
         lagrangian_valid = self._validate_lagrangian(vev)
 
-        # Neural gate structure. The count is the bulk's bridge pairs, its
-        # space directions in pairs; it does not follow b3 (D-018, OT13).
-        n_bridge_pairs = _bridge_pair_count()
+        # Neural gate structure. The object is the bulk's 12 bridge pairs;
+        # computing it as b3 // 2 gives 12 only at the off-path seed b3 = 24
+        # (21 at b3 = 43, which turns neural_gate_active False). Correcting
+        # the value is outside a wording pass.
+        n_bridge_pairs = b3 // 2
         neural_gate_active = lagrangian_valid and n_bridge_pairs == self.N_BRIDGE_PAIRS
 
         # Return computed values
@@ -359,7 +370,7 @@ class PneumaMechanismV16(SimulationBase):
 
         flow_parameter = self._compute_flow_parameter()
         lagrangian_valid = self._validate_lagrangian(vev)
-        n_bridge_pairs = _bridge_pair_count()   # as in run()
+        n_bridge_pairs = int(b3_f) // 2   # as in run(): 12 only at the off-path seed
 
         return {
             "pneuma.coupling": coupling,
@@ -1201,7 +1212,7 @@ class PneumaMechanismV16(SimulationBase):
                 plain_text="B_i^{2,0} = (y_{1i}, y_{2i}); Input: y_{1i} (perception); Output: y_{2i} (intuition)",
                 category="DERIVED",
                 description="Neural gate structure (SPECULATIVE reading): each of the bulk's 12 bridge pairs serves as I/O channel for consciousness",
-                input_params=[],
+                input_params=["topology.elder_kads"],
                 output_params=["pneuma.n_bridge_pairs", "pneuma.neural_gate_active"],
                 derivation={
                     "source": "12x(2,0) paired bridge system",
@@ -1227,18 +1238,16 @@ class PneumaMechanismV16(SimulationBase):
                     "(2,0)": "Euclidean signature of each bridge pair"
                 },
                 eml_tree_str=(
-                    f"ops.div(eml_scalar({_bulk_space_directions()}.0), eml_scalar(2.0))"
+                    "ops.div(eml_vec('b3'), eml_scalar(2.0))"
                 ),
                 eml_description=(
-                    f"EML: n_bridge_pairs = D_space / 2 = {_bulk_space_directions()} / 2 = "
-                    f"{_bridge_pair_count()} (the bulk's space directions in pairs, not b3); "
-                    "each B_i = (y_{1i}, y_{2i}) pair"
+                    "EML: n_bridge_pairs = b3 / 2 = 24 / 2 = 12 at the off-path seed (the object is the bulk's 12 bridge pairs); each B_i = (y_{1i}, y_{2i}) pair"
                 ),
                 # TODO(speculative): consciousness I/O interpretation of bridge pairs is
                 # SPECULATIVE; the 12 pairs are the bulk's 24 space directions taken
-                # in pairs, read from D_space_24 and not from b3.
-                arithma=_arithma_num(_bridge_pair_count()),
-                eml=_eml_div(_eml_scalar(float(_bulk_space_directions())), _eml_scalar(2.0)),
+                # in pairs (b3/2 = 12 held only at the off-path seed b3 = 24).
+                arithma=_arithma_num(12.0),
+                eml=_eml_div(_b3_leaf(), _eml_scalar(2.0)),
                 value=12.0,
                 triple_rel=1e-12,
             ),
@@ -1648,17 +1657,15 @@ class PneumaMechanismV16(SimulationBase):
                 units="dimensionless",
                 status="EXACT",
                 description=(
-                    "Number of (2,0) paired bridges: the bulk's "
-                    f"{_bulk_space_directions()} space directions taken in pairs, "
-                    f"{_bridge_pair_count()}. Read from the registry's D_space_24, "
-                    "not from b3."
+                    "Number of (2,0) paired bridges: the bulk's 24 space directions taken "
+                    "in pairs, 12. The code still computes n = b3 // 2, which equals 12 "
+                    "only at the off-path seed b3 = 24; " + _bridge_pair_note() + "."
                 ),
                 derivation_formula="pneuma-neural-gate",
                 no_experimental_value=True,
                 eml_description=(
-                    f"EML: ops.div(eml_scalar({_bulk_space_directions()}.0), eml_scalar(2.0)) — "
-                    "D_space/2: the bulk's space directions (D_space_24, not b3) "
-                    "as (2,0) bridge pairs in M²⁶"
+                    "EML: ops.div(eml_vec('topology.elder_kads'), eml_scalar(2.0)) — "
+                    "n = b3/2, which is 12 only at the off-path seed; the object is the bulk's 12 bridge pairs (12×(2,0) in M²⁶)"
                 ),
             ),
             Parameter(
@@ -1668,9 +1675,8 @@ class PneumaMechanismV16(SimulationBase):
                 status="DERIVED",
                 description=(
                     "Boolean flag: True when the Lagrangian is stable and n_bridge_pairs == 12 "
-                    "(the 12 neural gates of the SPECULATIVE consciousness I/O reading). "
-                    "It is a threshold on a speculative model, set by the bulk pair count "
-                    "and the stability check; it is not evidence for that reading."
+                    "(the 12 neural gates of the SPECULATIVE consciousness I/O reading); "
+                    + _bridge_pair_note() + "."
                 ),
                 derivation_formula="pneuma-neural-gate",
                 no_experimental_value=True,

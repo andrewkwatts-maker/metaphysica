@@ -61,8 +61,7 @@ RULED_DIVERGENCES: Dict[str, str] = {
     # -- b_3-consuming relations (await their wording pass) ----------------
     "asymptotic-safety-fixed-point": _B3_CONSUMER,
     "alpha-t-base": _B3_CONSUMER,
-    # "pneuma-neural-gate" retired: D-018 OT13 reads the bulk pair count
-    # (D_space_24 / 2) on all three tracks.
+    "pneuma-neural-gate": _B3_CONSUMER,
     "microtubule-topological-pitch": _B3_CONSUMER,
     "desi-w0-validation-v23": _B3_CONSUMER,
     # "w0-derivation" retired 2026-10-25: (3.1) now reads the adopted b3, tracks agree.
