@@ -25,6 +25,7 @@ KINDS = ("step", "reduction", "retire", "out")
 # formula id -> (kind, ladder target, note)
 MAP: Dict[str, Tuple[str, str, str]] = {
     "pneuma-master-action-v23": ("step", "26D", "statement A; canonical summands"),
+    "master-action-26d": ("step", "26D", "adopted statement (D-029); supersedes A to E"),
     "master-action-26d-full": ("step", "26D", "statement B; gauge and moduli sectors"),
     "bridge-lagrangian-v22": ("step", "26D:L_bridge", "OPEN: rho_breath, OR^i undefined"),
     "v22-bridge-lagrangian": ("step", "26D:L_bridge", "kinetic form; duplicate of the above"),
