@@ -1209,6 +1209,10 @@ class DarkEnergyEvolution(SimulationBase):
             ),
             Formula(
                 id="breathing-variance-reduction-pairs-faces",
+                # The number checked is the ratio sigma_eff / sigma_single.
+                value=1.0 / float(np.sqrt(4 * n_pairs)),
+                **closed_form(('div', 1, ('sqrt', ('mul', 'n_pairs', 4))),
+                              {'n_pairs': float(n_pairs)}),
                 label="(DE.4F1)",
                 latex=rf"\sigma_{{\text{{eff}}}} = \frac{{\sigma_{{\text{{single}}}}}}{{\sqrt{{n_{{\text{{pairs}}}} \times n_{{\text{{faces}}}}}}}} = \frac{{\sigma_{{\text{{single}}}}}}{{\sqrt{{{n_pairs} \times 4}}}} = \frac{{\sigma_{{\text{{single}}}}}}{{\sqrt{{{4 * n_pairs}}}}} \approx {1.0 / ((4 * n_pairs) ** 0.5):.3f} \, \sigma_{{\text{{single}}}}",
                 plain_text=f"sigma_eff = sigma_single / sqrt(n_pairs x n_faces) = sigma_single / sqrt({n_pairs} x 4) = sigma_single / sqrt({4 * n_pairs})",
@@ -1248,7 +1252,7 @@ class DarkEnergyEvolution(SimulationBase):
                     "parentFormulas": ["4face-bridge-flux", "v22-distributed-or-reduction"]
                 },
                 terms={
-                    r"\sigma_{\text{eff}}": {"description": "Effective variance of dark energy breathing after averaging over 48 channels"},
+                    r"\sigma_{\text{eff}}": {"description": f"Effective spread of dark energy breathing after averaging over {4 * n_pairs} channels. The registered value is sigma_eff / sigma_single."},
                     r"\sigma_{\text{single}}": {"description": "Single-channel variance of bridge oscillation"},
                     r"n_{\text{pairs}}": {"description": f"Number of bridge pairs = b3//2 = {n_pairs}"},
                     r"n_{\text{faces}}": {"description": "Number of faces per shadow = 4, derived as the moved coordinates of an involution"},

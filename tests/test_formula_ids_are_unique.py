@@ -75,3 +75,16 @@ def test_control_two_statements_under_one_id_are_caught():
             return [self]
 
     assert shared_ids([Fake("a"), Fake("b")]) == {"x"}
+
+
+def test_pairs_faces_variance_reduction_is_triple_checked():
+    """The row its shared id used to hide carries a value and both trees."""
+    from metaphysica.simulations.PM.cosmology.dark_energy_thawing import (
+        DarkEnergyEvolution)
+    from metaphysica.simulations.core.FormulasRegistry import get_registry
+    formula = next(f for f in DarkEnergyEvolution().get_formulas()
+                   if f.id == "breathing-variance-reduction-pairs-faces")
+    pairs = int(get_registry().elder_kads) // 2
+    assert abs(formula.value - (4 * pairs) ** -0.5) < 1e-12
+    assert abs(formula.eml.tension() - formula.value) < 1e-12
+    assert formula.arithma is not None
