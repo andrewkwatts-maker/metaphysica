@@ -472,8 +472,8 @@ class G2GeometryV16(SimulationBase):
                 metadata = {}
                 if param_def and param_def.eml_description:
                     metadata['eml_description'] = param_def.eml_description
-                if status == "INPUT":
-                    # An input carries where it came from and its off-path label.
+                if param_def and (param_def.validation or {}).get("off_path"):
+                    # An off-path value carries where it came from and its off-path label.
                     metadata['input_source'] = param_def.validation['source']
                     metadata['off_path'] = param_def.validation['off_path']
 
@@ -2108,7 +2108,7 @@ class G2GeometryV16(SimulationBase):
         Return parameter definitions for G2 topology outputs.
 
         Topology rows are status="GEOMETRIC". K_MATCHING and d_over_R are
-        carried from the off-path TCS model, so they are status="INPUT".
+        carried from the off-path TCS model, not derived: status="ANSATZ".
 
         Returns:
             List of Parameter instances
@@ -2210,7 +2210,7 @@ class G2GeometryV16(SimulationBase):
                 path="topology.K_MATCHING",
                 name="K3 Matching Parameter",
                 units="dimensionless",
-                status="INPUT",
+                status="ANSATZ",
                 validation={
                     "source": ("CHNP 2015 four matching K3 fibres, retired TCS "
                                "model; not re-derived on Y7"),
@@ -2237,14 +2237,14 @@ class G2GeometryV16(SimulationBase):
                 path="topology.d_over_R",
                 name="Cycle Separation Ratio",
                 units="dimensionless",
-                status="INPUT",
+                status="ANSATZ",
                 validation={
                     "source": ("framework estimate for the off-path TCS #187 "
                                "gluing; no derivation or published value of 0.12 "
                                "is recorded in this repository"),
                     "off_path": True,
                 },
-                description="OFF-PATH input. Ratio of associative 3-cycle separation distance to compactification radius, d/R = 0.12: an estimate carried from the off-path TCS #187 gluing geometry, not derived for Y_7. Controls Yukawa coupling suppression and proton decay amplitude via wavefunction overlap. Constrained indirectly by proton lifetime bounds (Super-K: tau_p > 2.4e34 yr).",
+                description="OFF-PATH ansatz. Ratio of associative 3-cycle separation distance to compactification radius, d/R = 0.12: an estimate carried from the off-path TCS #187 gluing geometry, not derived for Y_7. Controls Yukawa coupling suppression and proton decay amplitude via wavefunction overlap. Constrained indirectly by proton lifetime bounds (Super-K: tau_p > 2.4e34 yr).",
                 derivation_formula=None,
                 no_experimental_value=True,
                 eml_description=(

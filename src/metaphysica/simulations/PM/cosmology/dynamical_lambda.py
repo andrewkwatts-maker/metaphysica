@@ -1502,7 +1502,7 @@ class DynamicalLambdaRelaxation(SimulationBase):
                 path="dynamical_lambda.Lambda_obs",
                 name="Observed Cosmological Constant",
                 units="M_Pl^4",
-                status="INPUT",
+                status="MEASURED",
                 description=(
                     "Lambda_obs ~ 2.846e-122 M_Pl^4 from Planck 2018 + DESI."
                 ),

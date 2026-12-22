@@ -1,4 +1,4 @@
-"""L2-02: K_MATCHING and d/R are off-path INPUT rows, never path values."""
+"""L2-02: K_MATCHING and d/R are off-path ANSATZ rows, never path values."""
 import pytest
 
 from metaphysica.simulations.base import PMRegistry
@@ -19,9 +19,9 @@ def registry():
 
 
 @pytest.mark.parametrize("path", ROWS)
-def test_row_is_a_sourced_off_path_input(registry, path):
+def test_row_is_a_sourced_off_path_ansatz(registry, path):
     entry = registry.get_entry(path)
-    assert entry.status == "INPUT"
+    assert entry.status == "ANSATZ"
     assert entry.metadata["off_path"] is True
     assert entry.metadata["input_source"]
     assert entry.experimental_value is None and entry.bound_type is None

@@ -255,15 +255,15 @@ def resolve_anchor_statuses(names, definitions, measured) -> Dict[str, str]:
 
 
 def planck_input_definitions() -> List[Parameter]:
-    """The Planck-mass rows: the measured value restated, so inputs."""
+    """The Planck-mass rows: the measured value restated, so MEASURED."""
     return [
         Parameter(
             path="geometry.m_planck_4d",
             name="4D Planck Mass",
             units="GeV",
-            status="INPUT",
+            status="MEASURED",
             description=(
-                "INPUT, not a prediction: the reduced Planck mass 2.43521e18 "
+                "MEASURED, not a prediction: the reduced Planck mass 2.43521e18 "
                 "GeV times 5.0132 (sqrt(8*pi) to five figures) restates the "
                 "measured full Planck mass, so no experimental comparison is "
                 "made. A derivation would need Vol(X7) and M_11 from the G2 "
@@ -280,9 +280,9 @@ def planck_input_definitions() -> List[Parameter]:
             path="geometry.M_star",
             name="Reduced Planck Mass",
             units="GeV",
-            status="INPUT",
+            status="MEASURED",
             description=(
-                "INPUT, not derived: M_star = m_planck_4d / sqrt(8*pi) is "
+                "MEASURED, not derived: M_star = m_planck_4d / sqrt(8*pi) is "
                 "back-computed from the Planck-mass input."
             ),
             derivation_formula=None,

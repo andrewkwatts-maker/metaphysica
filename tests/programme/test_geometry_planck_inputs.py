@@ -1,4 +1,4 @@
-"""L2-13: the 4D Planck mass restates the measurement, so it is an input."""
+"""L2-13: the 4D Planck mass restates the measurement, so it is MEASURED."""
 import pytest
 
 from metaphysica.simulations.base import PMRegistry
@@ -17,9 +17,9 @@ def registry():
 
 @pytest.mark.parametrize("path", [
     "geometry.m_planck_4d", "cosmology.M_Pl_4D", "geometry.M_star"])
-def test_planck_rows_are_unscored_inputs(registry, path):
+def test_planck_rows_are_unscored_measurements(registry, path):
     entry = registry.get_entry(path)
-    assert entry.status == "INPUT"
+    assert entry.status == "MEASURED"
     assert entry.experimental_value is None
     assert entry.sigma_deviation is None
     assert entry.validation_status == "NO_DATA"
