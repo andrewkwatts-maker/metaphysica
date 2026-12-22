@@ -81,7 +81,7 @@ try:  # pragma: no cover - optional during early migration
         return _A.Expression.variable(name)
     def _arithma_var(name):
         return _A.Expression.variable(name)
-except Exception:  # pragma: no cover
+except ImportError:  # pragma: no cover
     _A = None  # type: ignore[assignment]
     def _arithma_num(v):
         return None
@@ -352,18 +352,10 @@ class G2GeometryV16(SimulationBase):
         and compares them with the carried invariants (h11 from the
         off-path TCS #187 model; b3 and n_gen from the live seed).
 
-        Also verifies Hitchin's identity: φ_{iab}φ_{jab} = 6δ_{ij}
-        for both the local G2 3-form and the lattice-derived 3-form.
-
-        This is supplementary — the ROOT simulation works without it.
-
         Returns:
-            Dict with consistency checks, or None if lattice modules unavailable.
+            Dict with consistency checks. A failure in the lattice route raises.
         """
-        try:
-            from metaphysica.simulations.PM.algebra.lattice_bridge import LatticeBridgeConnector
-        except ImportError:
-            return None
+        from metaphysica.simulations.PM.algebra.lattice_bridge import LatticeBridgeConnector
 
         checks = {}
         connector = LatticeBridgeConnector()
@@ -531,10 +523,7 @@ class G2GeometryV16(SimulationBase):
         d_over_R = self._compute_cycle_separation()
 
         # Supplementary lattice cross-check (non-critical)
-        try:
-            lattice_verification = self.verify_lattice_consistency()
-        except Exception:
-            lattice_verification = None
+        lattice_verification = self.verify_lattice_consistency()
 
         return {
             "topology.b2": self._b2,
@@ -556,28 +545,16 @@ class G2GeometryV16(SimulationBase):
         """
         EML Math computation path — G₂ geometry via Mirror Phase Mathematics.
 
-        Key EML derivations:
-          k_gimel = b₃/2 + 1/π  →  ops.add(ops.div(b3, 2), ops.inv(π))
-          χ_eff   = 48 n_gen →  ops.mul(48, n_gen)
+        chi_eff = 48 n_gen is the adopted K3 reading (D-015); n_gen is the
+        n_gen_source fork's value. k_gimel = b3/2 + 1/pi is CALIBRATED at the
+        off-path seed b3 = 24 (D-007), with no derivation.
 
-        STATUS: χ_eff = 48n is the adopted K3 reading (D-015); n_gen is the
-        n_gen_source fork's value.
-        k_gimel is CALIBRATED at the off-path seed (D-007).
-
-        The G₂-holonomy metric tensor is retrieved from MetricTensor.g2_holonomy();
-        the Leech lattice (rank 24, a named constant, not b₃) is sampled as a
-        side check.
-        <Normal>
-        k_gimel = b₃/2 + 1/π  (CALIBRATED at the off-path seed b₃ = 24; no derivation)
-        </Normal>
-        <EML>
-        k_gimel = ops.add(ops.div(eml_scalar(b₃), eml_scalar(2)),
-                          ops.inv(eml_pi()))
-        </EML>
+        Holonomy validity comes from the closure report. The EML G2 metric is
+        constructed so that a failure in that route raises.
         """
         from metaphysica.simulations.core.eml_integration import (
             eml_scalar, eml_compute, eml_pi, eml_add, eml_mul,
-            eml_div, eml_inv, eml_sqrt, eml_sub, eml_g2_metric, eml_leech_points,
+            eml_div, eml_inv, eml_g2_metric,
         )
 
         # Topology seeds — read from the live b3_seed fork, not fixed here
@@ -599,20 +576,8 @@ class G2GeometryV16(SimulationBase):
         # EML: d/R = 0.12 (a TCS-gluing estimate, off-path; carried as a constant)
         d_over_R = eml_compute(eml_div(eml_scalar(12.0), eml_scalar(100.0)))
 
-        # Validate G₂ holonomy via EML metric
-        try:
-            metric = eml_g2_metric()
-            holonomy_valid = True
-        except Exception:
-            holonomy_valid = self._validate_g2_holonomy()
-
-        # Leech lattice (rank 24, a named constant -- not b₃); verify min norm
-        try:
-            leech_pts = eml_leech_points(n=3, scale=1.0)
-            # min norm of Leech lattice = 4 (vectors have norm 2·2 = 4 in standard normalization)
-            _leech_ok = len(leech_pts) > 0
-        except Exception:
-            pass
+        eml_g2_metric()  # raises if the EML metric route is broken
+        holonomy_valid = self._validate_g2_holonomy()
 
         return {
             "topology.b2": b2,
@@ -628,7 +593,7 @@ class G2GeometryV16(SimulationBase):
                 'b4': b3, 'b5': b2, 'b6': 0, 'b7': 1,
             },
             "_chi_topological": 0,  # Always 0 for odd-dim G₂ manifold
-            "_lattice_verification": None,
+            "_lattice_verification": self.verify_lattice_consistency(),
         }
 
     def holonomy_validation_report(self) -> Dict[str, Any]:
@@ -3044,7 +3009,7 @@ class G2GeometryV16(SimulationBase):
             )
 
             res = resolution_report()
-        except Exception as exc:       # a seed the construction does not reach
+        except ValueError as exc:      # a component the resolution does not cover
             res, why = None, "%s: %s" % (type(exc).__name__, exc)
         ok = bool(res and res["b2"] == self._b2 and res["b3"] == self._b3
                   and res["b3"] == 7 + 3 * res["b2"] and res["poincare_duality_holds"])
