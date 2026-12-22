@@ -482,6 +482,10 @@ class G2GeometryV16(SimulationBase):
                 metadata = {}
                 if param_def and param_def.eml_description:
                     metadata['eml_description'] = param_def.eml_description
+                if status == "INPUT":
+                    # An input carries where it came from and its off-path label.
+                    metadata['input_source'] = param_def.validation['source']
+                    metadata['off_path'] = param_def.validation['off_path']
 
                 registry.set_param(
                     path=param_path,
@@ -2102,7 +2106,7 @@ class G2GeometryV16(SimulationBase):
             label="(2.4)",
             latex=r"K_{\text{matching}} = h^{1,1} = b_2",
             plain_text="K_matching = h^{1,1} = b2",
-            category="DERIVED",
+            category="ANSATZ",
             description="OFF-PATH (g2_construction = fano_tcs): K3 matching fibres in the TCS gluing construction. Y_7 is a resolved Joyce orbifold with no TCS gluing; K = h^{1,1} = 4 is carried from the TCS model and does not ride on the seed.",
             inputParams=["topology.b2"],
             outputParams=["topology.K_MATCHING"],
@@ -2157,7 +2161,8 @@ class G2GeometryV16(SimulationBase):
         """
         Return parameter definitions for G2 topology outputs.
 
-        All parameters have status="GEOMETRIC" (pure topology).
+        Topology rows are status="GEOMETRIC". K_MATCHING and d_over_R are
+        carried from the off-path TCS model, so they are status="INPUT".
 
         Returns:
             List of Parameter instances
@@ -2270,7 +2275,12 @@ class G2GeometryV16(SimulationBase):
                 path="topology.K_MATCHING",
                 name="K3 Matching Parameter",
                 units="dimensionless",
-                status="GEOMETRIC",
+                status="INPUT",
+                validation={
+                    "source": ("CHNP 2015 four matching K3 fibres, retired TCS "
+                               "model; not re-derived on Y7"),
+                    "off_path": True,
+                },
                 description=(
                     "OFF-PATH (g2_construction = fano_tcs): number of "
                     "independent K3 matching fibres in TCS gluing, "
@@ -2292,8 +2302,14 @@ class G2GeometryV16(SimulationBase):
                 path="topology.d_over_R",
                 name="Cycle Separation Ratio",
                 units="dimensionless",
-                status="GEOMETRIC",
-                description="Ratio of associative 3-cycle separation distance to compactification radius, d/R = 0.12: an estimate carried from the off-path TCS #187 gluing geometry, not derived for Y_7. Controls Yukawa coupling suppression and proton decay amplitude via wavefunction overlap. Constrained indirectly by proton lifetime bounds (Super-K: tau_p > 2.4e34 yr).",
+                status="INPUT",
+                validation={
+                    "source": ("framework estimate for the off-path TCS #187 "
+                               "gluing; no derivation or published value of 0.12 "
+                               "is recorded in this repository"),
+                    "off_path": True,
+                },
+                description="OFF-PATH input. Ratio of associative 3-cycle separation distance to compactification radius, d/R = 0.12: an estimate carried from the off-path TCS #187 gluing geometry, not derived for Y_7. Controls Yukawa coupling suppression and proton decay amplitude via wavefunction overlap. Constrained indirectly by proton lifetime bounds (Super-K: tau_p > 2.4e34 yr).",
                 derivation_formula=None,
                 no_experimental_value=True,
                 eml_description=(
