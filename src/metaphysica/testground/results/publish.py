@@ -10,7 +10,6 @@ site root ``P``. A theory supplies labels and summaries through
 """
 from __future__ import annotations
 
-import hashlib
 import importlib
 import json
 import re
@@ -19,26 +18,18 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
-from .patch import count_by_file, file_ops, published_ok, roundtrip_ok
+from .patch import count_by_file
+from .patch2 import Classifier, empty_doc, failed_outputs, write_copies
+from .records_io import PathFailed, load_json as _load, sha256_file as _sha
 from .diff import split_pointer
 from .volatile import detect, mask
 from . import path_ids
 from .path_ids import PATH_ID
 from .run_records import DONE_STATUSES, read_run
-EXCLUDED = ("paths/", "path_graph.json")
+# Built from all paths: served unchanged on every path, never patched.
+EXCLUDED = ("paths/", "path_graph.json", "option_assessment.json",
+            "path_ranking.json")
 BOOKKEEPING = ("variants.json", "build_status.json")    # switch bookkeeping: patched, not counted
-
-
-class PathFailed(Exception):
-    """A path that cannot be published as a patch; the text is the reason."""
-
-
-def _load(path: Path) -> Any:
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def _sha(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def list_files(auto: Path) -> List[str]:
@@ -66,6 +57,7 @@ class Base:
         self.raw: Dict[str, Any] = {}
         self.patterns: Dict[str, List[str]] = {}
         self.masked: Dict[str, Any] = {}
+        self.broken: set = set()
         for name in list_files(self.main):
             self._load_file(name, twin_autos)
 
@@ -82,57 +74,17 @@ class Base:
                 if twin.is_file():
                     pats |= detect(raw, _load(twin))
         except (ValueError, OSError):
+            self.broken.add(name)
             return
         pats = sorted(pats)
         self.raw[name], self.patterns[name] = raw, pats
         self.masked[name] = mask(raw, pats) if pats else raw
 
 
-def path_patch(base: Base, path_auto: Path) -> Tuple[dict, List[str]]:
-    """``(files, unverified)`` for one path build; ``PathFailed`` on a bad file."""
-    files: Dict[str, dict] = {}
-    unverified: List[str] = []
-    for name, raw in base.raw.items():
-        target = path_auto / name
-        if not target.is_file():
-            continue
-        try:
-            got = _load(target)
-        except (ValueError, OSError) as exc:
-            raise PathFailed("%s unreadable (%s)" % (name, exc))
-        pats = base.patterns[name]
-        ops = file_ops(raw, got, pats, base.masked[name])
-        if not ops:
-            continue
-        if not roundtrip_ok(raw, got, ops, pats):
-            raise PathFailed("round-trip failed for %s" % name)
-        entry = _published_entry(base, name, raw, ops, pats)
-        if entry is None:
-            unverified.append(name)
-        else:
-            files[name] = entry
-    return files, unverified
-
-
-def _published_entry(base: Base, name: str, raw: Any, ops: list,
-                     pats: List[str]) -> Optional[dict]:
-    pub_file = base.pub / name
-    if not pub_file.is_file():
-        return None
-    sha = _sha(pub_file)
-    if sha != _sha(base.main / name):
-        try:
-            ok = published_ok(_load(pub_file), raw, ops, pats)
-        except (ValueError, OSError):
-            ok = False
-        if not ok:
-            return None
-    return {"base_sha256": sha, "ops": ops}
-
-
-def _changed(files: dict, unverified: List[str]) -> dict:
+def _changed(files: dict, unverified: List[str],
+             plots: Optional[str] = None) -> dict:
     by_file = count_by_file(files)
-    results = {n: c for n, c in by_file.items() if n not in BOOKKEEPING}
+    results = {n: c for n, c in by_file.items() if n not in BOOKKEEPING and n != plots}
     return {"count": sum(results.values()), "by_artifact": results,
             "bookkeeping_ops": sum(by_file.values()) - sum(results.values()),
             "unverified_files": unverified,
@@ -263,20 +215,22 @@ def _check_computed(res: Any, rec: dict) -> List[dict]:
 
 
 def _publish_one(res: Any, base: Base, rec: dict, out: Path,
-                 main_root: Path) -> Tuple[dict, dict]:
+                 main_root: Path, main_build: str) -> Tuple[dict, dict]:
     failed = _check_computed(res, rec)
-    path_auto = _auto(rec["dir"])
-    files, unverified = path_patch(base, path_auto)
-    changed = _changed(files, unverified)
+    plots = getattr(res, "PLOTS_MANIFEST", None)
+    withheld = failed_outputs([f.get("id") for f in failed],
+                              getattr(res, "STEP_OUTPUTS", {}))
+    patch = Classifier(base, rec["path"], _auto(rec["dir"]), main_build,
+                       withheld, plots).run()
+    files = patch.doc["files"]
+    changed = _changed(files, patch.unverified, plots)
     summary = res.build_summary(rec["path"], main_root, rec["dir"], changed,
                                 volatile_ids(base))
     summary["failed_steps"] = failed
-    keys = sorted("%s:%s" % (n, p) for n in files for p in base.patterns[n])
-    patch = {"schema": "metaphysica.path_patch/1", "path": rec["path"],
-             "files": files, "excluded_keys": keys}
     pdir = out / rec["path"]
+    write_copies(patch, pdir)
     _write(pdir / "summary.json", summary, 1)
-    _write(pdir / "patch.json", patch, None)
+    _write(pdir / "patch.json", patch.doc, None)
     entry = _entry(res, rec, changed)
     entry["failed_steps"] = [f.get("id") for f in failed]
     return entry, files
@@ -296,10 +250,15 @@ def publish(theory: str, main: Path, volatile: Union[Path, Sequence[Path]],
     res = _theory_results(theory)
     base = Base(Path(main), twins, Path(published),
                 getattr(res, "STOCHASTIC", None))
+    build_file = base.main / "parameters.json"
+    if not build_file.is_file():
+        raise ValueError("main run has no %s" % build_file)
+    main_build = _sha(build_file)
     entries, skipped, used = [], [], set()
     for rec in enumerate_runs(runs):
         try:
-            entry, files = _publish_one(res, base, rec, Path(out), Path(main))
+            entry, files = _publish_one(res, base, rec, Path(out), Path(main),
+                                        main_build)
         except (PathFailed, ValueError) as exc:
             skipped.append({"id": rec["path"], "fork": rec.get("fork"),
                             "option": rec.get("option"), "reason": str(exc)})
@@ -307,11 +266,12 @@ def publish(theory: str, main: Path, volatile: Union[Path, Sequence[Path]],
         entries.append(entry)
         used.update(files)
     return _write_index(res, base, theory, Path(out), Path(main),
-                        entries, skipped, used)
+                        entries, skipped, used, main_build)
 
 
 def _write_index(res: Any, base: Base, theory: str, out: Path, main: Path,
-                 entries: List[dict], skipped: List[dict], used: set) -> dict:
+                 entries: List[dict], skipped: List[dict], used: set,
+                 main_build: str) -> dict:
     main_entry = res.main_entry()
     main_failed = _failed_steps(main)
     main_entry.update({"id": "main", "computed": True, "inert": False,
@@ -323,9 +283,7 @@ def _write_index(res: Any, base: Base, theory: str, out: Path, main: Path,
     main_summary = res.build_summary("main", main, main, zero)
     main_summary["failed_steps"] = main_failed
     _write(out / "main" / "summary.json", main_summary, 1)
-    _write(out / "main" / "patch.json",
-           {"schema": "metaphysica.path_patch/1", "path": "main", "files": {},
-            "excluded_keys": []}, None)
+    _write(out / "main" / "patch.json", empty_doc("main", main_build), None)
     entries.sort(key=lambda e: e["id"])
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     index = {"schema": "metaphysica.paths/1", "theory": theory, "main": "main",

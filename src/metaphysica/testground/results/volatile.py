@@ -74,3 +74,11 @@ def _mask_at(node: Any, pat: Pattern) -> None:
             _mask_at(node[head], rest)
         else:
             del node[head]
+
+
+def matches(ptr: str, patterns: Iterable[str]) -> bool:
+    """Whether ``ptr`` is at or under a volatile place."""
+    segs = split_pointer(ptr)
+    return any(len(pat) <= len(segs)
+               and all(p == "*" or p == s for p, s in zip(pat, segs))
+               for pat in _compile(patterns))
