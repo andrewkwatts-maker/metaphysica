@@ -44,6 +44,9 @@ LABEL_CLASS: Dict[str, str] = {
     # An identity is true by construction: bookkeeping, never a prediction,
     # and never counted as agreement.
     "IDENTITY": CONVENTION,
+    # NOT_EVALUABLE means no value in this build, so the row is never a
+    # prediction and never scored.
+    "NOT_EVALUABLE": CONVENTION,
     "DERIVED": CHAIN, "GEOMETRIC": CHAIN, "PREDICTED": CHAIN,
     "PREDICTIONS": CHAIN, "TOPOLOGY_CANDIDATE": CHAIN, "TERMINAL": CHAIN,
     "ANCHORED": CHAIN, "FALSIFIED": CHAIN, "EXACT": CHAIN, "FOUNDATIONAL": CHAIN,
