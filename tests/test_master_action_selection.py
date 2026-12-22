@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from metaphysica.simulations.core.arithma_backend import is_usable
 from metaphysica.simulations.core import switch_search as ss
 from metaphysica.simulations.PM.gauge import master_ladder as ml
 
@@ -32,7 +33,13 @@ def test_the_adopted_sector_choice_is_none_and_weyl_24_mostly_plus():
 
 def test_the_selected_path_is_internally_consistent():
     result = ss.evaluate_combination({})
-    assert result["internally_consistent"], result["problem_kinds"]
+    if is_usable():
+        assert result["internally_consistent"], result["problem_kinds"]
+    else:
+        # PyPI arithma is a stub: its one check cannot run, and must be the
+        # only thing holding the selection back.
+        assert result["blocked_only_by_unevaluable_checks"], result["checks"]
+        assert result["n_problems"] == 1, result["checks"]
     assert result["digest"] == "4f53cda18c2baa0c"
 
 
