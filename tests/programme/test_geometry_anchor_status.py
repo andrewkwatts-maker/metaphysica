@@ -23,6 +23,9 @@ def _status(run, path):
     ("geometry.alpha_inverse", "CALIBRATED"),
     ("geometry.Omega_baryon", "ANSATZ"),
     ("geometry.Omega_DM", "ANSATZ"),
+    ("geometry.alpha_gut", "ANSATZ"),
+    ("geometry.alpha_gut_inv", "ANSATZ"),
+    ("geometry.n_s", "ANSATZ"),
 ])
 def test_status_equals_the_parameter_status(run, path, expected):
     declared = {p.path: p.status for p in run[0].get_output_param_definitions()}
@@ -59,3 +62,9 @@ def test_undeclared_survives_the_export_whitelist_and_the_ledger():
         PRESERVED_PARAMETER_STATUSES)
     assert "UNDECLARED" in PRESERVED_PARAMETER_STATUSES
     assert "UNDECLARED" in LABEL_CLASS
+
+
+def test_spectral_index_formula_does_not_claim_a_derivation(run):
+    formula = next(f for f in run[0].get_formulas()
+                   if f.id == "spectral-index-anchor")
+    assert formula.category == "ANSATZ"
