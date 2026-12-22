@@ -924,7 +924,7 @@ class RicciFlowH0V16(SimulationBase):
                 ),
                 derivation_formula="effective-curvature-evolution",
                 no_experimental_value=True,
-                eml_description="EML: ops.div(eml_scalar(24.0), eml_vec('topology.k_gimel')) — flow_rate = b3/k_gimel = 1/tau from G2 Ricci flow topology"
+                eml_description="EML: ops.div(eml_vec('topology.elder_kads'), eml_vec('topology.k_gimel')) — flow_rate = b3/k_gimel = 1/tau from G2 Ricci flow topology"
             ),
         ]
 

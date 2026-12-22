@@ -53,7 +53,7 @@ def tally_gates(certs: List[Dict[str, Any]]) -> Dict[str, Any]:
     n_testable = total - len(ids["axiom"])
     return {
         "total": total, "locked": len(ids["locked"]), "open": len(ids["open"]),
-        "not_run": len(ids["not_run"]),
+        "not_run": len(ids["not_run"]), "other": len(ids["other"]),
         "axiom": len(ids["axiom"]), "testable": n_testable,
         "locked_ids": ids["locked"], "open_ids": ids["open"],
         "computed_pass": n_pass, "computed_fail": n_fail,

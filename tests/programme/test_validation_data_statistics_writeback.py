@@ -12,7 +12,7 @@ STATS = {
     "framework_statistics": {
         "pass_count": 3, "pending_count": 1, "not_testable_count": 4,
         "mathematical_count": 2, "total_gates": 71, "testable_count": 67,
-        "exact_matches": 0, "status": "POOR_FIT",
+        "exact_matches": 0, "status": "POOR_FIT", "not_run_count": 1, "other_count": 0,
         **{k: 1 for k in gs.HEADLINE_KEYS},
     },
     "validation": {"within_1sigma": 1, "within_2sigma": 2, "total_predictions": 5,

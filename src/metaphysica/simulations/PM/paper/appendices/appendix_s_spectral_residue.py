@@ -1195,7 +1195,7 @@ class AppendixSSpectralResidueV19(SimulationBase):
                 name="Regularization Scale",
                 units="dimensionless",
                 status="FOUNDATIONAL",
-                eml_description="EML: ops.add(eml_scalar(12.0), ops.inv(eml_pi()))",
+                eml_description="EML: eml_vec('topology.k_gimel') — the regularization scale is k_gimel, read from that row",
                 description=(
                     "Scale for zeta regularization: k_gimel = b_3/2 + 1/pi, read from "
                     "topology.k_gimel, so it follows the live seed. CALIBRATED (D-007): "

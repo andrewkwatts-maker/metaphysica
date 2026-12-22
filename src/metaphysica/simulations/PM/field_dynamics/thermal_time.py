@@ -805,8 +805,8 @@ class ThermalTimeV16(SimulationBase):
                 derivation_formula="alpha-t-base",
                 no_experimental_value=True,
                 eml_description=(
-                    "EML: ops.div(ops.mul(eml_scalar(2.0), eml_pi()), eml_scalar(24.0)) "
-                    "— KMS period 2π divided by b₃ = 24 associative 3-cycles at the off-path seed"
+                    "EML: ops.div(ops.mul(eml_scalar(2.0), eml_pi()), eml_vec('topology.elder_kads')) "
+                    "— KMS period 2π divided by the b₃ associative 3-cycles of the seed in force"
                 ),
             ),
             Parameter(

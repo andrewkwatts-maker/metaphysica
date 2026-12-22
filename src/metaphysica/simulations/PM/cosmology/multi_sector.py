@@ -969,15 +969,18 @@ class MultiSectorV16(SimulationBase):
                 status="GEOMETRIC",
                 description=(
                     "Width of Gaussian modulation between sectors, derived from G2 wavefunction "
-                    "overlap geometry: sigma = L_G2 * sqrt(b3/chi_eff) = sqrt(24/144) ~ 0.408. "
+                    "overlap geometry: sigma = L_G2 * sqrt(b3/chi_eff) = "
+                    f"sqrt({_REG.elder_kads}/{int(_REG.chi_eff_total)}) ~ "
+                    f"{np.sqrt(_REG.elder_kads / _REG.chi_eff_total):.3f}. "
                     "This is the same geometric mechanism that produces Yukawa hierarchies, "
                     "eliminating the phenomenological gap between particle physics and cosmology."
                 ),
                 derivation_formula="moduli-potential",
                 no_experimental_value=True,
                 eml_description=(
-                    "EML: ops.sqrt(ops.div(eml_scalar(24.0), eml_scalar(144.0))) — "
-                    "sqrt(b3/chi_eff) = sqrt(24/144) = 1/sqrt(6) ≈ 0.408; "
+                    "EML: ops.sqrt(ops.div(eml_vec('topology.elder_kads'), eml_vec('topology.mephorash_chi'))) — "
+                    f"sqrt(b3/chi_eff) = sqrt({_REG.elder_kads}/{int(_REG.chi_eff_total)}) "
+                    f"≈ {np.sqrt(_REG.elder_kads / _REG.chi_eff_total):.3f}; "
                     "transfer function: ops.mul(T_CDM, ops.pow(k_over_k_eq, ops.neg(eml_scalar(2.0))))"
                 ),
             ),

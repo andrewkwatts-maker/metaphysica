@@ -727,7 +727,7 @@ class AbstractV17_2(SimulationBase):
                     "measured count from the free-variable ledger."
                 ),
                 status="SYSTEM",
-                eml_description="EML: eml_scalar(validation.free_variable_count) — measured by free_variable_ledger, not asserted"
+                eml_description="EML: eml_vec('validation.free_variable_count') — measured by free_variable_ledger, not asserted"
             ),
             Parameter(
                 path="abstract.fitted_pmns",
@@ -997,7 +997,7 @@ class AbstractV17_2(SimulationBase):
                     "cover what the 0 was claiming."
                 ),
                 status="SYSTEM",
-                eml_description="EML: eml_scalar(validation.free_variable_count) — measured by free_variable_ledger, not asserted"
+                eml_description="EML: eml_vec('validation.free_variable_count') — measured by free_variable_ledger, not asserted"
             ),
             Parameter(
                 path="validation.free_variable_count",

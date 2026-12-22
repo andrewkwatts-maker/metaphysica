@@ -983,11 +983,12 @@ class EvolutionEngineV16(SimulationBase):
                 status="DERIVED",
                 description=(
                     "Relaxation factor at CMB epoch: "
-                    "relaxation(1100) = 1 + ln(1101)/24 = 1.292."
+                    f"relaxation(1100) = 1 + ln(1101)/{_REG.elder_kads} = "
+                    f"{1.0 + np.log(1101.0) / _REG.elder_kads:.3f}."
                 ),
                 derivation_formula="relaxation-factor",
                 no_experimental_value=True,
-                eml_description="EML: ops.add(eml_scalar(1.0), ops.div(ops.log(eml_scalar(1101.0)), eml_scalar(24.0))) — relaxation(1100) = 1 + ln(1101)/b3 from G2 log-scaling"
+                eml_description="EML: ops.add(eml_scalar(1.0), ops.div(ops.log(eml_scalar(1101.0)), eml_vec('topology.elder_kads'))) — relaxation(1100) = 1 + ln(1101)/b3 from G2 log-scaling"
             ),
             Parameter(
                 path="cosmology.ricci_flow_consistency",

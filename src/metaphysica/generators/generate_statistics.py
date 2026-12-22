@@ -176,6 +176,7 @@ def _apply_headline(fs: Dict[str, Any], pre_rigor: bool = False) -> None:
         "pass_count": h["gates_locked"], "testable_count": h["gates_testable"],
         "total_gates": h["gates_total"], "not_testable_count": h["gates_axiom"],
         "open_count": h["gates_open"], "not_run_count": h["gates_not_run"],
+        "other_count": h["gates_other"],
         "open_gate_ids": ", ".join(h["gates_open_ids"]),
         "locked_gate_ids": ", ".join(h["gates_locked_ids"]),
         "chi_squared": display_value(h["chi_squared"]),
@@ -240,10 +241,10 @@ def _eml_parameter_rows(fs: Dict[str, Any], vs: Dict[str, Any]) -> Dict[str, Dic
             fs['not_testable_count'],
             eml_description=(
                 f"EML: ops.sub(eml_scalar({n}), ops.add(eml_vec('framework_statistics.pass_count'), "
-                "ops.add(eml_vec('framework_statistics.pending_count'), "
-                "eml_vec('framework_statistics.mathematical_count')))) "
-                f"- the gate classes partition the {n} gates, so the axiomatic count is "
-                "the residual total - pass - pending - mathematical")),
+                "ops.add(eml_vec('framework_statistics.open_count'), "
+                f"eml_scalar({fs['not_run_count'] + fs['other_count']})))) "
+                f"- the {n} gates partition into passed, open, not run ({fs['not_run_count']}), "
+                f"other ({fs['other_count']}) and axiomatic, so the axiomatic count is the residual")),
         'framework_statistics.total_gates': _registered(
             fs['total_gates'],
             eml_description=f"EML: eml_scalar({n}) - total number of certification gates (Gates system)"),
