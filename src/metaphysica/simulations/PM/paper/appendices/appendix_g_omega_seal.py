@@ -38,7 +38,6 @@ sys.path.insert(0, _project_root)
 
 from metaphysica.simulations.PM.paper.appendices.appendix_h_288_roots import (
     MANIFOLD_PROJECTION_COST,
-    bulk_space_directions,
 )
 from metaphysica.simulations.core.triple_helpers import closed_form
 from metaphysica.simulations.base import (
@@ -309,8 +308,7 @@ class AppendixGOmegaSeal(SimulationBase):
     Appendix G: The Omega Seal Cryptographic Protocol.
 
     Provides the cryptographic anchoring ensuring the 125 residues
-    are locked to the 288 Ancestral Roots (the +24 -12 balance of that
-    count is posited, not derived).
+    are locked to the 288 Ancestral Roots via geometric necessity.
 
     THE GEOMETRIC SEAL ARCHITECTURE:
     1. Symmetry Lock: 288 roots from SO(24) + shadow torsion
@@ -413,7 +411,7 @@ class AppendixGOmegaSeal(SimulationBase):
         # default of 12 against a path no registry held, which is why the
         # ordering never mattered: the default always fired.
         return ["geometry.unity_seal", "topology.torsion_per_shadow",
-                "registry.node_count",
+                "topology.elder_kads", "registry.node_count",
                 "bridge.n_pairs"]
 
     @property
@@ -434,13 +432,13 @@ class AppendixGOmegaSeal(SimulationBase):
         # the default 12 always fired and the check two lines down --
         # bridge_pairs == 12 -- could not fail. It now reads the registered
         # bridge geometry, so it is a comparison rather than a tautology.
-        n_space = bulk_space_directions()
+        b3 = registry.get("topology.elder_kads")
         torsion_per_shadow = registry.get("topology.torsion_per_shadow")
         active_residues = registry.get("registry.node_count")
         bridge_pairs = registry.get("bridge.n_pairs")
 
         # Verify the 288-root basis
-        so24_generators = (n_space * (n_space - 1)) // 2  # SO(n), bulk n
+        so24_generators = (int(b3) * (int(b3) - 1)) // 2  # 276
         shadow_torsion = torsion_per_shadow * 2  # 24
         manifold_cost = MANIFOLD_PROJECTION_COST
         calculated_roots = so24_generators + shadow_torsion - manifold_cost

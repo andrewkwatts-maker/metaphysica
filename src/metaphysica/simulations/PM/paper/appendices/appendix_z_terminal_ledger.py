@@ -370,7 +370,8 @@ class AppendixZTerminalLedger(SimulationBase):
                 label="(Z.1)",
                 latex=r"\text{C05-M}: 276 + 24 - \tau = 288 \implies \tau = 12",
                 plain_text="C05-M: 276 + 24 - tau = 288, therefore tau = 12",
-                eml_tree_str="ops.sub(ops.add(eml_vec('topology.so24_generators'), eml_vec('topology.shadow_torsion_total')), eml_vec('topology.ancestral_roots'))",
+                # T4 (b): 276 = b3(b3-1)/2, 24 = b3, 288 = 12·b3 → route via b3_leaf
+                eml_tree_str="ops.sub(ops.add(ops.div(ops.mul(b3_leaf(), ops.sub(b3_leaf(), eml_scalar(1.0))), eml_scalar(2.0)), b3_leaf()), ops.mul(eml_scalar(12.0), b3_leaf()))",
                 category="GEOMETRIC",
                 references=['conway-sloane-1999'],
                 description="IDENTITY among integers (not a physical derivation; the 24 pins are the retired seed b3 = 24). Manifold Tax uniqueness proof: Only Tax=12 gives 288 net roots.",

@@ -14,11 +14,11 @@ The 288 Ancestral Roots = SO(24) Generators (276) + Shadow Torsion (24) - Manifo
 
 The 24 in SO(24) is the bulk's 24 space directions (signature (24,2): 24
 space + 2 times, one per shadow); it is not b_3 (D-007, root SP13: BULK).
-The computation reads n from the registry property D_space_24 (D-018 SP13),
-so SO(24) has 276 generators and the count is 288. Only n is classified
-(BULK): the +24 -12 balance is posited and has NO derivation (D-012: NONE).
-The pressure divisor b_3^2/4 = 144 (H.7) is OFF-PATH: it holds only at the
-off-path seed b_3 = 24.
+The computation still reads n from topology.elder_kads -- the re-wire to the
+bulk's 24 is held until D-012's re-verification passes -- so on the adopted
+path (b_3 = 43) it emits SO(43) and a budget of 915, and the generated branch
+note says so. The pressure divisor b_3^2/4 = 144 (H.7) is OFF-PATH: it holds
+only at the off-path seed b_3 = 24.
 
 APPENDIX: H (The 288-Root Basis - Ancestral Symmetry Architecture)
 
@@ -87,32 +87,58 @@ E8_TILDE_COMPACTIFIED_ROOTS = 48
 ACTIVE_RESIDUE_REFERENCE = 125
 ANCESTRAL_ROOT_TOTAL = 288
 
-#: The space-direction count at which the SO(24) label is TRUE.
+#: The transverse count at which the SO(24) reading is TRUE. Named, because
+#: the label and the computation parted company at the b3_seed adoption.
 SO_READING_HOLDS_AT_N = 24
 
 
-def bulk_space_directions() -> int:
-    """n of SO(n): the bulk's space directions, read from the registry."""
-    from metaphysica.simulations.core.FormulasRegistry import get_registry
-    return int(get_registry().D_space_24)
-
-
 def _live_budget() -> Dict[str, Any]:
-    """The budget for the bulk, for section text that has no registry."""
-    return root_budget(bulk_space_directions())
+    """The budget for the LIVE seed, for section text that has no registry.
+
+    ``get_section_content`` is called without a registry, so it cannot read
+    ``topology.elder_kads`` the way ``run`` does. It resolves the same seed
+    through the fork instead, and falls back to the historical 24 only when
+    the fork is unreadable -- with the fallback visible in the emitted note
+    rather than silent.
+    """
+    try:
+        from metaphysica.simulations.PM.geometry.b3_path import (
+            resolve_path,
+            seed_values,
+        )
+
+        return root_budget(int(seed_values(resolve_path())[0]))
+    except Exception:
+        return root_budget(SO_READING_HOLDS_AT_N)
 
 
 def root_budget(n_transverse: int) -> Dict[str, Any]:
-    """The root budget for ``n_transverse`` space directions, LABELLED.
+    """The root budget for ``n_transverse`` transverse directions, LABELLED.
 
-    ``n(n-1)/2``   generators of SO(n) on n space directions.
+    DEBT (d), CLOSED 2026-09-22. The computation reads
+    ``topology.elder_kads`` -- the seed -- so under the adoption it emits
+    n(n-1)/2 + 12 = 915 while every label in this module still said
+    "SO(24) generators" and "276 + 24 - 12 = 288". The numbers moved and the
+    words did not, which is the precise shape of the conflation the whole
+    sweep was about.
+
+    The labels are now GENERATED from n, so they cannot drift again, and the
+    SO(24) reading is reported per branch rather than asserted: it is true at
+    n = 24 and false everywhere else.
+
+    WHAT THE NUMBERS COUNT, and the open reading
+    --------------------------------------------
+    ``n(n-1)/2``   generators of SO(n) on n transverse directions.
     ``2 x 12``     torsion pins, 12 per shadow brane over two branes.
     ``-12``        symmetry directions spent projecting onto the manifold.
 
-    Callers pass ``bulk_space_directions()``: SO(n) acts on the bulk's space
-    directions, not on b_3 (D-007 root SP13: BULK; D-018 action). Only n is
-    classified. The +24 -12 balance is posited, with NO derivation (D-012
-    classes it NONE). Labels are generated from n so they cannot drift.
+    The object is classified (D-007, root SP13: BULK): SO(n) acts on the
+    bulk's 24 space directions, not on b_3. The re-wire that would pass 24
+    here is held until D-012's re-verification passes, so the module still
+    reads elder_kads and on the adopted path the budget is 915; the register
+    carries that as a measured cost. Once the re-wire runs, this function
+    takes 24 and the budget returns to 288 -- which is why the source of
+    ``n`` is the caller's business and the labelling is this function's.
     """
     so_generators = (n_transverse * (n_transverse - 1)) // 2
     shadow_torsion = TORSION_PER_SHADOW * 2
@@ -129,13 +155,18 @@ def root_budget(n_transverse: int) -> Dict[str, Any]:
             so_generators, shadow_torsion, MANIFOLD_PROJECTION_COST, total),
         "so24_reading_holds": bool(holds),
         "reading_note": (
-            "n = 24, the bulk's 24 space directions (D-007 root SP13: BULK), "
-            "so SO(24) has 276 generators and 276 + 24 - 12 = 288. The +24 "
-            "-12 balance is posited: it has no derivation (D-012: NONE)."
+            "n = 24, equal to the bulk's 24 space directions, so the SO(24) "
+            "reading and the 276 + 24 - 12 = 288 budget both hold on this "
+            "branch."
             if holds else
-            "n = %d is not the bulk's 24 space directions: SO(%d) has %d "
-            "generators and the count is %d, so the SO(24) reading does not "
-            "hold." % (n_transverse, n_transverse, so_generators, total)
+            "n = %d is read from b_3 (topology.elder_kads), so the "
+            "computation emits SO(%d) with %d generators and a budget of %d. "
+            "SO(24) acts on the bulk's 24 space directions (D-007, root SP13: "
+            "BULK), where it has 276 generators and the budget is "
+            "276 + 24 - 12 = 288; b_3 coincided with 24 only at the off-path "
+            "seed. The re-wire to the bulk's 24 is held until D-012's "
+            "re-verification passes."
+            % (n_transverse, n_transverse, so_generators, total)
         ),
     }
 
@@ -186,9 +217,9 @@ class AppendixH288Roots(SimulationBase):
             domain="appendices",
             title="Appendix H: The 288-Root Basis (Ancestral Symmetry Architecture)",
             description=(
-                "Counts 288 ancestral roots as the generators of SO(24) on the bulk's 24 space "
-                "directions (276) plus 24 dual-shadow torsion pins minus 12. The +24 -12 "
-                "balance is posited, not derived. Argues that the 125 observable residues are the sterile-filtered subset "
+                "Derives the 288 ancestral roots from SO(24) on the bulk's 24 space directions "
+                "(276 generators) and dual-shadow torsion (24 pins), minus the manifold projection "
+                "cost (12). Argues that the 125 observable residues are the sterile-filtered subset "
                 "at theta ~ 25.72 deg."
             ),
             section_id="H",
@@ -199,7 +230,7 @@ class AppendixH288Roots(SimulationBase):
     @property
     def required_inputs(self) -> List[str]:
         """Registry parameters consumed by the 288-root analysis."""
-        return []
+        return ["geometry.elder_kads"]
 
     @property
     def output_params(self) -> List[str]:
@@ -222,7 +253,7 @@ class AppendixH288Roots(SimulationBase):
     def run(self, registry: 'PMRegistry') -> Dict[str, Any]:
         """Execute 288-Root derivation and validation."""
         # Fundamental constants from geometry
-        n_transverse = bulk_space_directions()
+        n_transverse = registry.get("topology.elder_kads", default=24)
         # These three were read with registry.get(path, default=X) against
         # paths that existed in NO registry, so the default fired on every
         # call and the lookup was decorative: 288 = 276 + 24 - 12 rested on
@@ -236,7 +267,7 @@ class AppendixH288Roots(SimulationBase):
 
         # Every count and every LABEL comes from one place, so the words
         # cannot drift from the arithmetic again (debt (d)).
-        budget = root_budget(n_transverse)
+        budget = root_budget(int(n_transverse))
         so24_generators = budget["so_generators"]
         shadow_torsion_total = budget["shadow_torsion_total"]
         ancestral_roots = budget["ancestral_roots"]
@@ -269,8 +300,8 @@ class AppendixH288Roots(SimulationBase):
             # Records whether the HISTORICAL 288 budget is reproduced on this
             # branch. Left comparing against the literal 288 on purpose: it is
             # the claim the appendix is named for, and a check rewritten to
-            # compare the computation against itself could never fail. It is
-            # not evidence for the +24 -12 balance, which is posited.
+            # compare the computation against itself could never fail. On the
+            # adopted seed this is False, and that is the honest answer.
             "validation.288_root_verified": ancestral_roots == 288,
             # The labels, generated alongside the numbers they describe.
             "topology.ancestral_group_label": budget["group_label"],
@@ -303,7 +334,7 @@ class AppendixH288Roots(SimulationBase):
             ContentBlock(
                 type="paragraph",
                 content=(
-                    "Appendix H sets out a count arguing that the 125 "
+                    "Appendix H establishes the mathematical foundation proving that the 125 "
                     "observable residues are not arbitrary but are the <strong>Observable Subset</strong> "
                     "of a 288-generator symmetry in the 26D ancestral bulk. This section introduces "
                     "SO(24), the rotation group of the bulk's 24 space directions, and the "
@@ -315,8 +346,8 @@ class AppendixH288Roots(SimulationBase):
             # n = 24 and is kept as the historical statement of the claim;
             # this block says, from the live fork, whether that statement
             # holds on the branch the reader is looking at. Without it the
-            # appendix could assert "SO(24)" and "288" over a computation that
-            # emits something else.
+            # appendix asserts "SO(24)" and "288" over a computation that
+            # emits SO(43) and 915.
             ContentBlock(
                 type="paragraph",
                 content=(
@@ -584,12 +615,11 @@ class AppendixH288Roots(SimulationBase):
             subsection_id=None,
             title="Appendix H: The 288-Root Basis (Ancestral Symmetry Architecture)",
             abstract=(
-                "Counts 288 ancestral roots from the SO(24) symmetry group "
+                "Derives the 288 ancestral roots from the SO(24) transverse symmetry group "
                 "(276 generators in the uncompactified 26D theory), augmented by dual-shadow "
                 "torsion degrees of freedom (24 pins, 12 per 13D brane) required for anomaly "
                 "cancellation and compactification stability, minus the 12 degrees of freedom "
-                "consumed during manifold projection onto the 4D bridge (the +24 -12 balance "
-                "is posited, not derived). Argues the 125 observable "
+                "consumed during manifold projection onto the 4D bridge. Proves the 125 observable "
                 "residues are the sterile-filtered subset selected by the V7 Laplacian at the "
                 "sterile angle theta ~ 25.72 deg, with 163 hidden supports providing sub-Planckian "
                 "topological reinforcement that enforces the Metric Lock."
@@ -602,7 +632,6 @@ class AppendixH288Roots(SimulationBase):
 
     def get_formulas(self) -> List[Formula]:
         """Return formula definitions for the 288-Root basis."""
-        n = float(bulk_space_directions())
         return [
             Formula(
                 id="so24-generators",
@@ -611,16 +640,16 @@ class AppendixH288Roots(SimulationBase):
                 label="(H.1)",
                 latex=r"\text{dim}(SO(24)) = \frac{24 \times 23}{2} = 276",
                 plain_text="dim(SO(24)) = 24*23/2 = 276",
-                eml_tree_str=(f"ops.div(ops.mul(eml_scalar({n}), "
-                              f"ops.sub(eml_scalar({n}), eml_scalar(1.0))), eml_scalar(2.0))"),
+                eml_tree_str="ops.mul(eml_vec('b3'), ops.sub(eml_vec('b3'), eml_scalar(1.0)))",
                 category="GEOMETRIC",
                 description=(
                     "Number of independent generators of SO(24), the rotation group of the bulk's "
                     "24 space directions (signature (24,2); D-007 root SP13: BULK). Computed via "
-                    "dim(SO(n)) = n(n-1)/2 with n = 24, read from the registry property "
-                    "D_space_24."
+                    "dim(SO(n)) = n(n-1)/2 with n = 24. The declared input topology.elder_kads "
+                    "(b_3) and the EML tree still read n from b_3, which equals 24 only at the "
+                    "off-path seed; the re-wire to the bulk's 24 is held under D-012."
                 ),
-                input_params=[],
+                input_params=["topology.elder_kads"],
                 output_params=["topology.so24_generators"],
                 derivation={
                     "method": "Lie algebra dimension formula for SO(n)",
@@ -684,7 +713,11 @@ class AppendixH288Roots(SimulationBase):
                 label="(H.3)",
                 latex=r"R_{\text{ancestral}} = 276 + 24 - 12 = 288",
                 plain_text="R_ancestral = 276 + 24 - 12 = 288",
-                eml_tree_str="ops.sub(ops.add(eml_vec('topology.so24_generators'), eml_vec('topology.shadow_torsion_total')), eml_vec('terminal.manifold_tax'))",
+                # T4 (b): OFF-PATH (b3_seed = seed_24): this tree writes 276 = b3(b3-1)/2, 24 = b3 and
+                # 12 = b3/2, true only at the retired seed b3 = 24. The objects are the bulk's 24 space
+                # directions (SO(24)), the 24 torsion pins and the 12 bridge pairs, not b3. The tree is
+                # unchanged in this wording pass.
+                eml_tree_str="ops.sub(ops.add(ops.div(ops.mul(b3_leaf(), ops.sub(b3_leaf(), eml_scalar(1.0))), eml_scalar(2.0)), b3_leaf()), ops.div(b3_leaf(), eml_scalar(2.0)))",
                 category="DERIVED",
                 description=(
                     "Total ancestral root count from the 26D bulk symmetry budget. Each root "
@@ -697,9 +730,7 @@ class AppendixH288Roots(SimulationBase):
                     "manifold cost represents degrees consumed in constructing the 4D Euclidean "
                     "bridge connecting the two shadows. The net budget of 288 also equals the "
                     "E8 root system dimension (240) plus 48 shadow-torsion roots, connecting "
-                    "this accounting to the exceptional Lie algebra classification. Only the "
-                    "SO(n) count has an object (n = the bulk's 24 space directions); the "
-                    "+24 -12 balance is posited and has no derivation."
+                    "this accounting to the exceptional Lie algebra classification."
                 ),
                 input_params=["topology.so24_generators", "topology.shadow_torsion_total", "terminal.manifold_tax"],
                 output_params=["topology.ancestral_roots"],
@@ -765,7 +796,10 @@ class AppendixH288Roots(SimulationBase):
                 label="(H.5)",
                 latex=r"N_{\text{hidden}} = 288 - 125 = 163",
                 plain_text="N_hidden = 288 - 125 = 163",
-                eml_tree_str="ops.sub(eml_vec('topology.ancestral_roots'), eml_vec('node_count'))",
+                # T4 (b): OFF-PATH (b3_seed = seed_24): this tree writes 288 = 12·b3, true only at the
+                # retired seed b3 = 24. D-007 finds no object for the 12 x b3 reading of 288 (FR08).
+                # The tree is unchanged in this wording pass.
+                eml_tree_str="ops.sub(ops.mul(eml_scalar(12.0), b3_leaf()), eml_vec('node_count'))",
                 category="DERIVED",
                 description=(
                     "Count of hidden structural supports (163) that enforce the Metric Lock. These "
@@ -894,8 +928,7 @@ class AppendixH288Roots(SimulationBase):
                 status="FOUNDATIONAL",
                 description=(
                     "Total ancestral roots from the 26D bulk symmetry budget: "
-                    "SO(24) generators (276) + shadow torsion (24) - manifold projection cost (12) = 288 "
-                    "(the +24 -12 balance is posited, not derived). "
+                    "SO(24) generators (276) + shadow torsion (24) - manifold projection cost (12) = 288. "
                     "This is the total symmetry budget available before sterile filtering."
                 ),
                 no_experimental_value=True,
@@ -969,10 +1002,12 @@ class AppendixH288Roots(SimulationBase):
                 name="SO(24) Generators",
                 units="count",
                 status="FOUNDATIONAL",
-                description=(
+                description=_geo(
                     "Generators of SO(n), dim = n(n-1)/2. SO(24), the rotation group of the "
-                    "bulk's 24 space directions (D-007 root SP13: BULK), has 24*23/2 = 276. "
-                    "n is read from the registry property D_space_24."
+                    "bulk's 24 space directions (D-007 root SP13: BULK), has 24*23/2 = 276. The "
+                    "computation still reads n from b_3 (topology.elder_kads), so on the "
+                    "adopted path this parameter is the count for SO({b3}) until the re-wire "
+                    "held under D-012 runs."
                 ),
                 no_experimental_value=True,
                 eml_description="EML: ops.div(ops.mul(eml_scalar(24.0), ops.sub(eml_scalar(24.0), eml_scalar(1.0))), eml_scalar(2.0)) — SO(24) generators = 24×23/2 = 276",

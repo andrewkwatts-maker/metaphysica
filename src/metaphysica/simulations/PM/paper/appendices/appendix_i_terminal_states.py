@@ -435,7 +435,8 @@ class AppendixITerminalStates(SimulationBase):
                 label="(I.2)",
                 latex=r"\Psi_M = \frac{276}{288} \approx 95.83\%",
                 plain_text="Psi_M = 276/288 ≈ 95.83%",
-                eml_tree_str="ops.div(eml_vec('topology.so24_generators'), eml_vec('topology.ancestral_roots'))",
+                # T4 (b): 276 = b3(b3-1)/2, 288 = 12·b3 → expose b3_leaf in both
+                eml_tree_str="ops.div(ops.div(ops.mul(b3_leaf(), ops.sub(b3_leaf(), eml_scalar(1.0))), eml_scalar(2.0)), ops.mul(eml_scalar(12.0), b3_leaf()))",
                 category="DERIVED",
                 description="Metric Null State: Dissolution of spatial scale from SO(24) decoupling.",
                 input_params=["topology.so24_generators", "topology.ancestral_roots"],

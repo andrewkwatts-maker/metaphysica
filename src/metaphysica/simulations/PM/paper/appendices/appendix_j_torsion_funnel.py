@@ -497,7 +497,8 @@ class AppendixJTorsionFunnel(SimulationBase):
                 label="(J.0)",
                 latex=r"\text{Entry} = 276 + 24 - 12 = 288 \quad (\text{Ancestral Roots})",
                 plain_text="Entry = 276 + 24 - 12 = 288 (Ancestral Roots)",
-                eml_tree_str="ops.sub(ops.add(eml_vec('topology.so24_generators'), eml_vec('topology.shadow_torsion_total')), eml_vec('terminal.manifold_tax'))",
+                # T4 (b): 276 = b3(b3-1)/2, 24 = b3, 12 = b3/2 → route all literals via b3_leaf
+                eml_tree_str="ops.sub(ops.add(ops.div(ops.mul(b3_leaf(), ops.sub(b3_leaf(), eml_scalar(1.0))), eml_scalar(2.0)), b3_leaf()), ops.div(b3_leaf(), eml_scalar(2.0)))",
                 category="GEOMETRIC",
                 description="Total ancestral roots from SO(24) + shadow torsion - manifold cost.",
                 input_params=["topology.so24_generators", "topology.shadow_torsion_total", "terminal.manifold_tax"],
