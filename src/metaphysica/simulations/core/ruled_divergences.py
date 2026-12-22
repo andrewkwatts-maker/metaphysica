@@ -67,7 +67,8 @@ RULED_DIVERGENCES: Dict[str, str] = {
     "microtubule-topological-pitch": _B3_CONSUMER,
     "desi-w0-validation-v23": _B3_CONSUMER,
     # "w0-derivation" retired 2026-10-25: (3.1) now reads the adopted b3, tracks agree.
-    "alpha-leak-coupling": _B3_CONSUMER,
+    # "alpha-leak-coupling", "racetrack-moduli-vev" and "torsional-leakage" retired
+    # 2026-12-22: 376e34e moved their expected values from b3 = 24 to the path b3.
     "yukawa-4face-correction": _B3_CONSUMER,
     "pmns-theta-13": _B3_CONSUMER,
     "higgs-vev-geometric-v18": _B3_CONSUMER,
@@ -81,10 +82,8 @@ RULED_DIVERGENCES: Dict[str, str] = {
     "critical-dimension": _B3_CONSUMER,        # D = b3 + 2 identity, broken by ruling
     "modular-anomaly-condition": _B3_CONSUMER,  # b3 = 0 mod 24: off-path property
     "k-gimel-anchor": _B3_CONSUMER,            # k_gimel = b3/2 + 1/pi moved
-    "racetrack-moduli-vev": _B3_CONSUMER,      # exponent 2*pi/b3 moved
     "w0-thawing-anchor": _B3_CONSUMER,         # w0 = -(b3-1)/b3 -> -42/43
     "vacuum-floor": _B3_CONSUMER,
-    "torsional-leakage": _B3_CONSUMER,
     "torsion-from-topology-derivation": _B3_CONSUMER,
     "holonomy-volume-constraint": _B3_CONSUMER,
     "sampler-entropy-gradient": _B3_CONSUMER,

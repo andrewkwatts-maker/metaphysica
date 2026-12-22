@@ -181,3 +181,25 @@ def test_at_least_one_formula_was_collected() -> None:
         "No formulas collected from simulations.PM.*; "
         "the discovery loop is broken."
     )
+
+
+@pytest.mark.parametrize(
+    "formula_id",
+    ["alpha-leak-coupling", "racetrack-moduli-vev", "torsional-leakage"],
+)
+def test_healed_row_tracks_follow_the_seed(formula_id: str) -> None:
+    """A retired b_3 row agrees at the path seed, not by a return to 24."""
+    from metaphysica.simulations.core.triple_validator import (
+        _ARITHMA_OK,
+        FormulaConsistencyError,
+        triple_assert,
+    )
+
+    if not _ARITHMA_OK:
+        pytest.skip("arithma not installed")
+    formula = next(f for _, fid, f in _FORMULAS if fid == formula_id)
+    value = float(formula.value)
+    triple_assert(formula.arithma, formula.eml, value, name=formula_id)
+    with pytest.raises(FormulaConsistencyError):
+        triple_assert(formula.arithma, None, value, env={"b3": 24.0},
+                      name=formula_id)
