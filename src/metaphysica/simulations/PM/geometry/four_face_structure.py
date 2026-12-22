@@ -18,7 +18,8 @@ THE G2 MANIFOLD, the correct invariant to name is b2 = 4, not h^{1,1} = 4.
 The two happen to coincide for this construction; the wording did not.
 
 Each face controls a distinct sector of the compactified geometry, with
-inter-face leakage coupling alpha_leak = 1/sqrt(chi_eff/b3) = 1/sqrt(6).
+inter-face leakage coupling alpha_leak = 1/sqrt(chi_eff/b3), evaluated on
+the b3 path in force (1/sqrt(6) only at the retired seed b3 = 24).
 
 Racetrack stabilization of the four moduli VEVs follows the KKLT/LVS
 mechanism adapted to the G2 context: T_i = b3 * k_gimel / (i * pi).
@@ -88,7 +89,7 @@ Dedicated To:
 
 import itertools
 import math
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List, NamedTuple, Optional
 
 from metaphysica.simulations.base.simulation_base import (
     SimulationBase,
@@ -169,6 +170,48 @@ def _arithma_ln(a):
 #: 45-decade comparison below, and the conclusion is unchanged anywhere in
 #: the 67-74 range the framework itself spans.
 HUBBLE_TODAY_EV = 1.44e-33
+
+
+class PathValues(NamedTuple):
+    """The four-face inputs and outputs on the b3 path in force."""
+
+    b3: int
+    k_gimel: float
+    chi_eff: float
+    ratio: float            # chi_eff / b3
+    alpha_leak: float       # 1 / sqrt(chi_eff / b3)
+    T: tuple                # T_i = b3 k_gimel / (i pi), i = 1..4
+    n_aligned: int          # bridge-pair count, 2 n_gen
+
+
+def path_values() -> PathValues:
+    """Read b3, chi_eff and n_gen from the forks in force; derive the rest."""
+    from metaphysica.simulations.core.FormulasRegistry import get_registry
+    from metaphysica.simulations.PM.geometry.b3_path import (
+        resolve_path, seed_values)
+
+    registry = get_registry()
+    b3 = seed_values(resolve_path())[0]
+    chi_eff = registry.chi_eff_total
+    k_gimel = b3 / 2.0 + 1.0 / math.pi
+    ratio = chi_eff / b3
+    return PathValues(
+        b3=b3, k_gimel=k_gimel, chi_eff=chi_eff, ratio=ratio,
+        alpha_leak=1.0 / math.sqrt(ratio),
+        T=tuple(b3 * k_gimel / (i * math.pi) for i in range(1, 5)),
+        n_aligned=2 * registry.n_gen)
+
+
+def pair_route_sentence(v: PathValues) -> str:
+    """Whether the pair count reproduces chi_eff / b3 on this path."""
+    if math.isclose(v.ratio, v.n_aligned):
+        return (f"chi_eff/b3 = {v.ratio:.4g} equals the aligned pair count "
+                f"{v.n_aligned} on this path.")
+    return (f"chi_eff/b3 = {v.ratio:.4f} does NOT equal the aligned pair "
+            f"count {v.n_aligned} on this path (b3 = {v.b3}): the pair route "
+            f"gives 1/sqrt({v.n_aligned}) = {v.n_aligned ** -0.5:.4f}, the "
+            f"ratio route {v.alpha_leak:.4f}. They coincide only at the "
+            f"retired seed b3 = 24.")
 
 # Output parameter paths for this simulation
 _OUTPUT_PARAMS = [
@@ -534,7 +577,7 @@ class FourFaceG2Structure(SimulationBase):
         return [
             "topology.elder_kads",
             "geometry.h11",
-            "geometry.k_gimel",
+            "topology.k_gimel",
             "topology.mephorash_chi",
             "susy.m_3_2_GeV",
         ]
@@ -559,7 +602,7 @@ class FourFaceG2Structure(SimulationBase):
 
         Derives:
         - n_faces = h11 = 4 (number of geometric faces per shadow)
-        - alpha_leak = 1/sqrt(chi_eff/b3) = 1/sqrt(6) (inter-face leakage)
+        - alpha_leak = 1/sqrt(chi_eff/b3) (inter-face leakage)
         - T_i = b3 * k_gimel / (i * pi) (racetrack-stabilized VEVs)
         - shadow_asymmetry = |T_1 - T_4| / T_1 (normalized asymmetry)
         - racetrack_stability (boolean: all T_i > 0 and asymmetry < 1)
@@ -573,14 +616,18 @@ class FourFaceG2Structure(SimulationBase):
         # Read inputs from registry
         b3 = registry.get_param("topology.elder_kads")       # 24
         h11 = registry.get_param("geometry.h11")              # 4
-        k_gimel = registry.get_param("geometry.k_gimel")      # 12.318...
+        k_gimel = registry.get_param("topology.k_gimel")      # b3/2 + 1/pi
         chi_eff = registry.get_param("topology.mephorash_chi")  # 144
+        if not math.isclose(k_gimel, b3 / 2.0 + 1.0 / math.pi):
+            raise ValueError(
+                f"topology.k_gimel = {k_gimel!r} is not on the path of "
+                f"b3 = {b3}: a_i T_i = k_gimel would mix two seeds")
 
         # Number of geometric faces = h11
         n_faces = h11  # = 4
 
         # Inter-face leakage coupling from chi_eff/b3 ratio
-        # alpha_leak = 1/sqrt(chi_eff/b3) = 1/sqrt(144/24) = 1/sqrt(6)
+        # alpha_leak = 1/sqrt(chi_eff/b3), both from the path in force
         alpha_leak = 1.0 / math.sqrt(chi_eff / b3)
 
         # Racetrack-stabilized moduli VEVs for each face
@@ -617,7 +664,7 @@ class FourFaceG2Structure(SimulationBase):
         # This is the question the dark_energy_betti fork turns on. Scanning
         # the framework's structural integers through w0 = -(n-1)/n, the best
         # fit by far is n = b2 = 4 (0.25 sigma in the 2D plane against 3.3 for
-        # the adopted b3 = 24). b2 counts KAHLER moduli. So: could one of the
+        # the retired seed b3 = 24). b2 counts KAHLER moduli. So: could one of the
         # four face moduli be rolling today?
         #
         # The framework answers with its own numbers, and no new input.
@@ -634,8 +681,8 @@ class FourFaceG2Structure(SimulationBase):
         #       m_T = 2 (a T) m_3/2 = 2 k_gimel m_3/2
         #
         # With this framework's own gravitino mass, susy.m_3_2_GeV = 1 TeV,
-        # that is m_T = 24.6 TeV. Quintessence needs m_phi = b3 H0 = 3.5e-32
-        # eV (see cosmology.m_phi_over_H0). The gap is ~10^45.
+        # m_T is registered below from these rows. Quintessence needs
+        # m_phi = b3 H0, of order 1e-32 eV (see cosmology.m_phi_over_H0). The gap is ~10^45.
         #
         # So the four Kahler moduli are stabilised roughly forty-five orders
         # of magnitude above the scale a rolling dark-energy field must sit
@@ -755,8 +802,7 @@ class FourFaceG2Structure(SimulationBase):
 
         The ratio is TOPOLOGICAL, not read off the moduli. It is
         n_aligned = n_pairs / 2 from the Z2 decomposition under R_perp,
-        which equals chi_eff / b3 = 144 / 24 = 6 for the standard
-        architecture.
+        which equals chi_eff / b3 only at the retired seed b3 = 24.
 
         The moduli enter only as a CHECK: the face volumes are computed from
         the bridge areas and every face must carry positive, finite area,
@@ -770,12 +816,9 @@ class FourFaceG2Structure(SimulationBase):
         were computed and discarded, and the return value depended only on
         len(bridge_moduli).
 
-        For the standard TCS #187 (retired reading) architecture with b3=24, chi_eff=144:
-            alpha_leak = 1/sqrt(chi_eff/b3) = 1/sqrt(6) ~ 0.4082
-
-        The ratio chi_eff/b3 = 6 corresponds to the number of aligned
-        bridge pairs under the OR rotation R_perp (see
-        bridge-pair-decomposition formula).
+        This route returns 1/sqrt(n_aligned), 1/sqrt(6) for 12 bridges.
+        At the retired seed b3 = 24 it equals 1/sqrt(chi_eff/b3); on any
+        other b3 the two routes disagree (see pair_route_sentence).
 
         Gemini Assessment (WP1.2, 3 rounds):
             The leakage coupling is DERIVED from topology -- "depends only on
@@ -806,8 +849,8 @@ class FourFaceG2Structure(SimulationBase):
             face_volumes.append(total_area)
 
         # The ratio is TOPOLOGICAL: n_aligned = n_pairs / 2 from the Z2
-        # decomposition under R_perp, which for 12 bridges gives 6 and
-        # matches chi_eff / b3 = 144 / 24. The moduli do NOT enter it.
+        # decomposition under R_perp, which for 12 bridges gives 6 (equal
+        # to chi_eff / b3 only at the retired seed). The moduli do NOT enter it.
         #
         # This is stated plainly because the docstring above used to claim
         # the opposite -- "Derives the leakage coupling from the actual
@@ -848,12 +891,9 @@ class FourFaceG2Structure(SimulationBase):
 
     def get_formulas(self) -> List[Formula]:
         """Return formulas for four-face G2 structure derivations."""
-        # Pre-compute reference values using math only
-        alpha_leak = 1.0 / math.sqrt(6.0)
-        b3 = 24
-        k_gimel = b3 / 2.0 + 1.0 / math.pi
-        T1 = b3 * k_gimel / (1 * math.pi)
-        T4 = b3 * k_gimel / (4 * math.pi)
+        v = path_values()
+        b3, k_gimel, alpha_leak = v.b3, v.k_gimel, v.alpha_leak
+        T1, T4 = v.T[0], v.T[3]
 
         return [
             Formula(
@@ -861,14 +901,14 @@ class FourFaceG2Structure(SimulationBase):
                 label="(2.7.1)",
                 latex=(
                     r"\alpha_{\text{leak}} = \frac{1}{\sqrt{\chi_{\text{eff}}/b_3}} "
-                    r"= \frac{1}{\sqrt{6}} \approx 0.4082"
+                    rf"\approx {alpha_leak:.4f}"
                 ),
                 plain_text=(
-                    "alpha_leak = 1/sqrt(chi_eff/b3) = 1/sqrt(6) = 0.4082"
+                    f"alpha_leak = 1/sqrt(chi_eff/b3) = {alpha_leak:.4f}"
                 ),
                 eml_latex=r"\mathrm{ops.inv}(\mathrm{ops.sqrt}(\mathrm{ops.div}(\chi_{\text{eff}}, b_3)))",
                 eml_tree_str="ops.inv(ops.sqrt(ops.div(eml_scalar(144.0), b3_leaf())))",
-                eml_description="EML: ops.inv(ops.sqrt(eml_scalar(6.0))) — E₇⊃E₆×U(1) Clebsch-Gordan coefficient from chi_eff/b3=6",
+                eml_description="EML: ops.inv(ops.sqrt(ops.div(eml_vec('chi_eff'), eml_vec('b3'))))",
                 category="DERIVED",
                 description=(
                     "Inter-face leakage coupling between the four geometric faces of "
@@ -880,32 +920,15 @@ class FourFaceG2Structure(SimulationBase):
                 output_params=["geometry.alpha_leak"],
                 derivation={
                     "steps": [
-                        "Start with effective Euler characteristic chi_eff = 144 and "
-                        "third Betti number b3 = 24 from TCS #187 (retired reading) G2 manifold topology",
-                        "The ratio chi_eff/b3 = 144/24 = 6 counts the average number "
-                        "of associative cycles per Kahler modulus sector",
-                        "Bridge pair decomposition: n_pairs = chi_eff/12 = 144/12 = 12 "
-                        "total bridge pairs connect the dual shadows across the "
-                        "Euclidean bridge",
-                        "Under the OR rotation R_perp = [[0,-1],[1,0]] acting on bridge "
-                        "pair orientations, 6 pairs are ALIGNED with the visible-sector "
-                        "projection (eigenvalue +1 under |det(R_perp)|) and 6 pairs are "
-                        "ORTHOGONAL (eigenvalue -1), giving n_aligned = n_pairs/2 = 6",
-                        "The aligned pairs contribute to visible-sector coupling; the "
-                        "orthogonal pairs are accessible only via gnosis unlocking "
-                        "(see orch_or_bridge.py). Thus chi_eff/b3 = 6 = n_aligned = "
-                        "12/2, and the 6 is NOT an arbitrary ratio but the count of "
-                        "geometrically aligned bridge pairs",
-                        "The leakage coupling is the inverse square root of the aligned "
-                        "pair count: alpha_leak = 1/sqrt(n_aligned) = 1/sqrt(6), "
-                        "representing the geometric probability amplitude for "
-                        "wavefunction overlap through aligned bridge channels",
-                        "Result: alpha_leak = 1/sqrt(6) = 0.40825..."
+                        f"chi_eff = {v.chi_eff:g} and b3 = {v.b3} on the path "
+                        "in force",
+                        f"chi_eff/b3 = {v.ratio:.4f}",
+                        "alpha_leak = 1/sqrt(chi_eff/b3) is an ansatz for the "
+                        "overlap amplitude between face sectors",
+                        pair_route_sentence(v),
+                        f"Result: alpha_leak = {alpha_leak:.4f}",
                     ],
-                    "method": (
-                        "Bridge pair decomposition under OR rotation R_perp, identifying "
-                        "chi_eff/b3 = 6 as the aligned bridge pair count n_aligned = 12/2"
-                    ),
+                    "method": "Inverse square root of chi_eff/b3 (ansatz)",
                     "parentFormulas": [
                         "k-gimel-anchor",
                         "bridge-pair-decomposition",
@@ -941,7 +964,7 @@ class FourFaceG2Structure(SimulationBase):
                     _eml_scalar(1.0),
                     _eml_sqrt(_eml_div(_eml_scalar(144.0), _b3_leaf())),
                 ),
-                value=1.0 / math.sqrt(6.0),
+                value=alpha_leak,
                 triple_rel=1e-12,
             ),
             Formula(
@@ -954,7 +977,7 @@ class FourFaceG2Structure(SimulationBase):
                     "T_i = b3 * k_gimel / (i * pi) for face i = 1, 2, 3, 4"
                 ),
                 eml_latex=r"T_i = \mathrm{ops.div}(\mathrm{ops.mul}(b_3, k_\gimel), \mathrm{ops.mul}(i, \pi))",
-                eml_tree_str="ops.div(ops.mul(b3_leaf(), eml_scalar(12.3183)), ops.mul(eml_scalar(1.0), eml_pi()))",
+                eml_tree_str=f"ops.div(ops.mul(b3_leaf(), eml_scalar({k_gimel:.4f})), ops.mul(eml_scalar(1.0), eml_pi()))",
                 eml_description="EML: T_i = ops.div(ops.mul(eml_scalar(b3), eml_scalar(k_gimel)), ops.mul(eml_scalar(i), eml_pi())) — racetrack VEVs per face",
                 category="GEOMETRIC",
                 description=(
@@ -963,7 +986,7 @@ class FourFaceG2Structure(SimulationBase):
                     "of non-perturbative superpotential terms in the KKLT/LVS racetrack "
                     "mechanism adapted to G2 compactification."
                 ),
-                input_params=["topology.elder_kads", "constants.k_gimel"],
+                input_params=["topology.elder_kads", "topology.k_gimel"],
                 # These are registered as geometry.face_moduli_T* by this
                 # simulation's own _OUTPUT_PARAMS. The formula declared them
                 # as geometry.T*_modulus, a name that exists nowhere, so all
@@ -980,12 +1003,9 @@ class FourFaceG2Structure(SimulationBase):
                         "The leading-order solution at the racetrack minimum yields "
                         "T_i = b3 * k_gimel / (i * pi), where k_gimel encodes the "
                         "G2 holonomy projection factor",
-                        "For TCS #187 (retired reading) with b3 = 24 and k_gimel = 12.31831: "
-                        "T_1 = 94.1050, T_2 = 47.0525, T_3 = 31.3683, "
-                        "T_4 = 23.5262. (This step previously read T_1 = 94.07, "
-                        "which the stated formula does not give -- "
-                        "24 x 12.31831 / pi = 94.1050. The registered "
-                        "geometry.face_moduli_T* carry the computed values.)"
+                        f"With b3 = {b3} and k_gimel = {k_gimel:.5f}: "
+                        + ", ".join(f"T_{i} = {t:.4f}"
+                                    for i, t in enumerate(v.T, 1)),
                     ],
                     "method": (
                         "Racetrack stabilization of Kahler moduli via non-perturbative "
@@ -1002,8 +1022,9 @@ class FourFaceG2Structure(SimulationBase):
                     },
                     r"k_\gimel": {
                         "description": (
-                            "Gimel constant = b3/2 + 1/pi = 12.318...; master "
-                            "geometric anchor"
+                            f"Gimel constant = b3/2 + 1/pi = {k_gimel:.4f}; "
+                            "CALIBRATED at the retired seed b3 = 24, evaluated "
+                            "here on the path in force"
                         ),
                         "value": k_gimel,
                     },
@@ -1029,7 +1050,7 @@ class FourFaceG2Structure(SimulationBase):
                     ),
                     pie,
                 ))(_b3_leaf(), _eml_pi()),
-                value=24.0 * (24.0 / 2.0 + 1.0 / math.pi) / math.pi,
+                value=T1,
                 triple_rel=1e-12,
             ),
             Formula(
@@ -1062,11 +1083,8 @@ class FourFaceG2Structure(SimulationBase):
                     "[[0,-1],[1,0]]: 6 ALIGNED pairs whose orientation is preserved "
                     "by the visible-sector projection, and 6 ORTHOGONAL pairs whose "
                     "orientation is rotated into the hidden sector. The aligned pair "
-                    "count n_aligned = 6 is precisely the ratio chi_eff/b3 = 144/24 "
-                    "that appears in alpha_leak = 1/sqrt(6). This resolves the "
-                    "criticism that alpha_leak merely repackages chi_eff/b3: the 6 "
-                    "has independent geometric meaning as the number of bridge pairs "
-                    "aligned with the visible-sector OR projection."
+                    "count n_aligned = 6 is set against the ratio chi_eff/b3 in "
+                    "alpha_leak. " + pair_route_sentence(v)
                 ),
                 input_params=["topology.mephorash_chi", "topology.elder_kads"],
                 output_params=["pneuma.n_bridge_pairs", "geometry.n_aligned_pairs"],
@@ -1092,19 +1110,12 @@ class FourFaceG2Structure(SimulationBase):
                         "to the visible sector; they become accessible only through "
                         "gnosis unlocking (orch_or_bridge.py), where the OR operator "
                         "is extended to include the hidden bridge channels",
-                        "Key identity: chi_eff/b3 = 144/24 = 6 = n_aligned = n_pairs/2 "
-                        "= 12/2. This is NOT a coincidence: the ratio chi_eff/b3 "
-                        "counts precisely the number of aligned bridge pairs, because "
-                        "b3 = 24 = 2 * n_pairs (the retired-seed count) encodes the total bridge pair "
-                        "count via the associative 3-cycle pairing",
-                        "Therefore alpha_leak = 1/sqrt(chi_eff/b3) = 1/sqrt(n_aligned) "
-                        "= 1/sqrt(6), where the 6 is the geometrically meaningful "
-                        "count of aligned bridge pairs under OR rotation",
+                        pair_route_sentence(v),
                     ],
                     "method": (
                         "Z_2 decomposition of bridge pairs under OR rotation R_perp "
                         "into aligned (visible-sector) and orthogonal (gnosis-sector) "
-                        "classes, identifying chi_eff/b3 = n_aligned = 12/2 = 6"
+                        "classes"
                     ),
                     "parentFormulas": [
                         "two-layer-or-bridge-operator",
@@ -1148,7 +1159,7 @@ class FourFaceG2Structure(SimulationBase):
                 plain_text=(
                     "m_KK^(i) = M_Pl / (T_i * V_G2^{1/7})"
                 ),
-                eml_tree_str="ops.mul(eml_vec('n_KK'), ops.div(eml_vec('constants.k_gimel'), eml_vec('R_face')))",
+                eml_tree_str="ops.mul(eml_vec('n_KK'), ops.div(eml_vec('topology.k_gimel'), eml_vec('R_face')))",
                 category="PREDICTED",
                 description=(
                     "Kaluza-Klein mass spectrum per geometric face. Each face has a "
@@ -1156,7 +1167,7 @@ class FourFaceG2Structure(SimulationBase):
                     "a hierarchical spectrum with m_KK^(1) < m_KK^(2) < m_KK^(3) < m_KK^(4). "
                     "This is a testable prediction for future collider searches."
                 ),
-                input_params=["topology.elder_kads", "constants.k_gimel", "constants.M_PLANCK"],
+                input_params=["topology.elder_kads", "topology.k_gimel", "constants.M_PLANCK"],
                 output_params=[],
                 derivation={
                     "steps": [
@@ -1215,7 +1226,7 @@ class FourFaceG2Structure(SimulationBase):
                     "A value of 0.75 indicates strong hierarchical structure "
                     "consistent with the observed matter-dark sector asymmetry."
                 ),
-                input_params=["topology.elder_kads", "constants.k_gimel"],
+                input_params=["topology.elder_kads", "topology.k_gimel"],
                 # Was "geometry.shadow_asymmetry", a path in no registry. The
                 # quantity the module computes and registers is delta_T.
                 output_params=["geometry.shadow_asymmetry_delta_T"],
@@ -1258,22 +1269,21 @@ class FourFaceG2Structure(SimulationBase):
                 plain_text=(
                     "T_leak = alpha_leak * Psi_bridge = (1/sqrt(chi_eff/b3)) * (k_gimel/b3)"
                 ),
-                eml_tree_str="ops.mul(ops.inv(ops.sqrt(ops.div(eml_vec('chi_eff'), eml_vec('b3')))), ops.div(eml_vec('constants.k_gimel'), eml_vec('b3')))",
+                eml_tree_str="ops.mul(ops.inv(ops.sqrt(ops.div(eml_vec('chi_eff'), eml_vec('b3')))), ops.div(eml_vec('topology.k_gimel'), eml_vec('b3')))",
                 category="DERIVED",
                 description=(
                     "Torsional leakage mechanism formalizing how the G2 torsion tensor "
                     "T^abc mediates inter-face coupling between adjacent Kahler moduli "
                     "sectors. The leakage amplitude T_leak is the product of the "
-                    "topological coupling alpha_leak = 1/sqrt(6) and the inter-shadow "
+                    f"topological coupling alpha_leak = {alpha_leak:.4f} and the inter-shadow "
                     "bridge wavefunction Psi_bridge = k_gimel/b3. Physically, T_leak "
                     "quantifies the probability amplitude for a field excitation on one "
                     "face to tunnel into an adjacent face via the G2 torsion connection. "
                     "The derivation connects alpha_leak = 1/sqrt(chi_eff/b3) to the "
-                    "torsion tensor through the identity chi_eff/b3 = 6, which counts "
-                    "the average number of associative 3-cycles per Kahler modulus sector."
+                    f"torsion tensor through the ratio chi_eff/b3 = {v.ratio:.4f} (an ansatz)."
                 ),
                 inputParams=[
-                    "topology.mephorash_chi", "topology.elder_kads", "geometry.k_gimel"
+                    "topology.mephorash_chi", "topology.elder_kads", "topology.k_gimel"
                 ],
                 derivation={
                     "steps": [
@@ -1290,8 +1300,8 @@ class FourFaceG2Structure(SimulationBase):
                         "G2 bulk and the face boundary, normalized by the total "
                         "number of associative 3-cycles.",
                         "The torsional leakage amplitude is their product: "
-                        "T_leak = alpha_leak * Psi_bridge = (1/sqrt(6)) * (12.318/24) "
-                        "= 0.4082 * 0.5133 = 0.2096",
+                        f"T_leak = alpha_leak * Psi_bridge = {alpha_leak:.4f} * "
+                        f"({k_gimel:.3f}/{b3}) = {alpha_leak * k_gimel / b3:.4f}",
                     ],
                     "method": (
                         "G2 torsion tensor decomposition with flux-induced effective "
@@ -1309,7 +1319,7 @@ class FourFaceG2Structure(SimulationBase):
                     },
                     r"\alpha_{\text{leak}}": {
                         "description": (
-                            "Inter-face leakage coupling = 1/sqrt(6) from chi_eff/b3 ratio"
+                            f"Inter-face leakage coupling = {alpha_leak:.4f} from chi_eff/b3"
                         ),
                         "value": alpha_leak,
                     },
@@ -1438,7 +1448,8 @@ class FourFaceG2Structure(SimulationBase):
                         "R_OR by a Dirac eigenvalue phase exp(-i*lambda_f*t/b3)",
                         "The eigenvalue lambda_f = (n_f/(c7*sqrt(6)))^{2/7} is determined "
                         "by the face index n_f and the G2 holonomy constant c7, with the "
-                        "sqrt(6) factor from chi_eff/b3",
+                        "sqrt(6) factor, which is sqrt(chi_eff/b3) only at the "
+                        "retired seed b3 = 24",
                         "The 2/7 exponent arises from the 7-dimensional G2 holonomy group "
                         "acting on the 2-cycles (Kahler moduli) of the compactification",
                     ],
@@ -1494,7 +1505,7 @@ class FourFaceG2Structure(SimulationBase):
                 inputParams=[
                     "topology.mephorash_chi",
                     "topology.elder_kads",
-                    "geometry.k_gimel",
+                    "topology.k_gimel",
                 ],
                 derivation={
                     "steps": [
@@ -1573,7 +1584,7 @@ class FourFaceG2Structure(SimulationBase):
                 inputParams=[
                     "geometry.h11",
                     "topology.elder_kads",
-                    "geometry.k_gimel",
+                    "topology.k_gimel",
                 ],
                 derivation={
                     "steps": [
@@ -1633,25 +1644,25 @@ class FourFaceG2Structure(SimulationBase):
                 label="(2.7.10)",
                 latex=(
                     r"\alpha_{\text{sample}}^{(f)} = e^{-T_i^{(f)}/(2 T_{\max})} "
-                    r"\cdot \frac{1}{\sqrt{6}} \cdot "
+                    r"\cdot \alpha_{\text{leak}} \cdot "
                     r"\left( 1 + \frac{\Delta F_f}{F_0} \right)^{-1/2} \approx 0.57"
                 ),
                 plain_text=(
-                    "alpha_sample^(f) = exp(-T_i^(f)/(2*T_max)) * 1/sqrt(6) "
+                    "alpha_sample^(f) = exp(-T_i^(f)/(2*T_max)) * alpha_leak "
                     "* (1 + Delta_F_f/F0)^(-1/2) approx 0.57"
                 ),
-                eml_tree_str="ops.mul(ops.exp(ops.neg(ops.div(eml_vec('T_face'), ops.mul(eml_scalar(2.0), eml_vec('T_max'))))), ops.mul(ops.inv(ops.sqrt(eml_scalar(6.0))), ops.pow(ops.add(eml_scalar(1.0), ops.div(eml_vec('Delta_F'), eml_vec('F0'))), ops.neg(eml_scalar(0.5)))))",
+                eml_tree_str="ops.mul(ops.exp(ops.neg(ops.div(eml_vec('T_face'), ops.mul(eml_scalar(2.0), eml_vec('T_max'))))), ops.mul(eml_vec('geometry.alpha_leak'), ops.pow(ops.add(eml_scalar(1.0), ops.div(eml_vec('Delta_F'), eml_vec('F0'))), ops.neg(eml_scalar(0.5)))))",
                 category="ANSATZ",
                 description=(
                     "Sampling strength from visible sector to hidden faces — "
                     "α_sample ≈ 0.57 (ANSATZ: inserted value; the stated "
-                    "suppression-factor product bounds it ≤ 1/√6 ≈ 0.41 "
+                    f"suppression-factor product bounds it ≤ alpha_leak = {alpha_leak:.3f} "
                     "unless ΔF/F₀ < 0)"
                 ),
                 input_params=["geometry.alpha_leak", "topology.mephorash_chi", "topology.elder_kads"],
                 # No output_params. alpha_sample is an inserted ANSATZ value
                 # (0.57) which EXCEEDS the upper bound its own factorisation
-                # implies: the product is at most 1/sqrt(6) = 0.408 unless
+                # implies: the product is at most alpha_leak unless
                 # Delta_F/F0 < 0. Registering it would publish a number that
                 # contradicts the formula printed beside it. It formerly
                 # declared "geometry.face_sampling_strength", a path in no
@@ -1664,13 +1675,13 @@ class FourFaceG2Structure(SimulationBase):
                         "face warping potential",
                         "Factor 1: exp(-T_i/(2*T_max)) is the moduli screening from the "
                         "face warping potential, suppressing access to deeply hidden faces",
-                        "Factor 2: 1/sqrt(6) = 1/sqrt(chi_eff/b3) is the topological "
+                        f"Factor 2: alpha_leak = 1/sqrt(chi_eff/b3) = {alpha_leak:.3f} is the "
                         "leakage coupling alpha_leak from the inter-face overlap",
                         "Factor 3: (1 + Delta_F_f/F0)^{-1/2} is the flux asymmetry "
                         "correction from unequal G-flux distribution across faces",
                         "Combined: alpha_sample approx 0.57 (ANSATZ: inserted value; "
-                        "the stated suppression-factor product bounds it <= 1/sqrt(6) "
-                        "approx 0.41 unless Delta_F/F0 < 0), which is the dark matter "
+                        "the stated suppression-factor product bounds it <= alpha_leak "
+                        f"= {alpha_leak:.3f} unless Delta_F/F0 < 0), which is the dark matter "
                         "portal coupling from hidden faces — this sets the strength of "
                         "dark matter interactions with visible matter",
                     ],
@@ -1711,12 +1722,9 @@ class FourFaceG2Structure(SimulationBase):
 
     def get_output_param_definitions(self) -> List[Parameter]:
         """Return parameter definitions for outputs."""
-        b3 = 24
-        k_gimel = b3 / 2.0 + 1.0 / math.pi
-        T1 = b3 * k_gimel / (1 * math.pi)
-        T2 = b3 * k_gimel / (2 * math.pi)
-        T3 = b3 * k_gimel / (3 * math.pi)
-        T4 = b3 * k_gimel / (4 * math.pi)
+        v = path_values()
+        k_gimel = v.k_gimel
+        T1, T2, T3, T4 = v.T
 
         return [
             Parameter(
@@ -1741,13 +1749,13 @@ class FourFaceG2Structure(SimulationBase):
                 status="DERIVED",
                 description=(
                     "Leakage coupling between geometric faces: alpha_leak = "
-                    "1/sqrt(chi_eff/b3) = 1/sqrt(6) = 0.4082. Controls the "
+                    f"1/sqrt(chi_eff/b3) = {v.alpha_leak:.4f}. Controls the "
                     "strength of cross-sector gauge coupling mixing between "
                     "the four Kahler moduli sectors."
                 ),
                 derivation_formula="alpha-leak-coupling",
                 no_experimental_value=True,
-                eml_description="EML: ops.inv(ops.sqrt(eml_scalar(6.0))) — E₇⊃E₆×U(1) Clebsch-Gordan coefficient, purely algebraic",
+                eml_description="EML: ops.inv(ops.sqrt(ops.div(eml_vec('topology.mephorash_chi'), eml_vec('topology.elder_kads'))))",
             ),
             Parameter(
                 path="geometry.face_moduli_T1",
@@ -1761,7 +1769,7 @@ class FourFaceG2Structure(SimulationBase):
                 ),
                 derivation_formula="racetrack-moduli-vev",
                 no_experimental_value=True,
-                eml_description="EML: ops.div(ops.mul(eml_vec('b3'), eml_vec('constants.k_gimel')), eml_pi()) — T1 = b3·k_gimel/π, dominant Kähler modulus from TCS (retired reading) racetrack stabilization",
+                eml_description="EML: ops.div(ops.mul(eml_vec('b3'), eml_vec('topology.k_gimel')), eml_pi()) — T1 = b3·k_gimel/π, dominant Kähler modulus from TCS (retired reading) racetrack stabilization",
             ),
             Parameter(
                 path="geometry.face_moduli_T2",
@@ -1775,7 +1783,7 @@ class FourFaceG2Structure(SimulationBase):
                 ),
                 derivation_formula="racetrack-moduli-vev",
                 no_experimental_value=True,
-                eml_description="EML: ops.div(ops.mul(eml_vec('b3'), eml_vec('constants.k_gimel')), ops.mul(eml_scalar(2.0), eml_pi())) — T2 = b3·k_gimel/(2π), first shadow sector Kähler modulus",
+                eml_description="EML: ops.div(ops.mul(eml_vec('b3'), eml_vec('topology.k_gimel')), ops.mul(eml_scalar(2.0), eml_pi())) — T2 = b3·k_gimel/(2π), first shadow sector Kähler modulus",
             ),
             Parameter(
                 path="geometry.face_moduli_T3",
@@ -1789,7 +1797,7 @@ class FourFaceG2Structure(SimulationBase):
                 ),
                 derivation_formula="racetrack-moduli-vev",
                 no_experimental_value=True,
-                eml_description="EML: ops.div(ops.mul(eml_vec('b3'), eml_vec('constants.k_gimel')), ops.mul(eml_scalar(3.0), eml_pi())) — T3 = b3·k_gimel/(3π), second shadow sector Kähler modulus",
+                eml_description="EML: ops.div(ops.mul(eml_vec('b3'), eml_vec('topology.k_gimel')), ops.mul(eml_scalar(3.0), eml_pi())) — T3 = b3·k_gimel/(3π), second shadow sector Kähler modulus",
             ),
             Parameter(
                 path="geometry.face_moduli_T4",
@@ -1803,7 +1811,7 @@ class FourFaceG2Structure(SimulationBase):
                 ),
                 derivation_formula="racetrack-moduli-vev",
                 no_experimental_value=True,
-                eml_description="EML: ops.div(ops.mul(eml_vec('b3'), eml_vec('constants.k_gimel')), ops.mul(eml_scalar(4.0), eml_pi())) — T4 = b3·k_gimel/(4π), subdominant Kähler modulus of deepest shadow sector",
+                eml_description="EML: ops.div(ops.mul(eml_vec('b3'), eml_vec('topology.k_gimel')), ops.mul(eml_scalar(4.0), eml_pi())) — T4 = b3·k_gimel/(4π), subdominant Kähler modulus of deepest shadow sector",
             ),
             Parameter(
                 path="geometry.kahler_modulus_mass_GeV",
@@ -1812,18 +1820,17 @@ class FourFaceG2Structure(SimulationBase):
                 status="DERIVED",
                 description=(
                     "Mass of the stabilised face moduli, m_T = 2 (a T) m_3/2 "
-                    "= 2 k_gimel m_3/2 = 24.6 TeV. The combination a*T is "
+                    f"= 2 k_gimel m_3/2 = {2 * k_gimel:.2f} m_3/2. The combination a*T is "
                     "fixed by this framework's own racetrack: a_i = i*pi/b3 "
                     "and T_i = b3*k_gimel/(i*pi) give a_i T_i = k_gimel for "
                     "EVERY face, the 1/i hierarchy cancelling exactly. That "
                     "combination is what sets the modulus mass in KKLT-type "
                     "stabilisation (Choi et al, hep-th/0503216), so the "
-                    "framework predicts m_T/m_3/2 = 2 k_gimel = 24.64 with "
-                    "nothing fitted."
+                    f"racetrack ansatz gives m_T/m_3/2 = {2 * k_gimel:.2f}."
                 ),
                 derivation_formula="racetrack-moduli-vev",
                 no_experimental_value=True,
-                eml_description="EML: ops.mul(ops.mul(eml_scalar(2.0), eml_vec('geometry.k_gimel')), eml_vec('susy.m_3_2_GeV')) — m_T = 2 k_gimel m_3/2, the KKLT modulus mass",
+                eml_description="EML: ops.mul(ops.mul(eml_scalar(2.0), eml_vec('topology.k_gimel')), eml_vec('susy.m_3_2_GeV')) — m_T = 2 k_gimel m_3/2, the KKLT modulus mass",
             ),
             Parameter(
                 path="geometry.kahler_over_quintessence_mass",
@@ -1833,12 +1840,12 @@ class FourFaceG2Structure(SimulationBase):
                 description=(
                     "Ratio of the stabilised Kahler modulus mass to the mass "
                     "a rolling dark-energy field must have, m_phi = b3 H0. "
-                    "It is 7.1e44 -- about forty-five orders of magnitude. "
+                    "It is about forty-five orders of magnitude. "
                     "This is the quantity that rules on the "
                     "dark_energy_betti fork: b2 counts Kahler moduli and is "
                     "by far the best numerical fit for w0 = -(n-1)/n (0.25 "
-                    "sigma against 3.3 for the adopted b3 = 24), but a field "
-                    "stabilised at 24.6 TeV cannot be rolling today. The "
+                    "sigma against 3.3 for the retired seed b3 = 24), but a "
+                    "field stabilised at the TeV scale cannot be rolling today. The "
                     "quintessence direction must be shift-symmetry protected "
                     "-- a C3 axion, counted by b3. "
                     "The same argument settles the S8 friction onset. Both "
@@ -1859,9 +1866,7 @@ class FourFaceG2Structure(SimulationBase):
                     "the visible-sector projection: the 12 bridges split into "
                     "two equal classes under the 90-degree OR rotation "
                     "R_perp = [[0,-1],[1,0]], giving n_aligned = 12/2 = 6. "
-                    "This is what makes alpha_leak = 1/sqrt(6) more than a "
-                    "repackaging of chi_eff/b3 = 144/24 = 6: the same 6 "
-                    "arrives independently as a pair count. The pairing "
+                    + pair_route_sentence(v) + " The pairing "
                     "argument assumes every face carries positive area, which "
                     "compute_leakage_from_lattice checks against the moduli "
                     "and raises on."
@@ -2414,13 +2419,10 @@ class FourFaceG2Structure(SimulationBase):
         Returns:
             List of certificate dictionaries
         """
-        alpha_leak = 1.0 / math.sqrt(6.0)
-        b3 = 24
-        k_gimel = b3 / 2.0 + 1.0 / math.pi
-        # H08: chi_eff_total follows the chi_eff_route fork via the registry.
-        from metaphysica.simulations.core.FormulasRegistry import get_registry
-        chi_eff = get_registry().chi_eff_total
-        T = [b3 * k_gimel / (i * math.pi) for i in range(1, 5)]
+        v = path_values()
+        b3, k_gimel, chi_eff = v.b3, v.k_gimel, v.chi_eff
+        alpha_leak, T = v.alpha_leak, v.T
+        expected = 1.0 / math.sqrt(chi_eff / b3)
         racetrack_ok = all(t > 0 for t in T)
         shadow_asymmetry = abs(T[0] - T[3]) / T[0]
 
@@ -2437,21 +2439,21 @@ class FourFaceG2Structure(SimulationBase):
                 "sigma": 0.0,
                 "test_description": (
                     "Verify inter-face leakage coupling alpha_leak = 1/sqrt(chi_eff/b3) "
-                    "= 1/sqrt(6) to machine precision (tolerance 1e-10)"
+                    "to machine precision (tolerance 1e-10)"
                 ),
                 "details": {
                     "alpha_leak": alpha_leak,
                     "chi_eff": chi_eff,
                     "b3": b3,
                     "ratio": chi_eff / b3,
-                    "expected": 1.0 / math.sqrt(6.0),
-                    "error": abs(alpha_leak - 1.0 / math.sqrt(6.0)),
+                    "expected": expected,
+                    "error": abs(alpha_leak - expected),
                     "tolerance": 1e-10,
                 },
                 "assertion": (
-                    f"alpha_leak = 1/sqrt(chi_eff/b3) = 1/sqrt(6) = {alpha_leak:.10f}"
+                    f"alpha_leak = 1/sqrt(chi_eff/b3) = {alpha_leak:.10f}"
                 ),
-                "condition": "abs(alpha_leak - 1/sqrt(6)) < 1e-10",
+                "condition": "abs(alpha_leak - 1/sqrt(chi_eff/b3)) < 1e-10",
                 "sector": "geometry",
             },
             {
@@ -2608,10 +2610,8 @@ class FourFaceG2Structure(SimulationBase):
         Returns:
             Dictionary with 'passed' flag and list of 'checks'
         """
-        alpha_leak = 1.0 / math.sqrt(6.0)
-        b3 = 24
-        k_gimel = b3 / 2.0 + 1.0 / math.pi
-        T = [b3 * k_gimel / (i * math.pi) for i in range(1, 5)]
+        v = path_values()
+        alpha_leak, T = v.alpha_leak, v.T
         shadow_asymmetry = abs(T[0] - T[3]) / T[0]
 
         checks = []
@@ -2625,21 +2625,19 @@ class FourFaceG2Structure(SimulationBase):
             "message": f"alpha_leak = {alpha_leak:.10f}",
         })
 
-        # Check 2: alpha_leak matches 1/sqrt(6)
-        alpha_ok = abs(alpha_leak - 1.0 / math.sqrt(6.0)) < 1e-10
+        # Check 2: the bridge-pair route reproduces the ratio route. It
+        # holds only at the retired seed; a failure is reported, not hidden.
+        pair_alpha = 1.0 / math.sqrt(v.n_aligned)
         checks.append({
-            "name": "alpha_leak = 1/sqrt(6) to machine precision",
-            "passed": alpha_ok,
+            "name": "alpha_leak agrees with the bridge-pair route",
+            "passed": math.isclose(alpha_leak, pair_alpha),
             "confidence_interval": {
                 "value": alpha_leak,
-                "target": 1.0 / math.sqrt(6.0),
-                "tolerance": 1e-10,
+                "target": pair_alpha,
+                "tolerance": 1e-9,
             },
             "log_level": "INFO",
-            "message": (
-                f"alpha_leak = {alpha_leak:.15f}, "
-                f"error = {abs(alpha_leak - 1.0 / math.sqrt(6.0)):.2e}"
-            ),
+            "message": pair_route_sentence(v),
         })
 
         # Check 3: All moduli VEVs positive
@@ -2699,24 +2697,22 @@ class FourFaceG2Structure(SimulationBase):
         Returns:
             List of gate check dictionaries
         """
-        alpha_leak = 1.0 / math.sqrt(6.0)
-        b3 = 24
-        k_gimel = b3 / 2.0 + 1.0 / math.pi
-        T = [b3 * k_gimel / (i * math.pi) for i in range(1, 5)]
+        v = path_values()
+        alpha_leak, T = v.alpha_leak, v.T
 
         return [
             {
                 "gate_id": "G_FOUR_FACE_ALPHA_LEAK",
                 "assertion": (
-                    f"alpha_leak = 1/sqrt(6) = {alpha_leak:.6f} from chi_eff/b3 ratio"
+                    f"alpha_leak = {alpha_leak:.6f} from chi_eff/b3 ratio"
                 ),
                 "result": "PASS",
                 "timestamp": "",
                 "details": {
                     "alpha_leak": alpha_leak,
-                    "chi_eff": 144,
-                    "b3": 24,
-                    "ratio": 6,
+                    "chi_eff": v.chi_eff,
+                    "b3": v.b3,
+                    "ratio": v.ratio,
                 },
             },
             {
@@ -2743,14 +2739,16 @@ class FourFaceG2Structure(SimulationBase):
         Returns:
             List of proof dictionaries
         """
+        v = path_values()
+        t_leak = v.alpha_leak * v.k_gimel / v.b3
         return [
             {
                 "id": "proof_alpha_leak_derivation",
                 "theorem": "Inter-face leakage coupling from topological ratio",
                 "statement": (
-                    "For TCS #187 (retired reading) G2 manifold with chi_eff = 144, b3 = 24, and "
-                    "h^{1,1} = 4 Kahler moduli (faces), the inter-face leakage "
-                    "coupling is alpha_leak = 1/sqrt(chi_eff/b3) = 1/sqrt(6)."
+                    f"With chi_eff = {v.chi_eff:g}, b3 = {v.b3} and "
+                    "4 Kahler moduli (faces), the inter-face leakage coupling "
+                    f"is alpha_leak = 1/sqrt(chi_eff/b3) = {v.alpha_leak:.4f}."
                 ),
                 "proof_sketch": (
                     "Step 1: The h^{1,1} = 4 independent 2-cycles of TCS #187 (retired reading) define "
@@ -2762,14 +2760,14 @@ class FourFaceG2Structure(SimulationBase):
                     "Step 3: The third Betti number b3 (24 on the retired seed, 43 on seed_43_joyce) counts the independent "
                     "associative 3-cycles where chiral matter fields localize in "
                     "M-theory compactification.\n"
-                    "Step 4: The ratio chi_eff/b3 = 144/24 = 6 gives the average number "
+                    f"Step 4: The ratio chi_eff/b3 = {v.ratio:.4f} gives the average number "
                     "of topological degrees of freedom (associative cycles weighted by "
                     "flux quantum numbers) per Kahler modulus sector.\n"
                     "Step 5: The leakage coupling alpha_leak is defined as the inverse "
                     "square root of this ratio, representing the geometric probability "
                     "amplitude for wavefunction overlap between distinct face sectors "
                     "in the internal manifold: alpha_leak = 1/sqrt(chi_eff/b3).\n"
-                    "Step 6: Substituting: alpha_leak = 1/sqrt(6) = 0.40825...\n"
+                    f"Step 6: Substituting: alpha_leak = {v.alpha_leak:.5f}\n"
                     "Note: This is a proposed geometric relationship derived from "
                     "the TCS (retired reading) topology, not a rigorous mathematical theorem. The "
                     "identification of 1/sqrt(chi_eff/b3) as a coupling constant "
@@ -2782,7 +2780,7 @@ class FourFaceG2Structure(SimulationBase):
                     "for TCS #187 Hodge numbers; Joyce (2000) for G2 moduli space structure"
                 ),
                 "verification": (
-                    "Numerical: 1/sqrt(144/24) = 1/sqrt(6) = 0.408248290463..."
+                    f"Numerical: 1/sqrt({v.chi_eff:g}/{v.b3}) = {v.alpha_leak:.12f}"
                 ),
             },
             {
@@ -2809,7 +2807,7 @@ class FourFaceG2Structure(SimulationBase):
                     "anchor to the total associative cycle count, representing the "
                     "effective penetration depth of the inter-face tunneling.\n"
                     "Step 5: The product T_leak = alpha_leak * Psi_bridge = "
-                    "(1/sqrt(6)) * (12.318/24) = 0.2096 gives the net leakage "
+                    f"{v.alpha_leak:.4f} * ({v.k_gimel:.3f}/{v.b3}) = {t_leak:.4f} gives the net leakage "
                     "amplitude for cross-face field propagation.\n"
                     "Physical interpretation: T_leak sets the scale of observable-shadow "
                     "sector mixing, analogous to the Cabibbo angle in flavor mixing "
@@ -2822,8 +2820,8 @@ class FourFaceG2Structure(SimulationBase):
                     "PM v23.7 framework for the bridge wavefunction ansatz"
                 ),
                 "verification": (
-                    "Numerical: T_leak = (1/sqrt(6)) * (12.31831/(24)) "
-                    "= 0.40825 * 0.51326 = 0.20953"
+                    f"Numerical: T_leak = {v.alpha_leak:.5f} * "
+                    f"({v.k_gimel:.5f}/{v.b3}) = {t_leak:.5f}"
                 ),
             },
             {
@@ -2851,8 +2849,8 @@ class FourFaceG2Structure(SimulationBase):
                     "Balasubramanian, V. et al. (2005) arXiv:hep-th/0502058 (LVS)"
                 ),
                 "verification": (
-                    "Numerical: T_1 = 24*12.318/(1*pi) = 94.07, "
-                    "T_4 = 24*12.318/(4*pi) = 23.52, T_1/T_4 = 4.000"
+                    f"Numerical: T_1 = {v.b3}*{v.k_gimel:.3f}/pi = {v.T[0]:.2f}, "
+                    f"T_4 = {v.T[3]:.2f}, T_1/T_4 = {v.T[0] / v.T[3]:.3f}"
                 ),
             },
         ]
@@ -2864,6 +2862,8 @@ class FourFaceG2Structure(SimulationBase):
         Returns:
             List of discovery dictionaries
         """
+        v = path_values()
+        psi = v.k_gimel / v.b3
         return [
             {
                 "id": "discovery_four_face_structure",
@@ -2895,14 +2895,13 @@ class FourFaceG2Structure(SimulationBase):
             {
                 "id": "discovery_alpha_leak_geometric",
                 "title": (
-                    "Inter-Face Leakage Coupling as Tuning-Free Geometric Prediction"
+                    "Inter-Face Leakage Coupling (ansatz from chi_eff/b3)"
                 ),
                 "description": (
-                    "The inter-face leakage coupling alpha_leak = 1/sqrt(6) = 0.408 "
-                    "is a new geometric prediction arising from the four-face "
-                    "interpretation of h^{1,1} = 4 Kahler moduli. This parameter "
-                    "has no free parameters and is entirely determined by the "
-                    "topological invariants chi_eff = 144 and b3 = 24 of TCS #187 (retired reading). "
+                    f"The inter-face leakage coupling alpha_leak = {v.alpha_leak:.3f} "
+                    "is an ansatz from the four-face reading of b2 = 4, built "
+                    f"from chi_eff = {v.chi_eff:g} and b3 = {v.b3}. "
+                    + pair_route_sentence(v) + " "
                     "It predicts the strength of cross-sector gauge coupling mixing "
                     "between observable and shadow matter sectors."
                 ),
@@ -2921,11 +2920,11 @@ class FourFaceG2Structure(SimulationBase):
                 ),
                 "description": (
                     "The torsional leakage amplitude T_leak = alpha_leak * Psi_bridge "
-                    "= 0.2096 formalizes how field excitations tunnel between adjacent "
+                    f"= {v.alpha_leak * psi:.4f} formalizes how field excitations tunnel between adjacent "
                     "geometric faces via the G2 torsion connection. The bridge "
-                    "wavefunction Psi_bridge = k_gimel/b3 = 0.513 encodes the "
+                    f"wavefunction Psi_bridge = k_gimel/b3 = {psi:.3f} encodes the "
                     "penetration depth of the inter-face tunneling, while alpha_leak "
-                    "= 1/sqrt(6) sets the coupling strength. This mechanism provides "
+                    f"= {v.alpha_leak:.3f} sets the coupling strength. This mechanism provides "
                     "a concrete geometric realization of observable-shadow sector "
                     "mixing analogous to neutrino oscillations but operating in "
                     "moduli space."
@@ -2962,10 +2961,11 @@ if __name__ == "__main__":
     registry = PMRegistry.get_instance()
 
     # Pre-load required inputs
-    registry.set_param(path="topology.elder_kads", value=24, source="test", status="ESTABLISHED")
+    v = path_values()
+    registry.set_param(path="topology.elder_kads", value=v.b3, source="test", status="ESTABLISHED")
     registry.set_param(path="geometry.h11", value=4, source="test", status="GEOMETRIC")
-    registry.set_param(path="geometry.k_gimel", value=24 / 2 + 1 / math.pi, source="test", status="GEOMETRIC")
-    registry.set_param(path="topology.mephorash_chi", value=144, source="test", status="GEOMETRIC")
+    registry.set_param(path="topology.k_gimel", value=v.k_gimel, source="test", status="GEOMETRIC")
+    registry.set_param(path="topology.mephorash_chi", value=v.chi_eff, source="test", status="GEOMETRIC")
 
     sim = FourFaceG2Structure()
 
