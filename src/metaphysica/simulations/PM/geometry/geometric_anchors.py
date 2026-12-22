@@ -124,7 +124,6 @@ _OUTPUT_PARAMS = [
     "geometry.s8_viscosity_scale",
     # v16.2 anomaly correction
     "geometry.anomaly_correction",
-    "geometry.g_newton_corrected",
     # Dimensional Structure (v16.2)
     "geometry.D_bulk",
     "geometry.D_compact",
@@ -253,6 +252,43 @@ def resolve_anchor_statuses(names, definitions, measured) -> Dict[str, str]:
             status = "MEASURED"
         statuses[name] = status or UNDECLARED_STATUS
     return statuses
+
+
+def planck_input_definitions() -> List[Parameter]:
+    """The Planck-mass rows: the measured value restated, so inputs."""
+    return [
+        Parameter(
+            path="geometry.m_planck_4d",
+            name="4D Planck Mass",
+            units="GeV",
+            status="INPUT",
+            description=(
+                "INPUT, not a prediction: the reduced Planck mass 2.43521e18 "
+                "GeV times 5.0132 (sqrt(8*pi) to five figures) restates the "
+                "measured full Planck mass, so no experimental comparison is "
+                "made. A derivation would need Vol(X7) and M_11 from the G2 "
+                "geometry, and the framework supplies neither."
+            ),
+            derivation_formula=None,
+            no_experimental_value=True,
+            scoring_exclusion="CIRCULAR",
+            scoring_exclusion_reason=(
+                "D-027 ruling 3: reduced Planck mass times sqrt(8 pi) "
+                "returns the CODATA full mass."),
+        ),
+        Parameter(
+            path="geometry.M_star",
+            name="Reduced Planck Mass",
+            units="GeV",
+            status="INPUT",
+            description=(
+                "INPUT, not derived: M_star = m_planck_4d / sqrt(8*pi) is "
+                "back-computed from the Planck-mass input."
+            ),
+            derivation_formula=None,
+            no_experimental_value=True,
+        ),
+    ]
 
 
 class GeometricAnchorsSimulation(SimulationBase):
@@ -924,16 +960,6 @@ class GeometricAnchorsSimulation(SimulationBase):
             # the two slots independent: experimental_uncertainty is what the
             # experiment measured, theory_uncertainty is what this framework
             # cannot yet compute.
-            "m_planck_4d": {
-                "experimental_value": 1.220890e19,  # CODATA 2022 FULL Planck mass
-                "experimental_uncertainty": 1.9e15,  # CODATA 2022, codata_2022.json
-                "experimental_source": "CODATA2022",
-                # No theory_uncertainty. The entry used to carry 1.9e15
-                # annotated "Same as experimental - exact derivation", which
-                # contradicts itself: an exact derivation has no theory
-                # uncertainty, and a copy of the measurement error is not one.
-                "theory_uncertainty_source": "26D_string_tension_exact"
-            },
             "mu_pe": {
                 # CODATA 2022: mu_pe = 1836.152673426(32). The value was stale
                 # (1836.15267343) and the sigma was the theory tolerance.
@@ -1144,10 +1170,6 @@ class GeometricAnchorsSimulation(SimulationBase):
                     " ops.div(eml_scalar(1.0),"
                     " ops.pow(eml_vec('elder_kads'), eml_scalar(2.0))))"
                     " — BRST anomaly correction (1 - 1/b₃²) ≈ 0.998264"
-                ),
-                "g_newton_corrected": (
-                    "EML: ops.mul(eml_scalar(6.6743e-11), eml_vec('anomaly_correction'))"
-                    " — BRST-corrected Newton G = G_N × (1 - 1/b₃²)"
                 ),
                 # Dimensional structure
                 "D_bulk": (
@@ -1770,43 +1792,7 @@ class GeometricAnchorsSimulation(SimulationBase):
                 derivation_formula="unity-seal-anchor",
                 no_experimental_value=True
             ),
-            # v16.2 FIX: Planck Mass with correct experimental reference
-            # CRITICAL: Must compare PM prediction (1.2207e19 GeV) against FULL Planck mass (CODATA),
-            # NOT against reduced Planck mass (2.435e18 GeV). This resolves the 97.65σ error.
-            Parameter(
-                path="geometry.m_planck_4d",
-                name="4D Planck Mass",
-                units="GeV",
-                status="DERIVED",
-                description=(
-                    "4D Planck mass: M_Pl_4D = M_Pl_26D * chi = 1.2208e19 GeV, "
-                    "against CODATA 2022 full Planck mass 1.220890e19 +/- 1.9e15. "
-                    "THIS IS NOT A PREDICTION. chi = 5.0132 is sqrt(8*pi) = "
-                    "5.013257 to five figures, the standard conversion between "
-                    "the REDUCED and FULL Planck mass (M_full^2 = 8*pi * "
-                    "M_reduced^2), and M_Pl_26D = 2.435e18 is the reduced "
-                    "Planck mass -- which is itself defined as the CODATA full "
-                    "value divided by sqrt(8*pi). Dividing the measurement by "
-                    "sqrt(8*pi) and multiplying it back reproduces the "
-                    "measurement, so the 0.26 sigma agreement is an identity, "
-                    "not evidence. This description previously read "
-                    "'chi = sqrt(V7) is the G2 volume factor'; "
-                    "geometric_anchors_core.m_planck_4d already records that "
-                    "chi is NOT a G2 volume factor, and the correction had not "
-                    "reached the shipped text. A genuine derivation would need "
-                    "Vol(X7) and M_11 from the G2 geometry independently, and "
-                    "the framework supplies neither."
-                ),
-                derivation_formula=None,
-                experimental_bound=1.220890e19,
-                bound_type="measured",
-                bound_source="CODATA2022",
-                uncertainty=1.9e15,
-                scoring_exclusion="CIRCULAR",
-                scoring_exclusion_reason=(
-                    "D-027 ruling 3: reduced Planck mass times sqrt(8 pi) "
-                    "returns the CODATA full mass it is scored against."),
-            ),
+            *planck_input_definitions(),
             # Proton-to-electron mass ratio
             Parameter(
                 path="geometry.mu_pe",

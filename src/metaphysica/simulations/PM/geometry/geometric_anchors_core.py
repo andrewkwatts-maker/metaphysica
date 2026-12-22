@@ -124,7 +124,6 @@ ANCHOR_UNITS: Dict[str, str] = {
     "sum_m_nu": "eV",
     "tau_proton": "years",
     "T_CMB": "K",
-    "g_newton_corrected": "m^3 kg^-1 s^-2",
     "k_LISA_typical": "rad/m",
     "theta_45deg": "radians",
 }
@@ -332,19 +331,6 @@ class GeometricAnchors:
         the ghost cancellation: c = 24 + 2 - 26 = 0
         """
         return 1.0 - 1.0 / (self.elder_kads ** 2)  # ≈ 0.998264
-
-    @property
-    def g_newton_corrected(self) -> float:
-        """
-        v16.2: Corrected Newton's G with anomaly factor.
-
-        G_corrected = G_Newton * (1 - 1/b3²)
-
-        This ensures the gravitational coupling respects BRST invariance
-        at the quantum level.
-        """
-        G_NEWTON = 6.67430e-11  # m³/(kg·s²)
-        return G_NEWTON * self.anomaly_correction
 
     @property
     def k_matching(self) -> int:
@@ -674,6 +660,8 @@ class GeometricAnchors:
         Reduced Planck mass scale (used in many JS files).
 
         M* = M_Pl / √(8π) ≈ 2.44 × 10¹⁸ GeV
+
+        STATUS: INPUT — back-computed from m_planck_4d, not derived.
         """
         return self.m_planck_4d / np.sqrt(8 * np.pi)  # ≈ 2.44×10¹⁸ GeV
 
@@ -1064,7 +1052,7 @@ class GeometricAnchors:
         """
         Certificate C10: Planck Mass (4D Effective)
 
-        v16.2 FIX: Volumetric projection resolves 97.65σ
+        STATUS: INPUT — restates the measured Planck mass; not scored.
 
         M_Pl_4D = M_Pl_26D × χ
 
@@ -1421,7 +1409,6 @@ class GeometricAnchors:
 
             # v16.2 anomaly correction
             "anomaly_correction": self.anomaly_correction,
-            "g_newton_corrected": self.g_newton_corrected,
 
             # Dimensional Structure (v20.6: 5-level chain)
             # Level 0: ANCESTRAL (26D)
