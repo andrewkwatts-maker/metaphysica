@@ -32,7 +32,10 @@ class PMFormulaLoader {
     static _version = null;
 
     // Cache configuration
-    static CACHE_KEY = 'pm_formulas_cache';
+    // One cache per path: a page never shows another path's data.
+    static get CACHE_KEY() {
+        return 'pm_formulas_cache_' + (window.PMPath ? window.PMPath.current() : 'main');
+    }
     static CACHE_VERSION = '24.2';
     static CACHE_TTL = 3600000; // 1 hour in ms
 

@@ -24,7 +24,10 @@ class PMBeginnerGuideLoader {
     static _loading = null;
 
     // Cache configuration
-    static CACHE_KEY = 'pm_beginner_guide_cache';
+    // One cache per path: a page never shows another path's data.
+    static get CACHE_KEY() {
+        return 'pm_beginner_guide_cache_' + (window.PMPath ? window.PMPath.current() : 'main');
+    }
     static CACHE_VERSION = '17.2';
     static CACHE_TTL = 3600000; // 1 hour in ms
 
