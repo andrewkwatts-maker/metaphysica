@@ -147,6 +147,14 @@ def test_value_conflict_and_readers():
     assert c["off_path"] == ["a.b3"] and c["readers"] == ["d.r"]
 
 
+def test_a_measured_leaf_outranks_geometry_and_action():
+    """m_W reaches D_bulk and a measured mass: it rests on data, not geometry."""
+    mixed = {"a": pl.GEOMETRY, "b": pl.MEASURED_INPUT, "c": pl.ACTION}
+    assert pl._from_leaves(mixed)[0] == pl.MEASURED_INPUT
+    assert pl._from_leaves({"a": pl.GEOMETRY})[0] == pl.GEOMETRY
+    assert pl._from_leaves({"b": pl.MEASURED_INPUT, "d": pl.FITTED})[0] == pl.FITTED
+
+
 def test_free_variable_cross_check_flags_derived_class():
     params = {"g.x": row("GEOMETRIC", 24, source="geometric_anchors")}
     out = pl.build_ledger(params, {}, {"rows": [{"name": "g.x"}]}, {})

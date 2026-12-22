@@ -206,7 +206,8 @@ def _from_leaves(leaf_rows: Dict[str, Optional[str]]) -> Tuple[str, str]:
     if weak:
         worst = max(weak, key=_WEAK.get)
         return worst, "chain reaches a %s leaf" % worst
-    for c in (ACTION, GEOMETRY, MEASURED_INPUT):
+    # Weakest link first: one measured leaf makes the chain rest on data.
+    for c in (MEASURED_INPUT, ACTION, GEOMETRY):
         if c in grounded.values():
             return c, "chain ends in %s leaves" % c
     return UNJUSTIFIED, "no grounded leaf"
