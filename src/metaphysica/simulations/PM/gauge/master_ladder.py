@@ -26,6 +26,7 @@ from metaphysica.actions.spinors import (
     product_spinor_dim, weyl_dim,
 )
 from metaphysica.simulations.PM.gauge import master_ladder_steps as S
+from metaphysica.simulations.PM.gauge import master_ladder_vacuum as V
 from metaphysica.simulations.PM.gauge import master_ladder_zero as Z
 from metaphysica.simulations.PM.gauge import second_time as ST
 
@@ -153,13 +154,18 @@ def second_time_result(bulk: Action) -> Dict[str, Any]:
     return ST.evaluate(resolve("second_time"), bulk)
 
 
-def _item6_gate(bulk: Action) -> Correspondence:
-    """Holds only on a PASS of the option in force; an ASSUMPTION does not pass."""
+def _item6_gate(bulk: Action, shadow: Action, k2: str) -> Correspondence:
+    """Holds only if the `second_time` option PASSes and the 13D vacuum checks hold.
+
+    An ASSUMPTION does not pass, so a Ricci-flat vacuum alone never closes the item.
+    """
     def compute():
         out = second_time_result(bulk)
-        detail = "26 -> 13 drops a time (audit s5.8, s7 item 6); %s %s: %s" % (
-            out["option"], out["verdict"], out["detail"])
-        return "unresolved", out["verdict"] == "PASS", detail
+        vacuum_ok = all(c.holds for c in V.results(shadow, k2))
+        detail = ("26 -> 13 drops a time (audit s5.8, s7 item 6); %s %s: %s. %s; this does "
+                  "not close the item") % (out["option"], out["verdict"], out["detail"],
+                                           V.summary(shadow, k2))
+        return "unresolved", out["verdict"] == "PASS" and vacuum_ok, detail
 
     return Correspondence("owner_item_6", "A13", ITEM6_REF, compute)
 
@@ -208,13 +214,15 @@ def build_ladder(opts: Mapping[int, Any]) -> Ladder:
     a13 = _apply_sectors(S.action_13(conv), opts[1])
     a6, a4 = S.action_6(conv), S.action_4(conv)
     bridge, g2, kk = _internals()
+    k2 = ruled_choices()["residual_space"]
     r13 = Reduction(a26, a13, bridge, {"M13_11": "M_star_24*Vol_13"}, signature_change=True)
     r6 = Reduction(a13, a6, g2, {"M6_4": "M13_11*Vol_7"},
                    zero_mode_rule=Z.zero_mode_rule_for(a13, a6))
     r4 = Reduction(a6, a4, kk, {"M_Pl_2": "M6_4*Vol_2"})
     return Ladder((
         Step("26D", a26, None, _spinor_bilinear_checks(a26)),
-        Step("13D", a13, r13, (_product_check("26D", a26, 13, 13), _item6_gate(a26))),
+        Step("13D", a13, r13, (_product_check("26D", a26, 13, 13),
+                               _item6_gate(a26, a13, k2)) + V.correspondences(a13, k2)),
         Step("6D", a6, r6, (_product_check("13D", a13, 6, 7),
                             Z.nonabelian_gauge_source(a6, a4, g2.betti[2]))),
         Step("4D", a4, r4, (_product_check("6D", a6, 4, 2), _leaf_check(a4))),
