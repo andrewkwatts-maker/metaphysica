@@ -72,7 +72,6 @@ def _is_not_a_consumer(path: pathlib.Path) -> bool:
 _INERT = {
     "b3_origin",          # OPEN, 5 options
     "moduli_indexing",    # OPEN, 3 options
-    "bulk_signature",     # RULED, 3 options
     "face_genericity",    # RULED, 2 options
 }
 
@@ -157,7 +156,8 @@ def test_how_many_options_are_inert_is_recorded():
     # lookups the literal pattern missed: 15 -> 13 inert, 64 -> 76 total.
     # P4b-01: residual_space (3 options, resolved in master_ladder): 76 -> 79.
     # P4b-02: second_time (3 options, resolved in master_ladder): 79 -> 82.
-    assert (inert_options, total_options) == (13, 82), (
+    # 2026-12-22: figure1_m27_decomposition resolves bulk_signature (3 options): 13 -> 10.
+    assert (inert_options, total_options) == (10, 82), (
         "inert/total option counts moved: %s of %s"
         % (inert_options, total_options)
     )
