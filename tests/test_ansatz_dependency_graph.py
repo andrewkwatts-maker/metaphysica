@@ -238,6 +238,24 @@ def test_a_real_dependency_in_the_tree_is_found():
         texts) == ["simulations/PM/cosmology/baryon_asymmetry.py"]
 
 
+def test_the_blind_spots_are_published_with_the_null():
+    """An empty graph over rows the reading cannot see is not independence.
+
+    MEASURED 2026-12-22. The three targets below have no output site the
+    reading recognises; the verdict must carry the counts.
+    """
+    report = adg.dependency_report()
+    blind = report["graph"]["blind_spots"]
+    assert blind["targets_with_no_visible_output"] == [
+        "as_weight", "geometry.alpha_R_squared_phenom",
+        "geometry.alpha_T_phenomenological"]
+    unread = blind["sources_with_no_visible_read"]
+    assert "geometry.n_s" in unread and "geometry.H0_early" not in unread
+    assert "not proof of independence" in report["verdict"]
+    assert "%d of the %d non-knob rows" % (
+        len(unread), report["n_non_knobs"]) in report["verdict"]
+
+
 def test_every_edge_comes_from_an_anchor():
     """MEASURED 2026-12-22: no edge of either mechanism.
 

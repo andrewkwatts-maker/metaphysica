@@ -25,7 +25,8 @@ from typing import Dict, FrozenSet, Iterator, Set, Tuple
 
 __all__ = ["reads_and_outputs"]
 
-_READ_CALLS = {"get", "get_param", "get_entry", "get_value", "require_param"}
+_READ_CALLS = {"get", "get_param", "get_entry", "get_value", "require_param",
+               "_get_param", "_reg_value"}
 _WRITE_CALLS = {"set_param"}
 _INPUT_NAMES = {"required_inputs", "inputParams", "input_params"}
 _OUTPUT_NAMES = {"output_params", "outputParams"}

@@ -46,6 +46,7 @@ __all__ = [
     "rows_by_layer",
     "modules_mentioning",
     "modules_linking",
+    "blind_spots",
     "candidate_edges",
     "dependency_report",
 ]
@@ -142,6 +143,20 @@ def modules_linking(source: str, target: str,
     return linking
 
 
+def blind_spots(sources: List[str], targets: List[str],
+                texts: Dict[str, str]) -> Dict[str, List[str]]:
+    """Rows this reading cannot link, so a missing edge says nothing of them."""
+    relevant = [text for text in texts.values()
+                if any(row in text for row in sources + targets)]
+    found = [reads_and_outputs(text) for text in relevant]
+    reads = set().union(*(pair[0] for pair in found))
+    outputs = set().union(*(pair[1] for pair in found))
+    return {
+        "sources_with_no_visible_read": sorted(set(sources) - reads),
+        "targets_with_no_visible_output": sorted(set(targets) - outputs),
+    }
+
+
 def candidate_edges(texts: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
     """Every (non-knob -> metric/flux row) pair some module reads and outputs."""
     texts = texts if texts is not None else _source_texts()
@@ -181,6 +196,8 @@ def candidate_edges(texts: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
         "edges": sorted(edges, key=lambda e: (-e["n_shared_modules"],
                                               e["source"], e["target"])),
         "rows_no_module_mentions": unmentioned,
+        "blind_spots": blind_spots([name for _layer, name in sources],
+                                   [name for _layer, name in targets], texts),
         "edge_meaning": (
             "a CANDIDATE edge means some module reads the source and outputs "
             "the target. That is a NECESSARY condition for the source "
@@ -225,10 +242,15 @@ def dependency_report(texts: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
             "shown to follow the choice. The continuous count stays at %d."
             % (len(ansatz_edges), len(frozen_targets), n_metric, continuous)
         ) if ansatz_edges else (
-            "NO TIGHTENING from discrete choice, and not even a candidate: no "
-            "module reads a DISCRETE_CHOICE row and outputs a "
-            "METRIC_DEPENDENT one. The continuous count stays at %d."
-            % continuous
+            "NO TIGHTENING from discrete choice: no module visibly reads a "
+            "DISCRETE_CHOICE row and outputs a METRIC_DEPENDENT one. That is "
+            "not proof of independence: %d of the %d non-knob rows have no "
+            "visible read and %d of the %d targets no visible output (see "
+            "`blind_spots`). The continuous count stays at %d."
+            % (len(graph["blind_spots"]["sources_with_no_visible_read"]),
+               graph["n_sources"],
+               len(graph["blind_spots"]["targets_with_no_visible_output"]),
+               graph["n_targets"], continuous)
         ),
         "how_this_could_change": (
             "a demonstrated freezing needs the metric row's value to be a "
