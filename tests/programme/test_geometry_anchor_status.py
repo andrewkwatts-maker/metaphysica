@@ -3,7 +3,7 @@ import pytest
 
 from metaphysica.simulations.base import PMRegistry
 from metaphysica.simulations.PM.geometry import geometric_anchors as ga
-from metaphysica.simulations.PM.paper import conclusions
+from metaphysica.simulations.PM.paper import abstract, conclusions
 
 
 @pytest.fixture(scope="module")
@@ -79,3 +79,22 @@ def test_spectral_index_formula_does_not_claim_a_derivation(run):
     formula = next(f for f in run[0].get_formulas()
                    if f.id == "spectral-index-anchor")
     assert formula.category == "ANSATZ"
+
+
+@pytest.mark.parametrize("key, value", [("D_bulk", 26), ("D_G2", 7)])
+def test_dimension_twins_share_value_and_status(run, key, value):
+    sim = abstract.AbstractV17_2()
+    declared = {p.path: p.status for p in sim.get_output_param_definitions()}
+    entry = run[1].get_entry(f"geometry.{key}")
+    assert entry.value == value == sim.run(run[1])[f"dimensions.{key}"]
+    assert entry.status == declared[f"dimensions.{key}"]
+    assert "ANCHOR_FIT" not in entry.metadata["derivation"]
+
+
+def test_d_bulk_text_claims_no_anomaly_cancellation(run):
+    metadata = run[1].get_entry("geometry.D_bulk").metadata
+    texts = [metadata["eml_description"], metadata["derivation"],
+             ga.GeometricAnchors.D_bulk.__doc__]
+    for text in texts:
+        assert "anomaly" not in text.lower() and "Virasoro" not in text, text
+        assert "not derived" in text and "withdrawn" in text, text

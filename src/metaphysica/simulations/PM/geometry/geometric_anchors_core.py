@@ -377,8 +377,10 @@ class GeometricAnchors:
     @property
     def D_bulk(self) -> int:
         """
-        Level 0 (ANCESTRAL): Bulk spacetime from Virasoro anomaly cancellation.
-        c = D - 26 = 0 → D = 26 = D_ancestral_total
+        Level 0 (ANCESTRAL): total bulk dimension 26 at signature (24,2).
+
+        A ruled choice (fork bulk_signature), not derived; D_crit = 26 is
+        withdrawn.
         """
         return D_ANCESTRAL_TOTAL  # 26
 

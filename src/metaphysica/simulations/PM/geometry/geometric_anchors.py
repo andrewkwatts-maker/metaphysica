@@ -35,6 +35,10 @@ from metaphysica.simulations.base.simulation_base import (
     Formula,
     Parameter,
 )
+from metaphysica.simulations.PM.geometry.dimension_rows import (
+    DIMENSION_DERIVATIONS,
+    DIMENSION_STATUS,
+)
 from metaphysica.simulations.PM.geometry.geometric_anchors_core import GeometricAnchors
 
 # --- triple-track helpers ---
@@ -320,6 +324,24 @@ def open_anchor_definitions() -> List[Parameter]:
             derivation_formula=None,
             no_experimental_value=True,
         ),
+    ]
+
+
+def dimension_anchor_definitions() -> List[Parameter]:
+    """geometry.D_bulk and D_G2: same quantities as the dimensions.* rows."""
+    names = {"D_bulk": "Bulk Spacetime Dimension",
+             "D_G2": "G2 Manifold Dimension"}
+    return [
+        Parameter(
+            path=f"geometry.{key}",
+            name=name,
+            units="dimensionless",
+            status=DIMENSION_STATUS[key],
+            description=DIMENSION_DERIVATIONS[key],
+            derivation_formula=None,
+            no_experimental_value=True,
+        )
+        for key, name in names.items()
     ]
 
 
@@ -1235,8 +1257,9 @@ class GeometricAnchorsSimulation(SimulationBase):
                 ),
                 # Dimensional structure
                 "D_bulk": (
-                    "EML: eml_scalar(26.0) — Virasoro anomaly-cancellation bulk dimension"
-                    " D_bulk = 26 (c = D-26 = 0)"
+                    "EML: eml_scalar(26.0) — total bulk dimension D_bulk = 26 at"
+                    " signature (24,2); a ruled choice (fork bulk_signature),"
+                    " not derived; D_crit = 26 is withdrawn"
                 ),
                 "D_ancestral_total": (
                     "EML: eml_scalar(26.0) — ancestral spacetime D_ancestral = 26"
@@ -1656,8 +1679,9 @@ class GeometricAnchorsSimulation(SimulationBase):
                         "Experimental/observational input, NOT derived from "
                         "b3=24 (see the property docstring for the source)"
                         if is_measured else
-                        "Computed at the fitted anchor ANCHOR_FIT = 24, "
-                        "not the live b3; topological provenance OPEN"
+                        DIMENSION_DERIVATIONS.get(name, (
+                            "Computed at the fitted anchor ANCHOR_FIT = 24, "
+                            "not the live b3; topological provenance OPEN"))
                     ),
                     "fundamental": status == "GEOMETRIC",
                     "eml_description": PARAM_EML_DESCRIPTIONS.get(
@@ -1858,6 +1882,7 @@ class GeometricAnchorsSimulation(SimulationBase):
             *planck_input_definitions(),
             *calibrated_anchor_definitions(),
             *open_anchor_definitions(),
+            *dimension_anchor_definitions(),
             Parameter(
                 path="geometry.alpha_gut",
                 name="GUT Coupling Constant",
