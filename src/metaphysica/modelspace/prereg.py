@@ -1,6 +1,6 @@
-"""Pins of the round 1 pre-registration: the gates file and its readings.
+"""Pins of the round 1 pre-registration: the gates file and its two readings files.
 
-Neither file is edited after the first score. A change means a new round with new
+No file is edited after the first score. A change means a new round with new
 files and new pins. The hash is taken with CRLF normalised to LF.
 
 Copyright (c) 2025-2026 Andrew Keith Watts. All rights reserved.
@@ -17,6 +17,8 @@ PINS = {
         "ea88cab0683dee25b425e7e61e8f3a6cd27e37222f524ec965499e75c8e1a330",
     "LAYOUT_GATES_1_READINGS.md":
         "b07372a95255ebdea05d4e9ddbbda1c8a3ee023c81251e2a23bd5d835551b695",
+    "LAYOUT_GATES_1_READINGS_2.md":
+        "3f1196f943e1df07e40cafeb10cdfac034f776ba50e67a4b0692e212e09c6cc5",
 }
 
 
@@ -30,7 +32,7 @@ def digest(path: Path) -> str:
 
 
 def verify() -> None:
-    """Raise `PreregError` unless both pinned files are present and unaltered."""
+    """Raise `PreregError` unless every pinned file is present and unaltered."""
     for name, pin in PINS.items():
         path = SEARCH_DIR / name
         if not path.is_file():
