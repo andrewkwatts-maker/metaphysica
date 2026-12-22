@@ -125,6 +125,11 @@ def canonical_departures(sel: Dict[str, str]) -> Dict[str, str]:
 def selection_id(sel: Dict[str, str]) -> str:
     """Canonical id: 12 hex of sha256 over the sorted JSON of the departures."""
     dep = canonical_departures(sel)
+    return departures_digest(dep)
+
+
+def departures_digest(dep: Dict[str, str]) -> str:
+    """``selection_id`` of canonical departures already computed."""
     if not dep:
         return "active"
     blob = json.dumps(dep, sort_keys=True, separators=(",", ":"))
@@ -134,16 +139,23 @@ def selection_id(sel: Dict[str, str]) -> str:
 def load_selection(path: Any) -> Dict[str, str]:
     """Read and validate a JSON {fork: option} file; unknown names fail early."""
     data = json.loads(Path(path).read_text(encoding="utf-8"))
+    return check_selection(data, f"selection {path}")
+
+
+def check_selection(data: Any, where: str,
+                    forks: Optional[Dict[str, Fork]] = None) -> Dict[str, str]:
+    """*data* as a valid {fork: option} map, or ValueError starting with *where*."""
+    forks = FORKS if forks is None else forks
     if not isinstance(data, dict):
-        raise ValueError(f"selection {path}: expected a JSON object")
+        raise ValueError(f"{where}: expected a JSON object")
     for fid, oid in data.items():
-        if fid not in FORKS:
+        if fid not in forks:
             raise ValueError(
-                f"selection {path}: unknown fork {fid!r}; declared: {sorted(FORKS)}")
-        if oid not in FORKS[fid].option_ids():
+                f"{where}: unknown fork {fid!r}; declared: {sorted(forks)}")
+        if oid not in forks[fid].option_ids():
             raise ValueError(
-                f"selection {path}: fork {fid!r} has no option {oid!r}; "
-                f"available: {FORKS[fid].option_ids()}")
+                f"{where}: fork {fid!r} has no option {oid!r}; "
+                f"available: {forks[fid].option_ids()}")
     return data
 
 

@@ -32,11 +32,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
+from metaphysica.testground.results.path_ids import context_for
+from metaphysica.testground.sweep.selections import sweep_forks
 from metaphysica.testground.rank_effects import (option_effects,
                                                  off_path_reason,
                                                  validate_effects)
-from metaphysica.testground.runner.isolation import read_stamp
-from metaphysica.testground.runner.worker import RUN_LOG_NAME
+from metaphysica.testground.results.run_records import DONE_STATUSES, read_run
 from metaphysica.testground.theory import RunReading, Theory
 
 __all__ = ["SCHEMA", "RULE", "REASONABLE_RULE", "REASONABLE_DELTA_CHI2",
@@ -51,7 +52,6 @@ RULE = "lexicographic: consistent, ladder_failed, gates_failed, chi2"
 REASONABLE_DELTA_CHI2 = 4.0
 REASONABLE_RULE = ("consistent, ladder_failed <= selected, delta_chi2 <= %g"
                    % REASONABLE_DELTA_CHI2)
-_DONE = ("COMPLETED", "COMPLETED_WITH_FAILURES")
 _ROW_KEYS = ("path_id", "selection", "rank", "consistent", "ladder_failed",
              "ladder_total", "gates_failed", "gates_applicable", "chi2", "dof",
              "delta_chi2", "reasonable", "missing")
@@ -62,6 +62,10 @@ class RankEntry:
     path_id: str
     selection: Mapping[str, str]
     reading: RunReading
+    #: ids of the run's scored rows that have their own id; None = unreadable.
+    row_ids: Optional[Tuple[str, ...]] = None
+    #: scored rows whose id is only their list index (never matched).
+    rows_unkeyed: int = 0
 
 
 def _sort_key(r: RunReading) -> Tuple[float, float, float, float]:
@@ -182,28 +186,38 @@ def validate_ranking(doc: Mapping[str, Any]) -> List[str]:
 
 def _finished(root: Path) -> Optional[Dict[str, Any]]:
     """The run's stamp when it finished with rows, else None."""
-    stamp = read_stamp(root)
-    if not stamp or not isinstance(stamp.get("selection"), dict):
-        return None
+    run = read_run(root)
+    return run[0] if run and run[1].get("status") in DONE_STATUSES else None
+
+
+def _scored_ids(theory: Theory, root: Path) -> Tuple[Optional[Tuple[str, ...]], int]:
+    """``(keyed row ids, unkeyed count)`` of the rows that carry a sigma."""
+    if theory.anchors is None:
+        return None, 0
     try:
-        log = json.loads((root / RUN_LOG_NAME).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    ok = isinstance(log, dict) and log.get("status") in _DONE
-    return stamp if ok else None
+        rows = theory.anchors.scored_rows(root)
+    except (OSError, ValueError, KeyError):
+        return None, 0
+    scored = [(str(i), r.id) for i, r in enumerate(rows) if r.sigma is not None]
+    keyed = tuple(rid for i, rid in scored if rid != i)
+    return keyed, len(scored) - len(keyed)
 
 
 def load_entries(theory: Theory, fp_dir: Path) -> List[RankEntry]:
     """Read every finished run under ``<runs>/<theory>/<fingerprint>``."""
     if theory.ranking is None:
         raise ValueError("theory %r declares no ranking reader" % theory.id)
+    context = context_for(theory.id, sweep_forks(theory),
+                          list(theory.switches.constraints()))
     out: List[RankEntry] = []
     for root in sorted(p for p in Path(fp_dir).iterdir() if p.is_dir()):
         stamp = _finished(root)
         if stamp is None:
             continue
         sel = {str(k): str(v) for k, v in stamp["selection"].items()}
-        out.append(RankEntry(root.name, sel, theory.ranking.read(root, sel)))
+        pid = context.id_of(sel)
+        out.append(RankEntry(pid, sel, theory.ranking.read(root, sel),
+                             *_scored_ids(theory, root)))
     return out
 
 

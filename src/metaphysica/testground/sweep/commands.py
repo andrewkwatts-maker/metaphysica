@@ -13,11 +13,12 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 from metaphysica.testground.audit import to_markdown
+from metaphysica.testground.results.path_ids import SweepContext, context_for
 from metaphysica.testground.runner.fingerprint import engine_fingerprint
 from metaphysica.testground.sweep.auditing import build_report, has_findings
 from metaphysica.testground.sweep.execute import check_jobs, run_selections
 from metaphysica.testground.sweep.loading import load_runs
-from metaphysica.testground.sweep.selections import (BASELINE, sweep_forks, compatible_fn, dedupe,
+from metaphysica.testground.sweep.selections import (BASELINE, canon, sweep_forks, compatible_fn, dedupe,
                                                      constrained_singles, joint_selections, label,
                                                      parse_only, SinglesPlan, sampled_selections,
                                                      single_selections)
@@ -41,6 +42,11 @@ def add_parsers(sub: Any) -> None:
     _common(p)
     p.add_argument("--singles", action="store_true",
                    help="every option of every fork, one deviation from the default")
+    p.add_argument("--named", action="store_true",
+                   help="also run the owner-named paths (theories/<t>/named_paths.json)")
+    p.add_argument("--include-refused", action="store_true",
+                   help="with --singles: also run, as they are, the singles the "
+                        "constraints refuse (labelled no-go downstream)")
     p.add_argument("--only", nargs="+", metavar="FORK[=OPT]",
                    help="restrict --singles to these forks or options")
     p.add_argument("--joint", type=int, metavar="K",
@@ -83,20 +89,44 @@ def plan_notes(theory: Any, args: argparse.Namespace, fingerprint: str
                ) -> Tuple[List[Dict[str, str]], SinglesPlan]:
     """The deviation selections requested, and the singles' repairs and refusals."""
     forks = sweep_forks(theory)
-    if not (args.singles or args.joint or args.sample):
-        raise ValueError("choose at least one of --singles, --joint K, --sample N")
+    if not (args.singles or args.joint or args.sample or args.named):
+        raise ValueError("choose at least one of --singles, --joint K, --sample N, "
+                         "--named")
+    if args.include_refused and not args.singles:
+        raise ValueError("--include-refused needs --singles")
     sels: List[Dict[str, str]] = []
     notes = SinglesPlan()
     if args.singles:
-        notes = constrained_singles(
-            forks, single_selections(forks, parse_only(args.only, forks)),
-            list(theory.switches.constraints()))
+        singles = single_selections(forks, parse_only(args.only, forks))
+        notes = constrained_singles(forks, singles,
+                                    list(theory.switches.constraints()))
         sels += notes.selections
+        if args.include_refused:
+            sels += _refused(singles, notes)
+    if args.named:
+        sels += _named(theory, forks)
     if args.joint:
         sels += _joint(theory, args, fingerprint)
     if args.sample:
         sels += sampled_selections(forks, args.sample, args.seed, compatible_fn(theory))
     return dedupe(forks, sels), notes
+
+
+def _refused(singles: List[Dict[str, str]], notes: SinglesPlan
+             ) -> List[Dict[str, str]]:
+    names = {name for name, _ in notes.refused}
+    return [s for s in singles if label(s) in names]
+
+
+def _context(theory: Any) -> SweepContext:
+    return context_for(theory.id, sweep_forks(theory),
+                       list(theory.switches.constraints()))
+
+
+def _named(theory: Any, forks: Dict[str, Any]) -> List[Dict[str, str]]:
+    named = _context(theory).named
+    print("named: %d owner-named paths" % len(named))
+    return [canon(forks, sel) for sel in named.values()]
 
 
 def plan(theory: Any, args: argparse.Namespace, fingerprint: str) -> List[Dict[str, str]]:
@@ -111,16 +141,41 @@ def _print_notes(notes: SinglesPlan) -> None:
         print("refused: %s -- %s" % (opt, why))
 
 
+def _listing(context: SweepContext, sels: List[Dict[str, str]],
+             notes: SinglesPlan) -> List[str]:
+    """One line per run: its path id, then why it is not a plain single."""
+    refused = {name for name, _ in notes.refused}
+    lines = []
+    for sel in [{}] + sels:
+        pid = context.id_of(sel)
+        requested = context.requested_for(sel)
+        if requested:
+            lines.append("%s  [repair of %s, runs %s]"
+                         % (pid, label(requested), label(sel)))
+        elif label(sel) in refused:
+            lines.append("%s  [refused single, run as it is]" % pid)
+        elif pid.startswith(("c_", "x_")):
+            lines.append("%s  [%s]" % (pid, label(sel)))
+        else:
+            lines.append(pid)
+    return lines
+
+
 def cmd_sweep(args: argparse.Namespace, theory: Any) -> int:
     check_jobs(theory, args.jobs)
     fingerprint = _fingerprint(args)
     sels, notes = plan_notes(theory, args, fingerprint)
     _print_notes(notes)
-    ids = [BASELINE] + [label(s) for s in sels]
     if args.dry_run:
-        print("\n".join(ids))
-        print("%d selections (including the default run); nothing run" % len(ids))
+        lines = _listing(_context(theory), sels, notes)
+        print("\n".join(lines))
+        print("%d selections (including the default run); nothing run" % len(lines))
         return 0
+    return _run(theory, args, sels, fingerprint)
+
+
+def _run(theory: Any, args: argparse.Namespace, sels: List[Dict[str, str]],
+         fingerprint: str) -> int:
     results = run_selections(theory, [{}] + sels, args.runs_dir, fingerprint,
                              jobs=args.jobs, timeout=args.timeout)
     reused = sum(1 for r in results if getattr(r.value, "cached", False))

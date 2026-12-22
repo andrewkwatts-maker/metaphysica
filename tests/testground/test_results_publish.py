@@ -6,7 +6,10 @@ import types
 
 import pytest
 
+from metaphysica.testground.results import path_ids
 from metaphysica.testground.results.publish import publish
+from metaphysica.testground.switches.model import Fork
+from tests.testground.test_2c_support import _option
 
 MAIN = {"a.json": {"ts": "t0", "v": 1, "arr": [1, 2, 3], "k": {"x": 1}},
         "b.json": {"ts": "t0", "w": 5},
@@ -20,16 +23,31 @@ def _w(root, files, ts):
         p.write_text(json.dumps(dict(doc, ts=ts)), encoding="utf-8")
 
 
-def _run(runs, pid, files, ts, exit_code=0):
+def _run(runs, pid, files, ts, exit_code=0, stderr=""):
     d = runs / pid
     _w(d, files, ts)
-    (d / "DONE.json").write_text(json.dumps(
-        {"path": pid, "fork": pid.split("--")[0], "option": pid.split("--")[1],
-         "exit": exit_code, "secs": 1}), encoding="utf-8")
+    fork, option = pid.split("--")
+    status = "COMPLETED" if exit_code == 0 else "NOT_RUNNABLE"
+    (d / "configuration.json").write_text(
+        json.dumps({"selection": {fork: option}}), encoding="utf-8")
+    (d / "run_log.json").write_text(json.dumps(
+        {"status": status, "wall_s": 1,
+         "reason": "build failed (exit %s)" % exit_code if exit_code else "",
+         "stages": [{"exit_code": exit_code, "stderr_tail": stderr}]}),
+        encoding="utf-8")
+
+
+def _stub_context():
+    options = [_option("base", True)] + [_option(o) for o in
+                                         ("changed", "inert", "failed", "sw")]
+    fork = Fork("f", "which?", "test", options, status="open",
+                binding="call_time")
+    return path_ids.SweepContext({"f": fork})
 
 
 @pytest.fixture
 def stub_theory(monkeypatch):
+    monkeypatch.setattr(path_ids, "pm_context", _stub_context)
     mod = types.ModuleType("metaphysica.theories.synth.results")
     mod.main_entry = lambda: {"kind": "main", "label": "Main path",
                               "status": "active", "selection": {}}
@@ -149,11 +167,10 @@ def test_optional_step_failure_is_listed_but_computed(tree, stub_theory):
     assert [s["id"] for s in summary["failed_steps"]] == ["audit"]
 
 
-def test_failed_build_without_status_uses_the_log_reason(tree, stub_theory):
+def test_failed_build_without_status_uses_the_error_line(tree, stub_theory):
     m, v, r, out = tree
-    (r / "f--failed.log").write_text(
-        "noise\nValueError: first\nZeroDivisionError: boom\ntail\n",
-        encoding="utf-8")
+    _run(r, "f--failed", MAIN, "t4", exit_code=1,
+         stderr="noise\nValueError: first\nZeroDivisionError: boom\ntail\n")
     index = publish("synth", m, v, r, m, out)
     assert index["not_computed"][0]["reason"] == "ZeroDivisionError: boom"
 

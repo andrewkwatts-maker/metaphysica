@@ -1151,7 +1151,8 @@ def build_parser() -> argparse.ArgumentParser:
     for flag, text in (("main-run", "the main build root"),
                        ("volatile-run", "one or more twin builds of main "
                                         "(keys differing from main are volatile)"),
-                       ("runs", "directory of <fork>--<option> builds"),
+                       ("runs", "a sweep fingerprint directory "
+                               "(<runs-dir>/<theory>/<fingerprint>)"),
                        ("published", "the published site root"),
                        ("out", "directory to write index.json and paths to")):
         p.add_argument("--" + flag, required=True, help=text,

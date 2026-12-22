@@ -69,7 +69,7 @@ def test_singles_canonical_dedup_and_only_filter():
 def test_dry_run_runs_nothing(tmp_path, capsys):
     rc = cli.main(["sweep", "--singles", "--dry-run"] + _args(tmp_path), theory=_theory())
     out = capsys.readouterr().out
-    assert rc == 0 and "4 selections" in out and "mode=b" in out
+    assert rc == 0 and "4 selections" in out and "mode--b" in out
     assert not (tmp_path / "runs").exists()
 
 
@@ -121,7 +121,8 @@ def test_joint_runs_only_overlapping_sets_and_audit_flags_non_additive(tmp_path,
     capsys.readouterr()
     cli.main(["sweep", "--joint", "2", "--dry-run"] + args, theory=theory)
     ids = capsys.readouterr().out.splitlines()
-    assert sorted(ids[1:-1]) == ["mode=b,seed=high", "mode=c,seed=high"]
+    assert sorted(i.split("  ")[1] for i in ids[1:-1]) == [
+        "[mode=b,seed=high]", "[mode=c,seed=high]"]
     assert cli.main(["sweep", "--joint", "2"] + args, theory=theory) == 0
     out = tmp_path / "report.json"
     rc = cli.main(["audit", "--out", str(out), "--md", str(tmp_path / "r.md")] + args,

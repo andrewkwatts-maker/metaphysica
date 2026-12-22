@@ -114,8 +114,8 @@ def test_toy_runs_rank_through_the_cli(tmp_path):
     assert code == 0
     doc = json.loads(out.read_text(encoding="utf-8"))
     assert validate_ranking(doc) == []
-    assert doc["searched"] == 3 and doc["selected"] == "d0"
-    assert _ids(doc) == ["d0", "d1", "d2"]
+    assert doc["searched"] == 3 and doc["selected"] == "main"
+    assert _ids(doc) == ["main", "matching--tree", "mass_rule--dirac_only"]
     assert [r["consistent"] for r in doc["rows"]] == [True, True, False]
     assert doc["rows"][1]["ladder_failed"] == 1
 
@@ -125,7 +125,7 @@ def test_load_entries_skips_runs_without_a_finished_log(tmp_path):
     (tmp_path / "done2").mkdir()
     (tmp_path / "done2" / "configuration.json").write_text(
         json.dumps({"selection": {}}), encoding="utf-8")
-    assert [e.path_id for e in load_entries(THEORY, tmp_path)] == ["done"]
+    assert [e.path_id for e in load_entries(THEORY, tmp_path)] == ["main"]
 
 
 def test_two_fingerprints_need_a_choice(tmp_path):
