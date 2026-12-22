@@ -1003,6 +1003,7 @@ class GeometricAnchorsSimulation(SimulationBase):
         # Register each anchor to the registry
         from metaphysica.simulations.PM.geometry.geometric_anchors_core import (
             MEASURED_ANCHORS,
+            anchor_units,
         )
         statuses = resolve_anchor_statuses(
             all_anchors, self.get_output_param_definitions(), MEASURED_ANCHORS)
@@ -1566,6 +1567,7 @@ class GeometricAnchorsSimulation(SimulationBase):
                 "source": self._metadata.id,
                 "status": status,
                 "metadata": {
+                    "units": anchor_units(name),
                     "derivation": (
                         "Experimental/observational input, NOT derived from "
                         "b3=24 (see the property docstring for the source)"

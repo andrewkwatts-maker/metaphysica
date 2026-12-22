@@ -109,6 +109,55 @@ MEASURED_ANCHORS = frozenset({
     "omega_Lambda_Planck",  # Planck 2018
 })
 
+#: Unit of each dimensionful anchor, taken from the property's definition.
+#: k_LISA_typical is as its docstring states it (rad/m), although that does
+#: not match the millihertz band the same docstring names.
+ANCHOR_UNITS: Dict[str, str] = {
+    **dict.fromkeys(("higgs_vev", "m_planck_4d", "m_KK", "M_GUT",
+                     "M_GUT_geometric", "M_string", "M_star"), "GeV"),
+    **dict.fromkeys(("m_KK_central", "m_KK_bound"), "TeV"),
+    **dict.fromkeys(("G_F", "G_F_matched"), "GeV^-2"),
+    **dict.fromkeys(("H0_early", "H0_local"), "km/s/Mpc"),
+    **dict.fromkeys(("dm21_squared", "dm31_squared"), "eV^2"),
+    **dict.fromkeys(("theta_12", "theta_13", "theta_23",
+                     "delta_CP_PMNS"), "degrees"),
+    "sum_m_nu": "eV",
+    "tau_proton": "years",
+    "T_CMB": "K",
+    "g_newton_corrected": "m^3 kg^-1 s^-2",
+    "k_LISA_typical": "rad/m",
+    "theta_45deg": "radians",
+}
+
+#: Anchors that are pure numbers (ratios, counts, couplings, fit parameters).
+DIMENSIONLESS_ANCHORS = frozenset("""
+    elder_kads mephorash_chi n_generations phi h11 h21 h31 c_kaf f_heh s_mem
+    delta_lamed k_matching alpha_gut alpha_gut_inv pneuma_amplitude
+    pneuma_width w_zero wa wa_projection_x4 s8_viscosity_scale
+    anomaly_correction D_bulk D_ancestral_total D_shadow D_shadow_total
+    D_shadow_space D_G2 D_compact D_external_total D_visible_total D_eff
+    spinor_26d spinor_4d spinor_reduction_factor spinor_13d flux_reduction
+    chi_eff_total chi_eff_sector roots_total roots_per_sector
+    pneuma_components Omega_Lambda Omega_matter Omega_baryon Omega_DM
+    Omega_radiation DM_to_baryon_ratio H0_tension_ratio alpha_T
+    alpha_T_phenomenological alpha_R_squared alpha_R_squared_phenom V_us V_cb
+    V_ub J_CKM lambda_Wolfenstein A_Wolfenstein eta_GW xi_breathing
+    a_swampland lambda_swampland landscape_entropy w0_observed_DESI
+    w0_error_DESI wa_observed_DESI omega_Lambda_Planck alpha_inverse alpha_s
+    sin2_theta_W mu_pe eta_baryon unity_seal n_s sigma8 S8
+""".split())
+
+
+def anchor_units(name: str) -> str:
+    """The unit string of anchor ``name``; an undeclared anchor is an error."""
+    if name in ANCHOR_UNITS:
+        return ANCHOR_UNITS[name]
+    if name in DIMENSIONLESS_ANCHORS:
+        return "dimensionless"
+    raise ValueError(
+        f"geometry.{name} has no declared unit: add it to ANCHOR_UNITS "
+        "or DIMENSIONLESS_ANCHORS")
+
 
 def _slow_roll_n_s() -> float:
     """n_s of the Re(T) slow-roll route, from the inflation module (lazy: no cycle)."""
@@ -1518,6 +1567,7 @@ class GeometricAnchors:
                         source="geometric_anchors_v16_1",
                         status="MEASURED",
                         metadata={
+                            "units": anchor_units(name),
                             "derivation": "Experimental/observational input (see property docstring)",
                             "fundamental": False
                         }
@@ -1529,6 +1579,7 @@ class GeometricAnchors:
                         source="geometric_anchors_v16_1",
                         status="GEOMETRIC",
                         metadata={
+                            "units": anchor_units(name),
                             "derivation": ("Computed at the fitted anchor ANCHOR_FIT = 24, "
                                            "not the live b3; topological provenance OPEN"),
                             "fundamental": True,
