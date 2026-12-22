@@ -357,6 +357,16 @@ def _owner_recommended(item: int):
     return OWNER_ITEMS[item][2]
 
 
+def _ruled_fork(fork_id: str) -> str:
+    from metaphysica.simulations.PM.gauge.master_ladder import RULED_FORKS
+
+    return RULED_FORKS[fork_id]
+
+
+def _residual_space_adopted() -> str:
+    return _ruled_fork("residual_space")
+
+
 def _action_bulk_sectors_adopted() -> str:
     """Item 1 recommends "none"; an item with no recommendation reads as undecided."""
     return "undecided" if _owner_recommended(1) is None else str(_owner_recommended(1))

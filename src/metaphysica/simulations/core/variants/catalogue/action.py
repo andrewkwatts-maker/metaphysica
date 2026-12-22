@@ -10,12 +10,13 @@ from __future__ import annotations
 
 from typing import Dict
 
-from ..model import Fork, VariantOption
+from ..model import DISABLED, Fork, VariantOption
 from ..adopted import (
     _action_bulk_sectors_adopted,
     _action_bulk_spinor_adopted,
     _action_planck_exponent_adopted,
     _action_sign_convention_adopted,
+    _residual_space_adopted,
 )
 
 _SRC = "simulations.PM.gauge.master_ladder.OWNER_ITEMS"
@@ -98,4 +99,23 @@ FORKS: Dict[str, Fork] = {
                  "sign check reports FAILS (found by E1)."),
         ],
         "Sign convention."),
+    "residual_space": Fork(
+        id="residual_space",
+        question="Which compact surface K_2 is the residual factor of the 13D vacuum?",
+        source="simulations.PM.gauge.master_ladder.RULED_FORKS",
+        status="RULED", read_adopted=_residual_space_adopted,
+        options=[
+            _opt("flat_t2", "K_2 is the flat torus T^2",
+                 "Ricci-flat, as the vacuum equations of the adopted action require "
+                 "(Gauss-Bonnet: genus 1). Owner ruling R2, 2026-11-11.", adopted=True),
+            VariantOption(
+                id="s2", summary="K_2 is the round sphere S^2", status=DISABLED,
+                consequence="R = 2/r^2 is not zero and the action has no flux or "
+                            "cosmological term, so the vacuum check fails."),
+            _opt("undeclared", "no surface is declared for K_2",
+                 "The state before 2026-11-11: the vacuum factor cannot be evaluated, "
+                 "so the vacuum check does not hold."),
+        ],
+        notes="ACTION_SOLUTION_DESIGN.md, Vacuum; decision D-030.",
+        consumers=_CONSUMER, kind="physics", binding="call_time"),
 }

@@ -216,5 +216,6 @@ def test_the_status_population_is_pinned_in_both_directions():
     # joyce_contribution_table); seeds 7/19/31 DISABLED (n_gen != 3).
     # L2b (2026-10-27): +4 action forks (bulk_sectors 5, bulk_spinor 2,
     # planck_exponent 3, sign_convention 2): 4 active, 8 considered.
-    assert measured == {ACTIVE: 26, CONSIDERED: 39, DISABLED: 11}, measured
-    assert len(FORKS) == 26
+    # P4b-01 (2026-12-22): +1 fork residual_space (1 active, 1 considered, 1 disabled).
+    assert measured == {ACTIVE: 27, CONSIDERED: 40, DISABLED: 12}, measured
+    assert len(FORKS) == 27

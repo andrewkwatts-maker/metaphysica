@@ -52,6 +52,17 @@ OWNER_ITEMS: Dict[int, tuple] = {
     11: ("26 = 13 + 13: 2 x 64 shadow spinors versus the 4096 or 8192 bulk count",
          ("computed",), "computed", "decided by product_spinor_dim(13, 13), see report"),
 }
+# forks ruled outside the audit's owner items: fork id -> the ruled option
+RULED_FORKS: Dict[str, str] = {"residual_space": "flat_t2"}
+
+
+def ruled_choices() -> Dict[str, str]:
+    """The option in force for each of `RULED_FORKS`, read through `resolve`."""
+    from metaphysica.simulations.core.variants import resolve
+
+    return {fid: resolve(fid) for fid in RULED_FORKS}
+
+
 _CONVENTION = {"mostly_plus_mtw": "mostly_plus", "mostly_minus": "mostly_minus"}
 
 
@@ -267,7 +278,8 @@ def report(option_overrides: Optional[Mapping[int, Any]] = None) -> Dict[str, An
             "open_terms": open_terms, "failing_checks": failing,
             "counts": {"open_terms": len(open_terms), "failing_checks": len(failing)},
             "established": est, "established_counts": established_counts(est),
-            "spinors": _spinor_counts(), "item_11": item_11()}
+            "spinors": _spinor_counts(), "item_11": item_11(),
+            "ruled_choices": ruled_choices()}
 
 
 def main(argv: List[str]) -> int:
