@@ -291,6 +291,38 @@ def planck_input_definitions() -> List[Parameter]:
     ]
 
 
+def open_anchor_definitions() -> List[Parameter]:
+    """Conclusion rows that hold a chosen number: ANSATZ, not compared."""
+    return [
+        Parameter(
+            path="geometry.m_KK_central",
+            name="Central KK Mass (benchmark)",
+            units="TeV",
+            status="ANSATZ",
+            description=(
+                "OPEN: 5.0 TeV is a benchmark typed in as a literal. It is not "
+                "computed from a compactification radius or a metric."
+            ),
+            derivation_formula=None,
+            no_experimental_value=True,
+        ),
+        Parameter(
+            path="geometry.n_generations",
+            name="Fermion Generations",
+            units="dimensionless",
+            status="ANSATZ",
+            description=(
+                "An input, not a prediction: the code computes 24 // 8 at the "
+                "retired seed b3 = 24. On the live seed (b2, b3) = (12, 43), "
+                "b2/4 = 3 agrees, but three generations is the condition used "
+                "to select that topology from the enumerated candidates."
+            ),
+            derivation_formula=None,
+            no_experimental_value=True,
+        ),
+    ]
+
+
 def calibrated_anchor_definitions() -> List[Parameter]:
     """Rows whose formula holds a chosen or back-computed factor."""
     return [
@@ -1286,7 +1318,7 @@ class GeometricAnchorsSimulation(SimulationBase):
                     " form M_Pl·exp(−k_eff·π), not this ratio)"
                 ),
                 "m_KK_central": (
-                    "EML: eml_scalar(5.0) — central KK mass prediction = 5.0 TeV"
+                    "EML: eml_scalar(5.0) — benchmark KK mass 5.0 TeV, a typed-in literal (OPEN)"
                 ),
                 "m_KK_bound": (
                     "EML: eml_scalar(3.5) — experimental LHC KK mass bound = 3.5 TeV"
@@ -1825,6 +1857,7 @@ class GeometricAnchorsSimulation(SimulationBase):
             ),
             *planck_input_definitions(),
             *calibrated_anchor_definitions(),
+            *open_anchor_definitions(),
             Parameter(
                 path="geometry.alpha_gut",
                 name="GUT Coupling Constant",

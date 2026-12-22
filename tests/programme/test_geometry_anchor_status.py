@@ -3,6 +3,7 @@ import pytest
 
 from metaphysica.simulations.base import PMRegistry
 from metaphysica.simulations.PM.geometry import geometric_anchors as ga
+from metaphysica.simulations.PM.paper import conclusions
 
 
 @pytest.fixture(scope="module")
@@ -48,6 +49,14 @@ def test_every_definition_is_honoured_and_no_other_row_claims_geometry(run):
 
 def test_alias_takes_its_source_status(run):
     assert _status(run, "constants.alpha_inverse_pred") == "CALIBRATED"
+
+
+def test_every_geometry_conclusion_has_a_taggable_status(run):
+    paths = [c.path for c in conclusions.CONCLUSIONS
+             if c.path.startswith("geometry.")]
+    assert paths
+    for path in paths:
+        conclusions.status_tag(_status(run, path))
 
 
 def test_measured_input_defined_otherwise_raises():

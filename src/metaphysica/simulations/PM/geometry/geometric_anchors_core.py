@@ -496,7 +496,10 @@ class GeometricAnchors:
 
     @property
     def m_KK_central(self) -> float:
-        """Central KK mass prediction: 5.0 TeV."""
+        """Benchmark KK mass, 5.0 TeV: a typed-in literal (OPEN).
+
+        Not computed from a compactification radius or a metric.
+        """
         return 5.0  # TeV
 
     @property
