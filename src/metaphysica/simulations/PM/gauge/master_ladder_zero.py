@@ -1,19 +1,20 @@
 """Lane L3a: zero modes and the nonabelian gauge source on the 13D -> 4D step of the master ladder.
 
-The counts are those of Y_7 alone; the K_2 content of the zero modes is not counted here.
-
-What the adopted G2 geometry gives is computed (`metaphysica.actions.zero_modes`) and
-compared with what PM's actions declare. A mismatch is a failing check, never patched.
+The massless 4D spectrum is counted on Y_7 x K_2 by using `metaphysica.actions.zero_modes`
+twice (G2 on Y_7, then flat on K_2) and compared with what PM's actions declare. A mismatch
+is a failing check, never patched. The second step needs a flat torus, so it is evaluated
+only for `residual_space` = flat_t2; other options report "not evaluated".
 
 Copyright (c) 2025-2026 Andrew Keith Watts. All rights reserved.
 """
 
 from __future__ import annotations
 
-from typing import Callable, Dict, Mapping, Optional
+from fractions import Fraction
+from typing import Callable, Dict, List, Mapping, Optional
 
 from metaphysica.actions.correspondence import Correspondence
-from metaphysica.actions.model import Action
+from metaphysica.actions.model import Action, Field
 from metaphysica.actions.spinors import dirac_dim
 from metaphysica.actions.zero_modes import zero_modes
 from metaphysica.simulations.PM.gauge import master_ladder_steps as S
@@ -22,24 +23,62 @@ from metaphysica.simulations.PM.gauge import master_ladder_steps as S
 # fields. PM declares none today (L3a); set it only when a class is adopted.
 GAUGE_SOURCE_CLASS: Optional[str] = None
 GAUGE_REF = ("Acharya hep-th/9812205; Atiyah & Witten hep-th/0107177: M-theory on a smooth G2 "
-             "gives U(1)^b2 only; nonabelian groups need singular loci kept")
+             "gives U(1)^b2 only, from its 3-form; nonabelian groups need singular loci kept")
 
 
-def zero_mode_rule_for(parent: Action, child: Action, n: int = 7
-                       ) -> Callable[[Mapping[int, int]], Dict[str, int]]:
-    """Betti -> {child field name: components}, from `zero_modes` on the parent's fields.
+FLAT_K2 = "flat_t2"  # the only `residual_space` option that is a flat torus
+T2_BETTI = {0: 1, 1: 2, 2: 1}
+
+
+def _as_fields(counts: Mapping[str, int]) -> List[Field]:
+    """One field per counted zero mode, so `zero_modes` can reduce the result again."""
+    return [Field("%s%d" % (kind, i), kind, 1, Fraction(0))
+            for kind, count in counts.items() for i in range(count)]
+
+
+def _k2_reason(k2: str) -> str:
+    return ("not evaluated: the K_2 zero modes are counted only for a flat torus (%s), and "
+            "`residual_space` is %s" % (FLAT_K2, k2))
+
+
+def massless_spectrum(parent: Action, betti: Mapping[int, int], k2: str) -> Dict[str, int]:
+    """Kind -> number of massless 4D fields of the parent on Y_7 (G2) x K_2.
+
+    Raises ValueError when K_2 is not the flat torus.
+    """
+    if k2 != FLAT_K2:
+        raise ValueError(_k2_reason(k2))
+    on_y7 = zero_modes(parent.fields, 7, betti, "G2")
+    return zero_modes(_as_fields(on_y7), 2, T2_BETTI, "flat")
+
+
+def zero_mode_rule_for(parent: Action, child: Action, k2: str
+                       ) -> Optional[Callable[[Mapping[int, int]], Dict[str, int]]]:
+    """Betti -> {child field name: components}, from `massless_spectrum`; None if K_2 is
+    not the flat torus (see `not_evaluated`).
 
     A kind the child does not declare keeps the kind name, so it reports as undeclared.
     """
+    if k2 != FLAT_K2:
+        return None
+
     def rule(betti: Mapping[int, int]) -> Dict[str, int]:
         out: Dict[str, int] = {}
-        for kind, count in zero_modes(parent.fields, n, betti, "G2").items():
+        for kind, count in massless_spectrum(parent, betti, k2).items():
             fields = [f for f in child.fields
                       if f.kind == kind or (kind == "vector" and f.kind == "form:1")]
             name = fields[0].name if fields else kind
             out[name] = count * (dirac_dim(child.dim) if kind == "spinor" else 1)
         return out
     return rule
+
+
+def not_evaluated(k2: str) -> tuple:
+    """A failing check in place of the zero-mode counts when K_2 is not the flat torus."""
+    if k2 == FLAT_K2:
+        return ()
+    return (Correspondence("zero_modes:not_evaluated", "4D", "residual_space fork",
+                           lambda: ("not evaluated", False, _k2_reason(k2))),)
 
 
 def declared_nonabelian(*actions: Action) -> Dict[str, str]:
@@ -69,14 +108,16 @@ def active_scan() -> Dict[str, object]:
             "smooth_b2_b3": (rec["betti"][2], rec["betti"][3])}
 
 
-def nonabelian_gauge_source(a4: Action, b2: int) -> Correspondence:
+def nonabelian_gauge_source(a4: Action, parent: Action,
+                            betti: Mapping[int, int]) -> Correspondence:
     def compute():
+        vectors = zero_modes(parent.fields, 7, betti, "G2").get("vector", 0)
         claims = declared_nonabelian(a4)
         scan = active_scan()
-        detail = ("smooth G2 gives U(1)^%d only; PM declares SU(3)/SU(2) in %s; source class: %s. "
+        detail = ("on the smooth Y_7 (b2 = %d) the fields of %s give %d vectors; PM declares SU(3)/SU(2) in %s; source class: %s. "
                   "Active Z2^3 with its 12 A1 loci kept: %s with b1 = %s adjoint chirals "
                   "(non-chiral), has_su3_su2 = %s, kept (b2, b3) = %s. %s"
-                  % (b2, sorted(claims) or "nothing", GAUGE_SOURCE_CLASS, scan["gauge"],
+                  % (betti[2], parent.id, vectors, sorted(claims) or "nothing", GAUGE_SOURCE_CLASS, scan["gauge"],
                      scan["b1"], scan["has_su3_su2"], scan["kept_b2_b3"], GAUGE_REF))
         holds = not claims or GAUGE_SOURCE_CLASS is not None
         return ("no source" if claims and not holds else "ok"), holds, detail

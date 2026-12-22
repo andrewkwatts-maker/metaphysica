@@ -188,7 +188,7 @@ def _internals(k2: str) -> List[InternalSpace]:
     """The 26D -> 13D bridge and the internal product Y_7 x K_2 under the K_2 option.
 
     The product is one `InternalSpace`, with one volume symbol standing for Vol_7 Vol_2.
-    Its `betti` are those of Y_7 alone, which the present zero-mode counts use.
+    Its `betti` are those of Y_7; `master_ladder_zero` adds the flat-torus step on K_2.
     """
     from metaphysica.simulations.PM.geometry.b3_path import resolve_path, seed_values
 
@@ -228,14 +228,14 @@ def build_ladder(opts: Mapping[int, Any]) -> Ladder:
     bridge, internal = _internals(k2)
     r13 = Reduction(a26, a13, bridge, {"M13_11": "M_star_24*Vol_13"}, signature_change=True)
     r4 = Reduction(a13, a4, internal, {"M_Pl_2": "M13_11*Vol_7_Vol_2"},
-                   zero_mode_rule=Z.zero_mode_rule_for(a13, a4))
+                   zero_mode_rule=Z.zero_mode_rule_for(a13, a4, k2))
     return Ladder((
         Step("26D", a26, None, _spinor_bilinear_checks(a26)),
         Step("13D", a13, r13, (_product_check("26D", a26, 13, 13),
                                _item6_gate(a26, a13, k2)) + V.correspondences(a13, k2)),
         Step("4D", a4, r4, (_product_check("13D", a13, 4, sum(INTERNAL_FACTORS)),
-                            Z.nonabelian_gauge_source(a4, internal.betti[2]),
-                            _leaf_check(a4))),
+                            Z.nonabelian_gauge_source(a4, a13, internal.betti),
+                            _leaf_check(a4)) + Z.not_evaluated(k2)),
     ))
 
 

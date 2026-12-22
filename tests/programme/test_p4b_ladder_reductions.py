@@ -42,8 +42,8 @@ def test_checks_of_the_old_rung_sit_on_the_4d_step(checks):
     assert four["spinor_product:13D"]["holds"]
     assert four["spinor_product:13D"]["detail"].endswith("product rule gives 64")
     assert not four["nonabelian_gauge_source"]["holds"]
-    assert four["zero_modes:G"]["holds"] and four["zero_modes:Psi"]["holds"]
-    assert not four["zero_modes:scalar"]["holds"]
+    assert four["zero_modes:G"]["holds"] and not four["zero_modes:Psi"]["holds"]
+    assert not four["zero_modes:scalar"]["holds"] and not four["zero_modes:vector"]["holds"]
 
 
 @pytest.mark.parametrize("option", ["flat_t2", "s2"])

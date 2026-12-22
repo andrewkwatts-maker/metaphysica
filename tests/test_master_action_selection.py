@@ -14,11 +14,12 @@ def report():
     return ml.report()
 
 
-def test_adopted_action_has_eight_open_terms_and_the_three_known_failures(report):
+def test_adopted_action_has_eight_open_terms_and_the_five_known_failures(report):
     # 9 -> 8 (P4b-05): xi R phi^2 is a sector term, dropped under item 1 = "none".
     assert report["counts"]["open_terms"] == 8
     assert sorted(report["failing_checks"]) == [
-        "nonabelian_gauge_source", "owner_item_6", "zero_modes:scalar"]
+        "nonabelian_gauge_source", "owner_item_6", "zero_modes:Psi", "zero_modes:scalar",
+        "zero_modes:vector"]
 
 
 def test_the_adopted_sector_choice_is_none_and_weyl_24_mostly_plus():
