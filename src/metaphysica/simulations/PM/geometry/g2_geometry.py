@@ -2020,30 +2020,24 @@ class G2GeometryV16(SimulationBase):
                 }
             },
             eml_latex=(
-                r"n_{\text{gen}} = \mathrm{ops.div}(\mathrm{ops.mul}("
-                r"\mathrm{eml\_scalar}(6),\, \mathrm{b3\_leaf}()),\, "
-                r"\mathrm{eml\_scalar}(48)) = %g/48 = %g"
-                % (6.0 * self._b3, 6.0 * self._b3 / 48.0)
+                r"n_{\text{gen}} = \mathrm{ops.div}("
+                r"\mathrm{eml\_scalar}(%d),\, \mathrm{eml\_scalar}(48)) = %g"
+                % (self._chi_eff, self._chi_eff / 48.0)
             ),
-            eml_tree_str="ops.div(ops.mul(eml_scalar(6.0), b3_leaf()), eml_scalar(48.0))",
+            eml_tree_str="ops.div(chi_eff, eml_scalar(48.0))",
             eml_description=(
-                "EML: OFF-PATH tree n_gen = ops.div(ops.mul(eml_scalar(6), "
-                "b3_leaf()), eml_scalar(48)) — the abandoned chi_eff = 6*b3 "
-                "route, giving n_gen = 6*b3/48 = b3/8 = %g on the active "
-                "seed. The PUBLISHED generation count is %d, sourced from %s; "
-                "the two coincide only where b_3/8 is an integer, and 8 "
-                "divides no Joyce-reachable b_3 (all odd)."
-                % (self._b3 / 8.0, self._n_gen, self._n_gen_source())
+                "EML: n_gen = ops.div(chi_eff, eml_scalar(48)) = %d/48 = %g. "
+                "The PUBLISHED generation count is %d, sourced from %s."
+                % (self._chi_eff, self._chi_eff / 48.0, self._n_gen,
+                   self._n_gen_source())
             ),
             arithma=_arithma_div(
-                _arithma_mul(_arithma_num(6.0), _arithma_const("b3")),
-                _arithma_num(48.0),
+                _arithma_num(float(self._chi_eff)), _arithma_num(48.0),
             ),
             eml=_eml_div(
-                _eml_mul(_eml_scalar(6.0), _b3_leaf()),
-                _eml_scalar(48.0),
+                _eml_scalar(float(self._chi_eff)), _eml_scalar(48.0),
             ),
-            value=float(self._n_gen),
+            value=self._chi_eff / 48.0,
         ))
 
         # Cycle matching

@@ -104,8 +104,6 @@ from metaphysica.simulations.core.eml_integration import (
 )
 def _arithma_div(a, b):
     return None if a is None or b is None else a / b
-def _arithma_b3():
-    return _arithma_num(24.0)
 
 
 class ChiralitySpinorSimulation(SimulationBase):
@@ -784,9 +782,9 @@ class ChiralitySpinorSimulation(SimulationBase):
                     "A_μ": "Gauge connection (from flux)",
                     "g": "Gauge coupling constant",
                 },
-                arithma=_arithma_div(_arithma_num(144.0), _arithma_b3()),
-                eml=_eml_div(_eml_scalar(144.0), _b3_leaf()),
-                value=6.0,
+                arithma=_arithma_div(_arithma_num(float(_REG.chi_eff_total)), _arithma_num(24.0)),
+                eml=_eml_div(_eml_scalar(float(_REG.chi_eff_total)), _eml_scalar(24.0)),
+                value=float(_REG.chi_eff_total) / 24.0,
             ),
 
             Formula(
@@ -794,9 +792,9 @@ class ChiralitySpinorSimulation(SimulationBase):
                 label="(4.1.4)",
                 latex=r"\text{index}(\not{D}) = n_L - n_R = \frac{1}{(2\pi)^3} \int_{M_7} \Phi \wedge F \wedge F",
                 plain_text="index(∂/) = n_L - n_R = (2π)^(-3) ∫ Φ ∧ F ∧ F",
-                eml_tree_str="ops.div(chi_eff, b3_leaf())",
+                eml_tree_str="ops.div(chi_eff, eml_scalar(24.0))",
                 eml_latex=r"\mathrm{ops.div}(\chi_{\text{eff}},\; \mathrm{eml\_scalar}(24))",
-                eml_description="EML: index = ops.div(chi_eff, b3_leaf()) = ops.div(eml_scalar(144.0), b3_leaf()) = eml_scalar(6.0)",
+                eml_description=f"EML: index = ops.div(chi_eff, eml_scalar(24.0)) = ops.div(eml_scalar({float(_REG.chi_eff_total)}), eml_scalar(24.0)) = eml_scalar({float(_REG.chi_eff_total) / 24.0})",
                 category="DERIVED",
                 description=(
                     "PROPOSED index reading, not established: chirality is OPEN on the "
@@ -844,19 +842,19 @@ class ChiralitySpinorSimulation(SimulationBase):
                     "M_7": "Seven-dimensional G2 manifold",
                     "χ_eff": "Effective index, 48n (the K3 reading); not the Euler characteristic of Y_7",
                 },
-                arithma=_arithma_div(_arithma_num(144.0), _arithma_b3()),
-                eml=_eml_div(_eml_scalar(144.0), _b3_leaf()),
-                value=6.0,
+                arithma=_arithma_div(_arithma_num(float(_REG.chi_eff_total)), _arithma_num(24.0)),
+                eml=_eml_div(_eml_scalar(float(_REG.chi_eff_total)), _eml_scalar(24.0)),
+                value=float(_REG.chi_eff_total) / 24.0,
             ),
 
             Formula(
                 id="spinor-saturation-generations",
                 label="(4.1.6)",
-                latex=r"n_{\text{gen}} = \frac{b_3}{\text{spinor DOF}} = \frac{24}{8} = 3",
+                latex=rf"\text{{ABANDONED: }} n_{{\text{{gen}}}} = \frac{{b_3}}{{\text{{spinor DOF}}}} = \frac{{{int(_REG.elder_kads)}}}{{8}} = {int(_REG.elder_kads) / 8.0:.3f}",
                 plain_text=f"ABANDONED: n_gen = b_3 / spinor_DOF = {int(_REG.elder_kads)} / 8 = {int(_REG.elder_kads) / 8.0:.3f}, not an integer. Ruled route: n_gen = b_2/4 = 3",
                 eml_tree_str="ops.div(b3_leaf(), eml_scalar(8.0))",
                 eml_latex=r"n_{\text{gen}} = \mathrm{ops.div}(b_3,\; \mathrm{eml\_scalar}(8))",
-                eml_description="EML: n_gen = ops.div(b3, spinor_dof) = ops.div(b3_leaf(), eml_scalar(8.0)) = eml_scalar(3.0)",
+                eml_description=f"EML: ABANDONED n_gen = ops.div(b3, spinor_dof) = ops.div(b3_leaf(), eml_scalar(8.0)) = eml_scalar({int(_REG.elder_kads) / 8.0:.3f})",
                 category="PREDICTED",
                 description=(
                     f"ABANDONED ROUTE, kept on the books. Number of fermion "
@@ -867,7 +865,10 @@ class ChiralitySpinorSimulation(SimulationBase):
                     f"non-integral throughout; at the adopted "
                     f"b_3 = {int(_REG.elder_kads)} it gives "
                     f"{int(_REG.elder_kads) / 8.0:.3f}. The RULED generation count is "
-                    f"n_gen = b_2/4 = rank(Gamma) = 3."
+                    f"n_gen = b_2/4 = rank(Gamma) = 3. The output "
+                    f"chirality.generation_count is int(b_3/8) = "
+                    f"{int(_REG.elder_kads) // 8}, a by-product of this route and "
+                    f"not the generation count (topology.n_gen)."
                 ),
                 inputParams=["topology.elder_kads", "chirality.spinor_dimension"],
                 outputParams=["chirality.generation_count", "chirality.saturation_ratio"],
@@ -900,9 +901,9 @@ class ChiralitySpinorSimulation(SimulationBase):
                     "b_3": "Third Betti number (counts associative 3-cycles)",
                     "spinor_DOF": "Spinor degrees of freedom (8 for Spin(7))",
                 },
-                arithma=_arithma_div(_arithma_b3(), _arithma_num(8.0)),
+                arithma=_arithma_div(_arithma_num(float(_REG.elder_kads)), _arithma_num(8.0)),
                 eml=_eml_div(_b3_leaf(), _eml_scalar(8.0)),
-                value=3.0,
+                value=float(_REG.elder_kads) / 8.0,
             ),
         ]
 

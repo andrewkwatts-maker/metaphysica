@@ -36,11 +36,6 @@ from typing import Dict
 
 __all__ = ["RULED_DIVERGENCES", "divergence_reason"]
 
-_CHI_EFF = (
-    "chi_eff-coupled: chi_eff is ruled (D-015, 2026-10-01: k3_reading, "
-    "48 n), but one track still derives from b_3 and moved with the seed. "
-    "Retired by this row's wording pass, which re-expresses that track."
-)
 _B3_CONSUMER = (
     "b_3-consuming relation: the expected/arithma side still encodes the "
     "off-path 24 arithmetic while the EML side follows the adopted seed "
@@ -57,11 +52,12 @@ _FALSIFIED_BY_RULING = (
 #: failure surface of the first complete 43-path run (2026-09-22) or in the
 #: triple-track sweep of the same tree. MEASURED, not curated by taste.
 RULED_DIVERGENCES: Dict[str, str] = {
-    # -- chi_eff-coupled (await their wording pass) ------------------------
+    # -- chi_eff-coupled: all retired --------------------------------------
     # "euler-characteristic" retired 2026-12-22: D-015 ruled chi_eff = 48 n
     # (k3_reading) and 2e15111 put all three tracks on it.
-    "dirac-zero-modes": _CHI_EFF,
-    "three-generations": _CHI_EFF,
+    # "dirac-zero-modes", "three-generations", "chirality-index-theorem" and
+    # "spinor-saturation-generations" retired 2026-12-22: each formula's three
+    # tracks now compute what it states (the last is still ABANDONED).
     # -- b_3-consuming relations (await their wording pass) ----------------
     "asymptotic-safety-fixed-point": _B3_CONSUMER,
     "alpha-t-base": _B3_CONSUMER,
@@ -95,8 +91,6 @@ RULED_DIVERGENCES: Dict[str, str] = {
     "pmns-theta-12": _B3_CONSUMER,             # flavour-ansatz sector, own pass
     "pmns-theta-23": _B3_CONSUMER,
     "pmns-delta-cp": _B3_CONSUMER,
-    "chirality-index-theorem": _CHI_EFF,
-    "spinor-saturation-generations": _CHI_EFF,
     "alpha-inverse-anchor": _FALSIFIED_BY_RULING,
     "unity-seal-anchor": _FALSIFIED_BY_RULING,
 }
