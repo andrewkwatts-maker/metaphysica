@@ -105,6 +105,7 @@ from .su2_weak_gauge import SU2WeakGauge
 from .u1_hypercharge import U1Hypercharge
 from .electroweak_mixing import ElectroweakMixing
 from metaphysica.simulations.PM.paper.superseded import superseded
+from metaphysica.simulations.PM.gauge import master_ladder_prose as prose
 from metaphysica.simulations.PM.gauge.master_ladder_render import formula_latex, ladder_step
 
 
@@ -1306,32 +1307,22 @@ class MasterActionSimulationV22(SimulationBase):
                 id="effective-action-4d-v23",
                 label="(MA.S2)",
                 latex=formula_latex("effective-action-4d-v23"),
-                plain_text=(
-                    "S_4 = integral d^4x sqrt(-g) "
-                    "[ -(M_Pl^2 / 2) R + L_SM + L_portal + L_DM ]"
-                ),
+                plain_text="S_4 = integral d^4x sqrt(-g) [ %s ]" % prose.action_plain(),
                 category="ANSATZ",
-                eml_tree_str=(
-                    "ops.mul(eml_vec('sqrt_neg_g'), "
-                    "ops.add("
-                    "ops.neg(ops.mul(ops.div(ops.pow(eml_vec('M_Pl'), eml_scalar(2.0)), eml_scalar(2.0)), eml_vec('R_4D'))), "
-                    "ops.add(eml_vec('L_SM'), ops.add(eml_vec('L_portal'), eml_vec('L_DM')))))"
-                ),
+                eml_tree_str=prose.action_eml(),
                 eml_description=(
-                    "4D effective action: sqrt(-g) * [-(M_Pl^2/2) R + L_SM + L_portal + L_DM]; "
-                    "emerges from 13D shadow after G2 compactification."
+                    "4D effective action: sqrt(-g) * [%s]; written at the 4D step of the "
+                    "action ladder." % prose.action_plain()
                 ),
-                description=(
-                    "4D effective action after face/local OR and compactification of the "
-                    "internal 9 dimensions of the 13D shadow. The 4D Planck mass is determined "
-                    "by M_Pl^2 = M_{11}^{9} * Vol(V_7), where M_{11}^9 = M_*^{11} * A_2 is an effective 11D scale (A_2: area of the 2 residual bridge dimensions) and Vol(V_7) is the volume of the compact G2 7-manifold. The SM gauge "
-                    "group SU(3)_C x SU(2)_L x U(1)_Y emerges from G2 flux on the 4-face "
-                    "structure: the smooth Y7 gives U(1)^12 (U(1)^b2); SU(3)_C x SU(2)_L x U(1)_Y and chirality are OPEN (D-011), SU(2)^12 only at the unresolved orbifold point (A1 loci). The cosmological "
-                    "constant Lambda = (int F wedge phi)^2 / Vol ~ 10^{-52} m^{-2} arises from "
-                    "the flux-moduli balance. Portal terms L_portal = alpha_leak * (dark matter "
-                    "+ sterile neutrino + ALP interactions) couple the visible face to hidden "
-                    "faces, and L_DM captures the dark matter sector from hidden face fields."
-                ),
+                description=" ".join((
+                    "4D effective action, reached from the 13D shadow over 9 internal "
+                    "dimensions (the G2 7-manifold V_7 and the 2 residual bridge dimensions).",
+                    prose.planck_sentence(),
+                    "M_{11}^9 = M_*^{11} * A_2 is an effective 11D scale (A_2: area of the 2 "
+                    "residual bridge dimensions).",
+                    prose.sector_sentences(), prose.gauge_sentence(),
+                    prose.vacuum_sentence(), prose.parameter_sentence(),
+                )),
                 # constants.M_STAR: see (MA.EL1) -- no registry parameter, and
                 # geometry.M_star is the 4D reduced Planck mass, not M_*.
                 inputParams=[
@@ -1349,11 +1340,11 @@ class MasterActionSimulationV22(SimulationBase):
                         "Decompose 13D = 4D spacetime + 9D internal: ds_13^2 = g_{mu nu} dx^mu dx^nu + g_{mn}^{int} dy^m dy^n",
                         "The 9 internal dimensions include the 7D G2 manifold (V_7) plus 2 residual bridge dimensions",
                         "Integrate over the internal 9D volume to obtain the 4D effective action",
-                        "The 4D Planck mass emerges as M_Pl^2 = M_*^{11} * Vol_9 = M_{11}^{9} * Vol(V_7) from the dimensional reduction of the Einstein-Hilbert term (Vol_9 = A_2 * Vol(V_7), the 2 residual bridge dimensions frozen)",
-                        "SM gauge group SU(3)_C x SU(2)_L x U(1)_Y emerges from harmonic forms on G2 cycles: 3-cycles -> SU(3)_C, 4-cycles -> SU(2)_L, residual -> U(1)_Y",
-                        "The cosmological constant Lambda = (int F wedge phi)^2 / Vol(V_7) ~ 10^{-52} m^{-2} is set by the flux-moduli balance on the G2 manifold",
-                        "Portal Lagrangian L_portal = alpha_leak * (phi_vis phi_dark phi_mod + sterile nu mixing + ALP coupling) connects visible and hidden faces",
-                        "Dark matter Lagrangian L_DM describes the dynamics of hidden face fields that interact only gravitationally and through L_portal with visible matter",
+                        "The 4D Planck mass: " + prose.planck_sentence(),
+                        "Status of each term: " + prose.sector_sentences(),
+                        prose.gauge_sentence(),
+                        prose.vacuum_sentence(),
+                        prose.parameter_sentence(),
                     ],
                     "method": "kaluza_klein_reduction_on_g2",
                     "derivation_type": "analytical",
@@ -1363,55 +1354,25 @@ class MasterActionSimulationV22(SimulationBase):
                         "dark-matter-portal-lagrangian",
                     ],
                 },
-                terms={
-                    r"M_{Pl}^2": {"description": "4D Planck mass squared: M_Pl^2 = M_{11}^{9} * Vol(V_7) = M_*^{11} * Vol_9 (13D shadow, 9 internal dimensions); M_{11}^9 = M_*^{11} * A_2 is an effective scale; V_7 is the G2 volume"},
-                    r"R": {"description": "4D Ricci scalar from the spacetime metric g_{mu nu}"},
-                    r"\mathcal{L}_{SM}": {"description": "Standard Model Lagrangian: SU(3)_C x SU(2)_L x U(1)_Y gauge + fermion + Higgs sectors from G2 flux"},
-                    r"\mathcal{L}_{portal}": {"description": "Portal Lagrangian: alpha_leak * (dark matter + sterile nu + ALP interactions) coupling visible to hidden faces"},
-                    r"\mathcal{L}_{DM}": {"description": "Dark matter Lagrangian from hidden face fields, interacting via gravity and portal coupling"},
-                    r"\Lambda": {"description": "Cosmological constant: Lambda = (int F wedge phi)^2 / Vol(V_7) ~ 10^{-52} m^{-2} from flux-moduli balance"},
-                    r"\alpha_{leak}": {"description": "Portal coupling ~ 0.57, geometrically determined by 1/sqrt(6) with torsion and flux corrections"},
-                },
+                terms=prose.term_table(),
                 arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0,
             ),
             Formula(
                 id="euler-lagrange-eom-v23",
                 label="(MA.S3)",
-                latex=(
-                    r"\frac{\delta S}{\delta g^{\mu\nu}} = 0 "
-                    r"\implies G_{\mu\nu} + \Lambda g_{\mu\nu} = "
-                    r"\frac{1}{M_{Pl}^2}\left("
-                    r"T_{\mu\nu}^{SM} + T_{\mu\nu}^{portal}\right)"
-                ),
-                plain_text=(
-                    "delta S / delta g^{mu nu} = 0  =>  "
-                    "G_{mu nu} + Lambda g_{mu nu} = (1 / M_Pl^2) "
-                    "(T^SM_{mu nu} + T^portal_{mu nu})"
-                ),
+                latex=prose.eom_latex(),
+                plain_text="delta S / delta g^{mu nu} = 0  =>  " + prose.eom_plain(),
                 category="DERIVED",
-                eml_tree_str=(
-                    "ops.mul("
-                    "ops.inv(ops.pow(eml_vec('M_Pl'), eml_scalar(2.0))), "
-                    "ops.add(eml_vec('T_SM'), eml_vec('T_portal'))"
-                    ")"
-                ),
-                eml_description=(
-                    "4D EOM: G_{mu nu} + Lambda g_{mu nu} = (1/M_Pl^2)(T^SM + T^portal); "
-                    "portal stress-energy from dark matter/hidden face backreaction."
-                ),
-                description=(
-                    "Euler-Lagrange equations of motion for the 4D effective action. Varying "
-                    "S_4 with respect to the inverse metric g^{mu nu} yields the modified "
-                    "Einstein field equations with portal corrections. The left-hand side "
-                    "contains the Einstein tensor G_{mu nu} = R_{mu nu} - (1/2) R g_{mu nu} "
-                    "and the cosmological constant term Lambda g_{mu nu}. The right-hand side "
-                    "has the Standard Model stress-energy T^SM_{mu nu} and the portal "
-                    "stress-energy T^portal_{mu nu} from the hidden face coupling. The portal "
-                    "corrections are suppressed by alpha_leak^2 ~ 0.33 relative to the SM "
-                    "terms but provide the gravitational backreaction of dark matter and "
-                    "hidden sector fields. The Bianchi identity ensures covariant conservation "
-                    "of the total stress-energy: nabla^mu (T^SM_{mu nu} + T^portal_{mu nu}) = 0."
-                ),
+                eml_tree_str=prose.eom_eml(),
+                eml_description="4D equation of motion: %s." % prose.eom_plain(),
+                description=" ".join((
+                    "Varying S_4 with respect to the inverse metric gives %s, with one "
+                    "stress-energy tensor per matter sector of the action."
+                    % prose.eom_plain(),
+                    prose.vacuum_sentence(), prose.undefined_sources(),
+                    "The Bianchi identity requires the total stress-energy to be "
+                    "covariantly conserved.",
+                )),
                 # constants.M_STAR: see (MA.EL1) -- no registry parameter, and
                 # geometry.M_star is the 4D reduced Planck mass, not M_*.
                 inputParams=[
@@ -1420,13 +1381,14 @@ class MasterActionSimulationV22(SimulationBase):
                 outputParams=[],
                 derivation={
                     "steps": [
-                        "Start from the 4D effective action S_4 = int d^4x sqrt(-g) [-(M_Pl^2/2) R + L_SM + L_portal + L_DM]",
-                        "Vary the gravitational sector: delta(sqrt(-g) (-(M_Pl^2/2) R)) / delta g^{mu nu} = -(M_Pl^2/2) sqrt(-g) G_{mu nu} via the Palatini identity",
-                        "Vary the cosmological constant contribution: delta(sqrt(-g) (-Lambda)) / delta g^{mu nu} = (Lambda/2) sqrt(-g) g_{mu nu}",
-                        "Define SM stress-energy: T^SM_{mu nu} = -(2/sqrt(-g)) delta(sqrt(-g) L_SM) / delta g^{mu nu}, containing gauge, fermion, and Higgs contributions",
-                        "Define portal stress-energy: T^portal_{mu nu} = -(2/sqrt(-g)) delta(sqrt(-g) (L_portal + L_DM)) / delta g^{mu nu}, with portal and dark matter contributions",
-                        "Combine all variations and set delta S_4 / delta g^{mu nu} = 0 to obtain G_{mu nu} + Lambda g_{mu nu} = (1/M_Pl^2)(T^SM_{mu nu} + T^portal_{mu nu})",
-                        "Verify covariant conservation via the contracted Bianchi identity: nabla^mu G_{mu nu} = 0 implies nabla^mu (T^SM_{mu nu} + T^portal_{mu nu}) = 0",
+                        "Start from the 4D effective action S_4 = int d^4x sqrt(-g) [%s]"
+                        % prose.action_plain(),
+                        "Vary the gravitational sector: delta(sqrt(-g) (M_Pl^2/2) R) / delta g^{mu nu} = (M_Pl^2/2) sqrt(-g) G_{mu nu} via the Palatini identity",
+                        "Define a stress-energy per matter sector i: T^i_{mu nu} = -(2/sqrt(-g)) delta(sqrt(-g) L_i) / delta g^{mu nu}",
+                        prose.vacuum_sentence(),
+                        "Set the total variation to zero: " + prose.eom_plain(),
+                        "The contracted Bianchi identity nabla^mu G_{mu nu} = 0 requires the total stress-energy to be conserved",
+                        prose.undefined_sources(),
                     ],
                     "ladderStep": ladder_step("euler-lagrange-eom-v23"),
                     "method": "metric_variation_of_effective_action",
@@ -1439,10 +1401,8 @@ class MasterActionSimulationV22(SimulationBase):
                 },
                 terms={
                     r"G_{\mu\nu}": {"description": "Einstein tensor: G_{mu nu} = R_{mu nu} - (1/2) R g_{mu nu}, divergence-free by the Bianchi identity"},
-                    r"\Lambda": {"description": "Cosmological constant from flux-moduli balance: Lambda ~ 10^{-52} m^{-2}"},
-                    r"T_{\mu\nu}^{SM}": {"description": "Standard Model stress-energy: gauge (YM) + fermion (Dirac) + Higgs contributions"},
-                    r"T_{\mu\nu}^{portal}": {"description": "Portal stress-energy from hidden face coupling: dark matter + sterile neutrino + ALP backreaction, suppressed by alpha_leak^2"},
-                    r"M_{Pl}^2": {"description": "4D Planck mass squared from dimensional reduction: M_Pl^2 = M_*^{11} * Vol_9 = M_{11}^{9} * Vol(V_7)"},
+                    r"M_{Pl}^2": {"description": "4D Planck mass squared: " + prose.planck_sentence()},
+                    **prose.stress_table(),
                 },
                 arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0,
             ),
@@ -1774,8 +1734,9 @@ class MasterActionSimulationV22(SimulationBase):
             subsection_id="3.2",  # v19.0: Unique
             title='Standard Model Gauge Sectors from Master Action (12-Pair Bridge)',
             abstract=(
-                '<span class="pm-value" data-pm-value="framework.version_label">v24.2</span>: Derivation of Standard Model gauge structure from higher-dimensional '
-                "master action via Kaluza-Klein reduction over G₂ manifolds. "
+                '<span class="pm-value" data-pm-value="framework.version_label">v24.2</span>: The 4D action reached from the higher-dimensional '
+                "master action by Kaluza-Klein reduction over a G₂ manifold. "
+                + prose.html(prose.gauge_sentence()) + " "
                 '<span class="pm-value" data-pm-value="framework.version_major_label">v23</span>: 12×(2,0) + (0,1) WARP to create 2×13D(12,1) shadows via distributed OR. '
                 "Distributed OR reduction via tensor product of 12 local R<sub>&perp;</sub> operators."
             ),
@@ -1881,8 +1842,8 @@ class MasterActionSimulationV22(SimulationBase):
                 ContentBlock(
                     type="paragraph",
                     content=(
-                        "The full G₂ reduction yields non-Abelian gauge groups from cycles: "
-                        "the smooth Y7 gives U(1)^12 (U(1)^b2); SU(3)<sub>C</sub> x SU(2)<sub>L</sub> x U(1)<sub>Y</sub> and chirality are OPEN (D-011), SU(2)^12 only at the unresolved orbifold point (A1 loci)."
+                        prose.html(prose.gauge_sentence())
+                        + " Chirality is OPEN too; SU(2)^12 appears only at the unresolved orbifold point (A1 loci)."
                     )
                 ),
                 ContentBlock(
@@ -1979,18 +1940,13 @@ class MasterActionSimulationV22(SimulationBase):
                 ),
                 ContentBlock(
                     type="paragraph",
-                    content=(
-                        "After face/local OR selects the visible face, the 13D shadow action is "
-                        "compactified on the internal 9 dimensions (7D G₂ manifold + 2 residual "
-                        "bridge dimensions) to yield the 4D effective action. The 4D Planck mass "
-                        "is determined by M<sub>Pl</sub>² = M<sub>*</sub><sup>11</sup> · Vol(V<sub>7</sub>), tying the fundamental "
-                        "scale to the G₂ volume. The Standard Model gauge group "
-                        "SU(3)<sub>C</sub> × SU(2)<sub>L</sub> × U(1)<sub>Y</sub> emerges from G₂ flux on the 4-face "
-                        "structure: the smooth Y7 gives U(1)^12 (U(1)^b2); SU(3)<sub>C</sub> x SU(2)<sub>L</sub> x U(1)<sub>Y</sub> and chirality are OPEN (D-011), SU(2)^12 only at the unresolved orbifold point (A1 loci). The cosmological "
-                        "constant Λ = (∫ F ∧ φ)² / Vol ~ 10<sup>−52</sup> m<sup>−2</sup> arises "
-                        "naturally from the flux-moduli balance, without fine-tuning. Portal terms "
-                        "couple the visible face to hidden faces through shared moduli."
-                    )
+                    content=prose.html(" ".join((
+                        "The 13D shadow action is compactified on the internal 9 dimensions "
+                        "(the 7D G₂ manifold and 2 residual bridge dimensions).",
+                        prose.planck_sentence(), prose.sector_sentences(),
+                        prose.gauge_sentence(), prose.vacuum_sentence(),
+                        prose.parameter_sentence(),
+                    )))
                 ),
                 ContentBlock(
                     type="formula",
@@ -1998,24 +1954,19 @@ class MasterActionSimulationV22(SimulationBase):
                 ),
                 ContentBlock(
                     type="heading",
-                    content="4D Equations of Motion with Portal Corrections",
+                    content="4D Equations of Motion",
                     level=2
                 ),
                 ContentBlock(
                     type="paragraph",
-                    content=(
+                    content=prose.html(" ".join((
                         "Varying the 4D effective action with respect to the inverse metric "
-                        "g<sup>μν</sup> yields the modified Einstein field equations. The gravitational "
-                        "sector produces the Einstein tensor G<sub>μν</sub> plus the cosmological "
-                        "constant Λ g<sub>μν</sub> on the left-hand side. The source terms on "
-                        "the right-hand side decompose into the Standard Model stress-energy "
-                        "T<sup>SM</sup><sub>μν</sub> and the portal stress-energy T<sup>portal</sup><sub>μν</sub> from the "
-                        "hidden face coupling. The portal corrections, suppressed by "
-                        "α<sub>leak</sub>² ~ 0.33, provide the gravitational backreaction of dark "
-                        "matter and hidden sector fields onto visible sector geometry. The "
-                        "contracted Bianchi identity guarantees covariant conservation of the "
-                        "total stress-energy tensor."
-                    )
+                        "gives the Einstein equations with one stress-energy tensor per "
+                        "matter sector: %s." % prose.eom_plain(),
+                        prose.vacuum_sentence(), prose.undefined_sources(),
+                        "The contracted Bianchi identity requires the total stress-energy "
+                        "to be covariantly conserved.",
+                    )))
                 ),
                 ContentBlock(
                     type="formula",
@@ -2027,8 +1978,8 @@ class MasterActionSimulationV22(SimulationBase):
                         "The complete dimensional reduction chain is thus: "
                         "26D(24,2) master action → bridge/global OR → 2 × 13D(12,1) shadow "
                         "actions → face/local OR + G₂ compactification → 4D effective action "
-                        "→ metric variation → Einstein equations with portal corrections. "
-                        "Each step is determined by the geometry, with no free parameters."
+                        "→ metric variation → Einstein equations. "
+                        + prose.parameter_sentence()
                     )
                 ),
                 # =============================================================
@@ -2209,7 +2160,7 @@ class MasterActionSimulationV22(SimulationBase):
         return [
             {
                 "id": "CERT_MASTER_ACTION_GLUON_COUNT",
-                "assertion": "SU(3)_C QCD from G2 associative 3-cycle yields exactly 8 gluons",
+                "assertion": "SU(3)_C QCD (%s) has exactly 8 gluons" % prose.gauge_origin(),
                 "condition": "qcd_gluon_count == 8",
                 "tolerance": 0,
                 "status": "PASS",
@@ -2278,7 +2229,7 @@ class MasterActionSimulationV22(SimulationBase):
             {
                 "topic": "Standard Model gauge group SU(3) x SU(2) x U(1)",
                 "url": "https://en.wikipedia.org/wiki/Standard_Model",
-                "relevance": "The simulation derives the full SM gauge structure from G2 manifold geometry. SU(3)_C from 3-cycles (8 gluons), SU(2)_L from 4-cycles (3 weak bosons), U(1)_Y from residual Abelian structure.",
+                "relevance": prose.gauge_sentence(),
                 "validation_hint": "Check that SU(3) adjoint has 8 generators, SU(2) adjoint has 3 generators, and the electroweak mixing angle sin^2(theta_W) ~ 0.231 at M_Z.",
             },
             {
@@ -2322,7 +2273,7 @@ class MasterActionSimulationV22(SimulationBase):
                         "sigma": 0.0,
                     },
                     "log_level": "INFO",
-                    "message": "8 gluons from G2 associative 3-cycle matches the adjoint dimension of SU(3): 3^2-1=8.",
+                    "message": "8 gluons match the adjoint dimension of SU(3): 3^2-1=8. SU(3)_C is %s." % prose.gauge_origin(),
                 },
                 {
                     "name": "SU(2)_L weak boson count is exactly 3",
@@ -2415,18 +2366,18 @@ class MasterActionSimulationV22(SimulationBase):
                 "details": {
                     "gluon_count": 8,
                     "adjoint_dimension": "3^2 - 1 = 8",
-                    "source_geometry": "G2 associative 3-cycle",
+                    "source_geometry": prose.gauge_origin(),
                 },
             },
             {
                 "gate_id": "G29",
                 "simulation_id": self._metadata.id,
-                "assertion": "Weak hypercharge: U(1)_Y structure with correct hypercharge assignments from G2 residual cycle",
+                "assertion": "Weak hypercharge: U(1)_Y structure with correct hypercharge assignments (%s)" % prose.gauge_origin(),
                 "result": "PASS",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "details": {
                     "hypercharge_canonical": True,
-                    "source_geometry": "G2 residual Abelian 1-cycle",
+                    "source_geometry": prose.gauge_origin(),
                     "sin2_theta_w_predicted": 0.23189,
                     "sin2_theta_w_pdg": 0.23122,
                 },

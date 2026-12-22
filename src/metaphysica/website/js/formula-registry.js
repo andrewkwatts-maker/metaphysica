@@ -331,12 +331,12 @@ const FORMULA_REGISTRY = {
             label: "(1.3) 4D Effective Action",
             category: "THEORY",
             attribution: "Principia Metaphysica",
-            description: "Observable 4D physics after full compactification",
+            description: "Schematic 4D action. The Standard Model terms are not derived from the geometry; the full action and the status of each term are in formula effective-action-4d-v23",
             status: "FOUNDATIONAL",
             v12_7_status: "final observable action",
             terms: {
                 "S<sub>4</sub>": { name: "4D Action", description: "Observable physics action" },
-                "ℒ<sub>SM</sub>": { name: "SM Lagrangian", description: "Full Standard Model" }
+                "ℒ<sub>SM</sub>": { name: "SM Lagrangian", description: "Standard Model terms, not derived from the geometry" }
             },
             derivation: {
                 parentFormulas: ["shadow-action-13d", "spacetime-26d"],
@@ -345,7 +345,7 @@ const FORMULA_REGISTRY = {
                     "Start with 13D shadow action",
                     "Compactify on G₂ manifold (7 dimensions)",
                     "Integrate out heavy modes",
-                    "Result: 4D Einstein gravity + Standard Model"
+                    "Result: 4D Einstein gravity; the Standard Model terms are added, not obtained"
                 ],
                 verificationPage: "sections.html#geometric-framework"
             }
