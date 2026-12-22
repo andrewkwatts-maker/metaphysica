@@ -831,11 +831,11 @@ class IntroductionV16(SimulationBase):
                 type="paragraph",
                 content=(
                     "This section is the paper&rsquo;s map. It tells the model&rsquo;s story "
-                    "from the top down and labels every claim by its kind: "
+                    "from the top down and labels every claim by its kind. The kinds are "
                     "<strong>STANDARD</strong> (established physics, cited to its source), "
                     "<strong>POSTULATE</strong> (an assumption the model makes), "
                     "<strong>FINDING</strong> (a result of the model&rsquo;s own computation, "
-                    "with its test), <strong>CORRECTION</strong> (an earlier claim that was "
+                    "with its test). They are also <strong>CORRECTION</strong> (an earlier claim that was "
                     "wrong, and what replaced it), <strong>OPEN</strong> (a problem not yet "
                     "solved) and <strong>RULING</strong> (a decision that is the "
                     "author&rsquo;s). The lists below are generated from the same provenance "
@@ -1685,13 +1685,13 @@ class IntroductionV16(SimulationBase):
                 "The pursuit of a unified description of the fundamental forces runs from "
                 "Maxwell&rsquo;s unification of electricity and magnetism through grand "
                 "unification to Kaluza-Klein theory and M-theory on G₂ manifolds. This "
-                "section follows that arc and then tells the model&rsquo;s own story top down: "
-                "the standard physics it uses; how its internal space {manifold} &mdash; "
-                "{construction}, with {betti_pair} &mdash; is selected without fitting; its "
-                "postulates (a 26D bulk of signature (24,2) with one time per 13D(12,1) shadow, "
-                "and twelve bridges); what its computations establish (CG.1&ndash;CG.11); what "
-                "was corrected; and what remains open &mdash; chirality, moduli stabilisation, "
-                "dark energy and flavour."
+                "section follows that arc and then tells the model&rsquo;s own story top down. "
+                "That story starts with the standard physics it uses and how its internal space "
+                "{manifold} &mdash; {construction}, with {betti_pair} &mdash; is selected without "
+                "fitting. It goes on to its postulates (a 26D bulk of signature (24,2) with one "
+                "time per 13D(12,1) shadow, and twelve bridges). It ends with what its "
+                "computations establish (CG.1&ndash;CG.11), what was corrected, and what remains "
+                "open &mdash; chirality, moduli stabilisation, dark energy and flavour."
             ),
             content_blocks=content_blocks,
             formula_refs=[],
