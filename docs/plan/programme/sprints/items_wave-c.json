@@ -1,0 +1,1642 @@
+{
+ "source": "wave-c",
+ "items": [
+  {
+   "id": "L8-01",
+   "epic": "L8",
+   "title": "Archive list in the core manifest",
+   "target": "core_manifest.py holds an ARCHIVED tuple naming every section the audit marks ARCHIVE or CUT, no id is also in CORE_MANIFEST, and validate() raises on an overlap.",
+   "read": [
+    "docs/plan/programme/AUDIT_SUMMARY.md:68-129 rows with action ARCHIVE or CUT",
+    "src/metaphysica/simulations/PM/paper/core_manifest.py"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/core_manifest.py",
+    "tests/programme/test_paper_archive_list.py"
+   ],
+   "test": "tests/programme/test_paper_archive_list.py: ARCHIVED equals the id list pinned from the audit rows (extended-abstract, extended-introduction, 2.6, B C E G I J L, M, N, S.1, appendix-T, A7, A6, 4, 7.1-7.4, 7.6-7.8, 6.1-6.8, 6.2.1, 4.6 to 4.9, 4.2.1); fails on an overlap with CORE_MANIFEST and on a missing id.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Default: archived means out of the core manifest and the PDF, module and rows kept, still published on the site labelled supplementary and archived; nothing is deleted. Sections merged into another (1.1, Q, 3.7, A, F, K, Z, 4.5, 6.9, 6.1.1, 7.5, 4.6) are handled by their own items."
+  },
+  {
+   "id": "L8-02",
+   "epic": "L8",
+   "title": "One retired-claims ledger module",
+   "target": "A new retired_claims.py builds one ledger table of the eight retired claims (D_crit 26, ghost-freedom, w0 = -1+1/b3, racetrack Re(T), b3 = 24, n_gen = b3/8, compression 116:1, Metric Lock), each row keeping its failing number read from the registry or the superseded module, in 250 words or fewer.",
+   "read": [
+    "docs/plan/programme/AUDIT_SUMMARY.md:68-129 section 3, Consolidated repeated statements",
+    "src/metaphysica/simulations/PM/paper/superseded.py:1-68"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/retired_claims.py",
+    "tests/programme/test_paper_retired_ledger.py"
+   ],
+   "test": "tests/programme/test_paper_retired_ledger.py: the table has eight rows; each row has a claim, a status, a reason and a source id; no number is typed in the module (values come from loaders); the text is 250 words or fewer; an unknown row id raises.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "Falsified or withdrawn claims stay as rows with their failing numbers; the ledger is the one place they are stated."
+  },
+  {
+   "id": "L8-03",
+   "epic": "L8",
+   "title": "Show the ledger in the paper",
+   "target": "The paper builds one ledger section from retired_claims.py, placed after the validation section, and a test fails when a retired claim is stated in a core section outside the ledger or a superseded callout.",
+   "read": [
+    "docs/plan/programme/AUDIT_SUMMARY.md:68-129 Consolidated repeated statements",
+    "src/metaphysica/simulations/PM/paper/retired_claims.py (L8-02)",
+    "src/metaphysica/simulations/PM/paper/core_manifest.py"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/core_manifest.py",
+    "src/metaphysica/simulations/PM/paper/conclusions.py",
+    "tests/programme/test_paper_ledger_section.py"
+   ],
+   "test": "tests/programme/test_paper_ledger_section.py: the ledger id is in CORE_MANIFEST; core section text contains none of the eight retired phrases except inside the callout or the ledger.",
+   "depends": [
+    "L8-02",
+    "L8-01"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L8-04",
+   "epic": "L8",
+   "title": "Abstract cut to 180 words",
+   "target": "The abstract renders in 180 words or fewer, states the one scoreboard from load_fit_summary and no repeated bulk, Y7 or Joyce lines.",
+   "read": [
+    "docs/plan/programme/audit/paper-front.md (section 0 rows)",
+    "src/metaphysica/simulations/PM/paper/abstract.py",
+    "src/metaphysica/simulations/PM/paper/core_text.py"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/abstract.py",
+    "src/metaphysica/simulations/PM/paper/core_text.py",
+    "tests/programme/test_paper_abstract.py"
+   ],
+   "test": "tests/programme/test_paper_abstract.py: rendered words at most 180; the scoreboard numbers equal load_fit_summary output; the 26D (24,2) sentence occurs once.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L8-05",
+   "epic": "L8",
+   "title": "Introduction cut to 350 words",
+   "target": "Section 1 renders in 350 words or fewer with the problem, the idea, the chain and one scoreboard, and carries 150 words of related work.",
+   "read": [
+    "docs/plan/programme/audit/paper-front.md (section 1 rows)",
+    "src/metaphysica/simulations/PM/paper/core_text.py",
+    "src/metaphysica/simulations/PM/paper/introduction.py"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/core_text.py",
+    "src/metaphysica/simulations/PM/paper/introduction.py",
+    "tests/programme/test_paper_introduction.py"
+   ],
+   "test": "tests/programme/test_paper_introduction.py: words at most 350; the scoreboard string occurs once; the related-work paragraph is 150 words or fewer; the chain lists the manifest ids.",
+   "depends": [
+    "L8-04"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "Shares core_text.py with L8-04, so it runs after it."
+  },
+  {
+   "id": "L8-06",
+   "epic": "L8",
+   "title": "Move Inputs-and-Status table to section 7",
+   "target": "The Inputs-and-Status table is built in the conclusions section from the registry and no longer in the extended introduction.",
+   "read": [
+    "docs/plan/programme/AUDIT_SUMMARY.md:68-129 extended-introduction row",
+    "src/metaphysica/simulations/PM/paper/introduction.py",
+    "src/metaphysica/simulations/PM/paper/conclusions.py"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/introduction.py",
+    "src/metaphysica/simulations/PM/paper/conclusions.py",
+    "tests/programme/test_paper_inputs_table.py"
+   ],
+   "test": "tests/programme/test_paper_inputs_table.py: the table is in section 7 output, rows equal the registry inputs, and the extended introduction builder does not emit it.",
+   "depends": [
+    "L8-05"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "Shares introduction.py with L8-05."
+  },
+  {
+   "id": "L8-07",
+   "epic": "L8",
+   "title": "Section 1.1 merged into 2, 600 words",
+   "target": "Section 1.1 is gone as a core section and its bulk postulate and E8/Leech split live in section 2 in 600 words, without the numerology.",
+   "read": [
+    "docs/plan/programme/audit/paper-front.md (1.1 rows)",
+    "src/metaphysica/simulations/PM/paper/foundations.py"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/foundations.py",
+    "tests/programme/test_paper_section_1_1_merge.py"
+   ],
+   "test": "tests/programme/test_paper_section_1_1_merge.py: section 2 words in range; id 1.1 absent from the core ids; the 26 = 13 + 13 statement occurs once; no 125 or 288 ratio sentence.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L8-08",
+   "epic": "L8",
+   "title": "Retire section 2.6 and move its claims",
+   "target": "Section 2.6 is not emitted in the core paper, its retired claims are rows of the ledger, and no text calls the master Lagrangian manifestly ghost-free.",
+   "read": [
+    "docs/plan/programme/audit/paper-front.md (paper-front-01, paper-front-02)",
+    "src/metaphysica/simulations/PM/paper/methodology.py:480-520"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/methodology.py",
+    "tests/programme/test_paper_section_2_6.py"
+   ],
+   "test": "tests/programme/test_paper_section_2_6.py: the core text has no 'manifestly ghost-free' and no 'EDOF = 3' justification; the ledger holds the ghost-freedom row; the 2.6 module still builds.",
+   "depends": [
+    "L8-02",
+    "L8-01"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "The module and its text are kept (falsified claims are never deleted)."
+  },
+  {
+   "id": "L8-09",
+   "epic": "L8",
+   "title": "Section 3.7 folded into 5.2",
+   "target": "Section 3.7 is merged into 5.2 in 300 words, its retired blocks sit in the ledger, and the dark-energy status is stated once from the registry.",
+   "read": [
+    "docs/plan/programme/audit/paper-back.md (3.7 rows)",
+    "src/metaphysica/simulations/PM/paper/results.py"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/results.py",
+    "tests/programme/test_paper_section_3_7.py"
+   ],
+   "test": "tests/programme/test_paper_section_3_7.py: 5.2 words at most 300 plus its tables; no section 3.7 id in the core; w0 and wa strings equal registry values.",
+   "depends": [
+    "L8-02"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "Wave B L3 changes the w0 rows; the test reads the registry, not literals."
+  },
+  {
+   "id": "L8-10",
+   "epic": "L8",
+   "title": "Section 4 read from the gates",
+   "target": "Section 4 renders in 120 words, reads each gate result from the certificates file, prints no literal PASS, and states G72 as open.",
+   "read": [
+    "docs/plan/programme/audit/paper-back.md (paper-back-01, paper-back-02)",
+    "src/metaphysica/simulations/PM/paper/integrity.py:653-862"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/integrity.py",
+    "tests/programme/test_paper_integrity_gates.py"
+   ],
+   "test": "tests/programme/test_paper_integrity_gates.py: a fixture certificates file with G72 failing gives a section that says open; no 'PASS' literal in the module source; the gate count is the computed count.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L8-11",
+   "epic": "L8",
+   "title": "Falsifiability table builder",
+   "target": "A new falsifiability_table.py builds one table (ordering, sum m_nu, tau_p, KK mass, ALP, w0 and wa, N_eff, GW and CHSH below reach) from registry rows, with the status of each, and raises when a row is missing.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:190-203",
+    "docs/plan/programme/audit/paper-back.md (section 6 rows)",
+    "docs/plan/programme/AUDIT_SUMMARY.md:68-129 row 6"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/falsifiability_table.py",
+    "tests/programme/test_paper_falsifiability_table.py"
+   ],
+   "test": "tests/programme/test_paper_falsifiability_table.py: eight rows with registry ids; each value equals the registry value; a missing row raises; no digit is typed in the module.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "Rows for neutrino ordering and the sum come from wave B L5; the test uses a fixture registry until then."
+  },
+  {
+   "id": "L8-12",
+   "epic": "L8",
+   "title": "Section 6 uses the table, 1200 words",
+   "target": "Section 6 renders in 1200 words or fewer around the one table, with every number in the section equal to a table value.",
+   "read": [
+    "docs/plan/programme/audit/paper-back.md (section 6 rows)",
+    "src/metaphysica/simulations/PM/paper/predictions_aggregator.py:860-1230"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/predictions_aggregator.py",
+    "tests/programme/test_paper_section_6.py"
+   ],
+   "test": "tests/programme/test_paper_section_6.py: words at most 1200; exactly one table; every numeral in the prose appears in the table; a changed registry value changes the output.",
+   "depends": [
+    "L8-11"
+   ],
+   "size": "L",
+   "kind": "code",
+   "notes": "predictions_aggregator.py has 2362 lines; the executor cuts and does not split the file (splits are wave D)."
+  },
+  {
+   "id": "L8-13",
+   "epic": "L8",
+   "title": "Fold proton decay and ALP into section 6",
+   "target": "Sections 4.6 (proton decay) and 7.5 (ALP portal) are merged into section 6 as table rows and have no text of their own in the core.",
+   "read": [
+    "docs/plan/programme/AUDIT_SUMMARY.md:68-129 rows 4.6 and 7.5",
+    "src/metaphysica/simulations/PM/paper/results.py",
+    "src/metaphysica/simulations/PM/paper/discussion.py"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/results.py",
+    "src/metaphysica/simulations/PM/paper/discussion.py",
+    "tests/programme/test_paper_fold_6.py"
+   ],
+   "test": "tests/programme/test_paper_fold_6.py: ids 4.6 and 7.5 are not core; tau_p and ALP strings in the core occur only in section 6.",
+   "depends": [
+    "L8-12",
+    "L8-09"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "Shares results.py with L8-09."
+  },
+  {
+   "id": "L8-14",
+   "epic": "L8",
+   "title": "Section 7 trimmed to 1300 words",
+   "target": "Section 7 renders in 1300 words or fewer, states the scoreboard once and every failure, and drops sections 7.1 to 7.4 and 7.6 to 7.8 from the core.",
+   "read": [
+    "docs/plan/programme/audit/paper-back.md (section 7 rows)",
+    "src/metaphysica/simulations/PM/paper/discussion.py",
+    "src/metaphysica/simulations/PM/paper/conclusions.py"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/discussion.py",
+    "src/metaphysica/simulations/PM/paper/conclusions.py",
+    "tests/programme/test_paper_section_7.py"
+   ],
+   "test": "tests/programme/test_paper_section_7.py: words at most 1300; the scoreboard occurs once; the failure list is non-empty and equals the registry failures.",
+   "depends": [
+    "L8-06",
+    "L8-13"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "Shares conclusions.py with L8-06 and discussion.py with L8-13."
+  },
+  {
+   "id": "L8-15",
+   "epic": "L8",
+   "title": "Fold 4.5, 6.9 and 6.1.1 into core sections",
+   "target": "Neutrino mixing (4.5) is merged into 4.3 in 150 words, weak mixing (6.9) into 3, and Yukawa textures (6.1.1) into 4.2, each without its own id.",
+   "read": [
+    "docs/plan/programme/AUDIT_SUMMARY.md:68-129 rows 4.5, 6.9, 6.1.1",
+    "src/metaphysica/simulations/PM/paper/results.py"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/results.py",
+    "tests/programme/test_paper_fold_4.py"
+   ],
+   "test": "tests/programme/test_paper_fold_4.py: the three ids are not core; the merged sections contain the topics; 4.3 grows by 150 words or fewer.",
+   "depends": [
+    "L8-13"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "If the 6.x text lives in qed or particle modules owned by another lane, the executor records it under Needs other lane."
+  },
+  {
+   "id": "L8-16",
+   "epic": "L8",
+   "title": "Appendix D fit ledger from the artifact",
+   "target": "Appendix D is renamed Fit ledger, renders in 250 words from the fit-summary artifact, and states no retired seed_24 chi2 or hand-typed sigma.",
+   "read": [
+    "docs/plan/programme/audit/paper-app-a.md (paper-app-a-01, paper-app-a-02)",
+    "src/metaphysica/simulations/PM/paper/appendices/appendix_d_alignment.py:213-505"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/appendices/appendix_d_alignment.py",
+    "src/metaphysica/simulations/PM/paper/appendices/appendix_d_tables.py",
+    "tests/programme/test_paper_appendix_d.py"
+   ],
+   "test": "tests/programme/test_paper_appendix_d.py: no 126,748 literal; chi2 and row count equal load_fit_summary; sigma_w0 text equals the loaded DESI error; words at most 250.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L8-17",
+   "epic": "L8",
+   "title": "Appendices A, F, K and Z merged",
+   "target": "Appendix A holds the registry table (120 words), K folds into it (100), F becomes 120 words in the validation section with one gate count, and Z folds into D in 40 words with no 'zero free parameters' claim.",
+   "read": [
+    "docs/plan/programme/AUDIT_SUMMARY.md:68-129 rows A, F, K, Z",
+    "src/metaphysica/simulations/PM/paper/appendices/appendix_z_terminal_ledger.py"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/appendices/appendix_a_spectral_registry.py",
+    "src/metaphysica/simulations/PM/paper/appendices/appendix_f_72gates.py",
+    "src/metaphysica/simulations/PM/paper/appendices/appendix_k_sterile_constants.py",
+    "src/metaphysica/simulations/PM/paper/appendices/appendix_z_terminal_ledger.py",
+    "tests/programme/test_paper_appendix_merge.py"
+   ],
+   "test": "tests/programme/test_paper_appendix_merge.py: word counts at or under the targets; 'zero free parameters' absent; one gate count equal to the computed count.",
+   "depends": [
+    "L8-16"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L8-18",
+   "epic": "L8",
+   "title": "Appendix H, R.1 and U to ledger rows",
+   "target": "Appendix H (80 words), R.1 vacuum stability (60) and U gamma correction (40) are one-paragraph ledger rows with no typed stability verdict and no identity presented as a derivation.",
+   "read": [
+    "docs/plan/programme/audit/paper-app-b.md (paper-app-b-01, paper-app-b-02)",
+    "src/metaphysica/simulations/PM/paper/appendices/appendix_r_vacuum_stability.py:255-310",
+    "src/metaphysica/simulations/PM/paper/appendices/appendix_u_gamma_correction.py"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/appendices/appendix_h_288_roots.py",
+    "src/metaphysica/simulations/PM/paper/appendices/appendix_r_vacuum_stability.py",
+    "src/metaphysica/simulations/PM/paper/appendices/appendix_u_gamma_correction.py",
+    "tests/programme/test_paper_appendix_ledger_rows.py"
+   ],
+   "test": "tests/programme/test_paper_appendix_ledger_rows.py: no 'ABSOLUTELY STABLE'; stability reads open; words at or under the targets; U states the identity as an identity.",
+   "depends": [
+    "L8-02"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L8-19",
+   "epic": "L8",
+   "title": "Appendix O cut to 300 words",
+   "target": "Appendix O (Kaluza-Klein reduction) renders in 300 words stating 26 = 13 + 13 and 13 = 4 + 2 + 7 once, and drops the gauge-structure and consciousness-channel passages.",
+   "read": [
+    "docs/plan/programme/audit/paper-app-b.md (O rows)",
+    "src/metaphysica/simulations/PM/paper/appendices/appendix_o_kk_reduction.py"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/appendices/appendix_o_kk_reduction.py",
+    "tests/programme/test_paper_appendix_o.py"
+   ],
+   "test": "tests/programme/test_paper_appendix_o.py: words at most 300; no 'consciousness' or bridge-pair sentence; the decomposition string occurs once.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L8-20",
+   "epic": "L8",
+   "title": "Appendix P cut and Q folded in",
+   "target": "Appendix P renders in 350 words (Joyce Y7, (12,43), finite pi_1) with Q folded in at 120 words (n_gen = b2/4, chirality open), and the Weyl-4096 sentence is handed to the action section.",
+   "read": [
+    "docs/plan/programme/audit/paper-app-b.md (P and Q rows)",
+    "src/metaphysica/simulations/PM/paper/appendices/appendix_p_g2_holonomy.py",
+    "src/metaphysica/simulations/PM/paper/appendices/appendix_q_index_theorem.py"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/appendices/appendix_p_g2_holonomy.py",
+    "src/metaphysica/simulations/PM/paper/appendices/appendix_q_index_theorem.py",
+    "tests/programme/test_paper_appendix_pq.py"
+   ],
+   "test": "tests/programme/test_paper_appendix_pq.py: P at most 350 words, Q portion at most 120; n_gen and b2 values come from the seed readers; no b3 = 24 literal.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L8-21",
+   "epic": "L8",
+   "title": "Version label from one constant",
+   "target": "framework.version_label is read from one framework version constant and the literal 'v24.2' is absent from the paper modules.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-23)",
+    "src/metaphysica/simulations/PM/paper/abstract.py:250"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/abstract.py",
+    "tests/programme/test_paper_version_label.py"
+   ],
+   "test": "tests/programme/test_paper_version_label.py: grep of the paper package finds no 'v24.2'; the label equals the constant.",
+   "depends": [
+    "L8-04"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Shares abstract.py with L8-04. Default constant: metaphysica.__version__."
+  },
+  {
+   "id": "L8-22",
+   "epic": "L8",
+   "title": "Two named layers in the paper",
+   "target": "A later planning run decides how the paper names its two layers (the action and its solution; the ansatz layer and its scoreboard), where the action-solution section sits, and its word budget.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:190-203",
+    "docs/plan/programme/ACTION_SOLUTION_DESIGN.md"
+   ],
+   "files": [],
+   "test": "none until the epic is cut",
+   "depends": [
+    "P4b"
+   ],
+   "size": "S",
+   "kind": "epic",
+   "notes": "Cannot be cut now: the action-solution section is written by P4b and wave B L4, and its words come on top of the 6,030 core. The planner decides after L4 lands."
+  },
+  {
+   "id": "L8-23",
+   "epic": "L8",
+   "title": "Paper size and stale-literal gate",
+   "target": "One test fails when the core sections exceed 6,030 words plus the action-solution section, or when any paper text states a retired seed (b3 = 24, chi_eff 144, 27D) outside a callout or the ledger.",
+   "read": [
+    "docs/plan/programme/AUDIT_SUMMARY.md:68-129 Totals",
+    "docs/plan/programme/FIX_BRIEFS.md:190-203"
+   ],
+   "files": [
+    "tests/programme/test_paper_core_gate.py"
+   ],
+   "test": "tests/programme/test_paper_core_gate.py: sums rendered core words and fails above the limit; scans paper text for the retired literals; the allowed callout and ledger strings pass.",
+   "depends": [
+    "L8-03",
+    "L8-07",
+    "L8-08",
+    "L8-09",
+    "L8-10",
+    "L8-12",
+    "L8-14",
+    "L8-15",
+    "L8-16",
+    "L8-17",
+    "L8-18",
+    "L8-19",
+    "L8-20"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "The action-solution allowance is a constant the epic L8-22 sets; default 0 until then."
+  },
+  {
+   "id": "L9-01",
+   "epic": "L9",
+   "title": "PDF cover states the active seed",
+   "target": "The PDF cover page reads b3 from b3_path.seed_values() and no longer says b3 = 24.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-03)",
+    "src/metaphysica/generators/generate_pdf_paper.py:282"
+   ],
+   "files": [
+    "src/metaphysica/generators/generate_pdf_paper.py",
+    "tests/programme/test_pipeline_pdf_cover.py"
+   ],
+   "test": "tests/programme/test_pipeline_pdf_cover.py: the cover string equals seed_values()[0]; under a forced other seed it changes; 'b<sub>3</sub> = 24' absent.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L9-02",
+   "epic": "L9",
+   "title": "PDF fails on unresolved ids",
+   "target": "The PDF step collects every unresolved parameter or formula id and exits non-zero naming them, with no placeholder text shipped.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-16)",
+    "src/metaphysica/generators/generate_pdf_paper.py:120-143"
+   ],
+   "files": [
+    "src/metaphysica/generators/generate_pdf_paper.py",
+    "tests/programme/test_pipeline_pdf_unresolved.py"
+   ],
+   "test": "tests/programme/test_pipeline_pdf_unresolved.py: a fixture section with a missing id makes the step raise with the id in the message; a complete fixture passes.",
+   "depends": [
+    "L9-01"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Shares generate_pdf_paper.py with L9-01."
+  },
+  {
+   "id": "L9-03",
+   "epic": "L9",
+   "title": "PDF renders the core manifest",
+   "target": "The PDF renders only the core manifest sections in manifest order, skipping the archived list, and core_paper.json is the file it reads.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-17)",
+    "src/metaphysica/generators/generate_pdf_paper.py:326-345",
+    "src/metaphysica/generators/generate_core_paper.py"
+   ],
+   "files": [
+    "src/metaphysica/generators/generate_pdf_paper.py",
+    "src/metaphysica/generators/generate_core_paper.py",
+    "tests/programme/test_pipeline_pdf_core.py"
+   ],
+   "test": "tests/programme/test_pipeline_pdf_core.py: on a fixture sections.json the rendered id list equals manifest_ids() and contains no ARCHIVED id.",
+   "depends": [
+    "L9-02",
+    "L8-01"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L9-04",
+   "epic": "L9",
+   "title": "Paper render gate in CI",
+   "target": "A new check script renders the paper from a fresh build and fails when an id is unresolved or a non-core section is in the PDF, and ci.yml runs it after the build step.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:190-203",
+    ".github/workflows/ci.yml:50-70",
+    "src/metaphysica/generators/generate_pdf_paper.py"
+   ],
+   "files": [
+    "src/metaphysica/generators/check_paper_render.py",
+    ".github/workflows/ci.yml",
+    "tests/programme/test_pipeline_render_gate.py"
+   ],
+   "test": "tests/programme/test_pipeline_render_gate.py: the gate exits non-zero on a fixture with an unresolved id and zero on a clean fixture; ci.yml has the step after 'Build site' and before 'Run tests'.",
+   "depends": [
+    "L9-03"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "ci.yml is outside the lane's owned list; the item names it because the brief asks for the gate in CI."
+  },
+  {
+   "id": "L9-05",
+   "epic": "L9",
+   "title": "Compression report uses the active seed",
+   "target": "generate_compression_report.py reads pillar seeds and input dimensions from the path readers and publishes no b3 24, chi_eff 144 or 27D value.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-04)",
+    "src/metaphysica/generators/generate_compression_report.py:24-100"
+   ],
+   "files": [
+    "src/metaphysica/generators/generate_compression_report.py",
+    "tests/programme/test_pipeline_compression_report.py"
+   ],
+   "test": "tests/programme/test_pipeline_compression_report.py: output seeds equal seed_values and the fork readers; a forced other seed changes them.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "The 116:1 claim is retired; the report keeps the number as a retired row."
+  },
+  {
+   "id": "L9-06",
+   "epic": "L9",
+   "title": "Arithma walker root seed from helper",
+   "target": "generate_arithma_dependency_walker.py takes its root seed from the envelope helper and its common module has a one-sentence docstring.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-05, pipeline-40)",
+    "src/metaphysica/generators/generate_arithma_dependency_walker.py:285"
+   ],
+   "files": [
+    "src/metaphysica/generators/generate_arithma_dependency_walker.py",
+    "src/metaphysica/generators/_dependency_walk_common.py",
+    "tests/programme/test_pipeline_walker_seed.py"
+   ],
+   "test": "tests/programme/test_pipeline_walker_seed.py: the root seed of the walker output equals that of the EML chain output for the same seed.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L9-07",
+   "epic": "L9",
+   "title": "Build step labels and failure reasons",
+   "target": "build.py step labels name the active seed, and build_status.json records the reason for any exception whatever its class name.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-06, pipeline-07)",
+    "src/metaphysica/build.py:208-211,512-525"
+   ],
+   "files": [
+    "src/metaphysica/build.py",
+    "tests/programme/test_pipeline_build_status.py"
+   ],
+   "test": "tests/programme/test_pipeline_build_status.py: a trace ending 'UnknownLabel: x' gives a non-null reason; no label contains 'b3=24'.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L9-08",
+   "epic": "L9",
+   "title": "Tolerated exits recorded as warnings",
+   "target": "build.py records the tolerated EML cross-check exit and run-all exit 72 in a warnings list of build_status.json.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-35, pipeline-36)",
+    "src/metaphysica/build.py:737-748"
+   ],
+   "files": [
+    "src/metaphysica/build.py",
+    "tests/programme/test_pipeline_build_warnings.py"
+   ],
+   "test": "tests/programme/test_pipeline_build_warnings.py: a stub step exiting 1 (tolerated) and one exiting 72 each add an entry; a non-tolerated exit still fails.",
+   "depends": [
+    "L9-07"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Shares build.py with L9-07."
+  },
+  {
+   "id": "L9-09",
+   "epic": "L9",
+   "title": "Interactive html rendered once",
+   "target": "build.py renders the interactive html once, after the last step that changes its inputs.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-19)",
+    "src/metaphysica/build.py:379-411"
+   ],
+   "files": [
+    "src/metaphysica/build.py",
+    "tests/programme/test_pipeline_build_order.py"
+   ],
+   "test": "tests/programme/test_pipeline_build_order.py: the step list holds one interactive html step and it follows the rigor and statistics steps.",
+   "depends": [
+    "L9-08"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "The early pre-rigor statistics step stays: XB-02 made it a gate-count pass."
+  },
+  {
+   "id": "L9-10",
+   "epic": "L9",
+   "title": "Datasheets read the fresh build first",
+   "target": "datasheets/constant.py Get() reads the fresh build output before the bundled snapshot and raises when neither holds the key.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-09)",
+    "src/metaphysica/datasheets/constant.py:211-226"
+   ],
+   "files": [
+    "src/metaphysica/datasheets/constant.py",
+    "tests/programme/test_pipeline_datasheet_fresh.py"
+   ],
+   "test": "tests/programme/test_pipeline_datasheet_fresh.py: a fixture with differing fresh and snapshot values returns the fresh one; a missing key raises.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L9-11",
+   "epic": "L9",
+   "title": "Datasheet backends surface failures",
+   "target": "The catch-all excepts in constant.py and quark.py are narrowed and a failed constant is reported, not omitted.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-34)",
+    "src/metaphysica/datasheets/constant.py:137-265",
+    "src/metaphysica/datasheets/quark.py:232,320"
+   ],
+   "files": [
+    "src/metaphysica/datasheets/constant.py",
+    "src/metaphysica/datasheets/quark.py",
+    "tests/programme/test_pipeline_datasheet_errors.py"
+   ],
+   "test": "tests/programme/test_pipeline_datasheet_errors.py: a backend raising ValueError reaches the caller; no bare 'except Exception: pass' in the two files (ast scan).",
+   "depends": [
+    "L9-10"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L9-12",
+   "epic": "L9",
+   "title": "Bundled snapshot is a build output",
+   "target": "A build step writes the fresh parameters.json into src/metaphysica/data/ and a test fails when the bundled copy differs in row count or holds a row the fresh file lacks.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-10)",
+    "src/metaphysica/build.py"
+   ],
+   "files": [
+    "src/metaphysica/build.py",
+    "tests/programme/test_pipeline_snapshot_sync.py"
+   ],
+   "test": "tests/programme/test_pipeline_snapshot_sync.py: on fixtures, a stale snapshot makes the check fail; the step copies and the check passes.",
+   "depends": [
+    "L9-09"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "The executor does not regenerate the snapshot (rule 8); the rebuild item does."
+  },
+  {
+   "id": "L9-13",
+   "epic": "L9",
+   "title": "One fit summary, no old gate arithmetic",
+   "target": "statistics.json publishes one fit summary whose counts and dof come from computed rows, and no comment or code uses the 72 - 30 gate arithmetic.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-11, pipeline-39)",
+    "docs/plan/programme/progress/build-fresh.md (XB-02)",
+    "src/metaphysica/generators/generate_statistics.py:58,197,377"
+   ],
+   "files": [
+    "src/metaphysica/generators/generate_statistics.py",
+    "tests/programme/test_pipeline_statistics_single.py"
+   ],
+   "test": "tests/programme/test_pipeline_statistics_single.py: no second summary key; total_predictions equals scored rows; testable_count equals headline_stats.tally_gates.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "XB-02 and XB-09 may have closed part; the executor records what is already true."
+  },
+  {
+   "id": "L9-14",
+   "epic": "L9",
+   "title": "Gate certificates compute their results",
+   "target": "generate_72_certificates.py computes gate results and experimental values from the registry and the loader, with no hand-typed result or path literal.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-12, pipeline-14)",
+    "src/metaphysica/generators/generate_72_certificates.py:38-60,402-425"
+   ],
+   "files": [
+    "src/metaphysica/generators/generate_72_certificates.py",
+    "tests/programme/test_pipeline_certificates_computed.py"
+   ],
+   "test": "tests/programme/test_pipeline_certificates_computed.py: gate 12 text equals the computed sigma and FAIL where the spec fails; no 0.23122 or 288 literal in the file.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L9-15",
+   "epic": "L9",
+   "title": "Certificates raise on a missing registry",
+   "target": "The registry loader in generate_72_certificates.py raises when parameters.json is absent or unreadable, and the validation-certificates policy has no default on resolver failure.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-13, pipeline-15)",
+    "src/metaphysica/generators/generate_72_certificates.py:381-388",
+    "src/metaphysica/generators/generate_validation_certificates.py:182-187"
+   ],
+   "files": [
+    "src/metaphysica/generators/generate_72_certificates.py",
+    "src/metaphysica/generators/generate_validation_certificates.py",
+    "tests/programme/test_pipeline_certificates_fail_early.py"
+   ],
+   "test": "tests/programme/test_pipeline_certificates_fail_early.py: a missing parameters.json raises; a failing fork resolver raises; DEFAULT_THEORY_UNCERTAINTY_POLICY is gone.",
+   "depends": [
+    "L9-14"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L9-16",
+   "epic": "L9",
+   "title": "Offer-policy writer merges",
+   "target": "eml_param_crosscheck.write_offer_policy merges into eml_offer_policy.json, so the result does not depend on run order.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-18)",
+    "src/metaphysica/generators/eml_param_crosscheck.py:349"
+   ],
+   "files": [
+    "src/metaphysica/generators/eml_param_crosscheck.py",
+    "tests/programme/test_pipeline_offer_policy.py"
+   ],
+   "test": "tests/programme/test_pipeline_offer_policy.py: either order of the two writers gives the same file.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L9-17",
+   "epic": "L9",
+   "title": "sections.json one key casing",
+   "target": "sections.json emits contentBlocks, formulaRefs and paramRefs in one casing and the two readers use it.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-20)",
+    "src/metaphysica/generators/generate_core_paper.py:40",
+    "src/metaphysica/generators/generate_pdf_paper.py"
+   ],
+   "files": [
+    "src/metaphysica/generators/generate_core_paper.py",
+    "src/metaphysica/generators/generate_pdf_paper.py",
+    "tests/programme/test_pipeline_sections_casing.py"
+   ],
+   "test": "tests/programme/test_pipeline_sections_casing.py: a fixture with only the chosen casing is read by both generators; a duplicate key raises.",
+   "depends": [
+    "L9-03"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "The writer of sections.json is found by grep; if it is in run_all_simulations.py that file is added to this item and the item runs after L9-20."
+  },
+  {
+   "id": "L9-18",
+   "epic": "L9",
+   "title": "simulations package text and version",
+   "target": "simulations/__init__.py describes the active framework, lists no missing module in __all__, and reads its version from metaphysica.__version__.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-21, pipeline-22)",
+    "src/metaphysica/simulations/__init__.py:15-294"
+   ],
+   "files": [
+    "src/metaphysica/simulations/__init__.py",
+    "tests/programme/test_pipeline_package_init.py"
+   ],
+   "test": "tests/programme/test_pipeline_package_init.py: every name in __all__ imports; __version__ equals the package version; no 'v21', 'v22', 'v23' text.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "The file is not in the lane's owned list; it is a pipeline finding."
+  },
+  {
+   "id": "L9-19",
+   "epic": "L9",
+   "title": "run_all collects failed simulations",
+   "target": "The six catch-all excepts in run_all_simulations.py collect the simulation id and error and the run reports them, so a failed simulation is not dropped.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-26)",
+    "src/metaphysica/simulations/run_all_simulations.py:2287-2340"
+   ],
+   "files": [
+    "src/metaphysica/simulations/run_all_simulations.py",
+    "tests/programme/test_pipeline_run_all_failures.py"
+   ],
+   "test": "tests/programme/test_pipeline_run_all_failures.py: a simulation whose get_certificates raises appears in the failure list; no 'except Exception: pass' at those sites (ast scan).",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "Only this test file runs; never run_all_simulations itself."
+  },
+  {
+   "id": "L9-20",
+   "epic": "L9",
+   "title": "run_all git metadata and summary reads",
+   "target": "Git metadata catches only CalledProcessError and OSError, a skipped section is reported, and the summary prints pass_count and mean_score by direct index.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-27, pipeline-29)",
+    "src/metaphysica/simulations/run_all_simulations.py:1052,1110,3883,3932"
+   ],
+   "files": [
+    "src/metaphysica/simulations/run_all_simulations.py",
+    "tests/programme/test_pipeline_run_all_summary.py"
+   ],
+   "test": "tests/programme/test_pipeline_run_all_summary.py: a summary dict missing pass_count raises KeyError; a section failure is listed.",
+   "depends": [
+    "L9-19"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Shares run_all_simulations.py with L9-19."
+  },
+  {
+   "id": "L9-21",
+   "epic": "L9",
+   "title": "Generator seed text from path readers",
+   "target": "Docstrings and note strings in four generators state the active seed from the readers or no seed, and none says 'single seed b3 = 24'.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-30)",
+    "src/metaphysica/generators/generate_canonical_values.py:60"
+   ],
+   "files": [
+    "src/metaphysica/generators/generate_canonical_values.py",
+    "src/metaphysica/generators/generate_improvement_scorecard.py",
+    "src/metaphysica/generators/generate_simulations_index.py",
+    "src/metaphysica/generators/generate_named_constants.py",
+    "tests/programme/test_pipeline_generator_seed_text.py"
+   ],
+   "test": "tests/programme/test_pipeline_generator_seed_text.py: ast scan of the four files for string literals with 'b3 = 24' or 'single seed'; fails on the old files.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Part two is L9-22."
+  },
+  {
+   "id": "L9-22",
+   "epic": "L9",
+   "title": "Generator seed text, second group",
+   "target": "The same seed text is corrected in generate_plots_manifest.py, generate_terminology_audit.py and generate_config_drift_audit.py.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-30)",
+    "src/metaphysica/generators/generate_terminology_audit.py:9,53"
+   ],
+   "files": [
+    "src/metaphysica/generators/generate_plots_manifest.py",
+    "src/metaphysica/generators/generate_terminology_audit.py",
+    "src/metaphysica/generators/generate_config_drift_audit.py",
+    "tests/programme/test_pipeline_generator_seed_text_b.py"
+   ],
+   "test": "tests/programme/test_pipeline_generator_seed_text_b.py: the same scan over the three files.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L9-23",
+   "epic": "L9",
+   "title": "Named certificates label is true",
+   "target": "generate_named_certificates.py either regenerates its data in the build or its label says it is a bundled snapshot, matching the build step list.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-31)",
+    "src/metaphysica/generators/generate_named_certificates.py:99"
+   ],
+   "files": [
+    "src/metaphysica/generators/generate_named_certificates.py",
+    "tests/programme/test_pipeline_named_certificates_label.py"
+   ],
+   "test": "tests/programme/test_pipeline_named_certificates_label.py: the label text agrees with whether build.py lists a regenerating step.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Default: keep the step and fix the label."
+  },
+  {
+   "id": "L9-24",
+   "epic": "L9",
+   "title": "Remove the unused LaTeX generator",
+   "target": "generate-latex-paper.js is removed after a grep shows no caller.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-33)",
+    "src/metaphysica/generators/generate-latex-paper.js"
+   ],
+   "files": [
+    "src/metaphysica/generators/generate-latex-paper.js",
+    "tests/programme/test_pipeline_no_latex_js.py"
+   ],
+   "test": "tests/programme/test_pipeline_no_latex_js.py: the file is absent and no tracked file references its name.",
+   "depends": [
+    "L9-03"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Rule 5 allows this delete only because the audit lists it as dead; the executor re-runs the grep first."
+  },
+  {
+   "id": "L9-25",
+   "epic": "L9",
+   "title": "Hardcode audit raises and gates",
+   "target": "generate_hardcode_audit.py raises on unparseable experimental json and the build fails when the STALE_DUP count is above zero.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-37, pipeline-38)",
+    "src/metaphysica/generators/generate_hardcode_audit.py:67-71"
+   ],
+   "files": [
+    "src/metaphysica/generators/generate_hardcode_audit.py",
+    "src/metaphysica/build.py",
+    "tests/programme/test_pipeline_hardcode_gate.py"
+   ],
+   "test": "tests/programme/test_pipeline_hardcode_gate.py: a broken json raises; a fixture with one STALE_DUP fails the gate; zero passes.",
+   "depends": [
+    "L9-12"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "Shares build.py with the L9-07 chain, so it runs last. Default gate level is STALE_DUP only; the 743 open literals are not gated."
+  },
+  {
+   "id": "L9-26",
+   "epic": "L9",
+   "title": "Split the run_all_simulations module",
+   "target": "A later planning run decides how run_all_simulations.py (3943 lines, 34 catch-alls) splits into loader, runner, exporter, uq and visualization modules.",
+   "read": [
+    "docs/plan/programme/audit/pipeline.md (pipeline-28)"
+   ],
+   "files": [],
+   "test": "none until the epic is cut",
+   "depends": [
+    "wave D"
+   ],
+   "size": "S",
+   "kind": "epic",
+   "notes": "Too large to cut now; size splits are wave D (P3), and the artifact diff must stay empty."
+  },
+  {
+   "id": "L9-27",
+   "epic": "L9",
+   "title": "One rebuild after waves A to C",
+   "target": "One fresh build on main exits 0, build_status.json shows no failed step, the bundled snapshot equals the fresh parameters.json, the neutrino rows read one sum, and the results are committed.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:190-203",
+    "docs/plan/programme/progress/build-fresh.md",
+    "docs/plan/programme/audit/pipeline.md (pipeline-10, pipeline-32)"
+   ],
+   "files": [
+    "AutoGenerated/",
+    "src/metaphysica/data/parameters.json",
+    "docs/plan/programme/progress/pipeline.md"
+   ],
+   "test": "tests/programme/test_pipeline_snapshot_sync.py plus a read of build_status.json: no step failed, snapshot rows equal artifact rows, one neutrino sum row set.",
+   "depends": [
+    "L9-04",
+    "L9-12",
+    "L9-25",
+    "L8-23",
+    "wave A boundary"
+   ],
+   "size": "L",
+   "kind": "planner",
+   "notes": "The planner runs this one build; wave B lanes must be done first, which is not an item id here. Run once, then the full suite in the background."
+  },
+  {
+   "id": "L10-01",
+   "epic": "L10",
+   "title": "Index geometric-correction rows bound",
+   "target": "index.html rows 1241-1258 print no typed sigma and no 'derived from the Higgs mass' claim: each number is a pm-value binding and Re(T) is called a calibration.",
+   "read": [
+    "docs/plan/programme/audit/website.md (website-01, website-02)",
+    "src/metaphysica/website/index.html:1241-1258"
+   ],
+   "files": [
+    "src/metaphysica/website/index.html",
+    "tests/programme/test_site_index_corrections.py"
+   ],
+   "test": "tests/programme/test_site_index_corrections.py: the section has no numeral outside a data-pm-value span; 'derived from the Higgs mass' absent; 'calibrat' present.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "site",
+   "notes": "index.html is edited by L10-01 to L10-05 and L10-08 in order; P10 R7 adds one card after L10-08."
+  },
+  {
+   "id": "L10-02",
+   "epic": "L10",
+   "title": "Index H0 claim and achievements bound",
+   "target": "index.html states H0 and the key achievements from bindings with their status, with no 'within 0.09 sigma' or flux-dressed chi_eff text.",
+   "read": [
+    "docs/plan/programme/audit/website.md (website-03, website-12)",
+    "src/metaphysica/website/index.html:1277-1325"
+   ],
+   "files": [
+    "src/metaphysica/website/index.html",
+    "tests/programme/test_site_index_achievements.py"
+   ],
+   "test": "tests/programme/test_site_index_achievements.py: no numeral outside a binding; the H0 element is a binding of cosmology.H0_local; no 'flux-dressed'.",
+   "depends": [
+    "L10-01"
+   ],
+   "size": "S",
+   "kind": "site",
+   "notes": "Default: the audit table says delete the achievements block; the executor replaces it with a bound status panel and keeps no claims."
+  },
+  {
+   "id": "L10-03",
+   "epic": "L10",
+   "title": "Index chi-squared paragraph bound",
+   "target": "The index chi-squared paragraph binds chi2 and row count to the computed fields and states the unresolved units question as open.",
+   "read": [
+    "docs/plan/programme/audit/website.md (website-06)",
+    "src/metaphysica/website/index.html:~1000"
+   ],
+   "files": [
+    "src/metaphysica/website/index.html",
+    "tests/programme/test_site_index_chi2.py"
+   ],
+   "test": "tests/programme/test_site_index_chi2.py: the paragraph has bindings for chi2 and rows, and the word 'open' beside the dominance note; no typed chi2.",
+   "depends": [
+    "L10-02"
+   ],
+   "size": "S",
+   "kind": "site",
+   "notes": "Whether 2.24e9 is a units bug is open; the page says so and does not decide it."
+  },
+  {
+   "id": "L10-04",
+   "epic": "L10",
+   "title": "Index hero and gate pill bound",
+   "target": "The hero constant count and the Gates pill are bindings, and the dead success-rate block is removed from index.html and the theory-constants.js default.",
+   "read": [
+    "docs/plan/programme/audit/website.md (website-16, website-20, website-21)",
+    "src/metaphysica/website/index.html:537-543,585,981"
+   ],
+   "files": [
+    "src/metaphysica/website/index.html",
+    "src/metaphysica/website/js/theory-constants.js",
+    "tests/programme/test_site_index_hero.py"
+   ],
+   "test": "tests/programme/test_site_index_hero.py: no '72 Gates' literal; no 'success-rate-pct' code; no default 125; the hero word is not 'derive'.",
+   "depends": [
+    "L10-03"
+   ],
+   "size": "S",
+   "kind": "site",
+   "notes": "Default: say 'registered constants' and bind the count. theory-constants.js is deleted by L10-18 afterwards."
+  },
+  {
+   "id": "L10-05",
+   "epic": "L10",
+   "title": "One contact address",
+   "target": "The site shows one contact address on index.html and paper.html.",
+   "read": [
+    "docs/plan/programme/audit/website.md (website-26)",
+    "src/metaphysica/website/index.html:9,617",
+    "src/metaphysica/website/Pages/paper.html:1123"
+   ],
+   "files": [
+    "src/metaphysica/website/index.html",
+    "src/metaphysica/website/Pages/paper.html",
+    "tests/programme/test_site_contact.py"
+   ],
+   "test": "tests/programme/test_site_contact.py: exactly one address string across both files.",
+   "depends": [
+    "L10-04",
+    "owner"
+   ],
+   "size": "S",
+   "kind": "site",
+   "notes": "Default if the owner does not answer: AndrewKWatts@Gmail.com, the author address."
+  },
+  {
+   "id": "L10-06",
+   "epic": "L10",
+   "title": "Loader statistics fallback removed",
+   "target": "pm-constants-loader.js publishes no literal validation object when statistics.json fails and resolves predictions_within_1sigma from the artifact only.",
+   "read": [
+    "docs/plan/programme/audit/website.md (website-08, website-09)",
+    "src/metaphysica/website/js/pm-constants-loader.js:371-376,745-756,936-943"
+   ],
+   "files": [
+    "src/metaphysica/website/js/pm-constants-loader.js",
+    "tests/programme/test_site_loader_statistics.py"
+   ],
+   "test": "tests/programme/test_site_loader_statistics.py: source scan finds no 'within_1sigma: 30' literal and no numeric default in the statistics path; the failure path calls the visible error hook.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "site",
+   "notes": ""
+  },
+  {
+   "id": "L10-07",
+   "epic": "L10",
+   "title": "Loader constant tables removed",
+   "target": "pm-constants-loader.js has no table of default published numbers (H0, KK, BR, roots, P_O, k_gimel) and a missing key shows a visible gap.",
+   "read": [
+    "docs/plan/programme/audit/website.md (website-10)",
+    "src/metaphysica/website/js/pm-constants-loader.js:347-358,460-490"
+   ],
+   "files": [
+    "src/metaphysica/website/js/pm-constants-loader.js",
+    "tests/programme/test_site_loader_defaults.py"
+   ],
+   "test": "tests/programme/test_site_loader_defaults.py: no numeric literal in the two former tables; a missing key yields the gap marker.",
+   "depends": [
+    "L10-06"
+   ],
+   "size": "M",
+   "kind": "site",
+   "notes": "Shares the loader with L10-06."
+  },
+  {
+   "id": "L10-08",
+   "epic": "L10",
+   "title": "Remove validation-stats.js",
+   "target": "validation-stats.js is deleted with its script tag, and no hand-typed prediction list, letter grade or numeric fallback remains on the index.",
+   "read": [
+    "docs/plan/programme/audit/website.md (website-11)",
+    "src/metaphysica/website/js/validation-stats.js",
+    "src/metaphysica/website/index.html:1863"
+   ],
+   "files": [
+    "src/metaphysica/website/js/validation-stats.js",
+    "src/metaphysica/website/index.html",
+    "tests/programme/test_site_validation_stats_gone.py"
+   ],
+   "test": "tests/programme/test_site_validation_stats_gone.py: the file is absent; index.html has no reference to it.",
+   "depends": [
+    "L10-05"
+   ],
+   "size": "S",
+   "kind": "site",
+   "notes": "The audit table lists the file as DELETE; index.html order is after L10-05."
+  },
+  {
+   "id": "L10-09",
+   "epic": "L10",
+   "title": "Falsification page and script without literals",
+   "target": "falsification.html calls the ALP rows predicted, not derived, and pm-falsification.js substitutes no 3.51 meV or 2.9e-11 default.",
+   "read": [
+    "docs/plan/programme/audit/website.md (website-05)",
+    "src/metaphysica/website/Pages/falsification.html:99",
+    "src/metaphysica/website/js/pm-falsification.js:38-126"
+   ],
+   "files": [
+    "src/metaphysica/website/Pages/falsification.html",
+    "src/metaphysica/website/js/pm-falsification.js",
+    "tests/programme/test_site_falsification.py"
+   ],
+   "test": "tests/programme/test_site_falsification.py: no 'no free parameters' text; no 3.51 or 2.9e-11 in the script; a missing row shows the gap marker.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "site",
+   "notes": ""
+  },
+  {
+   "id": "L10-10",
+   "epic": "L10",
+   "title": "Philosophy page counts bound",
+   "target": "philosophical-implications.html fit and gate counts are bindings and equal the index values.",
+   "read": [
+    "docs/plan/programme/audit/website.md (website-07)",
+    "src/metaphysica/website/Pages/philosophical-implications.html:225-232"
+   ],
+   "files": [
+    "src/metaphysica/website/Pages/philosophical-implications.html",
+    "tests/programme/test_site_philosophy_counts.py"
+   ],
+   "test": "tests/programme/test_site_philosophy_counts.py: no '126{,}748' or '41 of 43'; the counts are data-pm-value spans.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "site",
+   "notes": ""
+  },
+  {
+   "id": "L10-11",
+   "epic": "L10",
+   "title": "Legacy certificates removed",
+   "target": "certificates.html has no LEGACY_CERTIFICATES and shows a visible message when GATES is empty.",
+   "read": [
+    "docs/plan/programme/audit/website.md (website-13)",
+    "src/metaphysica/website/Pages/certificates.html:1208-1290,1420,1687"
+   ],
+   "files": [
+    "src/metaphysica/website/Pages/certificates.html",
+    "tests/programme/test_site_certificates_legacy.py"
+   ],
+   "test": "tests/programme/test_site_certificates_legacy.py: the name is absent; the empty branch writes the message.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "site",
+   "notes": ""
+  },
+  {
+   "id": "L10-12",
+   "epic": "L10",
+   "title": "Ghost-free and dimension captions fixed",
+   "target": "visualization-index.html and theory-diagrams.html say 24 space and 2 time dimensions, ghost control open, and carry no v21, v22 or (24,1) wording.",
+   "read": [
+    "docs/plan/programme/audit/website.md (website-14, website-15)",
+    "src/metaphysica/website/Pages/visualization-index.html:1283-1356",
+    "src/metaphysica/website/Pages/theory-diagrams.html:185"
+   ],
+   "files": [
+    "src/metaphysica/website/Pages/visualization-index.html",
+    "src/metaphysica/website/Pages/theory-diagrams.html",
+    "tests/programme/test_site_caption_text.py"
+   ],
+   "test": "tests/programme/test_site_caption_text.py: no 'inherently ghost-free', '24 + 1 + 2' or 'v21' text; 'open' near ghost.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "site",
+   "notes": "The audit proposes deleting theory-diagrams.html (L10-17), which runs after this item."
+  },
+  {
+   "id": "L10-13",
+   "epic": "L10",
+   "title": "FAQ section line and version labels",
+   "target": "faq.html describes sections I-V as derivations with their status labels, and the faq, formulas and references pages carry no v24.2 label.",
+   "read": [
+    "docs/plan/programme/audit/website.md (website-18, website-19)",
+    "src/metaphysica/website/Pages/faq.html:1126"
+   ],
+   "files": [
+    "src/metaphysica/website/Pages/faq.html",
+    "src/metaphysica/website/Pages/formulas.html",
+    "src/metaphysica/website/Pages/references.html",
+    "tests/programme/test_site_version_labels_a.py"
+   ],
+   "test": "tests/programme/test_site_version_labels_a.py: no 'v24.2' in the three files; the 'Validated physics' line is absent.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "site",
+   "notes": ""
+  },
+  {
+   "id": "L10-14",
+   "epic": "L10",
+   "title": "Version labels in remaining pages and scripts",
+   "target": "The parameters, consciousness and clifford-algebra pages and pm-paper-renderer.js carry no v24.2 label, and a site-wide grep finds none outside retired callouts.",
+   "read": [
+    "docs/plan/programme/audit/website.md (website-19)",
+    "src/metaphysica/website/js/pm-paper-renderer.js"
+   ],
+   "files": [
+    "src/metaphysica/website/Pages/parameters.html",
+    "src/metaphysica/website/Pages/consciousness-speculative.html",
+    "src/metaphysica/website/Pages/clifford-algebra.html",
+    "src/metaphysica/website/js/pm-paper-renderer.js",
+    "tests/programme/test_site_version_labels_b.py"
+   ],
+   "test": "tests/programme/test_site_version_labels_b.py: grep of the website tree finds no 'v24.2' outside the retired callouts.",
+   "depends": [
+    "L10-13",
+    "L10-10",
+    "L10-12"
+   ],
+   "size": "S",
+   "kind": "site",
+   "notes": "formula-definitions.js is deleted by L10-16 and philosophical-implications.html is in L10-10; the grep covers both."
+  },
+  {
+   "id": "L10-15",
+   "epic": "L10",
+   "title": "Paths page explains ranking",
+   "target": "A later planning run decides how paths.html shows rank and glow once wave D regenerates the ranking, and how the page explains a selected path that ranks worse than rank 1.",
+   "read": [
+    "docs/plan/programme/audit/website.md (website-17)"
+   ],
+   "files": [],
+   "test": "none until the epic is cut",
+   "depends": [
+    "wave D"
+   ],
+   "size": "S",
+   "kind": "epic",
+   "notes": "The ranking file was moved to stale/ by XB-04; the page depends on wave D (P3) output and cannot be cut now."
+  },
+  {
+   "id": "L10-16",
+   "epic": "L10",
+   "title": "Remove unreferenced scripts, first group",
+   "target": "These nine files have no importer and are removed, and CONTRACTS.md does not name them: formula-definitions, observer-heartbeat, pm-loading-states, pm-paper-formula-renderer, pm-paper-param-processor, pm-paper-renderer-blocks-patch, pm-paper-tooltips-integration, theory-computations, theory-eom-beta (all js/*.js).",
+   "read": [
+    "docs/plan/programme/audit/website.md (website-22)",
+    "src/metaphysica/website/CONTRACTS.md"
+   ],
+   "files": [
+    "src/metaphysica/website/js/ (the nine files named in the target)",
+    "src/metaphysica/website/CONTRACTS.md",
+    "tests/programme/test_site_unreferenced_removed_a.py"
+   ],
+   "test": "tests/programme/test_site_unreferenced_removed_a.py: none of the nine exists and no tracked file references one by name.",
+   "depends": [
+    "L10-14"
+   ],
+   "size": "M",
+   "kind": "site",
+   "notes": "Rule 5: delete only after a grep shows no importer. The file count is above five, but each is a delete."
+  },
+  {
+   "id": "L10-24",
+   "epic": "L10",
+   "title": "Remove unreferenced scripts, second group",
+   "target": "These nine files have no importer and are removed, and CONTRACTS.md does not name them: js/pm-formula-multi-render, formula-database, pm-citations, pm-parameter-table, pm-param-paper, pm-section-loader, pm-visualization-manifest, pm-foundations-loader, and css/auth.css.",
+   "read": [
+    "docs/plan/programme/audit/website.md (website-22)",
+    "src/metaphysica/website/CONTRACTS.md"
+   ],
+   "files": [
+    "src/metaphysica/website/js/ and css/auth.css (the nine files named in the target)",
+    "src/metaphysica/website/CONTRACTS.md",
+    "tests/programme/test_site_unreferenced_removed_b.py"
+   ],
+   "test": "tests/programme/test_site_unreferenced_removed_b.py: none of the nine exists and no tracked file references one by name.",
+   "depends": [
+    "L10-16"
+   ],
+   "size": "M",
+   "kind": "site",
+   "notes": "pm-beginner-guide-loader.js is left to P10 R7 and is in neither group. CONTRACTS.md is shared, so this runs after L10-16."
+  },
+  {
+   "id": "L10-17",
+   "epic": "L10",
+   "title": "Remove stub and retired pages",
+   "target": "geometric-framework.html (13-line redirect), foundations/boltzmann-entropy-dynamic.html and theory-diagrams.html are removed after their inbound links are repointed.",
+   "read": [
+    "docs/plan/programme/audit/website.md table A",
+    "docs/plan/programme/audit/website.md (website-23)"
+   ],
+   "files": [
+    "src/metaphysica/website/Pages/geometric-framework.html",
+    "src/metaphysica/website/foundations/boltzmann-entropy-dynamic.html",
+    "src/metaphysica/website/Pages/theory-diagrams.html",
+    "tests/programme/test_site_pages_removed.py"
+   ],
+   "test": "tests/programme/test_site_pages_removed.py: the three files are absent and a link scan over the site finds no href to them.",
+   "depends": [
+    "L10-14"
+   ],
+   "size": "S",
+   "kind": "site",
+   "notes": "The executor edits inbound links only in files named here; others go under Needs other lane."
+  },
+  {
+   "id": "L10-18",
+   "epic": "L10",
+   "title": "Delete legacy theory tables",
+   "target": "theory-constants.js, theory-constants-enhanced.js and theory-derivations.js (retired TCS tables) are removed with their script tags.",
+   "read": [
+    "docs/plan/programme/audit/website.md table A (legacy PM tables)",
+    "src/metaphysica/website/js/theory-constants.js"
+   ],
+   "files": [
+    "src/metaphysica/website/js/theory-constants.js",
+    "src/metaphysica/website/js/theory-constants-enhanced.js",
+    "src/metaphysica/website/js/theory-derivations.js",
+    "tests/programme/test_site_legacy_tables_gone.py"
+   ],
+   "test": "tests/programme/test_site_legacy_tables_gone.py: the three files are absent and no page loads them.",
+   "depends": [
+    "L10-04"
+   ],
+   "size": "S",
+   "kind": "site",
+   "notes": "Any script tag still in a page not named here is recorded as Needs other lane."
+  },
+  {
+   "id": "L10-19",
+   "epic": "L10",
+   "title": "Ten nav links",
+   "target": "pm-header.js NAV_LINKS holds exactly ten links, mismatches.html uses injectHeader, and every link target exists.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:190-203",
+    "src/metaphysica/website/js/pm-header.js:34-53",
+    "docs/plan/programme/audit/website.md (website-27)"
+   ],
+   "files": [
+    "src/metaphysica/website/js/pm-header.js",
+    "src/metaphysica/website/Pages/mismatches.html",
+    "tests/programme/test_site_nav.py"
+   ],
+   "test": "tests/programme/test_site_nav.py: NAV_LINKS length is 10; each href resolves to a built page; mismatches.html has no hand-written nav.",
+   "depends": [
+    "W4",
+    "L10-17",
+    "L10-24"
+   ],
+   "size": "S",
+   "kind": "site",
+   "notes": "Default ten: Home, Learn (from P10), Sections, Paper, Formulas, Parameters, Paths, Falsification, Certificates, Simulations. W4 is the P9 item that edits pm-header.js:36, so this runs after it."
+  },
+  {
+   "id": "L10-20",
+   "epic": "L10",
+   "title": "Skip link contrast",
+   "target": "The skip link colour in pm-header.css gives at least 4.5:1 with its white text.",
+   "read": [
+    "docs/plan/programme/audit/website.md (website-28)",
+    "src/metaphysica/website/css/pm-header.css:26"
+   ],
+   "files": [
+    "src/metaphysica/website/css/pm-header.css",
+    "tests/programme/test_site_skip_link_contrast.py"
+   ],
+   "test": "tests/programme/test_site_skip_link_contrast.py: computes the contrast of the declared colours and fails below 4.5.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "site",
+   "notes": "Default #5a4fd1 from the audit."
+  },
+  {
+   "id": "L10-21",
+   "epic": "L10",
+   "title": "No silent catches or undefined text",
+   "target": "pm-plots-loader.js guards the lightbox description, and the catch blocks in pm-path-context.js and pm-core-toggle.js log once or rethrow.",
+   "read": [
+    "docs/plan/programme/audit/website.md (website-29, website-30)"
+   ],
+   "files": [
+    "src/metaphysica/website/js/pm-plots-loader.js",
+    "src/metaphysica/website/js/pm-path-context.js",
+    "src/metaphysica/website/js/pm-core-toggle.js",
+    "tests/programme/test_site_js_guards.py"
+   ],
+   "test": "tests/programme/test_site_js_guards.py: source scan finds no silent 'catch (e) { return' at the named sites and a guard on plot.description.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "site",
+   "notes": "pm-path-context.js may be edited by P9 W4; if so this runs after W4."
+  },
+  {
+   "id": "L10-22",
+   "epic": "L10",
+   "title": "Every number is a pm-value binding",
+   "target": "One test scans every site page for numerals outside data-pm-value spans and fails on any not in an allowlist file (dates, section numbers, figure ids).",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:190-203",
+    "src/metaphysica/website/CONTRACTS.md"
+   ],
+   "files": [
+    "tests/programme/test_site_pm_value_bindings.py",
+    "tests/programme/site_numeral_allowlist.json"
+   ],
+   "test": "tests/programme/test_site_pm_value_bindings.py: the scan fails on a fixture page with a typed measured value and passes on a bound one; on the real tree it fails until the allowlist is complete.",
+   "depends": [
+    "L10-01",
+    "L10-02",
+    "L10-03",
+    "L10-04",
+    "L10-06",
+    "L10-07",
+    "L10-09",
+    "L10-10",
+    "L10-11"
+   ],
+   "size": "L",
+   "kind": "site",
+   "notes": "The reader-level pages are skipped: P10 check 2 covers them."
+  },
+  {
+   "id": "L10-23",
+   "epic": "L10",
+   "title": "Split the loader and large page scripts",
+   "target": "A later planning run decides how pm-constants-loader.js, pm-paper-renderer.js, pm-section-renderer.js, styles.css and formulas.html split.",
+   "read": [
+    "docs/plan/programme/audit/website.md (website-24)"
+   ],
+   "files": [],
+   "test": "none until the epic is cut",
+   "depends": [
+    "wave D"
+   ],
+   "size": "S",
+   "kind": "epic",
+   "notes": "Size splits are wave D (P3); the rendered site must not change."
+  }
+ ]
+}

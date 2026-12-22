@@ -1,0 +1,475 @@
+{
+ "source": "programme",
+ "items": [
+  {
+   "id": "programme-01",
+   "epic": "planner",
+   "title": "Record phase states in the table",
+   "target": "Every row P1 to P12 of the phase table carries a state cell that matches the facts of HANDOFF.md at the wave A boundary.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md (phase table, lines 41-54)",
+    "docs/plan/programme/HANDOFF.md"
+   ],
+   "files": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md"
+   ],
+   "test": "tests/programme/test_programme_phase_table.py: parses the phase table and fails when a row P1 to P12 is missing, has an empty state cell, or P2 reads done while HANDOFF.md still lists a running workflow.",
+   "depends": [],
+   "size": "S",
+   "kind": "planner",
+   "notes": "P1 done (540 findings, 62 critical and 174 high confirmed). P2 in progress (wave A lanes and close-outs done; validation-data close-out, second round and clean-clone build 5 pending; main pytest red with 47 known failures). P3 waiting on P2 (design with P8). P4 design done, rulings R1 and R2 given, code in wave B L4, write-up and P4c not started. P5 waiting on P4. P6 last. P7 first pass committed (1153 rows), gap-fill running, merge pending. P8 design running, rounds after P7 and wave B. P9 and P10 designed, cut in their own item files. P11 not started. P12 not started (R1 after wave D, R2 after P11)."
+  },
+  {
+   "id": "programme-02",
+   "epic": "planner",
+   "title": "Collect four workflows, wave A boundary",
+   "target": "The four running workflows are collected, their files committed to main, and a clean clone of main passes the full build (not --fast) with no failed step and a green full pytest.",
+   "read": [
+    "docs/plan/programme/HANDOFF.md (Next step, After the four runs 1)",
+    "docs/plan/programme/PYTEST_TRIAGE.md"
+   ],
+   "files": [
+    "docs/plan/programme/progress/build-fresh.md",
+    "docs/plan/programme/WAVE_A_ROUND2.md"
+   ],
+   "test": "tests/programme/test_wave_a_boundary.py: reads progress/build-fresh.md and fails unless it records a clean-clone build with zero failed steps and a pytest run with zero failures.",
+   "depends": [],
+   "size": "M",
+   "kind": "planner",
+   "notes": "Default: the clean clone is made in D:\\ClaudeScratch with PM_PUBLISHED_ROOT set and the native extension rebuilt first (PT-19); never a worktree."
+  },
+  {
+   "id": "programme-03",
+   "epic": "planner",
+   "title": "Refine wave B briefs before launch",
+   "target": "The wave B briefs in FIX_BRIEFS.md name the blocked XP and XA items, rulings D-030, the probable racetrack duplicate and the readers of the closure-ledger layers.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md (Wave B, lines 173-189)",
+    "docs/plan/programme/WAVE_A_ROUND2.md"
+   ],
+   "files": [
+    "docs/plan/programme/FIX_BRIEFS.md"
+   ],
+   "test": "tests/programme/test_wave_b_briefs.py: fails when the Wave B section of FIX_BRIEFS.md lacks D-030, the racetrack duplicate or any of the lanes L2 to L5.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "planner",
+   "notes": ""
+  },
+  {
+   "id": "programme-04",
+   "epic": "P4",
+   "title": "Write ACTION_SOLUTION.md",
+   "target": "ACTION_SOLUTION.md states the field equations, vacuum, massless spectrum, 4D effective action and what each says against observation, each as the result of a ladder check that can fail, in two named layers.",
+   "read": [
+    "docs/plan/programme/ACTION_SOLUTION_DESIGN.md",
+    "docs/plan/programme/progress/ (L4 lane file)"
+   ],
+   "files": [
+    "docs/plan/programme/ACTION_SOLUTION.md",
+    "tests/programme/test_action_solution_doc.py"
+   ],
+   "test": "tests/programme/test_action_solution_doc.py: every check id named in ACTION_SOLUTION.md exists in the master ladder report, and the failing checks listed are exactly those the ladder reports as failing.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "L",
+   "kind": "epic",
+   "notes": "Waits for wave B L4 with P4b (forks residual_space, second_time, weyl_holomorphic). A later run cuts it per section once the ladder report exists. Expected outcome stated as a result to confirm: no non-abelian gauge sector; the ansatz layer is unvalidated."
+  },
+  {
+   "id": "programme-05",
+   "epic": "P4c",
+   "title": "Readmission candidate option table",
+   "target": "One table per readmission candidate (flux_f4, e8xe8_ym, kk_tower, singular T^7/(Z2)^3 limit) gives vectors, gauge algebra, chiral index, moduli, potential and verdict, from code.",
+   "read": [
+    "docs/plan/programme/ACTION_SOLUTION_DESIGN.md (P4c)",
+    "docs/plan/programme/design/p8_map/actions.md"
+   ],
+   "files": [
+    "docs/plan/programme/OPTION_TABLE.md",
+    "tests/programme/test_p4c_option_table.py"
+   ],
+   "test": "tests/programme/test_p4c_option_table.py: each candidate evaluates to a verdict from the generic checks and the table matches the computed values; a candidate with no coefficient source reports failing.",
+   "depends": [
+    "P8 design"
+   ],
+   "size": "L",
+   "kind": "epic",
+   "notes": "Waits for wave B L4 and the P8 model spec; P8 takes P4c in, so the later run may fold it into P8 round 1. Nothing is adopted without the readmission rule."
+  },
+  {
+   "id": "programme-06",
+   "epic": "P5",
+   "title": "Write FALSIFIABILITY.md",
+   "target": "FALSIFIABILITY.md names, per predicted row, the experiment that could rule it out and its reach, built from the registry, and says plainly where no row can be ruled out.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md (phase P5, Tolerance, gate G5)",
+    "docs/plan/programme/AUDIT_SUMMARY.md"
+   ],
+   "files": [
+    "docs/plan/programme/FALSIFIABILITY.md",
+    "tests/programme/test_falsifiability_doc.py"
+   ],
+   "test": "tests/programme/test_falsifiability_doc.py: every row id in FALSIFIABILITY.md exists in the registry with status PREDICTED, and a row without a named experiment fails the test.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "L",
+   "kind": "epic",
+   "notes": "Waits for P4 (ACTION_SOLUTION.md), the wave D data check and L8 section 6. Experiment limits stay source_unverified until checked; a later run cuts one item per observable group."
+  },
+  {
+   "id": "programme-07",
+   "epic": "P6",
+   "title": "Final local rebuild and handoff",
+   "target": "The core paper is generated and verified, site and data are rebuilt locally, and HANDOFF.md begins with the next step for the following session.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md (phase P6)",
+    "docs/plan/programme/FIX_BRIEFS.md (L8, L9)"
+   ],
+   "files": [
+    "docs/plan/programme/HANDOFF.md",
+    "tests/programme/test_handoff_next_step.py"
+   ],
+   "test": "tests/programme/test_handoff_next_step.py: HANDOFF.md first line starts with 'Next step:' and every commit hash it cites exists in git log.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "epic",
+   "notes": "Waits for wave C (L8, L9, L10) and wave D; last item of R1. A later run decides what the rebuild covers once L9 is done."
+  },
+  {
+   "id": "programme-08",
+   "epic": "P7",
+   "title": "Ideas ledger merge",
+   "target": "The gap-fill lane files are committed, rows are split by kind, the merge workflow has run, and ideas/ledger_*.md and IDEAS_LEDGER.md are committed; no past idea, model or ruling is dropped.",
+   "read": [
+    "docs/plan/programme/HANDOFF.md (running workflow 2)",
+    "docs/plan/programme/workflows/p7_rows.py",
+    "docs/plan/programme/workflows/p7_history_merge.js"
+   ],
+   "files": [
+    "docs/plan/programme/IDEAS_LEDGER.md",
+    "docs/plan/programme/workflows/p7_history_merge.js",
+    "tests/programme/test_ideas_ledger.py"
+   ],
+   "test": "tests/programme/test_ideas_ledger.py: the ledger row count is at least the 1153 first-pass rows, every row has a kind and a verdict (kept or rejected), and no first-pass id is missing.",
+   "depends": [],
+   "size": "M",
+   "kind": "planner",
+   "notes": "Default: the planner re-words the context line of the merge script (it still says 'wrong chat sorry') and sets agents to Fable before launch. Risk: declined lanes leave gaps; list them in the ledger."
+  },
+  {
+   "id": "programme-09",
+   "epic": "P7",
+   "title": "Declined lanes and open gaps review",
+   "target": "Each P7 lane that declined or left a gap is listed with a reason in IDEAS_LEDGER.md and is either re-run or recorded as an owned gap.",
+   "read": [
+    "docs/plan/programme/HISTORY_REVIEW.md",
+    "docs/plan/programme/ideas/ (lane files)"
+   ],
+   "files": [
+    "docs/plan/programme/IDEAS_LEDGER.md",
+    "tests/programme/test_ideas_ledger_gaps.py"
+   ],
+   "test": "tests/programme/test_ideas_ledger_gaps.py: fails when a lane named in HISTORY_REVIEW.md has neither a lane file in ideas/ nor a gap entry in the ledger.",
+   "depends": [
+    "P7 ledger"
+   ],
+   "size": "S",
+   "kind": "docs",
+   "notes": "Default: re-run a declined lane once, then record the gap."
+  },
+  {
+   "id": "programme-10",
+   "epic": "P8",
+   "title": "Owner questions from the P8 design",
+   "target": "The owner questions of the P8 design are put to the owner with a default each, including the tolerance (2 sigma per row, no predicted row beyond 3 sigma, p >= 0.01).",
+   "read": [
+    "docs/plan/programme/design/P8_MODEL_SEARCH.md (when written)",
+    "docs/plan/programme/PROGRAMME_2026-11-11.md (Tolerance)"
+   ],
+   "files": [
+    "docs/plan/programme/design/P8_OWNER_QUESTIONS.md",
+    "tests/programme/test_p8_owner_questions.py"
+   ],
+   "test": "tests/programme/test_p8_owner_questions.py: each question in the file has a default and a reason, and none is marked decided without an owner date.",
+   "depends": [
+    "P8 design"
+   ],
+   "size": "S",
+   "kind": "owner",
+   "notes": "Default: the planner tolerance stands until the owner changes it."
+  },
+  {
+   "id": "programme-11",
+   "epic": "P8",
+   "title": "Write MODEL_SPACE.md",
+   "target": "MODEL_SPACE.md lists every fork, option and candidate model with its state (in force, off but runs, retired) and links to its for-and-against record.",
+   "read": [
+    "docs/plan/programme/design/P8_MODEL_SEARCH.md",
+    "docs/plan/programme/design/p8_map/"
+   ],
+   "files": [
+    "docs/plan/programme/MODEL_SPACE.md",
+    "tests/programme/test_model_space_doc.py"
+   ],
+   "test": "tests/programme/test_model_space_doc.py: every option in the variants catalogue appears in MODEL_SPACE.md and each option marked off has a record.",
+   "depends": [
+    "P8 design",
+    "P7 ledger"
+   ],
+   "size": "L",
+   "kind": "epic",
+   "notes": "Waits for the P8 design, the P7 ledger and wave B forks. Cut per fork family later."
+  },
+  {
+   "id": "programme-12",
+   "epic": "P8",
+   "title": "Model spec and generic checks",
+   "target": "A model spec drives the concept and validation checks so one script runs on every path and on a toy theory of another dimension; a check that fits one path returns NOT_EVALUABLE elsewhere.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md (Generic checks, Model spec)",
+    "docs/plan/programme/design/p8_map/actions.md"
+   ],
+   "files": [
+    "src/metaphysica/actions/model.py",
+    "tests/programme/test_generic_checks.py"
+   ],
+   "test": "tests/programme/test_generic_checks.py: each generic check runs on two specs of different dimension and a path-only check returns NOT_EVALUABLE on the other.",
+   "depends": [
+    "P8 design"
+   ],
+   "size": "L",
+   "kind": "epic",
+   "notes": "Waits for the P8 design work packages and the wave D P3 splits; overlaps P3, so the planner gives each file one owner. A later run cuts packages by check family."
+  },
+  {
+   "id": "programme-13",
+   "epic": "P8-shadows3",
+   "title": "Three shadows option",
+   "target": "The candidate with three shadows is a disabled fork option that still builds and runs in every sweep, keeps its for-and-against record, and is never selected by default.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md (Model space, Candidates the owner named)",
+    "docs/plan/programme/design/P8_MODEL_SEARCH.md"
+   ],
+   "files": [
+    "docs/plan/programme/MODEL_SPACE.md",
+    "tests/programme/test_option_shadows3.py"
+   ],
+   "test": "tests/programme/test_option_shadows3.py: the option exists, the sweep evaluates it to a verdict or NOT_EVALUABLE, and the default selection is unchanged.",
+   "depends": [
+    "P8 design",
+    "P7 ledger"
+   ],
+   "size": "epic",
+   "kind": "Waits for the P8 model spec and wave B forks. A quantity it cannot derive is NOT_EVALUABLE, never borrowed from the default path. A later run names the source files once the spec exists.",
+   "notes": ""
+  },
+  {
+   "id": "programme-14",
+   "epic": "P8-shadow-variants",
+   "title": "Shadow pairs and unequal shadows",
+   "target": "The candidate with shadows in pairs, or of different dimension or make-up is a disabled fork option that still builds and runs in every sweep, keeps its for-and-against record, and is never selected by default.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md (Model space, Candidates the owner named)",
+    "docs/plan/programme/design/P8_MODEL_SEARCH.md"
+   ],
+   "files": [
+    "docs/plan/programme/MODEL_SPACE.md",
+    "tests/programme/test_option_shadow_variants.py"
+   ],
+   "test": "tests/programme/test_option_shadow_variants.py: the option exists, the sweep evaluates it to a verdict or NOT_EVALUABLE, and the default selection is unchanged.",
+   "depends": [
+    "P8 design",
+    "P7 ledger"
+   ],
+   "size": "epic",
+   "kind": "Waits for the P8 model spec and wave B forks. A quantity it cannot derive is NOT_EVALUABLE, never borrowed from the default path. A later run names the source files once the spec exists.",
+   "notes": ""
+  },
+  {
+   "id": "programme-15",
+   "epic": "P8-two-times",
+   "title": "Two times option",
+   "target": "The candidate with two times, one in the bulk and one for the shadows is a disabled fork option that still builds and runs in every sweep, keeps its for-and-against record, and is never selected by default.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md (Model space, Candidates the owner named)",
+    "docs/plan/programme/design/P8_MODEL_SEARCH.md"
+   ],
+   "files": [
+    "docs/plan/programme/MODEL_SPACE.md",
+    "tests/programme/test_option_two_times.py"
+   ],
+   "test": "tests/programme/test_option_two_times.py: the option exists, the sweep evaluates it to a verdict or NOT_EVALUABLE, and the default selection is unchanged.",
+   "depends": [
+    "P8 design",
+    "P7 ledger"
+   ],
+   "size": "epic",
+   "kind": "Waits for the P8 model spec and wave B forks. A quantity it cannot derive is NOT_EVALUABLE, never borrowed from the default path. A later run names the source files once the spec exists.",
+   "notes": ""
+  },
+  {
+   "id": "programme-16",
+   "epic": "P8-three-times",
+   "title": "Three times option",
+   "target": "The candidate with three times, one in the bulk and one in each shadow is a disabled fork option that still builds and runs in every sweep, keeps its for-and-against record, and is never selected by default.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md (Model space, Candidates the owner named)",
+    "docs/plan/programme/design/P8_MODEL_SEARCH.md"
+   ],
+   "files": [
+    "docs/plan/programme/MODEL_SPACE.md",
+    "tests/programme/test_option_three_times.py"
+   ],
+   "test": "tests/programme/test_option_three_times.py: the option exists, the sweep evaluates it to a verdict or NOT_EVALUABLE, and the default selection is unchanged.",
+   "depends": [
+    "P8 design",
+    "P7 ledger"
+   ],
+   "size": "epic",
+   "kind": "Waits for the P8 model spec and wave B forks. A quantity it cannot derive is NOT_EVALUABLE, never borrowed from the default path. A later run names the source files once the spec exists.",
+   "notes": ""
+  },
+  {
+   "id": "programme-17",
+   "epic": "P8-retired",
+   "title": "Keep 26D one-time and 27D options runnable",
+   "target": "The in-force 26D (24,2) with one time per shadow and the retired 27D (24,1,2) both evaluate through the sweep, the 27D with its no-go label.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md (Candidates, Already recorded)",
+    "docs/plan/programme/design/P8_MODEL_SEARCH.md"
+   ],
+   "files": [
+    "tests/programme/test_option_retired_27d.py"
+   ],
+   "test": "tests/programme/test_option_retired_27d.py: the 27D option is present and evaluable, carries its retired label, and is not the default.",
+   "depends": [
+    "P8 design"
+   ],
+   "size": "S",
+   "kind": "epic",
+   "notes": "Waits for the P8 design; may be cut as a test-only item."
+  },
+  {
+   "id": "programme-18",
+   "epic": "P8-ledger",
+   "title": "Ledger ideas become disabled options",
+   "target": "Each ledger idea that names a geometric model or mechanism is a disabled option or fork on the generic code, with its record, in batches per kind.",
+   "read": [
+    "docs/plan/programme/IDEAS_LEDGER.md",
+    "docs/plan/programme/workflows/p7_rows.py (forks)"
+   ],
+   "files": [
+    "docs/plan/programme/MODEL_SPACE.md",
+    "tests/programme/test_ledger_options.py"
+   ],
+   "test": "tests/programme/test_ledger_options.py: every ledger row marked as an option has a matching catalogue option and none is deleted.",
+   "depends": [
+    "P7 ledger",
+    "P8 design"
+   ],
+   "size": "epic",
+   "kind": "Waits for the P7 ledger; a later run cuts one item per batch of about five options.",
+   "notes": ""
+  },
+  {
+   "id": "programme-19",
+   "epic": "P8-search",
+   "title": "Search rounds and gates",
+   "target": "Gates G1 to G6 and tolerances are written to a file before any candidate is scored; each round screens, builds the survivors, records for and against, and reports the ranking and what moved.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md (Search loop, Gates, Tolerance, Stop)",
+    "docs/plan/programme/design/P8_MODEL_SEARCH.md"
+   ],
+   "files": [
+    "docs/plan/programme/design/P8_GATES.md",
+    "docs/plan/programme/MODEL_SEARCH_ROUND_01.md",
+    "tests/programme/test_search_round.py"
+   ],
+   "test": "tests/programme/test_search_round.py: P8_GATES.md is committed before the round file, every scored candidate cites it, and every claim carries the number of paths tried.",
+   "depends": [
+    "P8 design",
+    "P7 ledger",
+    "wave A boundary"
+   ],
+   "size": "epic",
+   "kind": "Waits for the P8 design, the P7 ledger, wave B and the P9 sweep. Stop rule: two rounds with no new mechanism family and no path further up the gates is the result; nothing is tuned and a no-go stays a no-go.",
+   "notes": ""
+  },
+  {
+   "id": "programme-20",
+   "epic": "P11",
+   "title": "Global findings paper",
+   "target": "The findings paper, not tied to a path, is generated from the ideas ledger, the falsified ledger and the path ranking, and says which gate stops each family and what stays unvalidated.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md (phase P11, Stop)",
+    "docs/plan/programme/IDEAS_LEDGER.md"
+   ],
+   "files": [
+    "docs/plan/programme/FINDINGS_PAPER.md",
+    "tests/programme/test_findings_paper.py"
+   ],
+   "test": "tests/programme/test_findings_paper.py: every number in the paper resolves to a ledger row or the path ranking, and every falsified candidate in the ledger is named.",
+   "depends": [
+    "P8 design",
+    "P7 ledger"
+   ],
+   "size": "epic",
+   "kind": "Waits for the P8 search result and the P9 path ranking. A later run decides whether it is an engine-generated page or a document.",
+   "notes": ""
+  },
+  {
+   "id": "programme-21",
+   "epic": "P12",
+   "title": "Release R2",
+   "target": "The version in pyproject.toml, rust/physica_core/Cargo.toml and src/metaphysica/__init__.py agrees with the git tag, a GitHub Release publishes to PyPI, and a clean-environment install passes the smoke test.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md (Release and publish, Steps)",
+    "docs/plan/programme/HANDOFF.md"
+   ],
+   "files": [
+    "pyproject.toml",
+    "rust/physica_core/Cargo.toml",
+    "src/metaphysica/__init__.py",
+    "CHANGELOG.md",
+    "tests/programme/test_release_versions.py"
+   ],
+   "test": "tests/programme/test_release_versions.py: the three version strings are equal and above the R1 version, and CHANGELOG.md has an entry for it.",
+   "depends": [
+    "release R1",
+    "P7 ledger"
+   ],
+   "size": "epic",
+   "kind": "Waits for P11, the P9 switcher, the P10 levels and all five gates. Version default: the next minor after R1 (2.5.0) unless the owner names another.",
+   "notes": ""
+  },
+  {
+   "id": "programme-22",
+   "epic": "P12",
+   "title": "Push R2 site live, check Actions",
+   "target": "The site is generated by the engine into PrincipiaMetaphysica with the path switcher and reader levels, committed and pushed, and the release, wheels and pages-build runs and the live site are each looked at once.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md (Release and publish, gate 5)",
+    "docs/plan/programme/design/P9_PATH_BUILDS.md"
+   ],
+   "files": [
+    "../PrincipiaMetaphysica (generated output only)",
+    "tests/programme/test_site_push.py"
+   ],
+   "test": "tests/programme/test_site_push.py: the site repository has no uncommitted files and its generated manifest matches the engine build of the tagged version.",
+   "depends": [
+    "release R1",
+    "P7 ledger"
+   ],
+   "size": "epic",
+   "kind": "Waits for R2 and for the 11 uncommitted site files to be triaged; never hand-edited. The R1 live push belongs to the release item file.",
+   "notes": ""
+  }
+ ]
+}

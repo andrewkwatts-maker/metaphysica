@@ -1,0 +1,2409 @@
+{
+ "sprint": "sprint2",
+ "chains": [
+  {
+   "id": "S2-01",
+   "title": "L8, L9, wave D split (31 items)",
+   "steps": [
+    {
+     "id": "L8-01",
+     "target": "core_manifest.py holds an ARCHIVED tuple naming every section the audit marks ARCHIVE or CUT, no id is also in CORE_MANIFEST, and validate() raises on an overlap.",
+     "read": [
+      "docs/plan/programme/AUDIT_SUMMARY.md:74-109 (the rows whose action column is ARCHIVE or CUT)",
+      "src/metaphysica/simulations/PM/paper/core_manifest.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/paper/core_manifest.py",
+      "tests/programme/test_paper_archive_list.py"
+     ],
+     "test": "tests/programme/test_paper_archive_list.py: ARCHIVED equals the id list pinned from the audit rows (extended-abstract, extended-introduction, 2.6, B C E G I J L, M, N, S.1, appendix-T, A7, A6, 4, 7.1-7.4, 7.6-7.8, 6.1-6.8, 6.2.1, 4.6 to 4.9, 4.2.1); fails on an overlap with CORE_MANIFEST and on a missing id.",
+     "extra": "The archive list is a default pending the owner: the owner may move a section back into the core. Default: archived means out of the core manifest and the PDF, module and rows kept, still published on the site labelled supplementary and archived; nothing is deleted. Sections merged into another (1.1, Q, 3.7, A, F, K, Z, 4.5, 6.9, 6.1.1, 7.5, 4.6) are handled by their own items. Depends: wave A boundary. Step 1 of 31 in chain S2-01; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L8. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L8-02",
+     "target": "A new retired_claims.py builds one ledger table of the eight retired claims (D_crit 26, ghost-freedom, w0 = -1+1/b3, racetrack Re(T), b3 = 24, n_gen = b3/8, compression 116:1, Metric Lock), each row keeping its failing number read from the registry or the superseded module, in 250 words or fewer.",
+     "read": [
+      "docs/plan/programme/AUDIT_SUMMARY.md:68-129 section 3, Consolidated repeated statements",
+      "src/metaphysica/simulations/PM/paper/superseded.py:1-68"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/paper/retired_claims.py",
+      "tests/programme/test_paper_retired_ledger.py"
+     ],
+     "test": "tests/programme/test_paper_retired_ledger.py: the table has eight rows; each row has a claim, a status, a reason and a source id; no number is typed in the module (values come from loaders); the text is 250 words or fewer; an unknown row id raises.",
+     "extra": "Falsified or withdrawn claims stay as rows with their failing numbers; the ledger is the one place they are stated. Depends: wave A boundary. Step 2 of 31 in chain S2-01; run in this order, after L8-01. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-c, epic L8. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L8-03",
+     "target": "The paper builds one ledger section from retired_claims.py, placed after the validation section, and a test fails when a retired claim is stated in a core section outside the ledger or a superseded callout.",
+     "read": [
+      "docs/plan/programme/AUDIT_SUMMARY.md:68-129 Consolidated repeated statements",
+      "src/metaphysica/simulations/PM/paper/retired_claims.py (L8-02)",
+      "src/metaphysica/simulations/PM/paper/core_manifest.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/paper/core_manifest.py",
+      "src/metaphysica/simulations/PM/paper/conclusions.py",
+      "tests/programme/test_paper_ledger_section.py"
+     ],
+     "test": "tests/programme/test_paper_ledger_section.py: the ledger id is in CORE_MANIFEST; core section text contains none of the eight retired phrases except inside the callout or the ledger.",
+     "extra": " Depends: L8-02, L8-01. Step 3 of 31 in chain S2-01; run in this order, after L8-02. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L8. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L8-04",
+     "target": "The abstract renders in 180 words or fewer, states the one scoreboard from load_fit_summary and no repeated bulk, Y7 or Joyce lines.",
+     "read": [
+      "docs/plan/programme/audit/paper-front.md (section 0 rows)",
+      "src/metaphysica/simulations/PM/paper/abstract.py",
+      "src/metaphysica/simulations/PM/paper/core_text.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/paper/abstract.py",
+      "src/metaphysica/simulations/PM/paper/core_text.py",
+      "tests/programme/test_paper_abstract.py"
+     ],
+     "test": "tests/programme/test_paper_abstract.py: rendered words at most 180; the scoreboard numbers equal load_fit_summary output; the 26D (24,2) sentence occurs once.",
+     "extra": " Depends: wave A boundary. Step 4 of 31 in chain S2-01; run in this order, after L8-03. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L8. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L8-05",
+     "target": "Section 1 renders in 350 words or fewer with the problem, the idea, the chain and one scoreboard, and carries 150 words of related work.",
+     "read": [
+      "docs/plan/programme/audit/paper-front.md (section 1 rows)",
+      "src/metaphysica/simulations/PM/paper/core_text.py",
+      "src/metaphysica/simulations/PM/paper/introduction.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/paper/core_text.py",
+      "src/metaphysica/simulations/PM/paper/introduction.py",
+      "tests/programme/test_paper_introduction.py"
+     ],
+     "test": "tests/programme/test_paper_introduction.py: words at most 350; the scoreboard string occurs once; the related-work paragraph is 150 words or fewer; the chain lists the manifest ids.",
+     "extra": "Shares core_text.py with L8-04, so it runs after it. Depends: L8-04. Step 5 of 31 in chain S2-01; run in this order, after L8-04. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-c, epic L8. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L8-06",
+     "target": "The Inputs-and-Status table is built in the conclusions section from the registry and no longer in the extended introduction.",
+     "read": [
+      "docs/plan/programme/AUDIT_SUMMARY.md:68-129 extended-introduction row",
+      "src/metaphysica/simulations/PM/paper/introduction.py",
+      "src/metaphysica/simulations/PM/paper/conclusions.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/paper/introduction.py",
+      "src/metaphysica/simulations/PM/paper/conclusions.py",
+      "tests/programme/test_paper_inputs_table.py"
+     ],
+     "test": "tests/programme/test_paper_inputs_table.py: the table is in section 7 output, rows equal the registry inputs, and the extended introduction builder does not emit it.",
+     "extra": "Shares introduction.py with L8-05. Depends: L8-05. Step 6 of 31 in chain S2-01; run in this order, after L8-05. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-c, epic L8. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L8-07",
+     "target": "Section 1.1 is gone as a core section and its bulk postulate and E8/Leech split live in section 2 in 600 words, without the numerology.",
+     "read": [
+      "docs/plan/programme/audit/paper-front.md (1.1 rows)",
+      "src/metaphysica/simulations/PM/paper/foundations.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/paper/foundations.py",
+      "tests/programme/test_paper_section_1_1_merge.py"
+     ],
+     "test": "tests/programme/test_paper_section_1_1_merge.py: section 2 words in range; id 1.1 absent from the core ids; the 26 = 13 + 13 statement occurs once; no 125 or 288 ratio sentence.",
+     "extra": " Depends: wave A boundary. Step 7 of 31 in chain S2-01; run in this order, after L8-06. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-c, epic L8. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L8-08",
+     "target": "Section 2.6 is not emitted in the core paper, its retired claims are rows of the ledger, and no text calls the master Lagrangian manifestly ghost-free.",
+     "read": [
+      "docs/plan/programme/audit/paper-front.md (paper-front-01, paper-front-02)",
+      "src/metaphysica/simulations/PM/paper/methodology.py:480-520"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/paper/methodology.py",
+      "tests/programme/test_paper_section_2_6.py"
+     ],
+     "test": "tests/programme/test_paper_section_2_6.py: the core text has no 'manifestly ghost-free' and no 'EDOF = 3' justification; the ledger holds the ghost-freedom row; the 2.6 module still builds.",
+     "extra": "The module and its text are kept (falsified claims are never deleted). Depends: L8-02, L8-01. Step 8 of 31 in chain S2-01; run in this order, after L8-07. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-c, epic L8. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L8-09",
+     "target": "Section 3.7 is merged into 5.2 in 300 words, its retired blocks sit in the ledger, and the dark-energy status is stated once from the registry.",
+     "read": [
+      "docs/plan/programme/audit/paper-back.md (3.7 rows)",
+      "src/metaphysica/simulations/PM/paper/results.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/paper/results.py",
+      "tests/programme/test_paper_section_3_7.py"
+     ],
+     "test": "tests/programme/test_paper_section_3_7.py: 5.2 words at most 300 plus its tables; no section 3.7 id in the core; w0 and wa strings equal registry values.",
+     "extra": "Wave B L3 changes the w0 rows; the test reads the registry, not literals. Depends: L8-02. Step 9 of 31 in chain S2-01; run in this order, after L8-08. Starts only after the wave A boundary is green: wave A boundary and file in flight: src/metaphysica/simulations/PM/paper/results.py. Size M, source wave-c, epic L8. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L8-10",
+     "target": "Section 4 renders in 120 words, reads each gate result from the certificates file, prints no literal PASS, and states G72 as open.",
+     "read": [
+      "docs/plan/programme/audit/paper-back.md (paper-back-01, paper-back-02)",
+      "src/metaphysica/simulations/PM/paper/integrity.py:653-862"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/paper/integrity.py",
+      "tests/programme/test_paper_integrity_gates.py"
+     ],
+     "test": "tests/programme/test_paper_integrity_gates.py: a fixture certificates file with G72 failing gives a section that says open; no 'PASS' literal in the module source; the gate count is the computed count.",
+     "extra": " Depends: wave A boundary. Step 10 of 31 in chain S2-01; run in this order, after L8-09. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-c, epic L8. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L8-11",
+     "target": "A new falsifiability_table.py builds one table of eight rows from registry rows (neutrino ordering; sum m_nu; tau_p; KK mass; ALP; w0 and wa as one row; N_eff; GW, CHSH and the other below-reach effects as one row), with the status of each, and raises when a row is missing.",
+     "read": [
+      "docs/plan/programme/FIX_BRIEFS.md:190-194",
+      "docs/plan/programme/audit/paper-back.md:119-130",
+      "docs/plan/programme/AUDIT_SUMMARY.md:97"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/paper/falsifiability_table.py",
+      "tests/programme/test_paper_falsifiability_table.py"
+     ],
+     "test": "tests/programme/test_paper_falsifiability_table.py: eight rows with registry ids; each value equals the registry value; a missing row raises; no digit is typed in the module.",
+     "extra": "Rows for neutrino ordering and the sum come from wave B L5; the test uses a fixture registry until then. Depends: wave A boundary. Step 11 of 31 in chain S2-01; run in this order, after L8-10. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-c, epic L8. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L8-12",
+     "target": "Section 6 renders in 1200 words or fewer around the one table, with every number in the section equal to a table value.",
+     "read": [
+      "docs/plan/programme/audit/paper-back.md:119-130",
+      "src/metaphysica/simulations/PM/paper/predictions_aggregator.py:860-1230"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/paper/predictions_aggregator.py",
+      "tests/programme/test_paper_section_6.py"
+     ],
+     "test": "tests/programme/test_paper_section_6.py: words at most 1200; exactly one table; every numeral in the prose appears in the table; a changed registry value changes the output.",
+     "extra": "predictions_aggregator.py has 2362 lines; the executor cuts and does not split the file (splits are wave D). Depends: L8-11. Step 12 of 31 in chain S2-01; run in this order, after L8-11. Starts only after the wave A boundary is green: wave A boundary. Size L, source wave-c, epic L8. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L8-13",
+     "target": "Sections 4.6 (proton decay) and 7.5 (ALP portal) are merged into section 6 as table rows and have no text of their own in the core.",
+     "read": [
+      "docs/plan/programme/AUDIT_SUMMARY.md:68-129 rows 4.6 and 7.5",
+      "src/metaphysica/simulations/PM/paper/results.py",
+      "src/metaphysica/simulations/PM/paper/discussion.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/paper/results.py",
+      "src/metaphysica/simulations/PM/paper/discussion.py",
+      "tests/programme/test_paper_fold_6.py"
+     ],
+     "test": "tests/programme/test_paper_fold_6.py: ids 4.6 and 7.5 are not core; tau_p and ALP strings in the core occur only in section 6.",
+     "extra": "Shares results.py with L8-09. Depends: L8-12, L8-09. Step 13 of 31 in chain S2-01; run in this order, after L8-12. Starts only after the wave A boundary is green: wave A boundary and file in flight: src/metaphysica/simulations/PM/paper/results.py. Size M, source wave-c, epic L8. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L8-14",
+     "target": "Section 7 renders in 1300 words or fewer, states the scoreboard once and every failure, and drops sections 7.1 to 7.4 and 7.6 to 7.8 from the core.",
+     "read": [
+      "docs/plan/programme/audit/paper-back.md (section 7 rows)",
+      "src/metaphysica/simulations/PM/paper/discussion.py",
+      "src/metaphysica/simulations/PM/paper/conclusions.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/paper/discussion.py",
+      "src/metaphysica/simulations/PM/paper/conclusions.py",
+      "tests/programme/test_paper_section_7.py"
+     ],
+     "test": "tests/programme/test_paper_section_7.py: words at most 1300; the scoreboard occurs once; the failure list is non-empty and equals the registry failures.",
+     "extra": "Shares conclusions.py with L8-06 and discussion.py with L8-13. Depends: L8-06, L8-13. Step 14 of 31 in chain S2-01; run in this order, after L8-13. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-c, epic L8. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L8-15",
+     "target": "Neutrino mixing (4.5) is merged into 4.3 in 150 words, weak mixing (6.9) into 3, and Yukawa textures (6.1.1) into 4.2, each without its own id.",
+     "read": [
+      "docs/plan/programme/AUDIT_SUMMARY.md:68-129 rows 4.5, 6.9, 6.1.1",
+      "src/metaphysica/simulations/PM/paper/results.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/paper/results.py",
+      "tests/programme/test_paper_fold_4.py"
+     ],
+     "test": "tests/programme/test_paper_fold_4.py: the three ids are not core; the merged sections contain the topics; 4.3 grows by 150 words or fewer.",
+     "extra": "If the 6.x text lives in qed or particle modules owned by another lane, the executor records it under Needs other lane. Depends: L8-13. Step 15 of 31 in chain S2-01; run in this order, after L8-14. Starts only after the wave A boundary is green: wave A boundary and file in flight: src/metaphysica/simulations/PM/paper/results.py. Size M, source wave-c, epic L8. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L8-16",
+     "target": "Appendix D is renamed Fit ledger, renders in 250 words from the fit-summary artifact, and states no retired seed_24 chi2 or hand-typed sigma.",
+     "read": [
+      "docs/plan/programme/audit/paper-app-a.md (paper-app-a-01, paper-app-a-02)",
+      "src/metaphysica/simulations/PM/paper/appendices/appendix_d_alignment.py:213-505"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/paper/appendices/appendix_d_alignment.py",
+      "src/metaphysica/simulations/PM/paper/appendices/appendix_d_tables.py",
+      "tests/programme/test_paper_appendix_d.py"
+     ],
+     "test": "tests/programme/test_paper_appendix_d.py: no 126,748 literal; chi2 and row count equal load_fit_summary; sigma_w0 text equals the loaded DESI error; words at most 250.",
+     "extra": " Depends: wave A boundary. Step 16 of 31 in chain S2-01; run in this order, after L8-15. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-c, epic L8. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L8-17",
+     "target": "Appendix A holds the registry table (120 words), K folds into it (100), F becomes 120 words in the validation section with one gate count, and Z folds into D in 40 words with no 'zero free parameters' claim.",
+     "read": [
+      "docs/plan/programme/AUDIT_SUMMARY.md:68-129 rows A, F, K, Z",
+      "src/metaphysica/simulations/PM/paper/appendices/appendix_z_terminal_ledger.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/paper/appendices/appendix_a_spectral_registry.py",
+      "src/metaphysica/simulations/PM/paper/appendices/appendix_f_72gates.py",
+      "src/metaphysica/simulations/PM/paper/appendices/appendix_k_sterile_constants.py",
+      "src/metaphysica/simulations/PM/paper/appendices/appendix_z_terminal_ledger.py",
+      "tests/programme/test_paper_appendix_merge.py"
+     ],
+     "test": "tests/programme/test_paper_appendix_merge.py: word counts at or under the targets; 'zero free parameters' absent; one gate count equal to the computed count.",
+     "extra": " Depends: L8-16. Step 17 of 31 in chain S2-01; run in this order, after L8-16. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-c, epic L8. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L8-18",
+     "target": "Appendix H (80 words), R.1 vacuum stability (60) and U gamma correction (40) are one-paragraph ledger rows with no typed stability verdict and no identity presented as a derivation.",
+     "read": [
+      "docs/plan/programme/audit/paper-app-b.md (paper-app-b-01, paper-app-b-02)",
+      "src/metaphysica/simulations/PM/paper/appendices/appendix_r_vacuum_stability.py:255-310",
+      "src/metaphysica/simulations/PM/paper/appendices/appendix_u_gamma_correction.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/paper/appendices/appendix_h_288_roots.py",
+      "src/metaphysica/simulations/PM/paper/appendices/appendix_r_vacuum_stability.py",
+      "src/metaphysica/simulations/PM/paper/appendices/appendix_u_gamma_correction.py",
+      "tests/programme/test_paper_appendix_ledger_rows.py"
+     ],
+     "test": "tests/programme/test_paper_appendix_ledger_rows.py: no 'ABSOLUTELY STABLE'; stability reads open; words at or under the targets; U states the identity as an identity.",
+     "extra": " Depends: L8-02. Step 18 of 31 in chain S2-01; run in this order, after L8-17. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-c, epic L8. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L8-19",
+     "target": "Appendix O (Kaluza-Klein reduction) renders in 300 words stating 26 = 13 + 13 and 13 = 4 + 2 + 7 once, and drops the gauge-structure and consciousness-channel passages.",
+     "read": [
+      "docs/plan/programme/audit/paper-app-b.md (O rows)",
+      "src/metaphysica/simulations/PM/paper/appendices/appendix_o_kk_reduction.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/paper/appendices/appendix_o_kk_reduction.py",
+      "tests/programme/test_paper_appendix_o.py"
+     ],
+     "test": "tests/programme/test_paper_appendix_o.py: words at most 300; no 'consciousness' or bridge-pair sentence; the decomposition string occurs once.",
+     "extra": " Depends: wave A boundary. Step 19 of 31 in chain S2-01; run in this order, after L8-18. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L8. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L8-20",
+     "target": "Appendix P renders in 350 words (Joyce Y7, (12,43), finite pi_1) with Q folded in at 120 words (n_gen = b2/4, chirality open), and the Weyl-4096 sentence is handed to the action section.",
+     "read": [
+      "docs/plan/programme/audit/paper-app-b.md (P and Q rows)",
+      "src/metaphysica/simulations/PM/paper/appendices/appendix_p_g2_holonomy.py",
+      "src/metaphysica/simulations/PM/paper/appendices/appendix_q_index_theorem.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/paper/appendices/appendix_p_g2_holonomy.py",
+      "src/metaphysica/simulations/PM/paper/appendices/appendix_q_index_theorem.py",
+      "tests/programme/test_paper_appendix_pq.py"
+     ],
+     "test": "tests/programme/test_paper_appendix_pq.py: P at most 350 words, Q portion at most 120; n_gen and b2 values come from the seed readers; no b3 = 24 literal.",
+     "extra": " Depends: wave A boundary. Step 20 of 31 in chain S2-01; run in this order, after L8-19. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-c, epic L8. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L8-21",
+     "target": "framework.version_label is read from one framework version constant and the literal 'v24.2' is absent from the paper modules.",
+     "read": [
+      "docs/plan/programme/audit/pipeline.md (pipeline-23)",
+      "src/metaphysica/simulations/PM/paper/abstract.py:250"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/paper/abstract.py",
+      "tests/programme/test_paper_version_label.py"
+     ],
+     "test": "tests/programme/test_paper_version_label.py: grep of the paper package finds no 'v24.2'; the label equals the constant.",
+     "extra": "Shares abstract.py with L8-04. Default constant: metaphysica.__version__. Depends: L8-04. Step 21 of 31 in chain S2-01; run in this order, after L8-20. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L8. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L8-23",
+     "target": "One test fails when the core sections exceed 6,030 words plus the action-solution section, or when any paper text states a retired seed (b3 = 24, chi_eff 144, 27D) outside a callout or the ledger.",
+     "read": [
+      "docs/plan/programme/AUDIT_SUMMARY.md:110",
+      "docs/plan/programme/FIX_BRIEFS.md:190-194"
+     ],
+     "files": [
+      "tests/programme/test_paper_core_gate.py"
+     ],
+     "test": "tests/programme/test_paper_core_gate.py: sums rendered core words and fails above the limit; scans paper text for the retired literals; the allowed callout and ledger strings pass.",
+     "extra": "The action-solution allowance is a constant the epic L8-22 sets; default 0 until then. Depends: L8-03, L8-07, L8-08, L8-09, L8-10, L8-12, L8-14, L8-15, L8-16, L8-17, L8-18, L8-19, L8-20. Step 22 of 31 in chain S2-01; run in this order, after L8-21. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-c, epic L8. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L9-01",
+     "target": "The PDF cover page reads b3 from b3_path.seed_values() and no longer says b3 = 24.",
+     "read": [
+      "docs/plan/programme/audit/pipeline.md (pipeline-03)",
+      "src/metaphysica/generators/generate_pdf_paper.py:282"
+     ],
+     "files": [
+      "src/metaphysica/generators/generate_pdf_paper.py",
+      "tests/programme/test_pipeline_pdf_cover.py"
+     ],
+     "test": "tests/programme/test_pipeline_pdf_cover.py: the cover string equals seed_values()[0]; under a forced other seed it changes; 'b<sub>3</sub> = 24' absent.",
+     "extra": " Depends: wave A boundary. Step 23 of 31 in chain S2-01; run in this order, after L8-23. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L9. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L9-02",
+     "target": "The PDF step collects every unresolved parameter or formula id and exits non-zero naming them, with no placeholder text shipped.",
+     "read": [
+      "docs/plan/programme/audit/pipeline.md (pipeline-16)",
+      "src/metaphysica/generators/generate_pdf_paper.py:120-143"
+     ],
+     "files": [
+      "src/metaphysica/generators/generate_pdf_paper.py",
+      "tests/programme/test_pipeline_pdf_unresolved.py"
+     ],
+     "test": "tests/programme/test_pipeline_pdf_unresolved.py: a fixture section with a missing id makes the step raise with the id in the message; a complete fixture passes.",
+     "extra": "Shares generate_pdf_paper.py with L9-01. Depends: L9-01. Step 24 of 31 in chain S2-01; run in this order, after L9-01. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L9. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L9-03",
+     "target": "The PDF renders only the core manifest sections in manifest order, skipping the archived list, and core_paper.json is the file it reads.",
+     "read": [
+      "docs/plan/programme/audit/pipeline.md (pipeline-17)",
+      "src/metaphysica/generators/generate_pdf_paper.py:326-345",
+      "src/metaphysica/generators/generate_core_paper.py"
+     ],
+     "files": [
+      "src/metaphysica/generators/generate_pdf_paper.py",
+      "src/metaphysica/generators/generate_core_paper.py",
+      "tests/programme/test_pipeline_pdf_core.py"
+     ],
+     "test": "tests/programme/test_pipeline_pdf_core.py: on a fixture sections.json the rendered id list equals manifest_ids() and contains no ARCHIVED id.",
+     "extra": " Depends: L9-02, L8-01. Step 25 of 31 in chain S2-01; run in this order, after L9-02. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-c, epic L9. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L9-04",
+     "target": "A new check script renders the paper from a fresh build and fails when an id is unresolved or a non-core section is in the PDF, and ci.yml runs it after the build step.",
+     "read": [
+      "docs/plan/programme/FIX_BRIEFS.md:195-197",
+      ".github/workflows/ci.yml:50-69",
+      "src/metaphysica/generators/generate_pdf_paper.py"
+     ],
+     "files": [
+      "src/metaphysica/generators/check_paper_render.py",
+      ".github/workflows/ci.yml",
+      "tests/programme/test_pipeline_render_gate.py"
+     ],
+     "test": "tests/programme/test_pipeline_render_gate.py: the gate exits non-zero on a fixture with an unresolved id and zero on a clean fixture; ci.yml has the step after 'Build site' and before 'Run tests'.",
+     "extra": "ci.yml is outside the lane's owned list; the item names it because the brief asks for the gate in CI. Depends: L9-03. Step 26 of 31 in chain S2-01; run in this order, after L9-03. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-c, epic L9. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L9-17",
+     "target": "sections.json emits contentBlocks, formulaRefs and paramRefs in one casing and the two readers use it.",
+     "read": [
+      "docs/plan/programme/audit/pipeline.md (pipeline-20)",
+      "src/metaphysica/generators/generate_core_paper.py:40",
+      "src/metaphysica/generators/generate_pdf_paper.py"
+     ],
+     "files": [
+      "src/metaphysica/generators/generate_core_paper.py",
+      "src/metaphysica/generators/generate_pdf_paper.py",
+      "tests/programme/test_pipeline_sections_casing.py"
+     ],
+     "test": "tests/programme/test_pipeline_sections_casing.py: a fixture with only the chosen casing is read by both generators; a duplicate key raises.",
+     "extra": "The writer of sections.json is found by grep; if it is in run_all_simulations.py that file is added to this item and the item runs after L9-20. Depends: L9-03. Step 27 of 31 in chain S2-01; run in this order, after L9-04. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-c, epic L9. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L9-24",
+     "target": "generate-latex-paper.js is removed after a grep shows no caller.",
+     "read": [
+      "docs/plan/programme/audit/pipeline.md (pipeline-33)",
+      "src/metaphysica/generators/generate-latex-paper.js"
+     ],
+     "files": [
+      "src/metaphysica/generators/generate-latex-paper.js",
+      "tests/programme/test_pipeline_no_latex_js.py"
+     ],
+     "test": "tests/programme/test_pipeline_no_latex_js.py: the file is absent and no tracked file references its name.",
+     "extra": "Rule 5 allows this delete only because the audit lists it as dead; the executor re-runs the grep first. Depends: L9-03. Step 28 of 31 in chain S2-01; run in this order, after L9-17. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L9. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "WD-S11",
+     "target": "src/metaphysica/simulations/PM/paper/predictions_aggregator.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+     "read": [
+      "docs/plan/programme/FIX_BRIEFS.md:66",
+      "src/metaphysica/simulations/PM/paper/predictions_aggregator.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/paper/predictions_aggregator.py",
+      "src/metaphysica/simulations/PM/paper/predictions_aggregator/",
+      "tests/programme/test_split_predictions_aggregator.py"
+     ],
+     "test": "tests/programme/test_split_predictions_aggregator.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+     "extra": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle. Depends: wave A boundary. Step 29 of 31 in chain S2-01; run in this order, after L9-24. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic wave D split. All work on the one checkout of main; no branch, no worktree. Size when planned: 2363 lines, 5 long functions. The module src/metaphysica/simulations/PM/paper/predictions_aggregator.py is replaced by src/metaphysica/simulations/PM/paper/predictions_aggregator/__init__.py (move, then split); the file and the package never coexist."
+    },
+    {
+     "id": "WD-S15",
+     "target": "src/metaphysica/simulations/PM/paper/appendices/appendix_f_72gates.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+     "read": [
+      "docs/plan/programme/FIX_BRIEFS.md:66",
+      "src/metaphysica/simulations/PM/paper/appendices/appendix_f_72gates.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/paper/appendices/appendix_f_72gates.py",
+      "src/metaphysica/simulations/PM/paper/appendices/appendix_f_72gates/",
+      "tests/programme/test_split_appendix_f_72gates.py"
+     ],
+     "test": "tests/programme/test_split_appendix_f_72gates.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+     "extra": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle. Depends: wave A boundary. Step 30 of 31 in chain S2-01; run in this order, after WD-S11. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic wave D split. All work on the one checkout of main; no branch, no worktree. Size when planned: 2209 lines, 5 long functions. The module src/metaphysica/simulations/PM/paper/appendices/appendix_f_72gates.py is replaced by src/metaphysica/simulations/PM/paper/appendices/appendix_f_72gates/__init__.py (move, then split); the file and the package never coexist."
+    },
+    {
+     "id": "WD-S19",
+     "target": "src/metaphysica/simulations/PM/paper/introduction.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+     "read": [
+      "docs/plan/programme/FIX_BRIEFS.md:66",
+      "src/metaphysica/simulations/PM/paper/introduction.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/paper/introduction.py",
+      "src/metaphysica/simulations/PM/paper/introduction/",
+      "tests/programme/test_split_introduction.py"
+     ],
+     "test": "tests/programme/test_split_introduction.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+     "extra": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle. Depends: wave A boundary. Step 31 of 31 in chain S2-01; run in this order, after WD-S15. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic wave D split. All work on the one checkout of main; no branch, no worktree. Size when planned: 2065 lines, 3 long functions. The module src/metaphysica/simulations/PM/paper/introduction.py is replaced by src/metaphysica/simulations/PM/paper/introduction/__init__.py (move, then split); the file and the package never coexist."
+    }
+   ]
+  },
+  {
+   "id": "S2-02",
+   "title": "L5, L9, wave D split and 3 more (22 items)",
+   "steps": [
+    {
+     "id": "L5-22",
+     "target": "The nine qed rows in FormulasRegistry are out of the score and the paper, and the epsilon literals 288 and 28800 read the registry roots.",
+     "read": [
+      "docs/plan/programme/audit/sim-particle.md:11",
+      "docs/plan/programme/audit/sim-particle.md:33"
+     ],
+     "files": [
+      "src/metaphysica/simulations/core/FormulasRegistry.py",
+      "tests/programme/test_qed_registry_rows.py"
+     ],
+     "test": "tests/programme/test_qed_registry_rows.py: none of the nine rows is scored as agreement; eps equals the registry value.",
+     "extra": "FormulasRegistry.py was L1 and is free after wave A; this item touches only the qed block. Depends: L5-21. Step 1 of 22 in chain S2-02; run in this order. Starts only after the wave A boundary is green: file in flight: src/metaphysica/simulations/core/FormulasRegistry.py. Size S, source wave-b, epic L5. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L9-07",
+     "target": "build.py step labels name the active seed, and build_status.json records the reason for any exception whatever its class name.",
+     "read": [
+      "docs/plan/programme/audit/pipeline.md (pipeline-06, pipeline-07)",
+      "src/metaphysica/build.py:208-211,512-525"
+     ],
+     "files": [
+      "src/metaphysica/build.py",
+      "tests/programme/test_pipeline_build_status.py"
+     ],
+     "test": "tests/programme/test_pipeline_build_status.py: a trace ending 'UnknownLabel: x' gives a non-null reason; no label contains 'b3=24'.",
+     "extra": " Depends: wave A boundary. Step 2 of 22 in chain S2-02; run in this order, after L5-22. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L9. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L9-08",
+     "target": "build.py records the tolerated EML cross-check exit and run-all exit 72 in a warnings list of build_status.json.",
+     "read": [
+      "docs/plan/programme/audit/pipeline.md (pipeline-35, pipeline-36)",
+      "src/metaphysica/build.py:737-748"
+     ],
+     "files": [
+      "src/metaphysica/build.py",
+      "tests/programme/test_pipeline_build_warnings.py"
+     ],
+     "test": "tests/programme/test_pipeline_build_warnings.py: a stub step exiting 1 (tolerated) and one exiting 72 each add an entry; a non-tolerated exit still fails.",
+     "extra": "Shares build.py with L9-07. Depends: L9-07. Step 3 of 22 in chain S2-02; run in this order, after L9-07. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L9. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L9-09",
+     "target": "build.py renders the interactive html once, after the last step that changes its inputs.",
+     "read": [
+      "docs/plan/programme/audit/pipeline.md (pipeline-19)",
+      "src/metaphysica/build.py:379-411"
+     ],
+     "files": [
+      "src/metaphysica/build.py",
+      "tests/programme/test_pipeline_build_order.py"
+     ],
+     "test": "tests/programme/test_pipeline_build_order.py: the step list holds one interactive html step and it follows the rigor and statistics steps.",
+     "extra": "The early pre-rigor statistics step stays: XB-02 made it a gate-count pass. Depends: L9-08. Step 4 of 22 in chain S2-02; run in this order, after L9-08. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L9. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L9-12",
+     "target": "A build step writes the fresh parameters.json into src/metaphysica/data/ and a test fails when the bundled copy differs in row count or holds a row the fresh file lacks.",
+     "read": [
+      "docs/plan/programme/audit/pipeline.md (pipeline-10)",
+      "src/metaphysica/build.py"
+     ],
+     "files": [
+      "src/metaphysica/build.py",
+      "tests/programme/test_pipeline_snapshot_sync.py"
+     ],
+     "test": "tests/programme/test_pipeline_snapshot_sync.py: on fixtures, a stale snapshot makes the check fail; the step copies and the check passes.",
+     "extra": "The executor does not regenerate the snapshot (rule 8); the rebuild item does. Depends: L9-09. Step 5 of 22 in chain S2-02; run in this order, after L9-09. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-c, epic L9. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L9-19",
+     "target": "The six catch-all excepts in run_all_simulations.py collect the simulation id and error and the run reports them, so a failed simulation is not dropped.",
+     "read": [
+      "docs/plan/programme/audit/pipeline.md (pipeline-26)",
+      "src/metaphysica/simulations/run_all_simulations.py:2287-2340"
+     ],
+     "files": [
+      "src/metaphysica/simulations/run_all_simulations.py",
+      "tests/programme/test_pipeline_run_all_failures.py"
+     ],
+     "test": "tests/programme/test_pipeline_run_all_failures.py: a simulation whose get_certificates raises appears in the failure list; no 'except Exception: pass' at those sites (ast scan).",
+     "extra": "Only this test file runs; never run_all_simulations itself. Depends: wave A boundary. Step 6 of 22 in chain S2-02; run in this order, after L9-12. Starts only after the wave A boundary is green: wave A boundary and file in flight: src/metaphysica/simulations/run_all_simulations.py. Size M, source wave-c, epic L9. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L9-20",
+     "target": "Git metadata catches only CalledProcessError and OSError, a skipped section is reported, and the summary prints pass_count and mean_score by direct index.",
+     "read": [
+      "docs/plan/programme/audit/pipeline.md (pipeline-27, pipeline-29)",
+      "src/metaphysica/simulations/run_all_simulations.py: get_git_metadata (about line 1027), the except at the end of validate_section_assignments, and the summary block of main() that reads review_result.get(\"mean_score\", 0); line numbers drift while the file is in flight, so find them by name"
+     ],
+     "files": [
+      "src/metaphysica/simulations/run_all_simulations.py",
+      "tests/programme/test_pipeline_run_all_summary.py"
+     ],
+     "test": "tests/programme/test_pipeline_run_all_summary.py: a summary dict missing pass_count raises KeyError; a section failure is listed.",
+     "extra": "Shares run_all_simulations.py with L9-19. Depends: L9-19. Step 7 of 22 in chain S2-02; run in this order, after L9-19. Starts only after the wave A boundary is green: wave A boundary and file in flight: src/metaphysica/simulations/run_all_simulations.py. Size S, source wave-c, epic L9. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L9-25",
+     "target": "generate_hardcode_audit.py raises on unparseable experimental json and the build fails when the STALE_DUP count is above zero.",
+     "read": [
+      "docs/plan/programme/audit/pipeline.md (pipeline-37, pipeline-38)",
+      "src/metaphysica/generators/generate_hardcode_audit.py:67-71"
+     ],
+     "files": [
+      "src/metaphysica/generators/generate_hardcode_audit.py",
+      "src/metaphysica/build.py",
+      "tests/programme/test_pipeline_hardcode_gate.py"
+     ],
+     "test": "tests/programme/test_pipeline_hardcode_gate.py: a broken json raises; a fixture with one STALE_DUP fails the gate; zero passes.",
+     "extra": "Shares build.py with the L9-07 chain, so it runs last. Default gate level is STALE_DUP only; the 743 open literals are not gated. Depends: L9-12. Step 8 of 22 in chain S2-02; run in this order, after L9-20. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-c, epic L9. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "WD-S01",
+     "target": "src/metaphysica/simulations/core/FormulasRegistry.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+     "read": [
+      "docs/plan/programme/FIX_BRIEFS.md:66",
+      "src/metaphysica/simulations/core/FormulasRegistry.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/core/FormulasRegistry.py",
+      "src/metaphysica/simulations/core/FormulasRegistry/",
+      "tests/programme/test_split_formulasregistry.py"
+     ],
+     "test": "tests/programme/test_split_formulasregistry.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+     "extra": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle. Depends: wave A boundary. Step 9 of 22 in chain S2-02; run in this order, after L9-25. Starts only after the wave A boundary is green: wave A boundary and file in flight: src/metaphysica/simulations/core/FormulasRegistry.py. Size L, source wave-d, epic wave D split. All work on the one checkout of main; no branch, no worktree. Size when planned: 6181 lines, 5 long functions. The module src/metaphysica/simulations/core/FormulasRegistry.py is replaced by src/metaphysica/simulations/core/FormulasRegistry/__init__.py (move, then split); the file and the package never coexist."
+    },
+    {
+     "id": "WD-S02",
+     "target": "src/metaphysica/simulations/PM/derivations/lagrangian_master.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+     "read": [
+      "docs/plan/programme/FIX_BRIEFS.md:66",
+      "src/metaphysica/simulations/PM/derivations/lagrangian_master.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/derivations/lagrangian_master.py",
+      "src/metaphysica/simulations/PM/derivations/lagrangian_master/",
+      "tests/programme/test_split_lagrangian_master.py"
+     ],
+     "test": "tests/programme/test_split_lagrangian_master.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+     "extra": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle. Depends: wave A boundary. Step 10 of 22 in chain S2-02; run in this order, after WD-S01. Starts only after the wave A boundary is green: wave A boundary. Size L, source wave-d, epic wave D split. All work on the one checkout of main; no branch, no worktree. Size when planned: 4205 lines, 13 long functions. The module src/metaphysica/simulations/PM/derivations/lagrangian_master.py is replaced by src/metaphysica/simulations/PM/derivations/lagrangian_master/__init__.py (move, then split); the file and the package never coexist."
+    },
+    {
+     "id": "WD-S03",
+     "target": "src/metaphysica/simulations/run_all_simulations.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+     "read": [
+      "docs/plan/programme/FIX_BRIEFS.md:66",
+      "src/metaphysica/simulations/run_all_simulations.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/run_all_simulations.py",
+      "src/metaphysica/simulations/run_all_simulations/",
+      "tests/programme/test_split_run_all_simulations.py"
+     ],
+     "test": "tests/programme/test_split_run_all_simulations.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+     "extra": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle. Depends: wave A boundary. Step 11 of 22 in chain S2-02; run in this order, after WD-S02. Starts only after the wave A boundary is green: wave A boundary and file in flight: src/metaphysica/simulations/run_all_simulations.py. Size L, source wave-d, epic wave D split. All work on the one checkout of main; no branch, no worktree. Size when planned: 3923 lines, 18 long functions. The module src/metaphysica/simulations/run_all_simulations.py is replaced by src/metaphysica/simulations/run_all_simulations/__init__.py (move, then split); the file and the package never coexist."
+    },
+    {
+     "id": "WD-V19",
+     "target": "No comment, string or description under src/metaphysica/simulations/PM/consciousness/, src/metaphysica/simulations/PM/support/, src/metaphysica/testground/switches/, src/metaphysica/build.py, src/metaphysica/_gnostic_aliases.py, src/metaphysica/simulations/run_all_simulations.py quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path. The test scans only these six paths, not the rest of the package; config/, simulations/core/ and generators/ also hold the strings and belong to other items.",
+     "read": [
+      "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+      "grep hits on the six paths (re-measured 2026-11-11): consciousness/four_dice_sampling.py:23,25,48,67; consciousness/gnosis_unlocking.py:52; build.py:290; testground/switches/resolve.py:7; run_all_simulations.py:94,95,1661,1690,2545,2546 (find by text; lines drift while in flight); support/complete_residue_registry.py and _gnostic_aliases.py hold 288 only",
+      "docs/claude-context.md (Facts that must not drift)"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/consciousness/",
+      "src/metaphysica/simulations/PM/support/",
+      "src/metaphysica/testground/switches/",
+      "src/metaphysica/build.py",
+      "src/metaphysica/_gnostic_aliases.py",
+      "src/metaphysica/simulations/run_all_simulations.py",
+      "tests/programme/test_retired_values_small.py"
+     ],
+     "test": "tests/programme/test_retired_values_small.py: scans the .py files under the six listed paths only (not the whole package) for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [3, 16, 1, 9]; the executor re-measures first and pins the count it finds.",
+     "extra": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes. Depends: wave A boundary. Step 12 of 22 in chain S2-02; run in this order, after WD-S03. Starts only after the wave A boundary is green: wave A boundary and file in flight: src/metaphysica/simulations/run_all_simulations.py. Size S, source wave-d, epic wave D retired values. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "WD-R01",
+     "target": "A sweep over every selection of every fork, disabled options included, has finished with no run dropped, and the run count equals the enumerated count.",
+     "read": [
+      "src/metaphysica/testground/sweep/commands.py",
+      "src/metaphysica/testground/cli.py:1000-1030",
+      "docs/plan/programme/PROGRAMME_2026-11-11.md:88-92"
+     ],
+     "files": [
+      "tests/programme/test_path_ranking_sweep_complete.py",
+      "docs/plan/programme/progress/path-ranking.md"
+     ],
+     "test": "tests/programme/test_path_ranking_sweep_complete.py: the sweep result lists as many finished runs as the enumeration gives selections, and a selection carrying a no-go label is present and was run.",
+     "extra": "Run with jobs above 1 and TEMP on D:\\ClaudeTemp; the executor times it and records wall time in the progress file. Depends: WD-S01, WD-S02, WD-S03. Step 13 of 22 in chain S2-02; run in this order, after WD-V19. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic wave D path ranking. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "WD-R02",
+     "target": "src/metaphysica/data/path_ranking.json exists, passes validate_ranking, ranks every selection from WD-R01, and drops no falsified option.",
+     "read": [
+      "src/metaphysica/testground/rank.py:149-200",
+      "src/metaphysica/generators/generate_path_ranking.py:1-40"
+     ],
+     "files": [
+      "src/metaphysica/data/path_ranking.json",
+      "tests/programme/test_path_ranking_committed.py"
+     ],
+     "test": "tests/programme/test_path_ranking_committed.py: validate_ranking returns no problems, searched equals the rows and the sweep count, and every falsified candidate still has a row.",
+     "extra": "The stale 137dd42 ranking in docs/plan/programme/stale stays and is not overwritten. Depends: WD-R01. Step 14 of 22 in chain S2-02; run in this order, after WD-R01. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-d, epic wave D path ranking. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "WD-R03",
+     "target": "progress/path-ranking.md names each selection whose rank moved against the stale 137dd42 ranking, with the fork that moved it, or says none moved.",
+     "read": [
+      "docs/plan/programme/stale/path_ranking_137dd42.json",
+      "src/metaphysica/data/path_ranking.json (created by WD-R02)"
+     ],
+     "files": [
+      "docs/plan/programme/progress/path-ranking.md",
+      "tests/programme/test_path_ranking_diff_recorded.py"
+     ],
+     "test": "tests/programme/test_path_ranking_diff_recorded.py: the set of selections whose rank differs between the two files equals the set named in the progress file.",
+     "extra": "A ranking compares speculative models and validates none; the file says so. Depends: WD-R02. Step 15 of 22 in chain S2-02; run in this order, after WD-R02. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-d, epic wave D path ranking. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "WD-R04",
+     "target": "generate_path_ranking copies the committed ranking to AutoGenerated and a clean build lists it without a skipped line.",
+     "read": [
+      "src/metaphysica/generators/generate_path_ranking.py:1-48 (docstring lines 7-8 say no ranking is committed)",
+      "tests/test_build_fresh_path_ranking.py"
+     ],
+     "files": [
+      "src/metaphysica/generators/generate_path_ranking.py",
+      "tests/programme/test_path_ranking_published.py"
+     ],
+     "test": "tests/programme/test_path_ranking_published.py: main() with the committed file writes AutoGenerated/path_ranking.json equal to the source and returns 0; a corrupted copy raises.",
+     "extra": "Also edit the docstring line that says no ranking is committed. Depends: WD-R02. Step 16 of 22 in chain S2-02; run in this order, after WD-R03. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-d, epic wave D path ranking. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "WD-P5-01",
+     "target": "A p5 data check scores every registry row against its measured value and error with the programme tolerance, and a test fails when a row at 2.5 sigma is called agreeing.",
+     "read": [
+      "docs/plan/programme/PROGRAMME_2026-11-11.md:131-137 (tolerance)",
+      "src/metaphysica/simulations/PM/validation/statistical_rigor_validator.py",
+      "src/metaphysica/generators/headline_stats.py:120-160"
+     ],
+     "files": [
+      "src/metaphysica/generators/p5_data_check.py",
+      "src/metaphysica/data/p5_data_check.json",
+      "tests/programme/test_p5_data_check.py"
+     ],
+     "test": "tests/programme/test_p5_data_check.py: synthetic rows at 1.9, 2.1 and 3.1 sigma give agree, disagree, beyond; the theory error is read before scoring; alpha is scored once in the chi2.",
+     "extra": "Default: 2 sigma per row, no predicted row beyond 3 sigma, chi2 p at least 0.01 (planner default; the owner may change it). Depends: wave A boundary. Step 17 of 22 in chain S2-02; run in this order, after WD-R04. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic P5. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "WD-P5-02",
+     "target": "Each scored row carries one class (predicted, input, calibrated, fitted, ansatz) read from the registry, and only predicted rows can count as agreement.",
+     "read": [
+      "src/metaphysica/generators/p5_data_check.py",
+      "src/metaphysica/simulations/base/established.py",
+      "docs/plan/programme/ideas/code-catalogue.md"
+     ],
+     "files": [
+      "src/metaphysica/generators/p5_data_check.py",
+      "tests/programme/test_p5_row_classes.py"
+     ],
+     "test": "tests/programme/test_p5_row_classes.py: a row marked input, calibrated, fitted or ansatz that matches data exactly is counted as not agreement; an unclassed row fails the check.",
+     "extra": "A row with no class is a failure, never a default of predicted. Depends: WD-P5-01. Step 18 of 22 in chain S2-02; run in this order, after WD-P5-01. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic P5. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "WD-P5-03",
+     "target": "Every p-value in the data check carries the number of paths tried and a p corrected for it.",
+     "read": [
+      "docs/plan/programme/PROGRAMME_2026-11-11.md:134-137",
+      "src/metaphysica/data/path_ranking.json (searched)"
+     ],
+     "files": [
+      "src/metaphysica/generators/p5_data_check.py",
+      "tests/programme/test_p5_trials_correction.py"
+     ],
+     "test": "tests/programme/test_p5_trials_correction.py: with searched = 10 and p = 0.004 the corrected p is 0.04 (Bonferroni), and a missing trial count raises.",
+     "extra": "Default correction: Bonferroni over the paths searched. Depends: WD-P5-02, WD-R02. Step 19 of 22 in chain S2-02; run in this order, after WD-P5-02. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-d, epic P5. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "WD-P5-04",
+     "target": "p5_data_check.json lists, for the path in force, each row with class, sigma, agree or not, and NOT_EVALUABLE where no value is derived, and a verdict built from the counts.",
+     "read": [
+      "src/metaphysica/generators/p5_data_check.py",
+      "AutoGenerated/ (a fresh build)",
+      "docs/claude-context.md (Facts that must not drift)"
+     ],
+     "files": [
+      "src/metaphysica/data/p5_data_check.json",
+      "tests/programme/test_p5_result_for_path.py"
+     ],
+     "test": "tests/programme/test_p5_result_for_path.py: every JSON row has a class and a sigma or NOT_EVALUABLE; the verdict string matches the counts; no value is borrowed from another path.",
+     "extra": "The verdict reports what the data show; a path that fails gate G6 is reported as failing. Depends: WD-P5-03. Step 20 of 22 in chain S2-02; run in this order, after WD-P5-03. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic P5. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "WD-P5-05",
+     "target": "docs/plan/programme/FALSIFIABILITY.md is generated and names, per predicted row, the experiment, the threshold that rules it out and the registry row id.",
+     "read": [
+      "src/metaphysica/generators/kill_switch_rows.py",
+      "src/metaphysica/simulations/PM/validation/falsification_oracle.py:1-80",
+      "docs/plan/programme/PROGRAMME_2026-11-11.md:125-131 (gate G5)"
+     ],
+     "files": [
+      "src/metaphysica/generators/generate_falsifiability.py",
+      "docs/plan/programme/FALSIFIABILITY.md",
+      "tests/programme/test_falsifiability_table.py"
+     ],
+     "test": "tests/programme/test_falsifiability_table.py: every KILL_SWITCH_ROWS id appears with an experiment and a threshold read from its registry row, Cross_Pair_Bell is marked qualitative, and a row with no threshold fails.",
+     "extra": "The file states the model is speculative and unvalidated; no row is written as confirmed. Depends: WD-P5-04. Step 21 of 22 in chain S2-02; run in this order, after WD-P5-04. Starts only after the wave A boundary is green: wave A boundary. Also covers merged item(s): programme-06. Size M, source wave-d, epic P5. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "WD-P5-07",
+     "target": "The site headline reads chi2, rows and p from the p5 data check (alpha scored once) and the neutrino ordering row reads unruled.",
+     "read": [
+      "src/metaphysica/generators/headline_stats.py:120-160",
+      "docs/plan/programme/PROGRAMME_2026-11-11.md:62-63 (gates 2 and 3)"
+     ],
+     "files": [
+      "src/metaphysica/generators/headline_stats.py",
+      "tests/programme/test_headline_from_p5.py"
+     ],
+     "test": "tests/programme/test_headline_from_p5.py: headline_statistics equals the p5 JSON values, and no row reads INVERTED beside a normal-ordering sum.",
+     "extra": "Closes release gates 2 and 3 for R1. Depends: WD-P5-04. Step 22 of 22 in chain S2-02; run in this order, after WD-P5-05. Starts only after the wave A boundary is green: wave A boundary and file in flight: src/metaphysica/generators/headline_stats.py. Size S, source wave-d, epic P5. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-03",
+   "title": "L10 (18 items)",
+   "steps": [
+    {
+     "id": "L10-01",
+     "target": "index.html rows 1241-1258 print no typed sigma and no 'derived from the Higgs mass' claim: each number is a pm-value binding and Re(T) is called a calibration.",
+     "read": [
+      "docs/plan/programme/audit/website.md (website-01, website-02)",
+      "src/metaphysica/website/index.html:1241-1258"
+     ],
+     "files": [
+      "src/metaphysica/website/index.html",
+      "tests/programme/test_site_index_corrections.py"
+     ],
+     "test": "tests/programme/test_site_index_corrections.py: the section has no numeral outside a data-pm-value span; 'derived from the Higgs mass' absent; 'calibrat' present.",
+     "extra": "index.html is edited by L10-01 to L10-05 and L10-08 in order; P10 R7 adds one card after L10-08. Depends: wave A boundary. Step 1 of 18 in chain S2-03; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L10. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L10-02",
+     "target": "index.html states H0 and the key achievements from bindings with their status, with no 'within 0.09 sigma' or flux-dressed chi_eff text.",
+     "read": [
+      "docs/plan/programme/audit/website.md (website-03, website-12)",
+      "src/metaphysica/website/index.html:1277-1325"
+     ],
+     "files": [
+      "src/metaphysica/website/index.html",
+      "tests/programme/test_site_index_achievements.py"
+     ],
+     "test": "tests/programme/test_site_index_achievements.py: no numeral outside a binding; the H0 element is a binding of cosmology.H0_local; no 'flux-dressed'.",
+     "extra": "Default: the audit table says delete the achievements block; the executor replaces it with a bound status panel and keeps no claims. Depends: L10-01. Step 2 of 18 in chain S2-03; run in this order, after L10-01. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L10. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L10-03",
+     "target": "The index chi-squared paragraph binds chi2 and row count to the computed fields and states the unresolved units question as open.",
+     "read": [
+      "docs/plan/programme/audit/website.md (website-06)",
+      "src/metaphysica/website/index.html:~1000"
+     ],
+     "files": [
+      "src/metaphysica/website/index.html",
+      "tests/programme/test_site_index_chi2.py"
+     ],
+     "test": "tests/programme/test_site_index_chi2.py: the paragraph has bindings for chi2 and rows, and the word 'open' beside the dominance note; no typed chi2.",
+     "extra": "Whether 2.24e9 is a units bug is open; the page says so and does not decide it. Depends: L10-02. Step 3 of 18 in chain S2-03; run in this order, after L10-02. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L10. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L10-04",
+     "target": "The hero constant count and the Gates pill are bindings, and the dead success-rate block is removed from index.html and the theory-constants.js default.",
+     "read": [
+      "docs/plan/programme/audit/website.md (website-16, website-20, website-21)",
+      "src/metaphysica/website/index.html:537-543,585,981"
+     ],
+     "files": [
+      "src/metaphysica/website/index.html",
+      "src/metaphysica/website/js/theory-constants.js",
+      "tests/programme/test_site_index_hero.py"
+     ],
+     "test": "tests/programme/test_site_index_hero.py: no '72 Gates' literal; no 'success-rate-pct' code; no default 125; the hero word is not 'derive'.",
+     "extra": "Default: say 'registered constants' and bind the count. theory-constants.js is deleted by L10-18 afterwards. Depends: L10-03. Step 4 of 18 in chain S2-03; run in this order, after L10-03. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L10. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L10-06",
+     "target": "pm-constants-loader.js publishes no literal validation object when statistics.json fails and resolves predictions_within_1sigma from the artifact only.",
+     "read": [
+      "docs/plan/programme/audit/website.md (website-08, website-09)",
+      "src/metaphysica/website/js/pm-constants-loader.js:371-376,745-756,936-943"
+     ],
+     "files": [
+      "src/metaphysica/website/js/pm-constants-loader.js",
+      "tests/programme/test_site_loader_statistics.py"
+     ],
+     "test": "tests/programme/test_site_loader_statistics.py: source scan finds no 'within_1sigma: 30' literal and no numeric default in the statistics path; the failure path calls the visible error hook.",
+     "extra": " Depends: wave A boundary. Step 5 of 18 in chain S2-03; run in this order, after L10-04. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-c, epic L10. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L10-07",
+     "target": "pm-constants-loader.js has no table of default published numbers (H0, KK, BR, roots, P_O, k_gimel) and a missing key shows a visible gap.",
+     "read": [
+      "docs/plan/programme/audit/website.md (website-10)",
+      "src/metaphysica/website/js/pm-constants-loader.js:347-358,460-490"
+     ],
+     "files": [
+      "src/metaphysica/website/js/pm-constants-loader.js",
+      "tests/programme/test_site_loader_defaults.py"
+     ],
+     "test": "tests/programme/test_site_loader_defaults.py: no numeric literal in the two former tables; a missing key yields the gap marker.",
+     "extra": "Shares the loader with L10-06. Depends: L10-06. Step 6 of 18 in chain S2-03; run in this order, after L10-06. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-c, epic L10. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L10-09",
+     "target": "falsification.html calls the ALP rows predicted, not derived, and pm-falsification.js substitutes no 3.51 meV or 2.9e-11 default.",
+     "read": [
+      "docs/plan/programme/audit/website.md (website-05)",
+      "src/metaphysica/website/Pages/falsification.html:99",
+      "src/metaphysica/website/js/pm-falsification.js:38-126"
+     ],
+     "files": [
+      "src/metaphysica/website/Pages/falsification.html",
+      "src/metaphysica/website/js/pm-falsification.js",
+      "tests/programme/test_site_falsification.py"
+     ],
+     "test": "tests/programme/test_site_falsification.py: no 'no free parameters' text; no 3.51 or 2.9e-11 in the script; a missing row shows the gap marker.",
+     "extra": " Depends: wave A boundary. Step 7 of 18 in chain S2-03; run in this order, after L10-07. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L10. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L10-10",
+     "target": "philosophical-implications.html fit and gate counts are bindings and equal the index values.",
+     "read": [
+      "docs/plan/programme/audit/website.md (website-07)",
+      "src/metaphysica/website/Pages/philosophical-implications.html:225-232"
+     ],
+     "files": [
+      "src/metaphysica/website/Pages/philosophical-implications.html",
+      "tests/programme/test_site_philosophy_counts.py"
+     ],
+     "test": "tests/programme/test_site_philosophy_counts.py: no '126{,}748' or '41 of 43'; the counts are data-pm-value spans.",
+     "extra": " Depends: wave A boundary. Step 8 of 18 in chain S2-03; run in this order, after L10-09. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L10. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L10-11",
+     "target": "certificates.html has no LEGACY_CERTIFICATES and shows a visible message when GATES is empty.",
+     "read": [
+      "docs/plan/programme/audit/website.md (website-13)",
+      "src/metaphysica/website/Pages/certificates.html:1208-1290,1420,1687"
+     ],
+     "files": [
+      "src/metaphysica/website/Pages/certificates.html",
+      "tests/programme/test_site_certificates_legacy.py"
+     ],
+     "test": "tests/programme/test_site_certificates_legacy.py: the name is absent; the empty branch writes the message.",
+     "extra": " Depends: wave A boundary. Step 9 of 18 in chain S2-03; run in this order, after L10-10. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L10. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L10-12",
+     "target": "visualization-index.html and theory-diagrams.html say 24 space and 2 time dimensions, ghost control open, and carry no v21, v22 or (24,1) wording.",
+     "read": [
+      "docs/plan/programme/audit/website.md (website-14, website-15)",
+      "src/metaphysica/website/Pages/visualization-index.html:1283-1356",
+      "src/metaphysica/website/Pages/theory-diagrams.html:185"
+     ],
+     "files": [
+      "src/metaphysica/website/Pages/visualization-index.html",
+      "src/metaphysica/website/Pages/theory-diagrams.html",
+      "tests/programme/test_site_caption_text.py"
+     ],
+     "test": "tests/programme/test_site_caption_text.py: no 'inherently ghost-free', '24 + 1 + 2' or 'v21' text; 'open' near ghost.",
+     "extra": "The audit proposes deleting theory-diagrams.html (L10-17), which runs after this item. Depends: wave A boundary. Step 10 of 18 in chain S2-03; run in this order, after L10-11. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L10. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L10-13",
+     "target": "faq.html describes sections I-V as derivations with their status labels, and the faq, formulas and references pages carry no v24.2 label.",
+     "read": [
+      "docs/plan/programme/audit/website.md (website-18, website-19)",
+      "src/metaphysica/website/Pages/faq.html:1126"
+     ],
+     "files": [
+      "src/metaphysica/website/Pages/faq.html",
+      "src/metaphysica/website/Pages/formulas.html",
+      "src/metaphysica/website/Pages/references.html",
+      "tests/programme/test_site_version_labels_a.py"
+     ],
+     "test": "tests/programme/test_site_version_labels_a.py: no 'v24.2' in the three files; the 'Validated physics' line is absent.",
+     "extra": " Depends: wave A boundary. Step 11 of 18 in chain S2-03; run in this order, after L10-12. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L10. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L10-14",
+     "target": "The parameters, consciousness and clifford-algebra pages and pm-paper-renderer.js carry no v24.2 label, and a site-wide grep finds none outside retired callouts.",
+     "read": [
+      "docs/plan/programme/audit/website.md (website-19)",
+      "src/metaphysica/website/js/pm-paper-renderer.js"
+     ],
+     "files": [
+      "src/metaphysica/website/Pages/parameters.html",
+      "src/metaphysica/website/Pages/consciousness-speculative.html",
+      "src/metaphysica/website/Pages/clifford-algebra.html",
+      "src/metaphysica/website/js/pm-paper-renderer.js",
+      "tests/programme/test_site_version_labels_b.py"
+     ],
+     "test": "tests/programme/test_site_version_labels_b.py: grep of the website tree finds no 'v24.2' outside the retired callouts.",
+     "extra": "formula-definitions.js is deleted by L10-16 and philosophical-implications.html is in L10-10; the grep covers both. Depends: L10-13, L10-10, L10-12. Step 12 of 18 in chain S2-03; run in this order, after L10-13. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L10. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L10-16",
+     "target": "These nine files have no importer and are removed, and CONTRACTS.md does not name them: formula-definitions, observer-heartbeat, pm-loading-states, pm-paper-formula-renderer, pm-paper-param-processor, pm-paper-renderer-blocks-patch, pm-paper-tooltips-integration, theory-computations, theory-eom-beta (all js/*.js).",
+     "read": [
+      "docs/plan/programme/audit/website.md (website-22)",
+      "src/metaphysica/website/CONTRACTS.md"
+     ],
+     "files": [
+      "src/metaphysica/website/js/ (the nine files named in the target)",
+      "src/metaphysica/website/CONTRACTS.md",
+      "tests/programme/test_site_unreferenced_removed_a.py"
+     ],
+     "test": "tests/programme/test_site_unreferenced_removed_a.py: none of the nine exists and no tracked file references one by name.",
+     "extra": "Rule 5: delete only after a grep shows no importer. The file count is above five, but each is a delete. Depends: L10-14. Step 13 of 18 in chain S2-03; run in this order, after L10-14. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-c, epic L10. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L10-24",
+     "target": "These nine files have no importer and are removed, and CONTRACTS.md does not name them: js/pm-formula-multi-render, formula-database, pm-citations, pm-parameter-table, pm-param-paper, pm-section-loader, pm-visualization-manifest, pm-foundations-loader, and css/auth.css.",
+     "read": [
+      "docs/plan/programme/audit/website.md (website-22)",
+      "src/metaphysica/website/CONTRACTS.md"
+     ],
+     "files": [
+      "src/metaphysica/website/js/ and css/auth.css (the nine files named in the target)",
+      "src/metaphysica/website/CONTRACTS.md",
+      "tests/programme/test_site_unreferenced_removed_b.py"
+     ],
+     "test": "tests/programme/test_site_unreferenced_removed_b.py: none of the nine exists and no tracked file references one by name.",
+     "extra": "pm-beginner-guide-loader.js is left to P10 R7 and is in neither group. CONTRACTS.md is shared, so this runs after L10-16. Depends: L10-16. Step 14 of 18 in chain S2-03; run in this order, after L10-16. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-c, epic L10. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L10-17",
+     "target": "geometric-framework.html (13-line redirect), foundations/boltzmann-entropy-dynamic.html and theory-diagrams.html are removed after their inbound links are repointed.",
+     "read": [
+      "docs/plan/programme/audit/website.md table A",
+      "docs/plan/programme/audit/website.md (website-23)"
+     ],
+     "files": [
+      "src/metaphysica/website/Pages/geometric-framework.html",
+      "src/metaphysica/website/foundations/boltzmann-entropy-dynamic.html",
+      "src/metaphysica/website/Pages/theory-diagrams.html",
+      "tests/programme/test_site_pages_removed.py"
+     ],
+     "test": "tests/programme/test_site_pages_removed.py: the three files are absent and a link scan over the site finds no href to them.",
+     "extra": "The executor edits inbound links only in files named here; others go under Needs other lane. Depends: L10-14. Step 15 of 18 in chain S2-03; run in this order, after L10-24. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L10. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L10-18",
+     "target": "theory-constants.js, theory-constants-enhanced.js and theory-derivations.js (retired TCS tables) are removed with their script tags.",
+     "read": [
+      "docs/plan/programme/audit/website.md table A (legacy PM tables)",
+      "src/metaphysica/website/js/theory-constants.js"
+     ],
+     "files": [
+      "src/metaphysica/website/js/theory-constants.js",
+      "src/metaphysica/website/js/theory-constants-enhanced.js",
+      "src/metaphysica/website/js/theory-derivations.js",
+      "tests/programme/test_site_legacy_tables_gone.py"
+     ],
+     "test": "tests/programme/test_site_legacy_tables_gone.py: the three files are absent and no page loads them.",
+     "extra": "Any script tag still in a page not named here is recorded as Needs other lane. Depends: L10-04. Step 16 of 18 in chain S2-03; run in this order, after L10-17. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L10. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L10-19",
+     "target": "pm-header.js NAV_LINKS holds exactly ten links, mismatches.html uses injectHeader, and every link target exists.",
+     "read": [
+      "docs/plan/programme/FIX_BRIEFS.md:190-203",
+      "src/metaphysica/website/js/pm-header.js:34-53",
+      "docs/plan/programme/audit/website.md (website-27)"
+     ],
+     "files": [
+      "src/metaphysica/website/js/pm-header.js",
+      "src/metaphysica/website/Pages/mismatches.html",
+      "tests/programme/test_site_nav.py"
+     ],
+     "test": "tests/programme/test_site_nav.py: NAV_LINKS length is 10; each href resolves to a built page; mismatches.html has no hand-written nav.",
+     "extra": "Default ten: Home, Learn (from P10), Sections, Paper, Formulas, Parameters, Paths, Falsification, Certificates, Simulations. W4 is the P9 item that edits pm-header.js:36, so this runs after it. Depends: W4d, L10-17, L10-24. Step 17 of 18 in chain S2-03; run in this order, after L10-18. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L10. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L10-22",
+     "target": "One test scans every site page for numerals outside data-pm-value spans and fails on any not in an allowlist file (dates, section numbers, figure ids).",
+     "read": [
+      "docs/plan/programme/FIX_BRIEFS.md:190-203",
+      "src/metaphysica/website/CONTRACTS.md"
+     ],
+     "files": [
+      "tests/programme/test_site_pm_value_bindings.py",
+      "tests/programme/site_numeral_allowlist.json"
+     ],
+     "test": "tests/programme/test_site_pm_value_bindings.py: the scan fails on a fixture page with a typed measured value and passes on a bound one; on the real tree it fails until the allowlist is complete.",
+     "extra": "The reader-level pages are skipped: P10 check 2 covers them. Depends: L10-01, L10-02, L10-03, L10-04, L10-06, L10-07, L10-09, L10-10, L10-11. Step 18 of 18 in chain S2-03; run in this order, after L10-19. Starts only after the wave A boundary is green: wave A boundary. Size L, source wave-c, epic L10. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-04",
+   "title": "L3, L2 (4 items)",
+   "steps": [
+    {
+     "id": "WB-DUP",
+     "target": "A test computes algebra.gaugino_racetrack_T_min and cosmology.racetrack_Re_T at the path in force, and the algebra row names the cosmology row as duplicate_of with both rows kept, or its note says why they differ.",
+     "read": [
+      "docs/plan/programme/PYTEST_TRIAGE.md:66",
+      "docs/plan/programme/PYTEST_TRIAGE.md:48"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/algebra/gaugino_condensation.py",
+      "tests/programme/test_gaugino_racetrack_duplicate.py"
+     ],
+     "test": "tests/programme/test_gaugino_racetrack_duplicate.py: both values are computed and compared; the algebra row's note or duplicate_of field matches the comparison result.",
+     "extra": "Planner default 7: nothing is merged or deleted; both rows stay. gaugino_condensation.py was L6 and is free after wave A. Depends: L3-13. Step 1 of 4 in chain S2-04; run in this order. Starts only after the wave A boundary is green: file in flight: src/metaphysica/simulations/PM/algebra/gaugino_condensation.py. Size S, source wave-b, epic L3. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L2-30",
+     "target": "flux_quantization reads the METRIC_DEPENDENT rows from the closure ledger, its test pins the exact named set instead of a (7, 8) window, and its docstrings carry no literal 7.",
+     "read": [
+      "docs/plan/programme/PYTEST_TRIAGE.md:12",
+      "docs/plan/programme/PYTEST_TRIAGE.md:66"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/geometry/flux_quantization.py",
+      "tests/test_flux_quantization.py"
+     ],
+     "test": "tests/test_flux_quantization.py: asserts the exact set of row names; adding or removing a METRIC_DEPENDENT row fails it; report counts come from the ledger.",
+     "extra": "PT-06, planner default 7: algebra.gaugino_racetrack_T_min stays a separate row, a probable duplicate. An existing test is edited because it is this file's subject. Depends: WB-DUP. Step 2 of 4 in chain S2-04; run in this order, after WB-DUP. Starts only after the wave A boundary is green: wave A boundary and file in flight: src/metaphysica/simulations/PM/geometry/flux_quantization.py. Size S, source wave-b, epic L2. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L2-31",
+     "target": "zero_mode_spec counts FLAVOUR rows from the ledger with algebra.gaugino_lambda_eff in the off-path layer, so n_flavour_rows_blocked is 13 and higgs.lambda_eff_pheno stays FLAVOUR.",
+     "read": [
+      "docs/plan/programme/PYTEST_TRIAGE.md:9",
+      "docs/plan/programme/PYTEST_TRIAGE.md:65"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/geometry/zero_mode_spec.py",
+      "tests/test_zero_mode_spec.py"
+     ],
+     "test": "tests/test_zero_mode_spec.py: n_flavour_rows_blocked == 13; a test that reclassifies gaugino_lambda_eff to FLAVOUR gives 14 and fails the pin.",
+     "extra": "PT-03, planner default 6. The layer rule is in closure_ledger.py and already exists. Depends: L2-30. Step 3 of 4 in chain S2-04; run in this order, after L2-30. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-b, epic L2. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "RL-01",
+     "target": "ansatz_dependency_graph keeps OFF_PATH_CALIBRATED and NON_GEOMETRIC_CALIBRATED rows out of the continuous count, shows them as their own buckets, and its test pins the re-measured counts with a dated comment.",
+     "read": [
+      "docs/plan/programme/PYTEST_TRIAGE.md:8",
+      "docs/plan/programme/PYTEST_TRIAGE.md:64"
+     ],
+     "files": [
+      "src/metaphysica/simulations/core/ansatz_dependency_graph.py",
+      "tests/test_ansatz_dependency_graph.py"
+     ],
+     "test": "tests/test_ansatz_dependency_graph.py: rows_by_layer has no UNCLASSIFIED key; the two layers appear as their own keys; the continuous count excludes them; tightening is 0.",
+     "extra": "PT-02, planner defaults 4 and 5. The file is L1 and free after wave A; the existing test is edited because it asserts stale pins. Depends: L2-31. Step 4 of 4 in chain S2-04; run in this order, after L2-31. Starts only after the wave A boundary is green: wave A boundary and file in flight: tests/test_ansatz_dependency_graph.py. Size S, source wave-b, epic L2. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-05",
+   "title": "XP (3 items)",
+   "steps": [
+    {
+     "id": "XP-03a",
+     "target": "config/parameters/proton_decay.py and the fitted.py functions derive_alpha_sum, derive_M_GUT and torsion_enhancement_factor no longer read TorsionClass.T_OMEGA on the adopted path.",
+     "read": [
+      "docs/plan/programme/WAVE_A_ROUND2.md, the row XP-03"
+     ],
+     "files": [
+      "src/metaphysica/config/parameters/proton_decay.py",
+      "src/metaphysica/config/parameters/fitted.py",
+      "tests/programme/test_xp_config_t_omega_consumers.py"
+     ],
+     "test": "tests/programme/test_xp_config_t_omega_consumers.py: config imports with T_OMEGA raising; the three functions raise NotEvaluable or take the path value, never -0.875.",
+     "extra": "Default: the three fitted.py functions raise NotEvaluable off seed_24; no adopted-path value is invented. Depends: L5-09. Step 1 of 3 in chain S2-05; run in this order. Starts only after the wave A boundary is green: file in flight: src/metaphysica/config/parameters/fitted.py. Size S, source wave-b, epic XP. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "XP-03",
+     "target": "TorsionClass.T_OMEGA raises NotEvaluable off seed_24 through tcs187_only, the fresh-clone gate passes, and every consumer is already converted.",
+     "read": [
+      "docs/plan/programme/WAVE_A_ROUND2.md, the row XP-03"
+     ],
+     "files": [
+      "src/metaphysica/config/parameters/fitted.py",
+      "tests/programme/test_xp_t_omega_tcs187_only.py"
+     ],
+     "test": "tests/programme/test_xp_t_omega_tcs187_only.py: T_OMEGA is -0.875 under forced seed_24 and raises NotEvaluable on the adopted path; a grep test finds no unconverted consumer in src.",
+     "extra": "Other consumers: config/parameters/geometry.py:249 and simulations/base/established.py:573; the executor converts them or records them under Needs other lane. Depends: XP-03a, XP-11a, XP-11b, XP-11c, L5-09. Step 2 of 3 in chain S2-05; run in this order, after XP-03a. Starts only after the wave A boundary is green: wave A boundary and file in flight: src/metaphysica/config/parameters/fitted.py. Size M, source wave-b, epic XP. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "XP-11",
+     "target": "The retired TCS #187 readers in config/path_valued.py raise NotEvaluable off seed_24 and no live consumer remains.",
+     "read": [
+      "docs/plan/programme/WAVE_A_ROUND2.md, the row XP-11"
+     ],
+     "files": [
+      "src/metaphysica/config/path_valued.py",
+      "tests/programme/test_xp_tcs187_readers_raise.py"
+     ],
+     "test": "tests/programme/test_xp_tcs187_readers_raise.py: each retired reader raises on the adopted path and returns its value under forced seed_24.",
+     "extra": " Depends: XP-03. Step 3 of 3 in chain S2-05; run in this order, after XP-03. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-b, epic XP. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-06",
+   "title": "L7, L6: Axion stellar-cooling bound in a data file",
+   "steps": [
+    {
+     "id": "XA-10a",
+     "target": "A new data file holds the stellar-cooling g_agg upper bound with value 1e-10 GeV^-1, the HB 6.6e-11 alternative and source_unverified true, and the loader returns it.",
+     "read": [
+      "docs/plan/programme/WAVE_A_ROUND2.md, the row XA-10 (loader part)",
+      "docs/plan/programme/progress/algebra-portals-viz.md:105",
+      "src/metaphysica/simulations/data/experimental_data_loader.py:118-135"
+     ],
+     "files": [
+      "src/metaphysica/simulations/data/experimental/axion_bounds.json",
+      "tests/programme/test_leftovers_axion_bound_data.py"
+     ],
+     "test": "tests/programme/test_leftovers_axion_bound_data.py: the loader's get_value for axion_bounds.json returns 1e-10 with source_unverified true, and raises when the key is missing.",
+     "extra": "The value is unconfirmed (1e-10 versus 6.6e-11); the flag stays until P5 checks the source. Depends: wave A boundary. Step 1 of 2 in chain S2-06; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size S, source leftovers, epic L7. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "XA-10b",
+     "target": "alp_portals takes STELLAR_COOLING_BOUND_GEV_INV from the data loader in the row, the section text and the bound check, which still reports FAIL.",
+     "read": [
+      "docs/plan/programme/WAVE_A_ROUND2.md, the row XA-10 (loader part)",
+      "src/metaphysica/simulations/PM/portals/alp_portals.py:118-130"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/portals/alp_portals.py",
+      "tests/programme/test_algebra_portals_viz_closeout_alp_bound.py"
+     ],
+     "test": "tests/programme/test_algebra_portals_viz_closeout_alp_bound.py: editing the loaded bound changes the row, the text and the check; the check stays FAIL at 1e-10.",
+     "extra": "alp_portals.py is in flight in wave A round 2; start after that lane commits. Depends: XA-10a, wave A boundary. Step 2 of 2 in chain S2-06; run in this order, after XA-10a. Starts only after the wave A boundary is green: wave A boundary and file in flight: src/metaphysica/simulations/PM/portals/alp_portals.py. Size S, source leftovers, epic L6. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-07",
+   "title": "L6: Plot list skips retired figures",
+   "steps": [
+    {
+     "id": "XA-04",
+     "target": "generators/all_plots.py builds its plot list through _retired.paper_figures, so a retired module in VISUALIZATION_MODULES is not run, and stability_heatmap.html with its data file sits beside the retired figures.",
+     "read": [
+      "docs/plan/programme/WAVE_A_ROUND2.md, the row XA-04 (paper_figures call)",
+      "docs/plan/programme/progress/algebra-portals-viz.md:108",
+      "src/metaphysica/generators/all_plots.py:21-40"
+     ],
+     "files": [
+      "src/metaphysica/generators/all_plots.py",
+      "tests/programme/test_leftovers_all_plots_retired.py"
+     ],
+     "test": "tests/programme/test_leftovers_all_plots_retired.py: a retired module name placed in the list is skipped by main(); the test fails without the paper_figures call.",
+     "extra": "Moves, never deletes, the stale heatmap files (git mv). Depends: wave A boundary. Step 1 of 2 in chain S2-07; run in this order. Starts only after the wave A boundary is green: wave A boundary and file in flight: src/metaphysica/generators/all_plots.py. Size S, source leftovers, epic L6. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "XA-09",
+     "target": "figure1_m27_decomposition is renamed figure1_m26_decomposition with git mv and all_plots.py imports the new name; no module imports the old one.",
+     "read": [
+      "docs/plan/programme/WAVE_A_ROUND2.md, the row XA-09 (rename part)",
+      "src/metaphysica/generators/all_plots.py:27"
+     ],
+     "files": [
+      "src/metaphysica/generators/all_plots.py",
+      "src/metaphysica/simulations/visualizations/figure1_m27_decomposition.py",
+      "tests/programme/test_leftovers_all_plots_retired.py"
+     ],
+     "test": "tests/programme/test_leftovers_all_plots_retired.py: every entry of VISUALIZATION_MODULES imports, and no source file names figure1_m27_decomposition.",
+     "extra": "Shares all_plots.py with XA-04: run it after XA-04, never beside it. Depends: XA-04, wave A boundary. Step 2 of 2 in chain S2-07; run in this order, after XA-04. Starts only after the wave A boundary is green: wave A boundary and file in flight: src/metaphysica/generators/all_plots.py. Size S, source leftovers, epic L6. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-08",
+   "title": "L7, release: DE plane test pins the path in force",
+   "steps": [
+    {
+     "id": "PT-10",
+     "target": "tests/test_de_plane_gate.py derives its expected values from the path in force, pins seed_43_joyce explicitly with seed_24 as a labelled retired case, and de_plane_gate has no stale -23/24 text.",
+     "read": [
+      "docs/plan/programme/PYTEST_TRIAGE.md:16,43,62",
+      "src/metaphysica/simulations/PM/validation/de_plane_gate.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/validation/de_plane_gate.py",
+      "tests/test_de_plane_gate.py"
+     ],
+     "test": "tests/test_de_plane_gate.py: 11 pass; forcing seed_24 gives 3.62 and 13.11 as the retired case; a changed path value fails the test.",
+     "extra": "Default for Q2: report the path in force (3.53 to 3.80 sigma) with seed_24 as a labelled retired reading. Commits 9476104 and 0bb4b46 may already cover it: the executor checks first and records a no-op if so. Depends: wave A boundary. Step 1 of 2 in chain S2-08; run in this order. Starts only after the wave A boundary is green: wave A boundary and file in flight: src/metaphysica/simulations/PM/validation/de_plane_gate.py. Size S, source leftovers, epic L7. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "REL-02",
+     "target": "OUTSTANDING_ISSUES states the DE plane tension at seed_43_joyce (3.53 to 3.80 sigma, 4.77 uncorrelated) with 3.62 and 3.19-3.41 as the labelled retired reading, and the 1D headlines to match.",
+     "read": [
+      "docs/plan/programme/PYTEST_TRIAGE.md:43,62",
+      "../PrincipiaMetaphysica/docs/OUTSTANDING_ISSUES.md"
+     ],
+     "files": [
+      "../PrincipiaMetaphysica/docs/OUTSTANDING_ISSUES.md",
+      "tests/programme/test_leftovers_issues_restated.py"
+     ],
+     "test": "tests/programme/test_leftovers_issues_restated.py: the quoted DE numbers equal the gate's computed values on the path in force; the test fails on the old 3.19-3.41 band as current.",
+     "extra": "This file is a hand-kept register in the site repository, not generated output; it is edited there and nowhere else. Depends: PT-10, wave A boundary. Step 2 of 2 in chain S2-08; run in this order, after PT-10. Starts only after the wave A boundary is green: wave A boundary. Size S, source leftovers, epic release. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-09",
+   "title": "L7: H0 canon tests use an empty output dir",
+   "steps": [
+    {
+     "id": "XB-06",
+     "target": "test_canon_h0_is_read_from_the_artifact is renamed and both it and test_h0_is_not_topology_first run in an empty temporary output directory and compare with FormulasRegistry().h0_local.",
+     "read": [
+      "docs/plan/programme/WAVE_A_CLOSEOUT.md:47",
+      "docs/plan/programme/progress/build-fresh.md"
+     ],
+     "files": [
+      "tests/programme/test_path_core_topology.py",
+      "tests/test_canonical_values.py"
+     ],
+     "test": "Both tests fail if canon reads a stored artifact that differs from the computed H0.",
+     "extra": "Both test files are in flight in wave A round 2; start after that lane commits. Depends: wave A boundary. Step 1 of 2 in chain S2-09; run in this order. Starts only after the wave A boundary is green: wave A boundary and file in flight: tests/programme/test_path_core_topology.py. Size S, source leftovers, epic L7. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "XB-12",
+     "target": "The H0 entry in canonical_values builds its form and status from the h0_route in force, and eta_S is read from BULK_PRESSURE as the code does.",
+     "read": [
+      "docs/plan/programme/WAVE_A_CLOSEOUT.md:53",
+      "src/metaphysica/simulations/core/canonical_values.py:153-171,241-253"
+     ],
+     "files": [
+      "src/metaphysica/simulations/core/canonical_values.py",
+      "tests/programme/test_leftovers_canon_h0_route.py"
+     ],
+     "test": "tests/programme/test_leftovers_canon_h0_route.py: with h0_route forced off odowd_composite the form and status name that route; the test fails on the fixed O'Dowd text.",
+     "extra": "Same file as XB-06's wave A lane: run after it. Depends: XB-06, wave A boundary. Step 2 of 2 in chain S2-09; run in this order, after XB-06. Starts only after the wave A boundary is green: wave A boundary and file in flight: src/metaphysica/simulations/core/canonical_values.py. Size M, source leftovers, epic L7. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-10",
+   "title": "L3: dark_energy reads thawing_w0 and raises on missing input",
+   "steps": [
+    {
+     "id": "L3-02",
+     "target": "dark_energy.py gets w0 from thawing_w0(), _get_chi_eff and _get_b3 raise on a missing key, and the legacy D_eff and unused n_pairs are gone.",
+     "read": [
+      "docs/plan/programme/audit/sim-cosmology.md:14",
+      "docs/plan/programme/audit/sim-cosmology.md:33",
+      "docs/plan/programme/audit/sim-cosmology.md:44",
+      "docs/plan/programme/audit/sim-cosmology.md:45"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/cosmology/dark_energy.py",
+      "tests/programme/test_cosmology_dark_energy_inputs.py"
+     ],
+     "test": "tests/programme/test_cosmology_dark_energy_inputs.py: a registry without b3 raises, not 24; w0 equals thawing_w0(); the docstring lacks '-11/13'.",
+     "extra": "CO-24 is refuted and skipped. Depends: L3-01. Step 1 of 2 in chain S2-10; run in this order. Starts only after the wave A boundary is green: file in flight: src/metaphysica/simulations/PM/cosmology/dark_energy.py. Size S, source wave-b, epic L3. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L3-03",
+     "target": "cosmology.w0_derived is scored against the registry desi.w0 and not against the unverified -0.957 value, and it shows its true sigma.",
+     "read": [
+      "docs/plan/programme/audit/sim-cosmology.md:15"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/cosmology/dark_energy.py",
+      "tests/programme/test_cosmology_w0_scored_vs_desi.py"
+     ],
+     "test": "tests/programme/test_cosmology_w0_scored_vs_desi.py: the comparator id is desi.w0 and the sigma is computed from loader values, not typed.",
+     "extra": " Depends: L3-02. Step 2 of 2 in chain S2-10; run in this order, after L3-02. Starts only after the wave A boundary is green: wave A boundary and file in flight: src/metaphysica/simulations/PM/cosmology/dark_energy.py. Size S, source wave-b, epic L3. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-11",
+   "title": "L5, wave D split: Residue registry neutrino sum reads the rows",
+   "steps": [
+    {
+     "id": "L5-05",
+     "target": "complete_residue_registry has no typed neutrino sum and reads the L5 sum rows.",
+     "read": [
+      "docs/plan/programme/AUDIT_SUMMARY.md:169",
+      "docs/plan/programme/audit/sim-particle.md:12"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/support/complete_residue_registry.py",
+      "tests/programme/test_particle_residue_sum.py"
+     ],
+     "test": "tests/programme/test_particle_residue_sum.py: the registry sum equals the neutrino_sector row for the ordering in force.",
+     "extra": "complete_residue_registry.py was L6 and is free after wave A. Depends: L5-03. Step 1 of 2 in chain S2-11; run in this order. Starts only after the wave A boundary is green: file in flight: src/metaphysica/simulations/PM/support/complete_residue_registry.py. Size S, source wave-b, epic L5. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "WD-S09",
+     "target": "src/metaphysica/simulations/PM/support/complete_residue_registry.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+     "read": [
+      "docs/plan/programme/FIX_BRIEFS.md:66",
+      "src/metaphysica/simulations/PM/support/complete_residue_registry.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/support/complete_residue_registry.py",
+      "src/metaphysica/simulations/PM/support/complete_residue_registry/",
+      "tests/programme/test_split_complete_residue_registry.py"
+     ],
+     "test": "tests/programme/test_split_complete_residue_registry.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+     "extra": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle. Depends: wave A boundary. Step 2 of 2 in chain S2-11; run in this order, after L5-05. Starts only after the wave A boundary is green: wave A boundary and file in flight: src/metaphysica/simulations/PM/support/complete_residue_registry.py. Size M, source wave-d, epic wave D split. All work on the one checkout of main; no branch, no worktree. Size when planned: 2436 lines, 7 long functions. The module src/metaphysica/simulations/PM/support/complete_residue_registry.py is replaced by src/metaphysica/simulations/PM/support/complete_residue_registry/__init__.py (move, then split); the file and the package never coexist."
+    }
+   ]
+  },
+  {
+   "id": "S2-12",
+   "title": "L9: Datasheets read the fresh build first",
+   "steps": [
+    {
+     "id": "L9-10",
+     "target": "datasheets/constant.py Get() reads the fresh build output before the bundled snapshot and raises when neither holds the key.",
+     "read": [
+      "docs/plan/programme/audit/pipeline.md (pipeline-09)",
+      "src/metaphysica/datasheets/constant.py:211-226"
+     ],
+     "files": [
+      "src/metaphysica/datasheets/constant.py",
+      "tests/programme/test_pipeline_datasheet_fresh.py"
+     ],
+     "test": "tests/programme/test_pipeline_datasheet_fresh.py: a fixture with differing fresh and snapshot values returns the fresh one; a missing key raises.",
+     "extra": " Depends: wave A boundary. Step 1 of 2 in chain S2-12; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L9. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L9-11",
+     "target": "The catch-all excepts in constant.py and quark.py are narrowed and a failed constant is reported, not omitted.",
+     "read": [
+      "docs/plan/programme/audit/pipeline.md (pipeline-34)",
+      "src/metaphysica/datasheets/constant.py:137-265",
+      "src/metaphysica/datasheets/quark.py:232,320"
+     ],
+     "files": [
+      "src/metaphysica/datasheets/constant.py",
+      "src/metaphysica/datasheets/quark.py",
+      "tests/programme/test_pipeline_datasheet_errors.py"
+     ],
+     "test": "tests/programme/test_pipeline_datasheet_errors.py: a backend raising ValueError reaches the caller; no bare 'except Exception: pass' in the two files (ast scan).",
+     "extra": " Depends: L9-10. Step 2 of 2 in chain S2-12; run in this order, after L9-10. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L9. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-13",
+   "title": "L9: Gate certificates compute their results",
+   "steps": [
+    {
+     "id": "L9-14",
+     "target": "generate_72_certificates.py computes gate results and experimental values from the registry and the loader, with no hand-typed result or path literal.",
+     "read": [
+      "docs/plan/programme/audit/pipeline.md (pipeline-12, pipeline-14)",
+      "src/metaphysica/generators/generate_72_certificates.py:38-60,402-425"
+     ],
+     "files": [
+      "src/metaphysica/generators/generate_72_certificates.py",
+      "tests/programme/test_pipeline_certificates_computed.py"
+     ],
+     "test": "tests/programme/test_pipeline_certificates_computed.py: gate 12 text equals the computed sigma and FAIL where the spec fails; no 0.23122 or 288 literal in the file.",
+     "extra": " Depends: wave A boundary. Step 1 of 2 in chain S2-13; run in this order. Starts only after the wave A boundary is green: wave A boundary and file in flight: src/metaphysica/generators/generate_72_certificates.py. Size M, source wave-c, epic L9. All work on the one checkout of main; no branch, no worktree."
+    },
+    {
+     "id": "L9-15",
+     "target": "The registry loader in generate_72_certificates.py raises when parameters.json is absent or unreadable, and the validation-certificates policy has no default on resolver failure.",
+     "read": [
+      "docs/plan/programme/audit/pipeline.md (pipeline-13, pipeline-15)",
+      "src/metaphysica/generators/generate_72_certificates.py:381-388",
+      "src/metaphysica/generators/generate_validation_certificates.py:182-187"
+     ],
+     "files": [
+      "src/metaphysica/generators/generate_72_certificates.py",
+      "src/metaphysica/generators/generate_validation_certificates.py",
+      "tests/programme/test_pipeline_certificates_fail_early.py"
+     ],
+     "test": "tests/programme/test_pipeline_certificates_fail_early.py: a missing parameters.json raises; a failing fork resolver raises; DEFAULT_THEORY_UNCERTAINTY_POLICY is gone.",
+     "extra": " Depends: L9-14. Step 2 of 2 in chain S2-13; run in this order, after L9-14. Starts only after the wave A boundary is green: wave A boundary and file in flight: src/metaphysica/generators/generate_72_certificates.py. Size S, source wave-c, epic L9. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-14",
+   "title": "L7: Candidate closure gate evaluates on seed_24, labelled",
+   "steps": [
+    {
+     "id": "PT-09",
+     "target": "candidate_closure_gate evaluates each proposal on PROPOSAL_PATH seed_24 with evaluated_on recorded, adds the value on the path in force with no verdict, and keeps every pin and verdict.",
+     "read": [
+      "docs/plan/programme/PYTEST_TRIAGE.md:15,42,61",
+      "src/metaphysica/simulations/PM/validation/candidate_closure_gate.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/validation/candidate_closure_gate.py",
+      "tests/test_candidate_closure_gate.py"
+     ],
+     "test": "tests/test_candidate_closure_gate.py: 25 pass at b3=43 and under forced seed_24, evaluated_on is seed_24, and a verdict change fails the pins.",
+     "extra": "Default for Q1: seed_24 labelled retired, no verdict changed without the owner; soft-susy-golay-suppression keeps its label. Depends: wave A boundary. Step 1 of 1 in chain S2-14; run in this order. Starts only after the wave A boundary is green: wave A boundary and file in flight: src/metaphysica/simulations/PM/validation/candidate_closure_gate.py. Size M, source leftovers, epic L7. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-15",
+   "title": "release: Release gates 2 and 3 on artifacts",
+   "steps": [
+    {
+     "id": "REL-05",
+     "target": "A test over the built artifacts fails unless the chi2 headline scores alpha once and no row says INVERTED beside a normal-ordering sum.",
+     "read": [
+      "docs/plan/programme/PROGRAMME_2026-11-11.md:60-64",
+      "src/metaphysica/generators/headline_stats.py"
+     ],
+     "files": [
+      "tests/programme/test_leftovers_release_gates23.py"
+     ],
+     "test": "tests/programme/test_leftovers_release_gates23.py: reads the built headline and neutrino rows; fails on a doubled alpha or an INVERTED label beside a normal-ordering sum.",
+     "extra": "Reads artifacts from a clean build output, so it runs in the planner's clean-clone run. Depends: wave A boundary. Step 1 of 1 in chain S2-15; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size M, source leftovers, epic release. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-16",
+   "title": "P10-R5: Measure step time and volatile reader keys",
+   "steps": [
+    {
+     "id": "P10-21",
+     "target": "A recorded run gives the reader step time with the live b3 enumeration and the reader keys that differ between two main builds.",
+     "read": [
+      "docs/plan/programme/design/P10_READER_LEVELS.md:29-31",
+      "docs/plan/programme/design/P10_READER_LEVELS.md:57-58"
+     ],
+     "files": [
+      "docs/plan/programme/design/P10_STEP_MEASURE.md",
+      "tests/programme/test_reader_step_measure.py"
+     ],
+     "test": "tests/programme/test_reader_step_measure.py: the note has a step time in seconds and a key list from two builds, and the test fails when either is missing.",
+     "extra": "Assumed volatile keys are unmeasured today; if two builds differ in any key the reader JSON holds, the item reports it and the planner adds a volatile entry through the P9 ledger. Depends: P10-20. Step 1 of 1 in chain S2-16; run in this order. Starts only after the wave A boundary is green: file in flight: docs/plan/programme/design/P10_STEP_MEASURE.md. Size S, source p10, epic P10-R5. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-17",
+   "title": "P9-W8: Out-dir discipline test and private-copy trial",
+   "steps": [
+    {
+     "id": "W8a",
+     "target": "tests/test_out_dir_discipline.py lists the 49 simulations files that derive AutoGenerated from __file__ as known failures, and a note records whether a private package copy per worker avoids the junction.",
+     "read": [
+      "docs/plan/programme/design/P9_PATH_BUILDS.md:115,211",
+      "src/metaphysica/simulations/__init__.py:119-136"
+     ],
+     "files": [
+      "tests/test_out_dir_discipline.py",
+      "docs/plan/programme/design/P9_W8a_note.md"
+     ],
+     "test": "tests/test_out_dir_discipline.py (T19): fails on a new offender not in the known list; the known list has 49 names.",
+     "extra": "Do the cheaper private-copy route first; if it works, W8b shrinks. Depends: none. Step 1 of 1 in chain S2-17; run in this order. Starts only after the wave A boundary is green: file in flight: docs/plan/programme/design/P9_W8a_note.md. Size M, source p9, epic P9-W8. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-18",
+   "title": "L9: Compression report uses the active seed",
+   "steps": [
+    {
+     "id": "L9-05",
+     "target": "generate_compression_report.py reads pillar seeds and input dimensions from the path readers and publishes no b3 24, chi_eff 144 or 27D value.",
+     "read": [
+      "docs/plan/programme/audit/pipeline.md (pipeline-04)",
+      "src/metaphysica/generators/generate_compression_report.py:24-100"
+     ],
+     "files": [
+      "src/metaphysica/generators/generate_compression_report.py",
+      "tests/programme/test_pipeline_compression_report.py"
+     ],
+     "test": "tests/programme/test_pipeline_compression_report.py: output seeds equal seed_values and the fork readers; a forced other seed changes them.",
+     "extra": "The 116:1 claim is retired; the report keeps the number as a retired row. Depends: wave A boundary. Step 1 of 1 in chain S2-18; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L9. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-19",
+   "title": "L9: Arithma walker root seed from helper",
+   "steps": [
+    {
+     "id": "L9-06",
+     "target": "generate_arithma_dependency_walker.py takes its root seed from the envelope helper and its common module has a one-sentence docstring.",
+     "read": [
+      "docs/plan/programme/audit/pipeline.md (pipeline-05, pipeline-40)",
+      "src/metaphysica/generators/generate_arithma_dependency_walker.py:285"
+     ],
+     "files": [
+      "src/metaphysica/generators/generate_arithma_dependency_walker.py",
+      "src/metaphysica/generators/_dependency_walk_common.py",
+      "tests/programme/test_pipeline_walker_seed.py"
+     ],
+     "test": "tests/programme/test_pipeline_walker_seed.py: the root seed of the walker output equals that of the EML chain output for the same seed.",
+     "extra": " Depends: wave A boundary. Step 1 of 1 in chain S2-19; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L9. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-20",
+   "title": "L9: One fit summary, no old gate arithmetic",
+   "steps": [
+    {
+     "id": "L9-13",
+     "target": "statistics.json publishes one fit summary whose counts and dof come from computed rows, and no comment or code uses the 72 - 30 gate arithmetic.",
+     "read": [
+      "docs/plan/programme/audit/pipeline.md (pipeline-11, pipeline-39)",
+      "docs/plan/programme/progress/build-fresh.md (XB-02)",
+      "src/metaphysica/generators/generate_statistics.py:58,197,377"
+     ],
+     "files": [
+      "src/metaphysica/generators/generate_statistics.py",
+      "tests/programme/test_pipeline_statistics_single.py"
+     ],
+     "test": "tests/programme/test_pipeline_statistics_single.py: no second summary key; total_predictions equals scored rows; testable_count equals headline_stats.tally_gates.",
+     "extra": "XB-02 and XB-09 may have closed part; the executor records what is already true. Depends: wave A boundary. Step 1 of 1 in chain S2-20; run in this order. Starts only after the wave A boundary is green: wave A boundary and file in flight: src/metaphysica/generators/generate_statistics.py. Size S, source wave-c, epic L9. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-21",
+   "title": "L9: Offer-policy writer merges",
+   "steps": [
+    {
+     "id": "L9-16",
+     "target": "eml_param_crosscheck.write_offer_policy merges into eml_offer_policy.json, so the result does not depend on run order.",
+     "read": [
+      "docs/plan/programme/audit/pipeline.md (pipeline-18)",
+      "src/metaphysica/generators/eml_param_crosscheck.py:349"
+     ],
+     "files": [
+      "src/metaphysica/generators/eml_param_crosscheck.py",
+      "tests/programme/test_pipeline_offer_policy.py"
+     ],
+     "test": "tests/programme/test_pipeline_offer_policy.py: either order of the two writers gives the same file.",
+     "extra": " Depends: wave A boundary. Step 1 of 1 in chain S2-21; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L9. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-22",
+   "title": "L9: simulations package text and version",
+   "steps": [
+    {
+     "id": "L9-18",
+     "target": "simulations/__init__.py describes the active framework, lists no missing module in __all__, and reads its version from metaphysica.__version__.",
+     "read": [
+      "docs/plan/programme/audit/pipeline.md (pipeline-21, pipeline-22)",
+      "src/metaphysica/simulations/__init__.py:15-294"
+     ],
+     "files": [
+      "src/metaphysica/simulations/__init__.py",
+      "tests/programme/test_pipeline_package_init.py"
+     ],
+     "test": "tests/programme/test_pipeline_package_init.py: every name in __all__ imports; __version__ equals the package version; no 'v21', 'v22', 'v23' text.",
+     "extra": "The file is not in the lane's owned list; it is a pipeline finding. Depends: wave A boundary. Step 1 of 1 in chain S2-22; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L9. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-23",
+   "title": "L9: Generator seed text from path readers",
+   "steps": [
+    {
+     "id": "L9-21",
+     "target": "Docstrings and note strings in four generators state the active seed from the readers or no seed, and none says 'single seed b3 = 24'.",
+     "read": [
+      "docs/plan/programme/audit/pipeline.md (pipeline-30)",
+      "src/metaphysica/generators/generate_canonical_values.py:60"
+     ],
+     "files": [
+      "src/metaphysica/generators/generate_canonical_values.py",
+      "src/metaphysica/generators/generate_improvement_scorecard.py",
+      "src/metaphysica/generators/generate_simulations_index.py",
+      "src/metaphysica/generators/generate_named_constants.py",
+      "tests/programme/test_pipeline_generator_seed_text.py"
+     ],
+     "test": "tests/programme/test_pipeline_generator_seed_text.py: ast scan of the four files for string literals with 'b3 = 24' or 'single seed'; fails on the old files.",
+     "extra": "Part two is L9-22. Depends: wave A boundary. Step 1 of 1 in chain S2-23; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L9. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-24",
+   "title": "L9: Generator seed text, second group",
+   "steps": [
+    {
+     "id": "L9-22",
+     "target": "The same seed text is corrected in generate_plots_manifest.py, generate_terminology_audit.py and generate_config_drift_audit.py.",
+     "read": [
+      "docs/plan/programme/audit/pipeline.md (pipeline-30)",
+      "src/metaphysica/generators/generate_terminology_audit.py:9,53"
+     ],
+     "files": [
+      "src/metaphysica/generators/generate_plots_manifest.py",
+      "src/metaphysica/generators/generate_terminology_audit.py",
+      "src/metaphysica/generators/generate_config_drift_audit.py",
+      "tests/programme/test_pipeline_generator_seed_text_b.py"
+     ],
+     "test": "tests/programme/test_pipeline_generator_seed_text_b.py: the same scan over the three files.",
+     "extra": " Depends: wave A boundary. Step 1 of 1 in chain S2-24; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L9. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-25",
+   "title": "L9: Named certificates label is true",
+   "steps": [
+    {
+     "id": "L9-23",
+     "target": "generate_named_certificates.py either regenerates its data in the build or its label says it is a bundled snapshot, matching the build step list.",
+     "read": [
+      "docs/plan/programme/audit/pipeline.md (pipeline-31)",
+      "src/metaphysica/generators/generate_named_certificates.py:99"
+     ],
+     "files": [
+      "src/metaphysica/generators/generate_named_certificates.py",
+      "tests/programme/test_pipeline_named_certificates_label.py"
+     ],
+     "test": "tests/programme/test_pipeline_named_certificates_label.py: the label text agrees with whether build.py lists a regenerating step.",
+     "extra": "Default: keep the step and fix the label. Depends: wave A boundary. Step 1 of 1 in chain S2-25; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L9. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-26",
+   "title": "L10: Skip link contrast",
+   "steps": [
+    {
+     "id": "L10-20",
+     "target": "The skip link colour in pm-header.css gives at least 4.5:1 with its white text.",
+     "read": [
+      "docs/plan/programme/audit/website.md (website-28)",
+      "src/metaphysica/website/css/pm-header.css:26"
+     ],
+     "files": [
+      "src/metaphysica/website/css/pm-header.css",
+      "tests/programme/test_site_skip_link_contrast.py"
+     ],
+     "test": "tests/programme/test_site_skip_link_contrast.py: computes the contrast of the declared colours and fails below 4.5.",
+     "extra": "Default #5a4fd1 from the audit. Depends: wave A boundary. Step 1 of 1 in chain S2-26; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L10. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-27",
+   "title": "L10: No silent catches or undefined text",
+   "steps": [
+    {
+     "id": "L10-21",
+     "target": "pm-plots-loader.js guards the lightbox description, and the catch blocks in pm-path-context.js and pm-core-toggle.js log once or rethrow.",
+     "read": [
+      "docs/plan/programme/audit/website.md (website-29, website-30)"
+     ],
+     "files": [
+      "src/metaphysica/website/js/pm-plots-loader.js",
+      "src/metaphysica/website/js/pm-path-context.js",
+      "src/metaphysica/website/js/pm-core-toggle.js",
+      "tests/programme/test_site_js_guards.py"
+     ],
+     "test": "tests/programme/test_site_js_guards.py: source scan finds no silent 'catch (e) { return' at the named sites and a guard on plot.description.",
+     "extra": "pm-path-context.js may be edited by P9 W4; if so this runs after W4. Depends: wave A boundary. Step 1 of 1 in chain S2-27; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-c, epic L10. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-28",
+   "title": "wave D split: Split g2_geometry under 500 lines",
+   "steps": [
+    {
+     "id": "WD-S04",
+     "target": "src/metaphysica/simulations/PM/geometry/g2_geometry.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+     "read": [
+      "docs/plan/programme/FIX_BRIEFS.md:66",
+      "src/metaphysica/simulations/PM/geometry/g2_geometry.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/geometry/g2_geometry.py",
+      "src/metaphysica/simulations/PM/geometry/g2_geometry/",
+      "tests/programme/test_split_g2_geometry.py"
+     ],
+     "test": "tests/programme/test_split_g2_geometry.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+     "extra": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle. Depends: wave A boundary. Step 1 of 1 in chain S2-28; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size L, source wave-d, epic wave D split. All work on the one checkout of main; no branch, no worktree. Size when planned: 3254 lines, 12 long functions. The module src/metaphysica/simulations/PM/geometry/g2_geometry.py is replaced by src/metaphysica/simulations/PM/geometry/g2_geometry/__init__.py (move, then split); the file and the package never coexist."
+    }
+   ]
+  },
+  {
+   "id": "S2-29",
+   "title": "wave D split: Split core_formulas under 500 lines",
+   "steps": [
+    {
+     "id": "WD-S05",
+     "target": "src/metaphysica/config/core_formulas.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+     "read": [
+      "docs/plan/programme/FIX_BRIEFS.md:66",
+      "src/metaphysica/config/core_formulas.py"
+     ],
+     "files": [
+      "src/metaphysica/config/core_formulas.py",
+      "src/metaphysica/config/core_formulas/",
+      "tests/programme/test_split_core_formulas.py"
+     ],
+     "test": "tests/programme/test_split_core_formulas.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+     "extra": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle. Depends: wave A boundary. Step 1 of 1 in chain S2-29; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size L, source wave-d, epic wave D split. All work on the one checkout of main; no branch, no worktree. Size when planned: 3102 lines, 1 long functions. The module src/metaphysica/config/core_formulas.py is replaced by src/metaphysica/config/core_formulas/__init__.py (move, then split); the file and the package never coexist."
+    }
+   ]
+  },
+  {
+   "id": "S2-30",
+   "title": "wave D split: Split four_face_structure under 500 lines",
+   "steps": [
+    {
+     "id": "WD-S06",
+     "target": "src/metaphysica/simulations/PM/geometry/four_face_structure.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+     "read": [
+      "docs/plan/programme/FIX_BRIEFS.md:66",
+      "src/metaphysica/simulations/PM/geometry/four_face_structure.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/geometry/four_face_structure.py",
+      "src/metaphysica/simulations/PM/geometry/four_face_structure/",
+      "tests/programme/test_split_four_face_structure.py"
+     ],
+     "test": "tests/programme/test_split_four_face_structure.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+     "extra": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle. Depends: wave A boundary. Step 1 of 1 in chain S2-30; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size L, source wave-d, epic wave D split. All work on the one checkout of main; no branch, no worktree. Size when planned: 2998 lines, 11 long functions. The module src/metaphysica/simulations/PM/geometry/four_face_structure.py is replaced by src/metaphysica/simulations/PM/geometry/four_face_structure/__init__.py (move, then split); the file and the package never coexist."
+    }
+   ]
+  },
+  {
+   "id": "S2-31",
+   "title": "wave D split: Split master_action under 500 lines",
+   "steps": [
+    {
+     "id": "WD-S07",
+     "target": "src/metaphysica/simulations/PM/gauge/master_action.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+     "read": [
+      "docs/plan/programme/FIX_BRIEFS.md:66",
+      "src/metaphysica/simulations/PM/gauge/master_action.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/gauge/master_action.py",
+      "src/metaphysica/simulations/PM/gauge/master_action/",
+      "tests/programme/test_split_master_action.py"
+     ],
+     "test": "tests/programme/test_split_master_action.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+     "extra": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle. Depends: wave A boundary. Step 1 of 1 in chain S2-31; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic wave D split. All work on the one checkout of main; no branch, no worktree. Size when planned: 2500 lines, 8 long functions. The module src/metaphysica/simulations/PM/gauge/master_action.py is replaced by src/metaphysica/simulations/PM/gauge/master_action/__init__.py (move, then split); the file and the package never coexist."
+    }
+   ]
+  },
+  {
+   "id": "S2-32",
+   "title": "wave D split: Split neutrino_mixing under 500 lines",
+   "steps": [
+    {
+     "id": "WD-S08",
+     "target": "src/metaphysica/simulations/PM/particle/neutrino_mixing.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+     "read": [
+      "docs/plan/programme/FIX_BRIEFS.md:66",
+      "src/metaphysica/simulations/PM/particle/neutrino_mixing.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/particle/neutrino_mixing.py",
+      "src/metaphysica/simulations/PM/particle/neutrino_mixing/",
+      "tests/programme/test_split_neutrino_mixing.py"
+     ],
+     "test": "tests/programme/test_split_neutrino_mixing.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+     "extra": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle. Depends: wave A boundary. Step 1 of 1 in chain S2-32; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic wave D split. All work on the one checkout of main; no branch, no worktree. Size when planned: 2442 lines, 7 long functions. The module src/metaphysica/simulations/PM/particle/neutrino_mixing.py is replaced by src/metaphysica/simulations/PM/particle/neutrino_mixing/__init__.py (move, then split); the file and the package never coexist."
+    }
+   ]
+  },
+  {
+   "id": "S2-33",
+   "title": "wave D split: Split s8_suppression under 500 lines",
+   "steps": [
+    {
+     "id": "WD-S10",
+     "target": "src/metaphysica/simulations/PM/cosmology/s8_suppression.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+     "read": [
+      "docs/plan/programme/FIX_BRIEFS.md:66",
+      "src/metaphysica/simulations/PM/cosmology/s8_suppression.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/cosmology/s8_suppression.py",
+      "src/metaphysica/simulations/PM/cosmology/s8_suppression/",
+      "tests/programme/test_split_s8_suppression.py"
+     ],
+     "test": "tests/programme/test_split_s8_suppression.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+     "extra": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle. Depends: wave A boundary. Step 1 of 1 in chain S2-33; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic wave D split. All work on the one checkout of main; no branch, no worktree. Size when planned: 2429 lines, 8 long functions. The module src/metaphysica/simulations/PM/cosmology/s8_suppression.py is replaced by src/metaphysica/simulations/PM/cosmology/s8_suppression/__init__.py (move, then split); the file and the package never coexist."
+    }
+   ]
+  },
+  {
+   "id": "S2-34",
+   "title": "wave D split: Split geometric_anchors under 500 lines",
+   "steps": [
+    {
+     "id": "WD-S12",
+     "target": "src/metaphysica/simulations/PM/geometry/geometric_anchors.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+     "read": [
+      "docs/plan/programme/FIX_BRIEFS.md:66",
+      "src/metaphysica/simulations/PM/geometry/geometric_anchors.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/geometry/geometric_anchors.py",
+      "src/metaphysica/simulations/PM/geometry/geometric_anchors/",
+      "tests/programme/test_split_geometric_anchors.py"
+     ],
+     "test": "tests/programme/test_split_geometric_anchors.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+     "extra": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle. Depends: wave A boundary. Step 1 of 1 in chain S2-34; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic wave D split. All work on the one checkout of main; no branch, no worktree. Size when planned: 2319 lines, 7 long functions. The module src/metaphysica/simulations/PM/geometry/geometric_anchors.py is replaced by src/metaphysica/simulations/PM/geometry/geometric_anchors/__init__.py (move, then split); the file and the package never coexist."
+    }
+   ]
+  },
+  {
+   "id": "S2-35",
+   "title": "wave D split: Split dark_energy_thawing under 500 lines",
+   "steps": [
+    {
+     "id": "WD-S13",
+     "target": "src/metaphysica/simulations/PM/cosmology/dark_energy_thawing.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+     "read": [
+      "docs/plan/programme/FIX_BRIEFS.md:66",
+      "src/metaphysica/simulations/PM/cosmology/dark_energy_thawing.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/cosmology/dark_energy_thawing.py",
+      "src/metaphysica/simulations/PM/cosmology/dark_energy_thawing/",
+      "tests/programme/test_split_dark_energy_thawing.py"
+     ],
+     "test": "tests/programme/test_split_dark_energy_thawing.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+     "extra": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle. Depends: wave A boundary. Step 1 of 1 in chain S2-35; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic wave D split. All work on the one checkout of main; no branch, no worktree. Size when planned: 2246 lines, 6 long functions. The module src/metaphysica/simulations/PM/cosmology/dark_energy_thawing.py is replaced by src/metaphysica/simulations/PM/cosmology/dark_energy_thawing/__init__.py (move, then split); the file and the package never coexist."
+    }
+   ]
+  },
+  {
+   "id": "S2-36",
+   "title": "wave D split: Split gauge_sector_complete under 500 lines",
+   "steps": [
+    {
+     "id": "WD-S14",
+     "target": "src/metaphysica/simulations/PM/derivations/gauge_sector_complete.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+     "read": [
+      "docs/plan/programme/FIX_BRIEFS.md:66",
+      "src/metaphysica/simulations/PM/derivations/gauge_sector_complete.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/derivations/gauge_sector_complete.py",
+      "src/metaphysica/simulations/PM/derivations/gauge_sector_complete/",
+      "tests/programme/test_split_gauge_sector_complete.py"
+     ],
+     "test": "tests/programme/test_split_gauge_sector_complete.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+     "extra": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle. Depends: wave A boundary. Step 1 of 1 in chain S2-36; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic wave D split. All work on the one checkout of main; no branch, no worktree. Size when planned: 2212 lines, 10 long functions. The module src/metaphysica/simulations/PM/derivations/gauge_sector_complete.py is replaced by src/metaphysica/simulations/PM/derivations/gauge_sector_complete/__init__.py (move, then split); the file and the package never coexist."
+    }
+   ]
+  },
+  {
+   "id": "S2-37",
+   "title": "wave D split: Split matter_sector_complete under 500 lines",
+   "steps": [
+    {
+     "id": "WD-S16",
+     "target": "src/metaphysica/simulations/PM/derivations/matter_sector_complete.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+     "read": [
+      "docs/plan/programme/FIX_BRIEFS.md:66",
+      "src/metaphysica/simulations/PM/derivations/matter_sector_complete.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/derivations/matter_sector_complete.py",
+      "src/metaphysica/simulations/PM/derivations/matter_sector_complete/",
+      "tests/programme/test_split_matter_sector_complete.py"
+     ],
+     "test": "tests/programme/test_split_matter_sector_complete.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+     "extra": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle. Depends: wave A boundary. Step 1 of 1 in chain S2-37; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic wave D split. All work on the one checkout of main; no branch, no worktree. Size when planned: 2173 lines, 10 long functions. The module src/metaphysica/simulations/PM/derivations/matter_sector_complete.py is replaced by src/metaphysica/simulations/PM/derivations/matter_sector_complete/__init__.py (move, then split); the file and the package never coexist."
+    }
+   ]
+  },
+  {
+   "id": "S2-38",
+   "title": "wave D split: Split pneuma_mechanism under 500 lines",
+   "steps": [
+    {
+     "id": "WD-S17",
+     "target": "src/metaphysica/simulations/PM/field_dynamics/pneuma_mechanism.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+     "read": [
+      "docs/plan/programme/FIX_BRIEFS.md:66",
+      "src/metaphysica/simulations/PM/field_dynamics/pneuma_mechanism.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/field_dynamics/pneuma_mechanism.py",
+      "src/metaphysica/simulations/PM/field_dynamics/pneuma_mechanism/",
+      "tests/programme/test_split_pneuma_mechanism.py"
+     ],
+     "test": "tests/programme/test_split_pneuma_mechanism.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+     "extra": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle. Depends: wave A boundary. Step 1 of 1 in chain S2-38; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic wave D split. All work on the one checkout of main; no branch, no worktree. Size when planned: 2139 lines, 7 long functions. The module src/metaphysica/simulations/PM/field_dynamics/pneuma_mechanism.py is replaced by src/metaphysica/simulations/PM/field_dynamics/pneuma_mechanism/__init__.py (move, then split); the file and the package never coexist."
+    }
+   ]
+  },
+  {
+   "id": "S2-39",
+   "title": "wave D split: Split gr_spacetime under 500 lines",
+   "steps": [
+    {
+     "id": "WD-S18",
+     "target": "src/metaphysica/simulations/PM/derivations/gr_spacetime.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+     "read": [
+      "docs/plan/programme/FIX_BRIEFS.md:66",
+      "src/metaphysica/simulations/PM/derivations/gr_spacetime.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/derivations/gr_spacetime.py",
+      "src/metaphysica/simulations/PM/derivations/gr_spacetime/",
+      "tests/programme/test_split_gr_spacetime.py"
+     ],
+     "test": "tests/programme/test_split_gr_spacetime.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+     "extra": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle. Depends: wave A boundary. Step 1 of 1 in chain S2-39; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic wave D split. All work on the one checkout of main; no branch, no worktree. Size when planned: 2137 lines, 8 long functions. The module src/metaphysica/simulations/PM/derivations/gr_spacetime.py is replaced by src/metaphysica/simulations/PM/derivations/gr_spacetime/__init__.py (move, then split); the file and the package never coexist."
+    }
+   ]
+  },
+  {
+   "id": "S2-40",
+   "title": "wave D split: Split gauge_unification under 500 lines",
+   "steps": [
+    {
+     "id": "WD-S20",
+     "target": "src/metaphysica/simulations/PM/gauge/gauge_unification.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+     "read": [
+      "docs/plan/programme/FIX_BRIEFS.md:66",
+      "src/metaphysica/simulations/PM/gauge/gauge_unification.py"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/gauge/gauge_unification.py",
+      "src/metaphysica/simulations/PM/gauge/gauge_unification/",
+      "tests/programme/test_split_gauge_unification.py"
+     ],
+     "test": "tests/programme/test_split_gauge_unification.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+     "extra": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle. Depends: wave A boundary. Step 1 of 1 in chain S2-40; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic wave D split. All work on the one checkout of main; no branch, no worktree. Size when planned: 2041 lines, 9 long functions. The module src/metaphysica/simulations/PM/gauge/gauge_unification.py is replaced by src/metaphysica/simulations/PM/gauge/gauge_unification/__init__.py (move, then split); the file and the package never coexist."
+    }
+   ]
+  },
+  {
+   "id": "S2-41",
+   "title": "wave D retired values: Retired values in config",
+   "steps": [
+    {
+     "id": "WD-V01",
+     "target": "No comment, string or description under src/metaphysica/config/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+     "read": [
+      "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+      "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/config/",
+      "docs/claude-context.md (Facts that must not drift)"
+     ],
+     "files": [
+      "src/metaphysica/config/",
+      "tests/programme/test_retired_values_config.py"
+     ],
+     "test": "tests/programme/test_retired_values_config.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [7, 2, 7, 2].",
+     "extra": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes. Depends: wave A boundary. Step 1 of 1 in chain S2-41; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic wave D retired values. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-42",
+   "title": "wave D retired values: Retired values in config-parameters",
+   "steps": [
+    {
+     "id": "WD-V02",
+     "target": "No comment, string or description under src/metaphysica/config/parameters/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+     "read": [
+      "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+      "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/config/parameters/",
+      "docs/claude-context.md (Facts that must not drift)"
+     ],
+     "files": [
+      "src/metaphysica/config/parameters/",
+      "tests/programme/test_retired_values_config_parameters.py"
+     ],
+     "test": "tests/programme/test_retired_values_config_parameters.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [27, 3, 2, 0].",
+     "extra": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes. Depends: wave A boundary. Step 1 of 1 in chain S2-42; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic wave D retired values. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-43",
+   "title": "wave D retired values: Retired values in core",
+   "steps": [
+    {
+     "id": "WD-V03",
+     "target": "No comment, string or description under src/metaphysica/simulations/core/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+     "read": [
+      "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+      "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/core/",
+      "docs/claude-context.md (Facts that must not drift)"
+     ],
+     "files": [
+      "src/metaphysica/simulations/core/",
+      "tests/programme/test_retired_values_core.py"
+     ],
+     "test": "tests/programme/test_retired_values_core.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [3, 85, 29, 250].",
+     "extra": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes. Depends: wave A boundary. Step 1 of 1 in chain S2-43; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic wave D retired values. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-44",
+   "title": "wave D retired values: Retired values in base",
+   "steps": [
+    {
+     "id": "WD-V04",
+     "target": "No comment, string or description under src/metaphysica/simulations/base/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+     "read": [
+      "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+      "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/base/",
+      "docs/claude-context.md (Facts that must not drift)"
+     ],
+     "files": [
+      "src/metaphysica/simulations/base/",
+      "tests/programme/test_retired_values_base.py"
+     ],
+     "test": "tests/programme/test_retired_values_base.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [4, 1, 0, 1].",
+     "extra": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes. Depends: wave A boundary. Step 1 of 1 in chain S2-44; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-d, epic wave D retired values. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-45",
+   "title": "wave D retired values: Retired values in geometry",
+   "steps": [
+    {
+     "id": "WD-V05",
+     "target": "No comment, string or description under src/metaphysica/simulations/PM/geometry/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+     "read": [
+      "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+      "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/PM/geometry/",
+      "docs/claude-context.md (Facts that must not drift)"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/geometry/",
+      "tests/programme/test_retired_values_geometry.py"
+     ],
+     "test": "tests/programme/test_retired_values_geometry.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [64, 62, 61, 9].",
+     "extra": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes. Depends: wave A boundary. Step 1 of 1 in chain S2-45; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size L, source wave-d, epic wave D retired values. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-46",
+   "title": "wave D retired values: Retired values in cosmology",
+   "steps": [
+    {
+     "id": "WD-V06",
+     "target": "No comment, string or description under src/metaphysica/simulations/PM/cosmology/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+     "read": [
+      "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+      "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/PM/cosmology/",
+      "docs/claude-context.md (Facts that must not drift)"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/cosmology/",
+      "tests/programme/test_retired_values_cosmology.py"
+     ],
+     "test": "tests/programme/test_retired_values_cosmology.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [0, 32, 31, 75].",
+     "extra": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes. Depends: wave A boundary. Step 1 of 1 in chain S2-46; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size L, source wave-d, epic wave D retired values. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-47",
+   "title": "wave D retired values: Retired values in derivations",
+   "steps": [
+    {
+     "id": "WD-V07",
+     "target": "No comment, string or description under src/metaphysica/simulations/PM/derivations/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+     "read": [
+      "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+      "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/PM/derivations/",
+      "docs/claude-context.md (Facts that must not drift)"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/derivations/",
+      "tests/programme/test_retired_values_derivations.py"
+     ],
+     "test": "tests/programme/test_retired_values_derivations.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [4, 1, 12, 97].",
+     "extra": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes. Depends: wave A boundary. Step 1 of 1 in chain S2-47; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic wave D retired values. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-48",
+   "title": "wave D retired values: Retired values in validation-pm",
+   "steps": [
+    {
+     "id": "WD-V08",
+     "target": "No comment, string or description under src/metaphysica/simulations/PM/validation/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+     "read": [
+      "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+      "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/PM/validation/",
+      "docs/claude-context.md (Facts that must not drift)"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/validation/",
+      "tests/programme/test_retired_values_validation_pm.py"
+     ],
+     "test": "tests/programme/test_retired_values_validation_pm.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [2, 36, 21, 43].",
+     "extra": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes. Depends: wave A boundary. Step 1 of 1 in chain S2-48; run in this order. Starts only after the wave A boundary is green: wave A boundary and file in flight: src/metaphysica/simulations/PM/validation/. Size M, source wave-d, epic wave D retired values. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-49",
+   "title": "wave D retired values: Retired values in validation",
+   "steps": [
+    {
+     "id": "WD-V09",
+     "target": "No comment, string or description under src/metaphysica/simulations/validation/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+     "read": [
+      "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+      "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/validation/",
+      "docs/claude-context.md (Facts that must not drift)"
+     ],
+     "files": [
+      "src/metaphysica/simulations/validation/",
+      "tests/programme/test_retired_values_validation.py"
+     ],
+     "test": "tests/programme/test_retired_values_validation.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [0, 9, 9, 54].",
+     "extra": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes. Depends: wave A boundary. Step 1 of 1 in chain S2-49; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic wave D retired values. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-50",
+   "title": "wave D retired values: Retired values in support",
+   "steps": [
+    {
+     "id": "WD-V10",
+     "target": "No comment, string or description under src/metaphysica/simulations/support/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+     "read": [
+      "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+      "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/support/",
+      "docs/claude-context.md (Facts that must not drift)"
+     ],
+     "files": [
+      "src/metaphysica/simulations/support/",
+      "tests/programme/test_retired_values_support.py"
+     ],
+     "test": "tests/programme/test_retired_values_support.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [0, 0, 0, 92].",
+     "extra": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes. Depends: wave A boundary. Step 1 of 1 in chain S2-50; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic wave D retired values. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-51",
+   "title": "wave D retired values: Retired values in particle",
+   "steps": [
+    {
+     "id": "WD-V11",
+     "target": "No comment, string or description under src/metaphysica/simulations/PM/particle/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+     "read": [
+      "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+      "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/PM/particle/",
+      "docs/claude-context.md (Facts that must not drift)"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/particle/",
+      "tests/programme/test_retired_values_particle.py"
+     ],
+     "test": "tests/programme/test_retired_values_particle.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [3, 21, 21, 7].",
+     "extra": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes. Depends: wave A boundary. Step 1 of 1 in chain S2-51; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic wave D retired values. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-52",
+   "title": "wave D retired values: Retired values in portals",
+   "steps": [
+    {
+     "id": "WD-V12",
+     "target": "No comment, string or description under src/metaphysica/simulations/PM/portals/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+     "read": [
+      "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+      "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/PM/portals/",
+      "docs/claude-context.md (Facts that must not drift)"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/portals/",
+      "tests/programme/test_retired_values_portals.py"
+     ],
+     "test": "tests/programme/test_retired_values_portals.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [0, 0, 51, 0].",
+     "extra": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes. Depends: wave A boundary. Step 1 of 1 in chain S2-52; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic wave D retired values. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-53",
+   "title": "wave D retired values: Retired values in gauge",
+   "steps": [
+    {
+     "id": "WD-V13",
+     "target": "No comment, string or description under src/metaphysica/simulations/PM/gauge/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+     "read": [
+      "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+      "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/PM/gauge/",
+      "docs/claude-context.md (Facts that must not drift)"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/gauge/",
+      "tests/programme/test_retired_values_gauge.py"
+     ],
+     "test": "tests/programme/test_retired_values_gauge.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [7, 1, 9, 0].",
+     "extra": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes. Depends: wave A boundary. Step 1 of 1 in chain S2-53; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-d, epic wave D retired values. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-54",
+   "title": "wave D retired values: Retired values in field-dynamics",
+   "steps": [
+    {
+     "id": "WD-V14",
+     "target": "No comment, string or description under src/metaphysica/simulations/PM/field_dynamics/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+     "read": [
+      "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+      "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/PM/field_dynamics/",
+      "docs/claude-context.md (Facts that must not drift)"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/field_dynamics/",
+      "tests/programme/test_retired_values_field_dynamics.py"
+     ],
+     "test": "tests/programme/test_retired_values_field_dynamics.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [1, 1, 31, 0].",
+     "extra": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes. Depends: wave A boundary. Step 1 of 1 in chain S2-54; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-d, epic wave D retired values. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-55",
+   "title": "wave D retired values: Retired values in algebra",
+   "steps": [
+    {
+     "id": "WD-V15",
+     "target": "No comment, string or description under src/metaphysica/simulations/PM/algebra/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+     "read": [
+      "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+      "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/PM/algebra/",
+      "docs/claude-context.md (Facts that must not drift)"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/algebra/",
+      "tests/programme/test_retired_values_algebra.py"
+     ],
+     "test": "tests/programme/test_retired_values_algebra.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [0, 10, 14, 8].",
+     "extra": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes. Depends: wave A boundary. Step 1 of 1 in chain S2-55; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-d, epic wave D retired values. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-56",
+   "title": "wave D retired values: Retired values in qed",
+   "steps": [
+    {
+     "id": "WD-V16",
+     "target": "No comment, string or description under src/metaphysica/simulations/PM/qed/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+     "read": [
+      "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+      "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/PM/qed/",
+      "docs/claude-context.md (Facts that must not drift)"
+     ],
+     "files": [
+      "src/metaphysica/simulations/PM/qed/",
+      "tests/programme/test_retired_values_qed.py"
+     ],
+     "test": "tests/programme/test_retired_values_qed.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [0, 0, 0, 35].",
+     "extra": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes. Depends: wave A boundary. Step 1 of 1 in chain S2-56; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-d, epic wave D retired values. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-57",
+   "title": "wave D retired values: Retired values in visualizations",
+   "steps": [
+    {
+     "id": "WD-V17",
+     "target": "No comment, string or description under src/metaphysica/simulations/visualizations/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+     "read": [
+      "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+      "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/visualizations/",
+      "docs/claude-context.md (Facts that must not drift)"
+     ],
+     "files": [
+      "src/metaphysica/simulations/visualizations/",
+      "tests/programme/test_retired_values_visualizations.py"
+     ],
+     "test": "tests/programme/test_retired_values_visualizations.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [4, 7, 23, 10].",
+     "extra": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes. Depends: wave A boundary. Step 1 of 1 in chain S2-57; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size S, source wave-d, epic wave D retired values. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  },
+  {
+   "id": "S2-58",
+   "title": "wave D retired values: Retired values in generators",
+   "steps": [
+    {
+     "id": "WD-V18",
+     "target": "No comment, string or description under src/metaphysica/generators/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+     "read": [
+      "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+      "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/generators/",
+      "docs/claude-context.md (Facts that must not drift)"
+     ],
+     "files": [
+      "src/metaphysica/generators/",
+      "tests/programme/test_retired_values_generators.py"
+     ],
+     "test": "tests/programme/test_retired_values_generators.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [1, 3, 11, 25].",
+     "extra": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes. Depends: wave A boundary. Step 1 of 1 in chain S2-58; run in this order. Starts only after the wave A boundary is green: wave A boundary. Size M, source wave-d, epic wave D retired values. All work on the one checkout of main; no branch, no worktree."
+    }
+   ]
+  }
+ ]
+}

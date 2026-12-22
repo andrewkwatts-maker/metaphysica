@@ -1,0 +1,2296 @@
+{
+ "source": "wave-b",
+ "items": [
+  {
+   "id": "L2-01",
+   "epic": "L2",
+   "title": "chi_eff is 48 n_gen at both seeds",
+   "target": "topology.mephorash_chi is computed as 48 times the n_gen read from the fork, the Hodge route is a labelled cross-check only, and formula (2.2) is no longer category DERIVED.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-closure.md:11",
+    "docs/plan/programme/audit/sim-geometry-closure.md:12",
+    "docs/plan/programme/FIX_BRIEFS.md:7-59"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/g2_geometry.py",
+    "tests/programme/test_geometry_chi_eff.py"
+   ],
+   "test": "tests/programme/test_geometry_chi_eff.py: chi_eff is 144 under forced seed_24 and 48*n_gen of the path in force under seed_43_joyce, neither from a typed h31; fails on the old code.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L2-02",
+   "epic": "L2",
+   "title": "K_MATCHING and d_over_R leave active outputs",
+   "target": "g2_geometry no longer publishes topology.K_MATCHING = h11 or d_over_R = 0.12 as path values: each is dropped or registered as an INPUT with a source and the off-path label.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-closure.md:13",
+    "docs/plan/programme/audit/sim-geometry-closure.md:15",
+    "docs/plan/programme/FIX_BRIEFS.md:7-59"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/g2_geometry.py",
+    "tests/programme/test_geometry_k_matching_dr.py"
+   ],
+   "test": "tests/programme/test_geometry_k_matching_dr.py: no registered K_MATCHING value beside b2 = 12; d_over_R is absent or an INPUT row with a source and no scored comparison.",
+   "depends": [
+    "L2-01"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Default: drop K_MATCHING, keep d_over_R as a labelled INPUT row (the audit allows either)."
+  },
+  {
+   "id": "L2-03",
+   "epic": "L2",
+   "title": "k_gimel and c_kaf are one calibration row",
+   "target": "k_gimel and c_kaf are registered once, as CALIBRATED at the off-path seed b3 = 24 and retired from the paper, and the duplicate geometry.k_gimel row is gone.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-closure.md:14",
+    "docs/plan/programme/audit/sim-geometry-structure.md:13",
+    "docs/plan/programme/FIX_BRIEFS.md:7-59"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/g2_geometry.py",
+    "src/metaphysica/simulations/PM/geometry/geometric_anchors_core.py",
+    "tests/programme/test_geometry_k_gimel_one_row.py"
+   ],
+   "test": "tests/programme/test_geometry_k_gimel_one_row.py: topology.k_gimel and geometry.k_gimel do not both exist with different values; the remaining row is CALIBRATED with the off-path label.",
+   "depends": [
+    "L2-02"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Risk: four_face_structure and bridge_geometry read geometry.k_gimel; L2-19 and L2-21 read the one row."
+  },
+  {
+   "id": "L2-04",
+   "epic": "L2",
+   "title": "elder_kads is read from the seed fork",
+   "target": "geometry.elder_kads is read from b3_path.seed_values(resolve_path()) and the duplicate geometry.elder_kads row (24) is gone.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-closure.md:16",
+    "docs/plan/programme/AUDIT_SUMMARY.md:33"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/g2_geometry.py",
+    "tests/programme/test_geometry_elder_kads.py"
+   ],
+   "test": "tests/programme/test_geometry_elder_kads.py: required_inputs names topology.elder_kads; the value is 43 on the path in force and 24 under forced seed_24.",
+   "depends": [
+    "L2-03"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "The FormulasRegistry entry is L1 (R2-21); if it still holds 24 the executor records it under Needs other lane."
+  },
+  {
+   "id": "L2-05",
+   "epic": "L2",
+   "title": "g2_geometry catch-alls and dead Leech block removed",
+   "target": "g2_geometry has no catch-all that swallows an EML, lattice or construction failure and no discarded Leech-points block; holonomy validity comes from the closure report.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-closure.md:17",
+    "docs/plan/programme/audit/sim-geometry-closure.md:18",
+    "docs/plan/programme/audit/sim-geometry-closure.md:34",
+    "docs/plan/programme/audit/sim-geometry-closure.md:35"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/g2_geometry.py",
+    "tests/programme/test_geometry_g2_geometry_fallbacks.py"
+   ],
+   "test": "tests/programme/test_geometry_g2_geometry_fallbacks.py: a forced failure in the EML metric route raises its specific error; an AST check finds no 'except Exception' in the touched functions.",
+   "depends": [
+    "L2-04"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Functions over 60 lines in this file are left to the L2 split epic."
+  },
+  {
+   "id": "L2-06",
+   "epic": "L2",
+   "title": "g2_closure fork readers fail instead of falling back",
+   "target": "g2_closure reads forks with resolve() and no fallback literal, its cache key uses resolved values, and a missing context key raises instead of reading as unmeasured.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-closure.md:19",
+    "docs/plan/programme/audit/sim-geometry-closure.md:22",
+    "docs/plan/programme/audit/sim-geometry-closure.md:32"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/g2_closure.py",
+    "tests/programme/test_geometry_g2_closure_readers.py"
+   ],
+   "test": "tests/programme/test_geometry_g2_closure_readers.py: an unknown fork id raises; the cache key differs between seed_24 and seed_43_joyce; a removed ctx['resolution'] raises.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L2-07",
+   "epic": "L2",
+   "title": "g2_differential reads the form-convention fork",
+   "target": "g2_differential reads g2_form_convention through resolve() at both sites and raises when the fork cannot be read.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-closure.md:20"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/g2_differential.py",
+    "tests/programme/test_geometry_g2_differential_fork.py"
+   ],
+   "test": "tests/programme/test_geometry_g2_differential_fork.py: forcing another convention changes the result at both sites; an unreadable fork raises.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L2-08",
+   "epic": "L2",
+   "title": "Joyce table override is test-only",
+   "target": "METAPHYSICA_JOYCE_TABLE cannot change the published Betti numbers in a build, and the table hash is recorded in the output.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-closure.md:21"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/joyce_contributions.py",
+    "tests/programme/test_geometry_joyce_table_override.py"
+   ],
+   "test": "tests/programme/test_geometry_joyce_table_override.py: with the env var set outside a named test flag the cited table still gives (12, 43); the hash appears in the result.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": "Default: override allowed only when a named test flag is set; the audit allows that or the hash."
+  },
+  {
+   "id": "L2-09",
+   "epic": "L2",
+   "title": "closed_geometry provenance wording is one text",
+   "target": "closed_geometry/provenance.py gives chi_eff = 2 * n_gen * 24 in one wording and keeps 'critical dimension is 27-28' only inside the labelled correction entry.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-closure.md:23",
+    "docs/plan/programme/audit/sim-geometry-closure.md:24"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/closed_geometry/provenance.py",
+    "tests/programme/test_geometry_provenance_wording.py"
+   ],
+   "test": "tests/programme/test_geometry_provenance_wording.py: one chi_eff wording appears; the 27-28 phrase occurs only in entries flagged CORRECTION.",
+   "depends": [],
+   "size": "S",
+   "kind": "docs",
+   "notes": ""
+  },
+  {
+   "id": "L2-10",
+   "epic": "L2",
+   "title": "Anchor registration keeps the Parameter status",
+   "target": "The geometric_anchors registration loop stamps GEOMETRIC only for rows whose Parameter definition says so; geometry.alpha_inverse stays CALIBRATED and Omega_baryon is not GEOMETRIC.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-structure.md:28",
+    "docs/plan/programme/audit/sim-geometry-structure.md:17"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/geometric_anchors.py",
+    "src/metaphysica/simulations/PM/geometry/geometric_anchors_core.py",
+    "tests/programme/test_geometry_anchor_status.py"
+   ],
+   "test": "tests/programme/test_geometry_anchor_status.py: registered status equals the Parameter status for alpha_inverse and Omega_baryon; Omega_DM does not inherit GEOMETRIC.",
+   "depends": [
+    "L2-03"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L2-11",
+   "epic": "L2",
+   "title": "Geometry rows carry units",
+   "target": "Every geometry.* row with a dimensionful value (GeV, GeV^-2, years, K) is registered with its unit string.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-structure.md:21"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/geometric_anchors.py",
+    "tests/programme/test_geometry_anchor_units.py"
+   ],
+   "test": "tests/programme/test_geometry_anchor_units.py: higgs_vev, M_GUT, m_KK, G_F, tau_proton and T_CMB have the stated units; a row left with units None fails.",
+   "depends": [
+    "L2-10"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L2-12",
+   "epic": "L2",
+   "title": "One alpha_inv row, labelled numerology",
+   "target": "electromagnetic.alpha_inv is the only alpha_inv row with the status word the registry defines for a fit, its text no longer says 'not a fitted value' or 'zero adjustable parameters', and the RG route raises ImportError only.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-structure.md:16",
+    "docs/plan/programme/audit/sim-geometry-structure.md:34",
+    "docs/plan/programme/FIX_BRIEFS.md:7-59"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/alpha_rigor.py",
+    "tests/programme/test_geometry_alpha_inv_one_row.py"
+   ],
+   "test": "tests/programme/test_geometry_alpha_inv_one_row.py: registered alpha_inv rows number one; the text has neither phrase; a forced RG failure raises.",
+   "depends": [
+    "L2-10"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Default: status word taken from the registry vocabulary by grep; a new word is recorded in progress."
+  },
+  {
+   "id": "L2-13",
+   "epic": "L2",
+   "title": "Planck mass and G_N rows are inputs",
+   "target": "geometry.m_planck_4d is a registered INPUT with no comparison against the measured Planck mass, and g_newton_corrected is retired.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-structure.md:11",
+    "docs/plan/programme/audit/sim-geometry-structure.md:30"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/geometric_anchors_core.py",
+    "tests/programme/test_geometry_planck_inputs.py"
+   ],
+   "test": "tests/programme/test_geometry_planck_inputs.py: m_planck_4d has no sigma score and status INPUT; g_newton_corrected is not a scored row.",
+   "depends": [
+    "L2-12"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L2-14",
+   "epic": "L2",
+   "title": "mu_pe, T_CMB and G_F_matched are unscored",
+   "target": "mu_pe, T_CMB and G_F_matched are registered CALIBRATED with no theory-tolerance score, and their docstring sigmas match what the registry shows.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-structure.md:12",
+    "docs/plan/programme/audit/sim-geometry-structure.md:31",
+    "docs/plan/programme/audit/sim-geometry-structure.md:32"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/geometric_anchors_core.py",
+    "tests/programme/test_geometry_calibrated_anchors.py"
+   ],
+   "test": "tests/programme/test_geometry_calibrated_anchors.py: none of the three rows is PASS-scored with a tolerance chosen to pass; status is not GEOMETRIC.",
+   "depends": [
+    "L2-13"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L2-15",
+   "epic": "L2",
+   "title": "tau_proton, Omega_baryon and sum_m_nu made honest",
+   "target": "tau_proton is computed from its stated formula or removed, Omega_baryon is labelled as the over-prediction it is, and geometry.sum_m_nu takes no PASS against the 0.12 bound.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-structure.md:17",
+    "docs/plan/programme/audit/sim-geometry-structure.md:18",
+    "docs/plan/programme/audit/sim-geometry-structure.md:20"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/geometric_anchors_core.py",
+    "tests/programme/test_geometry_overprediction_rows.py"
+   ],
+   "test": "tests/programme/test_geometry_overprediction_rows.py: tau_proton is not a typed 1e36; Omega_baryon status is not GEOMETRIC; sum_m_nu has no PASS against 0.12.",
+   "depends": [
+    "L2-14",
+    "L5-03"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Default: sum_m_nu keeps a row but takes no score; the claim of record is the L5 sum rows."
+  },
+  {
+   "id": "L2-16",
+   "epic": "L2",
+   "title": "spinor_26d is 4096",
+   "target": "geometry.spinor_26d is 4096 (Weyl, Cl(24,2)) and spinor_reduction_factor follows it.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-structure.md:19",
+    "docs/plan/programme/AUDIT_SUMMARY.md:51"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/geometric_anchors_core.py",
+    "tests/programme/test_geometry_spinor_4096.py"
+   ],
+   "test": "tests/programme/test_geometry_spinor_4096.py: spinor_26d == 4096 and the reduction factor is computed from it; fails on 8192.",
+   "depends": [
+    "L2-15"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L2-17",
+   "epic": "L2",
+   "title": "critical_dim is WITHDRAWN; D text corrected",
+   "target": "topology.critical_dim carries a withdrawn status, and the D_bulk, D_ancestral and D_compact docstrings no longer cite Virasoro c = D-26 or the Leech(13) decomposition.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-structure.md:22",
+    "docs/plan/programme/audit/sim-geometry-structure.md:23",
+    "docs/plan/programme/audit/sim-geometry-structure.md:24"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/modular_invariance.py",
+    "src/metaphysica/simulations/PM/geometry/geometric_anchors_core.py",
+    "tests/programme/test_geometry_critical_dim_withdrawn.py"
+   ],
+   "test": "tests/programme/test_geometry_critical_dim_withdrawn.py: status is the withdrawn word; the three docstrings lack 'anomaly cancellation' and 'Leech(15-2'.",
+   "depends": [
+    "L2-16"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Risk: 'WITHDRAWN' may not be in the status vocabulary; the executor greps and records any new word."
+  },
+  {
+   "id": "L2-18",
+   "epic": "L2",
+   "title": "Anchor fallbacks removed",
+   "target": "eta_baryon lets an import error propagate and the dimension-chain import has no literal fallback block.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-structure.md:35",
+    "docs/plan/programme/audit/sim-geometry-structure.md:36"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/geometric_anchors_core.py",
+    "tests/programme/test_geometry_anchor_fallbacks.py"
+   ],
+   "test": "tests/programme/test_geometry_anchor_fallbacks.py: a failing cosmology import raises from eta_baryon; the fallback tuple (26,24,13,12,7,6,4) is not in the source.",
+   "depends": [
+    "L2-17"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L2-19",
+   "epic": "L2",
+   "title": "four_face uses one b3 and one k_gimel",
+   "target": "four_face_structure computes alpha_leak and T_i from the b3 and the k_gimel row of the same path, and its prose gives the computed values.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-structure.md:13",
+    "docs/plan/programme/audit/sim-geometry-structure.md:37"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/four_face_structure.py",
+    "tests/programme/test_geometry_four_face_one_path.py"
+   ],
+   "test": "tests/programme/test_geometry_four_face_one_path.py: alpha_leak equals the value built from path b3 and the one k_gimel row; the text lacks '3.3 for the adopted b3 = 24'.",
+   "depends": [
+    "L2-03"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L2-20",
+   "epic": "L2",
+   "title": "Bridge counts come from n_gen",
+   "target": "n_bridges and n_aligned_pairs in four_face_structure follow the n_gen fork (12 bridges, 6 aligned pairs at n_gen = 3), not int(b3)//8.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-structure.md:14",
+    "docs/plan/programme/audit/sim-particle.md:22"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/four_face_structure.py",
+    "tests/programme/test_geometry_bridge_counts.py"
+   ],
+   "test": "tests/programme/test_geometry_bridge_counts.py: n_bridges == 4*n_gen and n_aligned_pairs == 2*n_gen on the path in force; no floor division of b3.",
+   "depends": [
+    "L2-19"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Default 4*n_gen; the executor checks the Facts in docs/claude-context.md first."
+  },
+  {
+   "id": "L2-21",
+   "epic": "L2",
+   "title": "bridge_geometry literals read from the path",
+   "target": "bridge_geometry reads b3 and the spacelike count from the path and states 24 spacelike dimensions, and its racetrack condensate rows are labelled off-path.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-structure.md:25"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/bridge_geometry.py",
+    "tests/programme/test_geometry_bridge_geometry_path.py"
+   ],
+   "test": "tests/programme/test_geometry_bridge_geometry_path.py: alpha_leak_derived changes with the forced seed; no literal b3 = 24 or N_b = 26 spacelike remains.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L2-22",
+   "epic": "L2",
+   "title": "Re(T) is one dimensionless calibrated row",
+   "target": "re_t_sector registers one dimensionless Re(T) as CALIBRATED with VEV_gap_percent an identity, raises when the computed vacuum has no minimum, defaults b3 from the path, and never calls Re(T) a GeV value.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-structure.md:15",
+    "docs/plan/programme/audit/sim-geometry-structure.md:38",
+    "docs/plan/programme/audit/sim-geometry-structure.md:39",
+    "docs/plan/programme/audit/sim-cosmology.md:20"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/re_t_sector.py",
+    "tests/programme/test_geometry_re_t_one_row.py"
+   ],
+   "test": "tests/programme/test_geometry_re_t_one_row.py: ReT has no GeV unit; status CALIBRATED; with no stationary point computed_vacuum raises.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": "Default: the calibrated 7.086 stays the adopted Re(T); L3 items read this row."
+  },
+  {
+   "id": "L2-23",
+   "epic": "L2",
+   "title": "n_gen_leech is WITHDRAWN",
+   "target": "topology.n_gen_leech keeps its row and value but takes the withdrawn status, and its docstring no longer says 'NOT numerology'.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-structure.md:26"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/leech_partition.py",
+    "tests/programme/test_geometry_n_gen_leech_withdrawn.py"
+   ],
+   "test": "tests/programme/test_geometry_n_gen_leech_withdrawn.py: the row exists with value 3 and the withdrawn status; the docstring lacks the claim.",
+   "depends": [
+    "L2-17"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "The row is never deleted (rule 5)."
+  },
+  {
+   "id": "L2-24",
+   "epic": "L2",
+   "title": "Anchors title and m_KK_central status honest",
+   "target": "geometric_anchors section 2.0 is not titled a First Principles derivation, M_GUT is stated by one function, and geometry.m_KK_central takes the status of what it is.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-structure.md:27",
+    "docs/plan/programme/audit/sim-geometry-structure.md:29",
+    "docs/plan/programme/WAVE_A_ROUND2.md:50"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/geometric_anchors.py",
+    "src/metaphysica/simulations/PM/geometry/geometric_anchors_core.py",
+    "tests/programme/test_geometry_anchor_title_mkk.py"
+   ],
+   "test": "tests/programme/test_geometry_anchor_title_mkk.py: the title lacks 'First Principles Derivation'; m_KK_central is not DERIVED; the two M_GUT statements agree or one is a labelled MEASURED input.",
+   "depends": [
+    "L2-18",
+    "L2-11"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "L2 part of XP-10 (VD-19). Default status CALIBRATED unless the executor finds it computed from inputs only."
+  },
+  {
+   "id": "L2-25",
+   "epic": "L2",
+   "title": "geometry.w_zero reads thawing_w0",
+   "target": "geometry.w_zero and the wa anchors take b3 from the path in force through the single thawing_w0(), not a frozen 24.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-structure.md:33",
+    "docs/plan/programme/FIX_BRIEFS.md:7-59"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/geometric_anchors_core.py",
+    "tests/programme/test_geometry_w_zero_one_source.py"
+   ],
+   "test": "tests/programme/test_geometry_w_zero_one_source.py: geometry.w_zero == thawing_w0() at seed_43_joyce (-42/43) and at forced seed_24 (-23/24).",
+   "depends": [
+    "L2-24",
+    "L3-01"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L2-26",
+   "epic": "L2",
+   "title": "The b3 seed table moves into core",
+   "target": "The seed table (b3 and b2 per path) lives in a core module with no PM import, b3_path re-exports it, and the catalogue seed forks read it from core.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:7-59",
+    "docs/plan/programme/audit/sim-geometry-closure.md:14"
+   ],
+   "files": [
+    "src/metaphysica/simulations/core/b3_seed_table.py",
+    "src/metaphysica/simulations/PM/geometry/b3_path.py",
+    "src/metaphysica/simulations/core/variants/catalogue/seed.py",
+    "tests/programme/test_geometry_seed_table_core.py"
+   ],
+   "test": "tests/programme/test_geometry_seed_table_core.py: importing the core module pulls in no simulations.PM module; seed_values(path) is unchanged for every path.",
+   "depends": [
+    "L2-04"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Importers keep working through the re-export; no importer is edited outside the file list."
+  },
+  {
+   "id": "L2-27",
+   "epic": "L2",
+   "title": "Five geometry modules retired from the paper",
+   "target": "sphere_packing, flux_homogeneity, instanton_cycles, orbifold_gauge_scan and flat_form_involution_map keep rows and code and carry the retired flag.",
+   "read": [
+    "docs/plan/programme/AUDIT_SUMMARY.md:138",
+    "docs/plan/programme/audit/sim-geometry-closure.md:29",
+    "docs/plan/programme/audit/sim-geometry-structure.md:41"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/sphere_packing.py",
+    "src/metaphysica/simulations/PM/geometry/flux_homogeneity.py",
+    "src/metaphysica/simulations/PM/geometry/instanton_cycles.py",
+    "src/metaphysica/simulations/PM/geometry/orbifold_gauge_scan.py",
+    "src/metaphysica/simulations/PM/geometry/flat_form_involution_map.py",
+    "tests/programme/test_geometry_retired_modules.py"
+   ],
+   "test": "tests/programme/test_geometry_retired_modules.py: each module reports the retired flag and emits no section or scored row.",
+   "depends": [
+    "L2-26"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Rows and failing numbers stay (rule 5)."
+  },
+  {
+   "id": "L2-28",
+   "epic": "L2",
+   "title": "Leech and modular modules retired from the paper",
+   "target": "leech_equivariance and leech_partition carry the retired flag, and modular_invariance names n_eta with the old b3_modular path kept as an alias.",
+   "read": [
+    "docs/plan/programme/AUDIT_SUMMARY.md:138",
+    "docs/plan/programme/audit/sim-geometry-structure.md:40"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/leech_equivariance.py",
+    "src/metaphysica/simulations/PM/geometry/leech_partition.py",
+    "src/metaphysica/simulations/PM/geometry/modular_invariance.py",
+    "tests/programme/test_geometry_retired_leech_modular.py"
+   ],
+   "test": "tests/programme/test_geometry_retired_leech_modular.py: both Leech modules report the flag; topology.n_eta exists and topology.b3_modular still resolves.",
+   "depends": [
+    "L2-23",
+    "L2-27",
+    "L2-17"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Rename with alias; the old path is never deleted."
+  },
+  {
+   "id": "L2-29",
+   "epic": "L2",
+   "title": "Dead geometry scripts move to tests",
+   "target": "conical_point_search and holonomy_wording_audit live under tests/geometry_tools and no longer under src, after grep shows no importer in src or run_all_simulations.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-closure.md:30",
+    "docs/plan/programme/AUDIT_SUMMARY.md:151"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/conical_point_search.py",
+    "tests/geometry_tools/conical_point_search.py",
+    "src/metaphysica/simulations/PM/geometry/holonomy_wording_audit.py",
+    "tests/geometry_tools/holonomy_wording_audit.py",
+    "tests/programme/test_geometry_tools_moved.py"
+   ],
+   "test": "tests/programme/test_geometry_tools_moved.py: the src paths do not exist, the tests paths import, and no src file imports either name.",
+   "depends": [
+    "L2-28"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Move the files in the working tree; the planner commits the move."
+  },
+  {
+   "id": "L2-30",
+   "epic": "L2",
+   "title": "Flux quantization pins the named METRIC_DEPENDENT set",
+   "target": "flux_quantization reads the METRIC_DEPENDENT rows from the closure ledger, its test pins the exact named set instead of a (7, 8) window, and its docstrings carry no literal 7.",
+   "read": [
+    "docs/plan/programme/PYTEST_TRIAGE.md:12",
+    "docs/plan/programme/PYTEST_TRIAGE.md:66"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/flux_quantization.py",
+    "tests/test_flux_quantization.py"
+   ],
+   "test": "tests/test_flux_quantization.py: asserts the exact set of row names; adding or removing a METRIC_DEPENDENT row fails it; report counts come from the ledger.",
+   "depends": [
+    "WB-DUP"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "PT-06, planner default 7: algebra.gaugino_racetrack_T_min stays a separate row, a probable duplicate. An existing test is edited because it is this file's subject."
+  },
+  {
+   "id": "L2-31",
+   "epic": "L2",
+   "title": "zero_mode_spec reads FLAVOUR after the new layers",
+   "target": "zero_mode_spec counts FLAVOUR rows from the ledger with algebra.gaugino_lambda_eff in the off-path layer, so n_flavour_rows_blocked is 13 and higgs.lambda_eff_pheno stays FLAVOUR.",
+   "read": [
+    "docs/plan/programme/PYTEST_TRIAGE.md:9",
+    "docs/plan/programme/PYTEST_TRIAGE.md:65"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/zero_mode_spec.py",
+    "tests/test_zero_mode_spec.py"
+   ],
+   "test": "tests/test_zero_mode_spec.py: n_flavour_rows_blocked == 13; a test that reclassifies gaugino_lambda_eff to FLAVOUR gives 14 and fails the pin.",
+   "depends": [
+    "L2-30"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "PT-03, planner default 6. The layer rule is in closure_ledger.py and already exists."
+  },
+  {
+   "id": "L2-32",
+   "epic": "L2",
+   "title": "Split large geometry files",
+   "target": "Epic: g2_geometry (3253 lines), four_face_structure (2997), geometric_anchors (2318) and the other files over 500 lines are split, and the closed_geometry repetition of b3 = 43 is cut to one H1-H8 table.",
+   "read": [
+    "docs/plan/programme/audit/sim-geometry-closure.md:25",
+    "docs/plan/programme/audit/sim-geometry-closure.md:26",
+    "docs/plan/programme/audit/sim-geometry-closure.md:28",
+    "docs/plan/programme/audit/sim-geometry-structure.md:43",
+    "docs/plan/programme/audit/sim-geometry-structure.md:44"
+   ],
+   "files": [],
+   "test": "A later planning run decides the module boundaries and cuts one item per file.",
+   "depends": [
+    "L2-31"
+   ],
+   "size": "L",
+   "kind": "epic",
+   "notes": "Too large and vague for one session: needs a split plan and an importer check per file. Also holds GC-17 (history in docstrings) and GC-21 (r^-4 fit beside the analytic statement)."
+  },
+  {
+   "id": "RL-01",
+   "epic": "L2",
+   "title": "Dependency graph reads the two new layers",
+   "target": "ansatz_dependency_graph keeps OFF_PATH_CALIBRATED and NON_GEOMETRIC_CALIBRATED rows out of the continuous count, shows them as their own buckets, and its test pins the re-measured counts with a dated comment.",
+   "read": [
+    "docs/plan/programme/PYTEST_TRIAGE.md:8",
+    "docs/plan/programme/PYTEST_TRIAGE.md:64"
+   ],
+   "files": [
+    "src/metaphysica/simulations/core/ansatz_dependency_graph.py",
+    "tests/test_ansatz_dependency_graph.py"
+   ],
+   "test": "tests/test_ansatz_dependency_graph.py: rows_by_layer has no UNCLASSIFIED key; the two layers appear as their own keys; the continuous count excludes them; tightening is 0.",
+   "depends": [
+    "L2-31"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "PT-02, planner defaults 4 and 5. The file is L1 and free after wave A; the existing test is edited because it asserts stale pins."
+  },
+  {
+   "id": "L3-01",
+   "epic": "L3",
+   "title": "One thawing_w0 function",
+   "target": "dark_energy_thawing defines thawing_w0() = -1 + 1/b3 with b3 from seed_values(resolve_path()), its certificates and import-time assertion use it, and no 23/24 or sqrt(24) literal remains.",
+   "read": [
+    "docs/plan/programme/audit/sim-cosmology.md:14",
+    "docs/plan/programme/audit/sim-cosmology.md:38",
+    "docs/plan/programme/FIX_BRIEFS.md:7-59"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/dark_energy_thawing.py",
+    "tests/programme/test_cosmology_thawing_w0.py"
+   ],
+   "test": "tests/programme/test_cosmology_thawing_w0.py: thawing_w0() is -42/43 on the path in force and -23/24 under forced seed_24; the source holds no '1.0/24.0'.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L3-02",
+   "epic": "L3",
+   "title": "dark_energy reads thawing_w0 and raises on missing input",
+   "target": "dark_energy.py gets w0 from thawing_w0(), _get_chi_eff and _get_b3 raise on a missing key, and the legacy D_eff and unused n_pairs are gone.",
+   "read": [
+    "docs/plan/programme/audit/sim-cosmology.md:14",
+    "docs/plan/programme/audit/sim-cosmology.md:33",
+    "docs/plan/programme/audit/sim-cosmology.md:44",
+    "docs/plan/programme/audit/sim-cosmology.md:45"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/dark_energy.py",
+    "tests/programme/test_cosmology_dark_energy_inputs.py"
+   ],
+   "test": "tests/programme/test_cosmology_dark_energy_inputs.py: a registry without b3 raises, not 24; w0 equals thawing_w0(); the docstring lacks '-11/13'.",
+   "depends": [
+    "L3-01"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "CO-24 is refuted and skipped."
+  },
+  {
+   "id": "L3-03",
+   "epic": "L3",
+   "title": "w0_derived is scored against desi.w0 only",
+   "target": "cosmology.w0_derived is scored against the registry desi.w0 and not against the unverified -0.957 value, and it shows its true sigma.",
+   "read": [
+    "docs/plan/programme/audit/sim-cosmology.md:15"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/dark_energy.py",
+    "tests/programme/test_cosmology_w0_scored_vs_desi.py"
+   ],
+   "test": "tests/programme/test_cosmology_w0_scored_vs_desi.py: the comparator id is desi.w0 and the sigma is computed from loader values, not typed.",
+   "depends": [
+    "L3-02"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L3-04",
+   "epic": "L3",
+   "title": "wa is FITTED; band text matches values",
+   "target": "wa_thawing is labelled FITTED with the dim(Psi) = 4 factor named, and the band and m_phi_over_H0 descriptions are built from the stored values.",
+   "read": [
+    "docs/plan/programme/audit/sim-cosmology.md:16",
+    "docs/plan/programme/audit/sim-cosmology.md:39"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/dark_energy_thawing.py",
+    "tests/programme/test_cosmology_wa_fitted.py"
+   ],
+   "test": "tests/programme/test_cosmology_wa_fitted.py: wa status FITTED; band descriptions contain the stored numbers and not '-0.125'.",
+   "depends": [
+    "L3-01"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "The MEP 'DERIVED via MEP' claim is paper text (L8, wave C)."
+  },
+  {
+   "id": "L3-05",
+   "epic": "L3",
+   "title": "Attractor potential drops the observed V_0",
+   "target": "attractor_potential is retired from the paper with V_0 labelled as the observed rho_Lambda input, and moduli_dm_coupling reads w0 from thawing_w0().",
+   "read": [
+    "docs/plan/programme/audit/sim-cosmology.md:30",
+    "docs/plan/programme/audit/sim-cosmology.md:45"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/attractor_potential.py",
+    "src/metaphysica/simulations/PM/cosmology/moduli_dm_coupling.py",
+    "tests/programme/test_cosmology_attractor_retired.py"
+   ],
+   "test": "tests/programme/test_cosmology_attractor_retired.py: the V_0 row is INPUT, w_0_attractor is not scored as a prediction, moduli_dm_coupling w0 equals thawing_w0().",
+   "depends": [
+    "L3-01"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L3-06",
+   "epic": "L3",
+   "title": "Lambda_derived row is circular",
+   "target": "cosmology.Lambda_derived carries the CIRCULAR status and no 'circularity removed' flag, and c, G, l_Planck and Lambda_observed are read from the registry.",
+   "read": [
+    "docs/plan/programme/audit/sim-cosmology.md:11",
+    "docs/plan/programme/audit/sim-cosmology.md:35"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/cosmological_constant.py",
+    "tests/programme/test_cosmology_lambda_circular.py"
+   ],
+   "test": "tests/programme/test_cosmology_lambda_circular.py: status CIRCULAR and excluded from the score; scaling desi.H0 by 2 scales Lambda by 4; no typed 1.1e-52.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L3-07",
+   "epic": "L3",
+   "title": "Formula 5.26 states what is computed",
+   "target": "The cosmological-constant formula (5.26) no longer carries exp(-2 pi D_crit) or the 120-order claim, and its text is built from the computed expression.",
+   "read": [
+    "docs/plan/programme/audit/sim-cosmology.md:12"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/cosmological_constant.py",
+    "tests/programme/test_cosmology_formula_526.py"
+   ],
+   "test": "tests/programme/test_cosmology_formula_526.py: the formula string lacks 'D_crit' and 'hierarchy problem' and contains the factors the code uses.",
+   "depends": [
+    "L3-06"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L3-08",
+   "epic": "L3",
+   "title": "Lambda units and text follow the path",
+   "target": "entropy_density has its true unit, the b3^3 text reads 43^3 on the path, and the 5.4e-10 rho_vacuum fallback is gone.",
+   "read": [
+    "docs/plan/programme/audit/sim-cosmology.md:36",
+    "docs/plan/programme/audit/sim-cosmology.md:37"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/cosmological_constant.py",
+    "tests/programme/test_cosmology_lambda_units_text.py"
+   ],
+   "test": "tests/programme/test_cosmology_lambda_units_text.py: entropy_density unit is not dimensionless; the text carries the computed b3^3; a missing rho_vacuum raises.",
+   "depends": [
+    "L3-07"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L3-09",
+   "epic": "L3",
+   "title": "dynamical_lambda raises when no minimum exists",
+   "target": "dynamical_lambda reads b3 from the path and raises when the racetrack has no stationary point instead of minimising |V|.",
+   "read": [
+    "docs/plan/programme/audit/sim-cosmology.md:19"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/dynamical_lambda.py",
+    "tests/programme/test_cosmology_dynamical_lambda_no_minimum.py"
+   ],
+   "test": "tests/programme/test_cosmology_dynamical_lambda_no_minimum.py: on the path in force (a = 2pi/43 < b) the solver raises; the class has no B3 = 24.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": "Default: raise (the audit also offers retiring; module and rows stay either way)."
+  },
+  {
+   "id": "L3-10",
+   "epic": "L3",
+   "title": "speed_of_light rows are retired",
+   "target": "The speed_of_light rows are retired from the paper and the score (c is exact in SI), with module and numbers kept.",
+   "read": [
+    "docs/plan/programme/audit/sim-cosmology.md:13"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/speed_of_light.py",
+    "tests/programme/test_cosmology_speed_of_light_retired.py"
+   ],
+   "test": "tests/programme/test_cosmology_speed_of_light_retired.py: no row from this module has a sigma score or a section; the rows still exist with the retired flag.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L3-11",
+   "epic": "L3",
+   "title": "evolution_engine stops scoring a circular output",
+   "target": "H0_early_normalized is CIRCULAR and unscored, evolution_engine has no b3 = 24 default, and the relaxation_z1100 text is built from its value.",
+   "read": [
+    "docs/plan/programme/audit/sim-cosmology.md:17",
+    "docs/plan/programme/audit/sim-cosmology.md:28"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/evolution_engine.py",
+    "tests/programme/test_cosmology_evolution_engine.py"
+   ],
+   "test": "tests/programme/test_cosmology_evolution_engine.py: the row is CIRCULAR with no Planck sigma; the text holds the computed value; a call without b3 raises.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L3-12",
+   "epic": "L3",
+   "title": "cosmological_tensions is retired",
+   "target": "The H0_resolved and S8_resolved rows are retired from the paper and the score, since they return the typed baselines.",
+   "read": [
+    "docs/plan/programme/audit/sim-cosmology.md:18"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/cosmological_tensions.py",
+    "tests/programme/test_cosmology_tensions_retired.py"
+   ],
+   "test": "tests/programme/test_cosmology_tensions_retired.py: the resolved rows are unscored and flagged; the baseline rows stay labelled INPUT.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L3-13",
+   "epic": "L3",
+   "title": "baryon_asymmetry Re(T) and labels",
+   "target": "baryon_asymmetry has no silent fallback to Re(T) = 7.086 when computed_vacuum fails, and eta_B and eta_baryon_geometric are CALIBRATED.",
+   "read": [
+    "docs/plan/programme/audit/sim-cosmology.md:20",
+    "docs/plan/programme/audit/sim-cosmology.md:21"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/baryon_asymmetry.py",
+    "tests/programme/test_cosmology_baryon_re_t.py"
+   ],
+   "test": "tests/programme/test_cosmology_baryon_re_t.py: with re_t_adoption = computed_vacuum and no minimum the call raises; eta_B status CALIBRATED.",
+   "depends": [
+    "L2-22"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L3-14",
+   "epic": "L3",
+   "title": "inflation Re(T) is dimensionless; B3_SEED removed",
+   "target": "inflation reads b3 from seed_values, types Re(T) without a GeV unit, and has no defensive fallback in _infrared_closure_n_s.",
+   "read": [
+    "docs/plan/programme/audit/sim-cosmology.md:22",
+    "docs/plan/programme/audit/sim-cosmology.md:24"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/inflation.py",
+    "tests/programme/test_cosmology_inflation_inputs.py"
+   ],
+   "test": "tests/programme/test_cosmology_inflation_inputs.py: no B3_SEED literal; unit of Re(T) is None; a forced failure in the closure route raises.",
+   "depends": [
+    "L2-22"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L3-15",
+   "epic": "L3",
+   "title": "inflation r and n_s routes are labelled",
+   "target": "r, epsilon, eta and n_s_slow_roll name the disabled slow-roll route, and n_s is labelled a retrodiction with the golden-ratio factor underived.",
+   "read": [
+    "docs/plan/programme/audit/sim-cosmology.md:23",
+    "docs/plan/programme/audit/sim-cosmology.md:25"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/inflation.py",
+    "tests/programme/test_cosmology_inflation_labels.py"
+   ],
+   "test": "tests/programme/test_cosmology_inflation_labels.py: n_s is not DERIVED; the r row carries the route name and the active route differs from the one that computed it.",
+   "depends": [
+    "L3-14"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L3-16",
+   "epic": "L3",
+   "title": "H0 text is built from the computed value",
+   "target": "late_time_routes and ricci_flow_h0 build every H0 sentence from the computed calculate_h0_local() value, with no literal 71.55 or 288/4 text.",
+   "read": [
+    "docs/plan/programme/audit/sim-cosmology.md:26",
+    "docs/plan/programme/audit/sim-cosmology.md:27",
+    "docs/plan/programme/WAVE_A_ROUND2.md:32"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/late_time_routes.py",
+    "src/metaphysica/simulations/PM/cosmology/ricci_flow_h0.py",
+    "tests/programme/test_cosmology_h0_text.py"
+   ],
+   "test": "tests/programme/test_cosmology_h0_text.py: the text contains the value from calculate_h0_local() to the printed precision and no '71.55'.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": "The H0_local description in FormulasRegistry.py is L1 (R2-23); the executor records it under Needs other lane. H0_odowd is L4-16."
+  },
+  {
+   "id": "L3-17",
+   "epic": "L3",
+   "title": "multi_sector fitted ratio is labelled",
+   "target": "T_mirror_ratio = 0.57 is registered CALIBRATED, and the getattr defaults and the sqrt(24/144) width are gone.",
+   "read": [
+    "docs/plan/programme/audit/sim-cosmology.md:29"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/multi_sector.py",
+    "tests/programme/test_cosmology_multi_sector.py"
+   ],
+   "test": "tests/programme/test_cosmology_multi_sector.py: a missing T_mirror_ratio raises; the width follows the path; status CALIBRATED.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L3-18",
+   "epic": "L3",
+   "title": "hubble_tension and vacuum_selection retired",
+   "target": "hubble_tension and vacuum_selection are retired from the paper with numbers kept, and late_time_routes._kk_bridge_h0 states the REFUTED verdict with no 144.12 fallback.",
+   "read": [
+    "docs/plan/programme/audit/sim-cosmology.md:42",
+    "docs/plan/programme/audit/sim-cosmology.md:31"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/hubble_tension.py",
+    "src/metaphysica/simulations/PM/cosmology/vacuum_selection.py",
+    "src/metaphysica/simulations/PM/cosmology/late_time_routes.py",
+    "tests/programme/test_cosmology_refuted_modules.py"
+   ],
+   "test": "tests/programme/test_cosmology_refuted_modules.py: both modules flagged; the kk bridge route carries the REFUTED verdict; no 'else 144.12'.",
+   "depends": [
+    "L3-16"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L3-19",
+   "epic": "L3",
+   "title": "cosmology_intro states Weyl 4096 and (24,2)",
+   "target": "cosmology_intro states the 4096-component Weyl spinor and the (24,2) signature, with no 8192 or SO(24,1) wording, and its certificate follows.",
+   "read": [
+    "docs/plan/programme/audit/sim-cosmology.md:32",
+    "docs/plan/programme/AUDIT_SUMMARY.md:51"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/cosmology_intro.py",
+    "tests/programme/test_cosmology_intro_spinor.py"
+   ],
+   "test": "tests/programme/test_cosmology_intro_spinor.py: pneuma_components_26D == 4096; no '8192' or 'SO(24,1)' in the section text.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L3-20",
+   "epic": "L3",
+   "title": "s8_suppression compares to a lensing S8",
+   "target": "s8_pm_predicted is scored against a lensing S8 comparator from the loader, the underived window is labelled, and get defaults are removed.",
+   "read": [
+    "docs/plan/programme/audit/sim-cosmology.md:41"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/s8_suppression.py",
+    "tests/programme/test_cosmology_s8_comparator.py"
+   ],
+   "test": "tests/programme/test_cosmology_s8_comparator.py: the comparator id is a lensing entry; a missing input raises.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": "Default: if the loader has no lensing S8 entry the row is labelled unscored and the entry is a Data to confirm item for L7."
+  },
+  {
+   "id": "L3-21",
+   "epic": "L3",
+   "title": "ricci_flow_h0 labels the fitted angle",
+   "target": "theta_mix = 31 degrees is labelled FITTED and z_transition is labelled a coincidence, not PREDICTED.",
+   "read": [
+    "docs/plan/programme/audit/sim-cosmology.md:43"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/ricci_flow_h0.py",
+    "tests/programme/test_cosmology_ricci_flow_labels.py"
+   ],
+   "test": "tests/programme/test_cosmology_ricci_flow_labels.py: status of H0_ricci_variant and z_transition is not PREDICTED.",
+   "depends": [
+    "L3-16"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L3-22",
+   "epic": "L3",
+   "title": "Mirror DM and F(R) text matches values",
+   "target": "alpha_F_r2 and w0_tzimtzum descriptions state their stored values, and mirror_dm_relic reads Re(T) and b3 from the path with the coupling labelled an input.",
+   "read": [
+    "docs/plan/programme/audit/sim-cosmology.md:40",
+    "docs/plan/programme/audit/sim-cosmology.md:22"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/f_r_t_tau_gravity.py",
+    "src/metaphysica/simulations/PM/cosmology/mirror_dm_relic.py",
+    "tests/programme/test_cosmology_mirror_fr_text.py"
+   ],
+   "test": "tests/programme/test_cosmology_mirror_fr_text.py: alpha_F_r2 text holds 1/43^2 and not 1/576; mirror_dm_relic has no 174.033 literal.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L3-23",
+   "epic": "L3",
+   "title": "baryogenesis merges into baryon_asymmetry",
+   "target": "baryogenesis is a thin wrapper over baryon_asymmetry with one eta_B source and no duplicated rows.",
+   "read": [
+    "docs/plan/programme/AUDIT_SUMMARY.md:170"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/baryogenesis.py",
+    "src/metaphysica/simulations/PM/cosmology/baryon_asymmetry.py",
+    "tests/programme/test_cosmology_baryogenesis_merge.py"
+   ],
+   "test": "tests/programme/test_cosmology_baryogenesis_merge.py: eta_B is registered once; both import paths return the same value.",
+   "depends": [
+    "L3-13"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L3-24",
+   "epic": "L3",
+   "title": "Two axion modules retired; mirror_dm_detection removed",
+   "target": "bridge_axion_ede and axion_dm are retired from the paper, and mirror_dm_detection is deleted only after grep shows no importer and no glob in run_all_simulations.",
+   "read": [
+    "docs/plan/programme/AUDIT_SUMMARY.md:140",
+    "docs/plan/programme/AUDIT_SUMMARY.md:171"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/bridge_axion_ede.py",
+    "src/metaphysica/simulations/PM/cosmology/axion_dm.py",
+    "src/metaphysica/simulations/PM/cosmology/mirror_dm_detection.py",
+    "tests/programme/test_cosmology_retired_misc.py"
+   ],
+   "test": "tests/programme/test_cosmology_retired_misc.py: the two modules are flagged; the deleted module is absent and no src or test imports it.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": "The delete is conditional on the grep (rule 5); if an importer exists the executor retires it instead."
+  },
+  {
+   "id": "WB-DUP",
+   "epic": "L3",
+   "title": "Racetrack duplicate recorded or merged",
+   "target": "A test computes algebra.gaugino_racetrack_T_min and cosmology.racetrack_Re_T at the path in force, and the algebra row names the cosmology row as duplicate_of with both rows kept, or its note says why they differ.",
+   "read": [
+    "docs/plan/programme/PYTEST_TRIAGE.md:66",
+    "docs/plan/programme/PYTEST_TRIAGE.md:48"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/algebra/gaugino_condensation.py",
+    "tests/programme/test_gaugino_racetrack_duplicate.py"
+   ],
+   "test": "tests/programme/test_gaugino_racetrack_duplicate.py: both values are computed and compared; the algebra row's note or duplicate_of field matches the comparison result.",
+   "depends": [
+    "L3-13"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Planner default 7: nothing is merged or deleted; both rows stay. gaugino_condensation.py was L6 and is free after wave A."
+  },
+  {
+   "id": "L4-01",
+   "epic": "L4",
+   "title": "m_W, m_Z, v and sin2 are inputs",
+   "target": "electroweak_mixing registers v, M_W, M_Z and the weak angle as INPUT values from the loader, no gauge.m_w_gev or m_z_gev is published DERIVED, and the retired 246.37 and 850.9 literals are gone.",
+   "read": [
+    "docs/plan/programme/audit/sim-action-gauge.md:11",
+    "docs/plan/programme/audit/sim-action-gauge.md:12",
+    "docs/plan/programme/audit/sim-action-gauge.md:13"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/gauge/electroweak_mixing.py",
+    "tests/programme/test_gauge_electroweak_inputs.py"
+   ],
+   "test": "tests/programme/test_gauge_electroweak_inputs.py: m_w and m_z rows are INPUT and unscored; changing the loader M_W changes g_2 and nothing is DERIVED from it.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L4-02",
+   "epic": "L4",
+   "title": "One weak-angle scheme table",
+   "target": "master_action publishes one weak-angle table naming the scheme of each value (geometric, MS-bar, on-shell), with k_gimel read from its one row.",
+   "read": [
+    "docs/plan/programme/audit/sim-action-gauge.md:39",
+    "docs/plan/programme/audit/sim-particle.md:28"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/gauge/master_action.py",
+    "tests/programme/test_gauge_weak_angle_table.py"
+   ],
+   "test": "tests/programme/test_gauge_weak_angle_table.py: each sin2 value carries a scheme key; no inline 12 + 1/pi.",
+   "depends": [
+    "L4-01",
+    "L2-03"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "v_EW naming 174 versus 246 is settled in L5-07."
+  },
+  {
+   "id": "L4-03",
+   "epic": "L4",
+   "title": "alpha_s and chirality reversal are inputs",
+   "target": "gauge.qcd_alpha_s_mz is a loader INPUT and gauge.chirality_reversal_probability is a labelled speculative input, neither DERIVED and neither in the paper score.",
+   "read": [
+    "docs/plan/programme/audit/sim-action-gauge.md:18",
+    "docs/plan/programme/audit/sim-action-gauge.md:36"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/gauge/master_action.py",
+    "tests/programme/test_gauge_master_action_inputs.py"
+   ],
+   "test": "tests/programme/test_gauge_master_action_inputs.py: alpha_s equals the loader value; both rows are not DERIVED.",
+   "depends": [
+    "L4-02"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L4-04",
+   "epic": "L4",
+   "title": "master_action text: one time per shadow",
+   "target": "master_action shadow and section text says two 13D (12,1) shadows with one time each, and the pneuma-master-action-v23 and shadow-action-13d-v23 formula text is built from master-action-26d.",
+   "read": [
+    "docs/plan/programme/audit/sim-action-gauge.md:25",
+    "docs/plan/programme/WAVE_A_ROUND2.md:49",
+    "docs/plan/programme/audit/sim-algebra-misc.md:34"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/gauge/master_action.py",
+    "tests/programme/test_gauge_master_action_text.py"
+   ],
+   "test": "tests/programme/test_gauge_master_action_text.py: no '1 shared time' in text; the shadow formula text has no mass, lambda or L_bridge term.",
+   "depends": [
+    "L4-03"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "L4 part of XP-10 (sim-algebra-misc-24); L9 regenerates AutoGenerated/formulas.json in wave C."
+  },
+  {
+   "id": "L4-05",
+   "epic": "L4",
+   "title": "bridge and e8x8 rows take superseded status",
+   "target": "bridge-lagrangian-v22 and the e8x8-visible-action rows take the superseded status, and no bridge.* row takes DERIVED from them.",
+   "read": [
+    "docs/plan/programme/audit/sim-action-gauge.md:28",
+    "docs/plan/programme/audit/sim-action-gauge.md:26"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/gauge/master_action.py",
+    "tests/programme/test_gauge_bridge_superseded.py"
+   ],
+   "test": "tests/programme/test_gauge_bridge_superseded.py: the two formula rows carry the superseded status; no bridge.* row is DERIVED by them; the rows remain.",
+   "depends": [
+    "L4-04"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L4-06",
+   "epic": "L4",
+   "title": "alpha_T is not a derived row",
+   "target": "thermal.alpha_T is labelled ANSATZ or an identity with no match_sigma, and D_TOTAL and D_STRING come from the canon values.",
+   "read": [
+    "docs/plan/programme/audit/sim-action-gauge.md:14"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/field_dynamics/thermal_time.py",
+    "tests/programme/test_gauge_alpha_t.py"
+   ],
+   "test": "tests/programme/test_gauge_alpha_t.py: status not DERIVED; no sigma against 2.6; D_TOTAL read from canon.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L4-07",
+   "epic": "L4",
+   "title": "n_bridge_pairs follows n_gen",
+   "target": "pneuma.n_bridge_pairs follows the n_gen fork (12 at n_gen 3) with the identity status, and the neural gate compares the same quantity.",
+   "read": [
+    "docs/plan/programme/audit/sim-action-gauge.md:15"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/field_dynamics/pneuma_mechanism.py",
+    "tests/programme/test_gauge_n_bridge_pairs.py"
+   ],
+   "test": "tests/programme/test_gauge_n_bridge_pairs.py: value 4*n_gen on the path in force; no b3//2.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": "Default 4*n_gen, as in L2-20."
+  },
+  {
+   "id": "L4-08",
+   "epic": "L4",
+   "title": "Riemann count text and dof_after_sp2r",
+   "target": "lagrangian_master states the independent Riemann component count from D^2(D^2-1)/12 at D = 26, and derivations.dof_after_sp2r is no longer registered DERIVED.",
+   "read": [
+    "docs/plan/programme/audit/sim-action-gauge.md:16",
+    "docs/plan/programme/audit/sim-action-gauge.md:34"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/derivations/lagrangian_master.py",
+    "tests/programme/test_gauge_lagrangian_master_counts.py"
+   ],
+   "test": "tests/programme/test_gauge_lagrangian_master_counts.py: text equals the computed value; dof_after_sp2r status is not DERIVED.",
+   "depends": [
+    "L4-07"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L4-09",
+   "epic": "L4",
+   "title": "lagrangian_master fallbacks removed; rows superseded",
+   "target": "lagrangian_master has no .get default standing for data, and the yang-mills-26d and pneuma-coupling ANSATZ rows take the superseded status.",
+   "read": [
+    "docs/plan/programme/audit/sim-action-gauge.md:33",
+    "docs/plan/programme/audit/sim-action-gauge.md:27"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/derivations/lagrangian_master.py",
+    "tests/programme/test_gauge_lagrangian_master_fallbacks.py"
+   ],
+   "test": "tests/programme/test_gauge_lagrangian_master_fallbacks.py: a missing n_bridge_pairs raises; the two rows are superseded.",
+   "depends": [
+    "L4-08"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "AG-23 is partly confirmed; the executor reads the code first."
+  },
+  {
+   "id": "L4-10",
+   "epic": "L4",
+   "title": "gauge_sector_complete: computed validation, y_ratio retired",
+   "target": "gauge.mixing_validated is computed from the registered sigma, and hypercharge_y_ratio = 125/144 is retired from the paper.",
+   "read": [
+    "docs/plan/programme/audit/sim-action-gauge.md:17",
+    "docs/plan/programme/audit/sim-action-gauge.md:37"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/derivations/gauge_sector_complete.py",
+    "tests/programme/test_gauge_sector_complete_checks.py"
+   ],
+   "test": "tests/programme/test_gauge_sector_complete_checks.py: mixing_validated is False at a sigma of 3.9 and True when forced small; y_ratio unscored.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": "The merge into master_action is L4-17."
+  },
+  {
+   "id": "L4-11",
+   "epic": "L4",
+   "title": "gauge_unification reads b2 and b3; no entropy fallback",
+   "target": "The KK threshold in gauge_unification reads its inputs from the seed fork, and entropy_rate has no literal fallback in an except branch.",
+   "read": [
+    "docs/plan/programme/audit/sim-action-gauge.md:30",
+    "docs/plan/programme/audit/sim-action-gauge.md:32"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/gauge/gauge_unification.py",
+    "tests/programme/test_gauge_unification_inputs.py"
+   ],
+   "test": "tests/programme/test_gauge_unification_inputs.py: no h11 = 24; a forced failure raises; the prose lacks 'alpha*^-1 = b3 = 24'.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L4-12",
+   "epic": "L4",
+   "title": "ALPHA_GUT_INV is published without the fitted pull",
+   "target": "ALPHA_GUT_INV is published from the unification without the 0.15 FITTED weight, and the pulled value is a separate labelled FITTED row.",
+   "read": [
+    "docs/plan/programme/audit/sim-action-gauge.md:31"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/gauge/gauge_unification.py",
+    "tests/programme/test_gauge_alpha_gut_fitted.py"
+   ],
+   "test": "tests/programme/test_gauge_alpha_gut_fitted.py: the published value is independent of AS_weight; the pulled row is FITTED.",
+   "depends": [
+    "L4-11"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L4-13",
+   "epic": "L4",
+   "title": "Froggatt-Nielsen choices labelled FITTED",
+   "target": "yukawa.epsilon_fn, Q_b and the A_f prefactors in matter_sector_complete are labelled FITTED.",
+   "read": [
+    "docs/plan/programme/audit/sim-action-gauge.md:38"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/derivations/matter_sector_complete.py",
+    "tests/programme/test_gauge_matter_fn_fitted.py"
+   ],
+   "test": "tests/programme/test_gauge_matter_fn_fitted.py: the rows are FITTED, not DERIVED.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L4-14",
+   "epic": "L4",
+   "title": "Textbook gauge modules retired from the paper",
+   "target": "su3_qcd_gauge, su2_weak_gauge, u1_hypercharge, non_abelian_kk_gauge and kk_reduction_gr_gauge keep rows and are retired from the paper and score, and their Lagrangian rows are not DERIVED.",
+   "read": [
+    "docs/plan/programme/audit/sim-action-gauge.md:29",
+    "docs/plan/programme/AUDIT_SUMMARY.md:136"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/gauge/su3_qcd_gauge.py",
+    "src/metaphysica/simulations/PM/gauge/su2_weak_gauge.py",
+    "src/metaphysica/simulations/PM/gauge/u1_hypercharge.py",
+    "src/metaphysica/simulations/PM/gauge/non_abelian_kk_gauge.py",
+    "src/metaphysica/simulations/PM/gauge/kk_reduction_gr_gauge.py",
+    "tests/programme/test_gauge_textbook_retired.py"
+   ],
+   "test": "tests/programme/test_gauge_textbook_retired.py: the five modules report the retired flag and no Lagrangian row is DERIVED.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L4-15",
+   "epic": "L4",
+   "title": "Numerology field modules retired from the paper",
+   "target": "orch_or_geometry and sampler_entropy_dynamics are retired from the paper and score with rows kept.",
+   "read": [
+    "docs/plan/programme/AUDIT_SUMMARY.md:137"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/field_dynamics/orch_or_geometry.py",
+    "src/metaphysica/simulations/PM/field_dynamics/sampler_entropy_dynamics.py",
+    "tests/programme/test_gauge_field_dynamics_retired.py"
+   ],
+   "test": "tests/programme/test_gauge_field_dynamics_retired.py: both modules report the flag and have no scored row.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L4-16",
+   "epic": "L4",
+   "title": "H0_odowd row deleted",
+   "target": "cosmology.H0_odowd (76.29, text 71.55) is no longer registered in cosmology_sector_complete, and cosmology.H0_local is the one H0 row of the route.",
+   "read": [
+    "docs/plan/programme/audit/sim-cosmology.md:27",
+    "docs/plan/programme/AUDIT_SUMMARY.md:49"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/derivations/cosmology_sector_complete.py",
+    "tests/programme/test_gauge_h0_odowd_row.py"
+   ],
+   "test": "tests/programme/test_gauge_h0_odowd_row.py: the registry has no cosmology.H0_odowd and H0_local is still present.",
+   "depends": [
+    "L3-16"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Deleting is the audit's fix (CP-06); the row is a duplicate, not a falsified candidate."
+  },
+  {
+   "id": "L4-17",
+   "epic": "L4",
+   "title": "gauge_sector_complete merges into master_action",
+   "target": "Epic: gauge_sector_complete merges into gauge/master_action with one definition per quantity.",
+   "read": [
+    "docs/plan/programme/AUDIT_SUMMARY.md:168"
+   ],
+   "files": [],
+   "test": "A later planning run decides the importer list and the cut.",
+   "depends": [
+    "L4-10",
+    "L4-05"
+   ],
+   "size": "M",
+   "kind": "epic",
+   "notes": "Needs an importer grep and a size decision; master_action is already about 2,500 lines."
+  },
+  {
+   "id": "P4b-01",
+   "epic": "P4b",
+   "title": "Fork residual_space with flat_t2 in force",
+   "target": "A fork residual_space exists with options flat_t2 (in force), s2 (evaluable, fails the vacuum check) and undeclared (kept), and resolve('residual_space') returns flat_t2.",
+   "read": [
+    "docs/plan/programme/ACTION_SOLUTION_DESIGN.md:50-56",
+    "docs/plan/programme/FIX_BRIEFS.md:7-59"
+   ],
+   "files": [
+    "src/metaphysica/simulations/core/variants/catalogue/action.py",
+    "src/metaphysica/simulations/core/variants/adopted.py",
+    "tests/programme/test_p4b_residual_space.py"
+   ],
+   "test": "tests/programme/test_p4b_residual_space.py: resolve returns flat_t2; forced s2 and undeclared resolve; an unknown option raises.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": "D-030 owner ruling R2, 2026-11-11. adopted.py is shared by P4b-01 to P4b-03, which run in order."
+  },
+  {
+   "id": "P4b-02",
+   "epic": "P4b",
+   "title": "Fork second_time with sp2r_invoked in force",
+   "target": "A fork second_time exists with options compact_time (fails: tachyonic tower), noncompact_product (fails: infinite volume) and sp2r_invoked (in force, an ASSUMPTION), and owner_item_6 keeps failing.",
+   "read": [
+    "docs/plan/programme/ACTION_SOLUTION_DESIGN.md:57-65",
+    "docs/plan/programme/FIX_BRIEFS.md:7-59"
+   ],
+   "files": [
+    "src/metaphysica/simulations/core/variants/catalogue/action.py",
+    "src/metaphysica/simulations/core/variants/adopted.py",
+    "tests/programme/test_p4b_second_time.py"
+   ],
+   "test": "tests/programme/test_p4b_second_time.py: resolve returns sp2r_invoked; each option's check evaluates; the first two fail; sp2r_invoked reports ASSUMPTION.",
+   "depends": [
+    "P4b-01"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "P4b-03",
+   "epic": "P4b",
+   "title": "Option weyl_holomorphic in force; weyl selectable",
+   "target": "The fork action_bulk_spinor has option weyl_holomorphic in force, weyl stays selectable with its failing check and is off by default, and dirac stays evaluable.",
+   "read": [
+    "docs/plan/programme/ACTION_SOLUTION_DESIGN.md:20-36",
+    "docs/plan/programme/FIX_BRIEFS.md:7-59"
+   ],
+   "files": [
+    "src/metaphysica/simulations/core/variants/catalogue/action.py",
+    "src/metaphysica/simulations/core/variants/adopted.py",
+    "tests/programme/test_p4b_weyl_holomorphic.py"
+   ],
+   "test": "tests/programme/test_p4b_weyl_holomorphic.py: resolve returns weyl_holomorphic; forcing weyl gives the failing kinetic check; dirac passes; no option is removed.",
+   "depends": [
+    "P4b-02"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "D-030 owner ruling R1: the non-vanishing holomorphic form is the default; the old one stays a switch, default off."
+  },
+  {
+   "id": "P4b-04",
+   "epic": "P4b",
+   "title": "Ladder kinetic term reads the holomorphic form",
+   "target": "master_ladder_steps writes the Weyl kinetic term in the holomorphic form when weyl_holomorphic is in force, and its docstring no longer says it encodes the one-time rule.",
+   "read": [
+    "docs/plan/programme/ACTION_SOLUTION_DESIGN.md:20-36",
+    "docs/plan/programme/audit/sim-action-gauge.md:19"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/gauge/master_ladder_steps.py",
+    "tests/programme/test_p4b_ladder_kinetic.py"
+   ],
+   "test": "tests/programme/test_p4b_ladder_kinetic.py: the spinor kinetic check passes under weyl_holomorphic and fails under forced weyl.",
+   "depends": [
+    "P4b-03"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "P4b-05",
+   "epic": "P4b",
+   "title": "Ladder drops scalar term; unlabels coefficients",
+   "target": "The ladder 26D action has no xi R phi^2 term, and the lower-rung coefficients are no longer labelled DERIVED by the ladder provider.",
+   "read": [
+    "docs/plan/programme/audit/sim-action-gauge.md:19",
+    "docs/plan/programme/audit/sim-action-gauge.md:22"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/gauge/master_ladder_steps.py",
+    "tests/programme/test_p4b_ladder_terms.py"
+   ],
+   "test": "tests/programme/test_p4b_ladder_terms.py: no xi_R_phi2 symbol; rung coefficients not DERIVED; M13^11 = M_*^24 Vol_13 shown as an assumption.",
+   "depends": [
+    "P4b-04"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "AG-09 is partly confirmed (xi R phi^2 appears as an OPEN term)."
+  },
+  {
+   "id": "P4b-06",
+   "epic": "P4b",
+   "title": "Ladder vacuum check from the field equations",
+   "target": "owner_item_6 and the vacuum step in master_ladder are computed from vacuum_checks with factors R^(3,1) x K_2 x Y_7 and K_2 from residual_space, so s2 fails and flat_t2 passes.",
+   "read": [
+    "docs/plan/programme/audit/sim-action-gauge.md:21",
+    "docs/plan/programme/ACTION_SOLUTION_DESIGN.md:50-56"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/gauge/master_ladder.py",
+    "tests/programme/test_p4b_ladder_vacuum.py"
+   ],
+   "test": "tests/programme/test_p4b_ladder_vacuum.py: forced s2 fails the Ricci-flat check; flat_t2 passes; owner_item_6 still reports unresolved with the Sp(2,R) assumption.",
+   "depends": [
+    "P4b-02",
+    "P4b-05"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "P4b-07",
+   "epic": "P4b",
+   "title": "Ladder reductions: two shadows, then 7 plus 2",
+   "target": "master_ladder models 26 to 13 as two (12,1) shadows with the second_time fork checked, drops the invented 6D rung, and 13D to 4D is Y_7 (7) plus T^2 (2).",
+   "read": [
+    "docs/plan/programme/audit/sim-action-gauge.md:23",
+    "docs/plan/programme/audit/sim-action-gauge.md:24",
+    "docs/plan/programme/ACTION_SOLUTION_DESIGN.md:57-65"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/gauge/master_ladder.py",
+    "tests/programme/test_p4b_ladder_reductions.py"
+   ],
+   "test": "tests/programme/test_p4b_ladder_reductions.py: the reduction list has no 6D rung; internal dimensions are 7 + 2; second_time options are evaluated.",
+   "depends": [
+    "P4b-06"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "AG-13 and AG-14 are partly confirmed; the executor reads the code first."
+  },
+  {
+   "id": "P4b-08",
+   "epic": "P4b",
+   "title": "Massless spectrum of the 13D action",
+   "target": "master_ladder_zero reports 1 graviton, 2 vectors from T^2 only, b3 + 3 real scalars and 2 Dirac spinors, with no gauge fields from b2.",
+   "read": [
+    "docs/plan/programme/ACTION_SOLUTION_DESIGN.md:66-80"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/gauge/master_ladder_zero.py",
+    "tests/programme/test_p4b_massless_spectrum.py"
+   ],
+   "test": "tests/programme/test_p4b_massless_spectrum.py: at b3 = 43 scalars are 46; at forced b3 = 31 they are 34; the vector count is 2 and independent of b2.",
+   "depends": [
+    "P4b-07"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L5-01",
+   "epic": "L5",
+   "title": "Fork neutrino_ordering with unruled in force",
+   "target": "A fork neutrino_ordering exists with options normal, inverted and unruled, and unruled is in force by owner ruling of 2026-11-11.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:7-59",
+    "docs/plan/programme/audit/sim-particle.md:13"
+   ],
+   "files": [
+    "src/metaphysica/simulations/core/variants/catalogue/flavour.py",
+    "tests/programme/test_particle_neutrino_ordering_fork.py"
+   ],
+   "test": "tests/programme/test_particle_neutrino_ordering_fork.py: resolve returns unruled; forced normal and inverted resolve; an unknown option raises.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": "The reader lives in flavour.py so L5 does not share adopted.py with L4; if the pattern needs adopted.py the executor records it under Needs other lane."
+  },
+  {
+   "id": "L5-02",
+   "epic": "L5",
+   "title": "neutrino_sector reads ordering and splittings from rows",
+   "target": "neutrino_sector reads the ordering from the fork and the mass-squared splittings from the nufit rows, with no 2.510e-3 or 7.42e-5 literal.",
+   "read": [
+    "docs/plan/programme/audit/sim-particle.md:12",
+    "docs/plan/programme/audit/sim-particle.md:29"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/particle/neutrino_sector.py",
+    "tests/programme/test_particle_neutrino_inputs.py"
+   ],
+   "test": "tests/programme/test_particle_neutrino_inputs.py: forced orderings change the spectrum; delta_m31_sq equals nufit.delta_m31_sq; no literal 2.510e-3.",
+   "depends": [
+    "L5-01"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L5-03",
+   "epic": "L5",
+   "title": "One neutrino sum row per ordering option",
+   "target": "neutrino_sector registers one sum-of-masses row per option (normal, inverted) plus the unruled row stating both, and m_lightest is labelled a calibrated input.",
+   "read": [
+    "docs/plan/programme/audit/sim-particle.md:12",
+    "docs/plan/programme/AUDIT_SUMMARY.md:60"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/particle/neutrino_sector.py",
+    "tests/programme/test_particle_neutrino_sum_rows.py"
+   ],
+   "test": "tests/programme/test_particle_neutrino_sum_rows.py: three rows exist with the right ordering key; the two sums differ; m_lightest status is not DERIVED.",
+   "depends": [
+    "L5-02"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Default: under unruled no sum is scored; the two option rows are scored only when the option is forced."
+  },
+  {
+   "id": "L5-04",
+   "epic": "L5",
+   "title": "neutrino_mixing has no literal ordering or base mass",
+   "target": "neutrino_mixing takes the ordering from the fork instead of the literal 'INVERTED', labels m_base FITTED and builds the C_kaf comment from its value.",
+   "read": [
+    "docs/plan/programme/audit/sim-particle.md:13",
+    "docs/plan/programme/audit/sim-particle.md:27"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/particle/neutrino_mixing.py",
+    "tests/programme/test_particle_neutrino_mixing_ordering.py"
+   ],
+   "test": "tests/programme/test_particle_neutrino_mixing_ordering.py: forced normal gives a normal-ordering mass block; no literal 'INVERTED' return; the m_base row is FITTED.",
+   "depends": [
+    "L5-03"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L5-05",
+   "epic": "L5",
+   "title": "Residue registry neutrino sum reads the rows",
+   "target": "complete_residue_registry has no typed neutrino sum and reads the L5 sum rows.",
+   "read": [
+    "docs/plan/programme/AUDIT_SUMMARY.md:169",
+    "docs/plan/programme/audit/sim-particle.md:12"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/support/complete_residue_registry.py",
+    "tests/programme/test_particle_residue_sum.py"
+   ],
+   "test": "tests/programme/test_particle_residue_sum.py: the registry sum equals the neutrino_sector row for the ordering in force.",
+   "depends": [
+    "L5-03"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "complete_residue_registry.py was L6 and is free after wave A."
+  },
+  {
+   "id": "L5-06",
+   "epic": "L5",
+   "title": "Collapse typed neutrino sums in paper and site",
+   "target": "Epic: no module outside neutrino_sector types a neutrino mass sum; predictions_aggregator and beginners text read the rows.",
+   "read": [
+    "docs/plan/programme/AUDIT_SUMMARY.md:60"
+   ],
+   "files": [],
+   "test": "A later planning run lists the typed sums (0.0625, 0.0708, 0.0817, 0.1003, 0.102) by file and cuts one item per file.",
+   "depends": [
+    "L5-05",
+    "L2-15"
+   ],
+   "size": "M",
+   "kind": "epic",
+   "notes": "The files are paper and site (L8, L10), outside wave B."
+  },
+  {
+   "id": "L5-07",
+   "epic": "L5",
+   "title": "m_h is circular; v_EW has one convention",
+   "target": "particle.m_h_GeV is labelled CIRCULAR (delta_rad tuned), v_EW_GeV is named v/sqrt2 in its row and unit text, and the 174 and 246 values are separate named rows.",
+   "read": [
+    "docs/plan/programme/audit/sim-particle.md:16",
+    "docs/plan/programme/audit/sim-particle.md:28"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/particle/higgs_sector.py",
+    "tests/programme/test_particle_higgs_sector_labels.py"
+   ],
+   "test": "tests/programme/test_particle_higgs_sector_labels.py: m_h status CIRCULAR and excluded from agreement; the two v rows have distinct names.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L5-08",
+   "epic": "L5",
+   "title": "higgs_mass has one m_h; text from values",
+   "target": "higgs_mass states one m_h per row with the description built from the computed value, and its 120.6 and 125.10 comments agree with the artifact.",
+   "read": [
+    "docs/plan/programme/audit/sim-particle.md:21"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/particle/higgs_mass.py",
+    "tests/programme/test_particle_higgs_mass_text.py"
+   ],
+   "test": "tests/programme/test_particle_higgs_mass_text.py: the description contains the computed m_h to the printed precision.",
+   "depends": [
+    "L5-07"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "PA-11 is partly confirmed."
+  },
+  {
+   "id": "L5-09",
+   "epic": "L5",
+   "title": "higgs_mass stops reading TorsionClass.T_OMEGA",
+   "target": "higgs_mass reads topology.T_OMEGA only from a path-valued row and never calls the TorsionClass constant (an XP-03 consumer).",
+   "read": [
+    "docs/plan/programme/WAVE_A_ROUND2.md:47"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/particle/higgs_mass.py",
+    "tests/programme/test_particle_higgs_mass_t_omega.py"
+   ],
+   "test": "tests/programme/test_particle_higgs_mass_t_omega.py: with TorsionClass.T_OMEGA patched to raise NotEvaluable, higgs_mass imports and runs on the adopted path.",
+   "depends": [
+    "L5-08"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L5-10",
+   "epic": "L5",
+   "title": "higgs.vev_geometric scored as the failure it is",
+   "target": "higgs.vev_geometric is CALIBRATED or FAIL-scored against 246.22 with the 3.5x miss visible and no 0.1% uncertainty comment.",
+   "read": [
+    "docs/plan/programme/audit/sim-particle.md:14"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/particle/higgs_vev_refined.py",
+    "tests/programme/test_particle_vev_geometric.py"
+   ],
+   "test": "tests/programme/test_particle_vev_geometric.py: status not DERIVED; sigma computed against the loader value and FAIL.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L5-11",
+   "epic": "L5",
+   "title": "higgs_brane_partition retired; text matches value",
+   "target": "higgs_brane_partition is retired from the paper with its 70.57 GeV row kept, and its description states 70.57 GeV, not 125.1.",
+   "read": [
+    "docs/plan/programme/audit/sim-particle.md:20"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/particle/higgs_brane_partition.py",
+    "tests/programme/test_particle_brane_partition_retired.py"
+   ],
+   "test": "tests/programme/test_particle_brane_partition_retired.py: the description holds the computed value; the row is flagged retired and CIRCULAR.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L5-12",
+   "epic": "L5",
+   "title": "soft_susy_breaking: flux target is an input",
+   "target": "susy rows built from the 1 TeV flux target are labelled CALIBRATED, the defaults b3 = 24 and Re(T) = 174.033 are removed, and susy.m_1_2_GeV is computed on the path in force.",
+   "read": [
+    "docs/plan/programme/audit/sim-particle.md:15",
+    "docs/plan/programme/audit/sim-particle.md:18"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/susy/soft_susy_breaking.py",
+    "tests/programme/test_susy_soft_breaking_inputs.py"
+   ],
+   "test": "tests/programme/test_susy_soft_breaking_inputs.py: m_3_2 status CALIBRATED; m_1_2 differs between forced seed_24 and seed_43_joyce; a call without b3 raises.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L5-13",
+   "epic": "L5",
+   "title": "lhc_predictions reads the susy rows",
+   "target": "lhc_predictions reads m_1/2 from susy.m_1_2_GeV instead of typing m_3/2 / 2.",
+   "read": [
+    "docs/plan/programme/audit/sim-particle.md:26"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/particle/lhc_predictions.py",
+    "tests/programme/test_particle_lhc_m_half.py"
+   ],
+   "test": "tests/programme/test_particle_lhc_m_half.py: the value equals the susy row; no '(1/2) m_{3/2}'.",
+   "depends": [
+    "L5-12"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L5-14",
+   "epic": "L5",
+   "title": "mass_ratio retired; not computed at b3 = 24",
+   "target": "mass_ratio is retired from the paper and reads b3 from the path with no ImportError fallback to 24.",
+   "read": [
+    "docs/plan/programme/audit/sim-particle.md:17"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/particle/mass_ratio.py",
+    "tests/programme/test_particle_mass_ratio_retired.py"
+   ],
+   "test": "tests/programme/test_particle_mass_ratio_retired.py: a forced seed changes the value; no fallback literal; the constant 1.5427971665 is labelled CALIBRATED.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": "The constant 1.5427971665 is shared with L2-14 (mu_pe); each item edits only its own file."
+  },
+  {
+   "id": "L5-15",
+   "epic": "L5",
+   "title": "theta_13 text built from the value",
+   "target": "yukawa_derivation states theta_13 from the computed value with its sigma computed, and the b3 = 24 default is removed.",
+   "read": [
+    "docs/plan/programme/audit/sim-particle.md:19"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/particle/yukawa_derivation.py",
+    "tests/programme/test_particle_theta13_text.py"
+   ],
+   "test": "tests/programme/test_particle_theta13_text.py: the text contains the computed degrees and sigma; a call without b3 raises.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": "PA-09 is partly confirmed."
+  },
+  {
+   "id": "L5-16",
+   "epic": "L5",
+   "title": "generation_count follows n_gen = b2/4",
+   "target": "chirality.generation_count is read from the n_gen fork (3) and its validation check uses the registry n_gen, not 24.0/8.0.",
+   "read": [
+    "docs/plan/programme/audit/sim-particle.md:22",
+    "docs/plan/programme/audit/sim-particle.md:23",
+    "docs/plan/programme/audit/sim-action-gauge.md:35"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/particle/chirality.py",
+    "tests/programme/test_particle_generation_count.py"
+   ],
+   "test": "tests/programme/test_particle_generation_count.py: the value is 3 on the path in force; the check fails when n_gen is forced to 5.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": "PA-12 is partly confirmed."
+  },
+  {
+   "id": "L5-17",
+   "epic": "L5",
+   "title": "axion_photon_coupling inputs labelled",
+   "target": "f_a, the 200 suppression scale and alpha_EM in axion_photon_coupling are labelled INPUT or CALIBRATED, with Re(T) read from the row.",
+   "read": [
+    "docs/plan/programme/audit/sim-particle.md:24"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/particle/axion_photon_coupling.py",
+    "tests/programme/test_particle_axion_inputs.py"
+   ],
+   "test": "tests/programme/test_particle_axion_inputs.py: no typed Re(T) default 174.033; statuses not DERIVED.",
+   "depends": [
+    "L2-22"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "PA-14 is partly confirmed."
+  },
+  {
+   "id": "L5-18",
+   "epic": "L5",
+   "title": "strong_cp_axion rows are assumptions",
+   "target": "theta_QCD_eff and V_axion_min are labelled ASSUMPTION or ANSATZ (PQ assumed, f_a input), not DERIVED.",
+   "read": [
+    "docs/plan/programme/audit/sim-particle.md:25"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/particle/strong_cp_axion.py",
+    "tests/programme/test_particle_strong_cp_labels.py"
+   ],
+   "test": "tests/programme/test_particle_strong_cp_labels.py: status not DERIVED; the text lacks 'solved dynamically'.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L5-19",
+   "epic": "L5",
+   "title": "Five qed modules retired from score",
+   "target": "avogadro, faraday, molar_gas, von_klitzing and magnetic_flux carry the retired flag, with their tautology rows out of the score and the paper.",
+   "read": [
+    "docs/plan/programme/audit/sim-particle.md:11",
+    "docs/plan/programme/AUDIT_SUMMARY.md:133"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/qed/avogadro.py",
+    "src/metaphysica/simulations/PM/qed/faraday.py",
+    "src/metaphysica/simulations/PM/qed/molar_gas.py",
+    "src/metaphysica/simulations/PM/qed/von_klitzing.py",
+    "src/metaphysica/simulations/PM/qed/magnetic_flux.py",
+    "tests/programme/test_qed_retired_a.py"
+   ],
+   "test": "tests/programme/test_qed_retired_a.py: each module reports the flag and emits no scored row.",
+   "depends": [],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L5-20",
+   "epic": "L5",
+   "title": "Four qed modules retired; Compton and Hartree fixes",
+   "target": "stefan_boltzmann, compton_wavelength, hartree_energy and weak_mixing carry the retired flag; the Compton value is CODATA 2022 or labelled 2018, and the Hartree variance check uses a round-off tolerance.",
+   "read": [
+    "docs/plan/programme/audit/sim-particle.md:30",
+    "docs/plan/programme/audit/sim-particle.md:31",
+    "docs/plan/programme/audit/sim-particle.md:32",
+    "docs/plan/programme/audit/sim-particle.md:34"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/qed/stefan_boltzmann.py",
+    "src/metaphysica/simulations/PM/qed/compton_wavelength.py",
+    "src/metaphysica/simulations/PM/qed/hartree_energy.py",
+    "src/metaphysica/simulations/PM/qed/weak_mixing.py",
+    "tests/programme/test_qed_retired_b.py"
+   ],
+   "test": "tests/programme/test_qed_retired_b.py: flags set; the Compton constant is 2.42631023538e-12 or labelled 2018; the Hartree check passes at 1.1e-30.",
+   "depends": [
+    "L5-19"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  },
+  {
+   "id": "L5-21",
+   "epic": "L5",
+   "title": "qed package: stale docstring; _triple_track delete",
+   "target": "qed/__init__ docstring lists only existing modules with a current version, and _triple_track is deleted only if grep shows no importer and no glob in run_all_simulations.",
+   "read": [
+    "docs/plan/programme/audit/sim-particle.md:33",
+    "docs/plan/programme/audit/sim-particle.md:34"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/qed/__init__.py",
+    "src/metaphysica/simulations/PM/qed/_triple_track.py",
+    "tests/programme/test_qed_package_cleanup.py"
+   ],
+   "test": "tests/programme/test_qed_package_cleanup.py: no 'Rydberg' in the docstring; the track module is absent only when no importer remains.",
+   "depends": [
+    "L5-20"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Conditional delete (rule 5)."
+  },
+  {
+   "id": "L5-22",
+   "epic": "L5",
+   "title": "Core qed formula rows leave the score",
+   "target": "The nine qed rows in FormulasRegistry are out of the score and the paper, and the epsilon literals 288 and 28800 read the registry roots.",
+   "read": [
+    "docs/plan/programme/audit/sim-particle.md:11",
+    "docs/plan/programme/audit/sim-particle.md:33"
+   ],
+   "files": [
+    "src/metaphysica/simulations/core/FormulasRegistry.py",
+    "tests/programme/test_qed_registry_rows.py"
+   ],
+   "test": "tests/programme/test_qed_registry_rows.py: none of the nine rows is scored as agreement; eps equals the registry value.",
+   "depends": [
+    "L5-21"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "FormulasRegistry.py was L1 and is free after wave A; this item touches only the qed block."
+  },
+  {
+   "id": "XP-11a",
+   "epic": "XP",
+   "title": "g2_geometry stops reading retired TCS #187 readers",
+   "target": "g2_geometry reads no retired TCS #187 reader (TorsionClass constants, h-numbers) on the adopted path.",
+   "read": [
+    "docs/plan/programme/WAVE_A_ROUND2.md:48",
+    "docs/plan/programme/audit/sim-geometry-closure.md:11"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/g2_geometry.py",
+    "tests/programme/test_xp_g2_geometry_tcs187.py"
+   ],
+   "test": "tests/programme/test_xp_g2_geometry_tcs187.py: with the retired readers raising NotEvaluable, g2_geometry runs on the adopted path.",
+   "depends": [
+    "L2-05"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "L2 part of XP-11."
+  },
+  {
+   "id": "XP-11b",
+   "epic": "XP",
+   "title": "ckm_matrix and proton_decay stop reading TCS #187 readers",
+   "target": "The PM modules ckm_matrix and proton_decay read no retired TCS #187 reader on the adopted path.",
+   "read": [
+    "docs/plan/programme/WAVE_A_ROUND2.md:48"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/particle/ckm_matrix.py",
+    "src/metaphysica/simulations/PM/particle/proton_decay.py",
+    "tests/programme/test_xp_particle_tcs187.py"
+   ],
+   "test": "tests/programme/test_xp_particle_tcs187.py: with the readers raising, both modules import and run on the adopted path.",
+   "depends": [
+    "L5-09"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "proton_decay.py text mentions the retired TCS at lines 593, 639 and 1051; the executor corrects any unlabelled number (rule 6)."
+  },
+  {
+   "id": "XP-11c",
+   "epic": "XP",
+   "title": "appendix_c_derivations stops reading TCS #187 readers",
+   "target": "appendix_c_derivations reads no retired TCS #187 reader on the adopted path.",
+   "read": [
+    "docs/plan/programme/WAVE_A_ROUND2.md:48"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/appendices/appendix_c_derivations.py",
+    "tests/programme/test_xp_appendix_c_tcs187.py"
+   ],
+   "test": "tests/programme/test_xp_appendix_c_tcs187.py: the appendix builds with the retired readers raising.",
+   "depends": [
+    "XP-11a"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "An L8 paper file, free after wave A; L8 items in wave C must run after this one."
+  },
+  {
+   "id": "XP-03a",
+   "epic": "XP",
+   "title": "Config consumers of T_OMEGA become path-valued",
+   "target": "config/parameters/proton_decay.py and the fitted.py functions derive_alpha_sum, derive_M_GUT and torsion_enhancement_factor no longer read TorsionClass.T_OMEGA on the adopted path.",
+   "read": [
+    "docs/plan/programme/WAVE_A_ROUND2.md:47"
+   ],
+   "files": [
+    "src/metaphysica/config/parameters/proton_decay.py",
+    "src/metaphysica/config/parameters/fitted.py",
+    "tests/programme/test_xp_config_t_omega_consumers.py"
+   ],
+   "test": "tests/programme/test_xp_config_t_omega_consumers.py: config imports with T_OMEGA raising; the three functions raise NotEvaluable or take the path value, never -0.875.",
+   "depends": [
+    "L5-09"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Default: the three fitted.py functions raise NotEvaluable off seed_24; no adopted-path value is invented."
+  },
+  {
+   "id": "XP-03",
+   "epic": "XP",
+   "title": "TorsionClass.T_OMEGA becomes tcs187_only",
+   "target": "TorsionClass.T_OMEGA raises NotEvaluable off seed_24 through tcs187_only, the fresh-clone gate passes, and every consumer is already converted.",
+   "read": [
+    "docs/plan/programme/WAVE_A_ROUND2.md:47"
+   ],
+   "files": [
+    "src/metaphysica/config/parameters/fitted.py",
+    "tests/programme/test_xp_t_omega_tcs187_only.py"
+   ],
+   "test": "tests/programme/test_xp_t_omega_tcs187_only.py: T_OMEGA is -0.875 under forced seed_24 and raises NotEvaluable on the adopted path; a grep test finds no unconverted consumer in src.",
+   "depends": [
+    "XP-03a",
+    "XP-11a",
+    "XP-11b",
+    "XP-11c",
+    "L5-09"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "Other consumers: config/parameters/geometry.py:249 and simulations/base/established.py:573; the executor converts them or records them under Needs other lane."
+  },
+  {
+   "id": "XP-11",
+   "epic": "XP",
+   "title": "Retired TCS #187 readers raise off seed_24",
+   "target": "The retired TCS #187 readers in config/path_valued.py raise NotEvaluable off seed_24 and no live consumer remains.",
+   "read": [
+    "docs/plan/programme/WAVE_A_ROUND2.md:48"
+   ],
+   "files": [
+    "src/metaphysica/config/path_valued.py",
+    "tests/programme/test_xp_tcs187_readers_raise.py"
+   ],
+   "test": "tests/programme/test_xp_tcs187_readers_raise.py: each retired reader raises on the adopted path and returns its value under forced seed_24.",
+   "depends": [
+    "XP-03"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": ""
+  }
+ ]
+}

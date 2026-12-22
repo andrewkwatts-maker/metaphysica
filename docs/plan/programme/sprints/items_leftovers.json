@@ -1,0 +1,420 @@
+{
+ "source": "leftovers",
+ "items": [
+  {
+   "id": "XA-10a",
+   "epic": "L7",
+   "title": "Axion stellar-cooling bound in a data file",
+   "target": "A new data file holds the stellar-cooling g_agg upper bound with value 1e-10 GeV^-1, the HB 6.6e-11 alternative and source_unverified true, and the loader returns it.",
+   "read": [
+    "docs/plan/programme/WAVE_A_ROUND2.md:42",
+    "docs/plan/programme/progress/algebra-portals-viz.md:105",
+    "src/metaphysica/simulations/data/experimental_data_loader.py:118-135"
+   ],
+   "files": [
+    "src/metaphysica/simulations/data/experimental/axion_bounds.json",
+    "tests/programme/test_leftovers_axion_bound_data.py"
+   ],
+   "test": "tests/programme/test_leftovers_axion_bound_data.py: the loader's get_value for axion_bounds.json returns 1e-10 with source_unverified true, and raises when the key is missing.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "data",
+   "notes": "The value is unconfirmed (1e-10 versus 6.6e-11); the flag stays until P5 checks the source."
+  },
+  {
+   "id": "XA-10b",
+   "epic": "L6",
+   "title": "alp_portals reads the bound from the loader",
+   "target": "alp_portals takes STELLAR_COOLING_BOUND_GEV_INV from the data loader in the row, the section text and the bound check, which still reports FAIL.",
+   "read": [
+    "docs/plan/programme/WAVE_A_ROUND2.md:42",
+    "src/metaphysica/simulations/PM/portals/alp_portals.py:118-130"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/portals/alp_portals.py",
+    "tests/programme/test_algebra_portals_viz_closeout_alp_bound.py"
+   ],
+   "test": "tests/programme/test_algebra_portals_viz_closeout_alp_bound.py: editing the loaded bound changes the row, the text and the check; the check stays FAIL at 1e-10.",
+   "depends": [
+    "XA-10a",
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "alp_portals.py is in flight in wave A round 2; start after that lane commits."
+  },
+  {
+   "id": "XA-04",
+   "epic": "L6",
+   "title": "Plot list skips retired figures",
+   "target": "generators/all_plots.py builds its plot list through _retired.paper_figures, so a retired module in VISUALIZATION_MODULES is not run, and stability_heatmap.html with its data file sits beside the retired figures.",
+   "read": [
+    "docs/plan/programme/WAVE_A_ROUND2.md:43-44",
+    "docs/plan/programme/progress/algebra-portals-viz.md:108",
+    "src/metaphysica/generators/all_plots.py:21-40"
+   ],
+   "files": [
+    "src/metaphysica/generators/all_plots.py",
+    "tests/programme/test_leftovers_all_plots_retired.py"
+   ],
+   "test": "tests/programme/test_leftovers_all_plots_retired.py: a retired module name placed in the list is skipped by main(); the test fails without the paper_figures call.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Moves, never deletes, the stale heatmap files (git mv)."
+  },
+  {
+   "id": "XA-09",
+   "epic": "L6",
+   "title": "figure1 renamed to m26 decomposition",
+   "target": "figure1_m27_decomposition is renamed figure1_m26_decomposition with git mv and all_plots.py imports the new name; no module imports the old one.",
+   "read": [
+    "docs/plan/programme/WAVE_A_ROUND2.md:41",
+    "src/metaphysica/generators/all_plots.py:27"
+   ],
+   "files": [
+    "src/metaphysica/generators/all_plots.py",
+    "src/metaphysica/simulations/visualizations/figure1_m27_decomposition.py",
+    "tests/programme/test_leftovers_all_plots_retired.py"
+   ],
+   "test": "tests/programme/test_leftovers_all_plots_retired.py: every entry of VISUALIZATION_MODULES imports, and no source file names figure1_m27_decomposition.",
+   "depends": [
+    "XA-04",
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Shares all_plots.py with XA-04: run it after XA-04, never beside it."
+  },
+  {
+   "id": "PT-09",
+   "epic": "L7",
+   "title": "Candidate closure gate evaluates on seed_24, labelled",
+   "target": "candidate_closure_gate evaluates each proposal on PROPOSAL_PATH seed_24 with evaluated_on recorded, adds the value on the path in force with no verdict, and keeps every pin and verdict.",
+   "read": [
+    "docs/plan/programme/PYTEST_TRIAGE.md:15,42,61",
+    "src/metaphysica/simulations/PM/validation/candidate_closure_gate.py"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/validation/candidate_closure_gate.py",
+    "tests/test_candidate_closure_gate.py"
+   ],
+   "test": "tests/test_candidate_closure_gate.py: 25 pass at b3=43 and under forced seed_24, evaluated_on is seed_24, and a verdict change fails the pins.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "Default for Q1: seed_24 labelled retired, no verdict changed without the owner; soft-susy-golay-suppression keeps its label."
+  },
+  {
+   "id": "PT-10",
+   "epic": "L7",
+   "title": "DE plane test pins the path in force",
+   "target": "tests/test_de_plane_gate.py derives its expected values from the path in force, pins seed_43_joyce explicitly with seed_24 as a labelled retired case, and de_plane_gate has no stale -23/24 text.",
+   "read": [
+    "docs/plan/programme/PYTEST_TRIAGE.md:16,43,62",
+    "src/metaphysica/simulations/PM/validation/de_plane_gate.py"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/validation/de_plane_gate.py",
+    "tests/test_de_plane_gate.py"
+   ],
+   "test": "tests/test_de_plane_gate.py: 11 pass; forcing seed_24 gives 3.62 and 13.11 as the retired case; a changed path value fails the test.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Default for Q2: report the path in force (3.53 to 3.80 sigma) with seed_24 as a labelled retired reading. Commits 9476104 and 0bb4b46 may already cover it: the executor checks first and records a no-op if so."
+  },
+  {
+   "id": "PT-19",
+   "epic": "release",
+   "title": "Rebuild the stale native extension",
+   "target": "_physica_core reports the same version as the package and test_rust_python_parity passes.",
+   "read": [
+    "docs/plan/programme/PYTEST_TRIAGE.md:25,38",
+    "docs/plan/programme/PYTEST_TRIAGE.md:72-74"
+   ],
+   "files": [],
+   "test": "tests/test_rust_python_parity.py: native and package versions are equal; both tests pass.",
+   "depends": [],
+   "size": "S",
+   "kind": "planner",
+   "notes": "maturin is not installed here; the planner installs it and runs maturin develop --release --features extension-module in rust/physica_core."
+  },
+  {
+   "id": "XB-06",
+   "epic": "L7",
+   "title": "H0 canon tests use an empty output dir",
+   "target": "test_canon_h0_is_read_from_the_artifact is renamed and both it and test_h0_is_not_topology_first run in an empty temporary output directory and compare with FormulasRegistry().h0_local.",
+   "read": [
+    "docs/plan/programme/WAVE_A_CLOSEOUT.md:47",
+    "docs/plan/programme/progress/build-fresh.md"
+   ],
+   "files": [
+    "tests/programme/test_path_core_topology.py",
+    "tests/test_canonical_values.py"
+   ],
+   "test": "Both tests fail if canon reads a stored artifact that differs from the computed H0.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Both test files are in flight in wave A round 2; start after that lane commits."
+  },
+  {
+   "id": "XB-12",
+   "epic": "L7",
+   "title": "CANON H0 form and status follow the route",
+   "target": "The H0 entry in canonical_values builds its form and status from the h0_route in force, and eta_S is read from BULK_PRESSURE as the code does.",
+   "read": [
+    "docs/plan/programme/WAVE_A_CLOSEOUT.md:53",
+    "src/metaphysica/simulations/core/canonical_values.py:153-171,241-253"
+   ],
+   "files": [
+    "src/metaphysica/simulations/core/canonical_values.py",
+    "tests/programme/test_leftovers_canon_h0_route.py"
+   ],
+   "test": "tests/programme/test_leftovers_canon_h0_route.py: with h0_route forced off odowd_composite the form and status name that route; the test fails on the fixed O'Dowd text.",
+   "depends": [
+    "XB-06",
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "Same file as XB-06's wave A lane: run after it."
+  },
+  {
+   "id": "LO-WD",
+   "epic": "wave D",
+   "title": "Oversize function splits left from wave A",
+   "target": "A later planning run lists every function over 60 lines that wave A left (XA-16, the XV-05 leftovers generate_72_certificates and run_hard_audit, core-paths-19/31/36/37, sim-algebra-misc-37/38) and cuts one item per file.",
+   "read": [
+    "docs/plan/programme/WAVE_A_CLOSEOUT.md:83,123,157"
+   ],
+   "files": [],
+   "test": "A later sprint file exists with one item per file and a line-count test each.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "L",
+   "kind": "epic",
+   "notes": "Decide: file list, order, and which splits are safe before the lane files change in waves B and C."
+  },
+  {
+   "id": "REL-01",
+   "epic": "release",
+   "title": "Facts re-stated for the path in force",
+   "target": "The Facts block of docs/claude-context.md states every b3-dependent number for the path in force or labels it retired, and a test fails when a quoted number differs from the registry.",
+   "read": [
+    "docs/claude-context.md:27-70",
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:56-70",
+    "docs/plan/programme/WAVE_A_CLOSEOUT.md:156"
+   ],
+   "files": [
+    "docs/claude-context.md",
+    "tests/programme/test_leftovers_facts_restated.py"
+   ],
+   "test": "tests/programme/test_leftovers_facts_restated.py: each b3-dependent number in Facts equals the registry value or sits on a line labelled retired or seed_24.",
+   "depends": [
+    "release R1",
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "docs",
+   "notes": "OUTSTANDING_ISSUES wins over the Facts; REL-02 settles it first. Facts that describe withdrawn claims keep them as withdrawn."
+  },
+  {
+   "id": "REL-02",
+   "epic": "release",
+   "title": "OUTSTANDING_ISSUES restated for the path",
+   "target": "OUTSTANDING_ISSUES states the DE plane tension at seed_43_joyce (3.53 to 3.80 sigma, 4.77 uncorrelated) with 3.62 and 3.19-3.41 as the labelled retired reading, and the 1D headlines to match.",
+   "read": [
+    "docs/plan/programme/PYTEST_TRIAGE.md:43,62",
+    "../PrincipiaMetaphysica/docs/OUTSTANDING_ISSUES.md"
+   ],
+   "files": [
+    "../PrincipiaMetaphysica/docs/OUTSTANDING_ISSUES.md",
+    "tests/programme/test_leftovers_issues_restated.py"
+   ],
+   "test": "tests/programme/test_leftovers_issues_restated.py: the quoted DE numbers equal the gate's computed values on the path in force; the test fails on the old 3.19-3.41 band as current.",
+   "depends": [
+    "PT-10",
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "docs",
+   "notes": "This file is a hand-kept register in the site repository, not generated output; it is edited there and nowhere else."
+  },
+  {
+   "id": "REL-03",
+   "epic": "release",
+   "title": "CHANGELOG 2.5.0 entry with status caveats",
+   "target": "CHANGELOG.md has a 2.5.0 section that lists the wave A to D changes for the path in force and repeats the speculative, unvalidated caveat.",
+   "read": [
+    "CHANGELOG.md:1-30",
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:56-75"
+   ],
+   "files": [
+    "CHANGELOG.md",
+    "tests/programme/test_leftovers_changelog.py"
+   ],
+   "test": "tests/programme/test_leftovers_changelog.py: a 2.5.0 heading exists and its section names the unvalidated caveat; fails without it.",
+   "depends": [
+    "release R1"
+   ],
+   "size": "S",
+   "kind": "docs",
+   "notes": "Version 2.5.0 unless the owner names another."
+  },
+  {
+   "id": "REL-04",
+   "epic": "release",
+   "title": "Version bump in the three files",
+   "target": "pyproject.toml, rust/physica_core/Cargo.toml and src/metaphysica/__init__.py all read 2.5.0.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:72-75",
+    "pyproject.toml:7",
+    "rust/physica_core/Cargo.toml:3"
+   ],
+   "files": [
+    "pyproject.toml",
+    "rust/physica_core/Cargo.toml",
+    "rust/physica_core/Cargo.lock",
+    "src/metaphysica/__init__.py",
+    "tests/programme/test_leftovers_version_sync.py"
+   ],
+   "test": "tests/programme/test_leftovers_version_sync.py: the three version strings are equal; it fails when one differs.",
+   "depends": [
+    "REL-03",
+    "release R1"
+   ],
+   "size": "S",
+   "kind": "release",
+   "notes": "Cargo.lock changes with Cargo.toml and is committed with it."
+  },
+  {
+   "id": "REL-05",
+   "epic": "release",
+   "title": "Release gates 2 and 3 on artifacts",
+   "target": "A test over the built artifacts fails unless the chi2 headline scores alpha once and no row says INVERTED beside a normal-ordering sum.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:60-64",
+    "src/metaphysica/generators/headline_stats.py"
+   ],
+   "files": [
+    "tests/programme/test_leftovers_release_gates23.py"
+   ],
+   "test": "tests/programme/test_leftovers_release_gates23.py: reads the built headline and neutrino rows; fails on a doubled alpha or an INVERTED label beside a normal-ordering sum.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "Reads artifacts from a clean build output, so it runs in the planner's clean-clone run."
+  },
+  {
+   "id": "REL-06",
+   "epic": "release",
+   "title": "Clean-clone full build and pytest",
+   "target": "A clean clone of main passes python -m metaphysica.build (not --fast) with no failed step and then pytest tests/.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:56-64",
+    "docs/plan/programme/WAVE_A_CLOSEOUT.md:8-13"
+   ],
+   "files": [],
+   "test": "Build exit 0 with no failed step, and pytest tests/ exits 0, run from a clone on D:.",
+   "depends": [
+    "REL-04",
+    "REL-05",
+    "PT-19",
+    "release R1"
+   ],
+   "size": "L",
+   "kind": "planner",
+   "notes": "Lanes never run the build; only the planner does, in a clone outside the repo."
+  },
+  {
+   "id": "REL-07",
+   "epic": "release",
+   "title": "Native extension rebuilt after the bump",
+   "target": "The _physica_core built after the version bump reports 2.5.0 and the parity tests pass.",
+   "read": [
+    "docs/plan/programme/PYTEST_TRIAGE.md:25,38"
+   ],
+   "files": [],
+   "test": "tests/test_rust_python_parity.py passes with equal versions.",
+   "depends": [
+    "REL-04"
+   ],
+   "size": "S",
+   "kind": "planner",
+   "notes": "Rebuild after every version bump."
+  },
+  {
+   "id": "REL-08",
+   "epic": "release",
+   "title": "Tag, GitHub Release, PyPI and smoke test",
+   "target": "Tag v2.5.0 and a GitHub Release exist, workflow.yml and wheels.yml pass, and the PyPI version installs in a clean environment and passes tests/test_smoke.py.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:72-76",
+    ".github/workflows/workflow.yml"
+   ],
+   "files": [],
+   "test": "pip install metaphysica==2.5.0 in a fresh venv then pytest tests/test_smoke.py passes; each Action shows success once.",
+   "depends": [
+    "REL-06",
+    "REL-07",
+    "REL-01",
+    "REL-02"
+   ],
+   "size": "M",
+   "kind": "release",
+   "notes": "Owner authorised release and publish on 2026-11-11; the honesty gates still hold."
+  },
+  {
+   "id": "SITE-01",
+   "epic": "release",
+   "title": "Regenerate the site; no hand edits remain",
+   "target": "After the engine build the site repository has no diff in the nine modified or two untracked files except what the engine wrote, and the engine website files equal their site copies.",
+   "read": [
+    "../PrincipiaMetaphysica (git status --short)",
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:66-67"
+   ],
+   "files": [
+    "tests/programme/test_leftovers_site_copies.py"
+   ],
+   "test": "tests/programme/test_leftovers_site_copies.py: each listed engine website js, css and html file equals the site copy; fails when a site copy is edited by hand.",
+   "depends": [
+    "REL-06"
+   ],
+   "size": "S",
+   "kind": "site",
+   "notes": "Audit on 2026-11-11: all 11 files are generated output. Seven js and css files and Pages/paths.html equal the engine copies, pm-eml-diagram.js and pm-eml-offer.js are engine files not yet committed in the site, and formulas.html and the two eml JSON files are rebuilt by the build. No hand edit must move into the engine."
+  },
+  {
+   "id": "LO-OWN",
+   "epic": "wave D",
+   "title": "Apply the owner-decision defaults",
+   "target": "A later planning run turns the eight open owner decisions into items once the owner has read the defaults (CANON claim rows, M_GUT, G53, lambda_S, BULK_PLANCK_POWER, Compton value, COSMO and TOPO gates, b3_clusters).",
+   "read": [
+    "docs/plan/programme/WAVE_A_CLOSEOUT.md:159-170"
+   ],
+   "files": [],
+   "test": "A later sprint file has one item per decision with a test that can fail.",
+   "depends": [
+    "owner"
+   ],
+   "size": "M",
+   "kind": "epic",
+   "notes": "Decide: which defaults the owner changed; each default keeps the candidate as an option that is off, never deletes it."
+  }
+ ]
+}

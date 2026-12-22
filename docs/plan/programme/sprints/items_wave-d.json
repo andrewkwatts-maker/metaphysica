@@ -1,0 +1,1187 @@
+{
+ "source": "wave-d",
+ "items": [
+  {
+   "id": "WD-S01",
+   "epic": "wave D split",
+   "title": "Split FormulasRegistry under 500 lines",
+   "target": "src/metaphysica/simulations/core/FormulasRegistry.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:66 (wave D row)",
+    "src/metaphysica/simulations/core/FormulasRegistry.py (6181 lines, 5 long functions)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/core/FormulasRegistry.py",
+    "src/metaphysica/simulations/core/FormulasRegistry/",
+    "tests/programme/test_split_formulasregistry.py"
+   ],
+   "test": "tests/programme/test_split_formulasregistry.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "L",
+   "kind": "code",
+   "notes": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle."
+  },
+  {
+   "id": "WD-S02",
+   "epic": "wave D split",
+   "title": "Split lagrangian_master under 500 lines",
+   "target": "src/metaphysica/simulations/PM/derivations/lagrangian_master.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:66 (wave D row)",
+    "src/metaphysica/simulations/PM/derivations/lagrangian_master.py (4205 lines, 13 long functions)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/derivations/lagrangian_master.py",
+    "src/metaphysica/simulations/PM/derivations/lagrangian_master/",
+    "tests/programme/test_split_lagrangian_master.py"
+   ],
+   "test": "tests/programme/test_split_lagrangian_master.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "L",
+   "kind": "code",
+   "notes": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle."
+  },
+  {
+   "id": "WD-S03",
+   "epic": "wave D split",
+   "title": "Split run_all_simulations under 500 lines",
+   "target": "src/metaphysica/simulations/run_all_simulations.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:66 (wave D row)",
+    "src/metaphysica/simulations/run_all_simulations.py (3923 lines, 18 long functions)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/run_all_simulations.py",
+    "src/metaphysica/simulations/run_all_simulations/",
+    "tests/programme/test_split_run_all_simulations.py"
+   ],
+   "test": "tests/programme/test_split_run_all_simulations.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "L",
+   "kind": "code",
+   "notes": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle."
+  },
+  {
+   "id": "WD-S04",
+   "epic": "wave D split",
+   "title": "Split g2_geometry under 500 lines",
+   "target": "src/metaphysica/simulations/PM/geometry/g2_geometry.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:66 (wave D row)",
+    "src/metaphysica/simulations/PM/geometry/g2_geometry.py (3254 lines, 12 long functions)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/g2_geometry.py",
+    "src/metaphysica/simulations/PM/geometry/g2_geometry/",
+    "tests/programme/test_split_g2_geometry.py"
+   ],
+   "test": "tests/programme/test_split_g2_geometry.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "L",
+   "kind": "code",
+   "notes": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle."
+  },
+  {
+   "id": "WD-S05",
+   "epic": "wave D split",
+   "title": "Split core_formulas under 500 lines",
+   "target": "src/metaphysica/config/core_formulas.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:66 (wave D row)",
+    "src/metaphysica/config/core_formulas.py (3102 lines, 1 long functions)"
+   ],
+   "files": [
+    "src/metaphysica/config/core_formulas.py",
+    "src/metaphysica/config/core_formulas/",
+    "tests/programme/test_split_core_formulas.py"
+   ],
+   "test": "tests/programme/test_split_core_formulas.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "L",
+   "kind": "code",
+   "notes": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle."
+  },
+  {
+   "id": "WD-S06",
+   "epic": "wave D split",
+   "title": "Split four_face_structure under 500 lines",
+   "target": "src/metaphysica/simulations/PM/geometry/four_face_structure.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:66 (wave D row)",
+    "src/metaphysica/simulations/PM/geometry/four_face_structure.py (2998 lines, 11 long functions)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/four_face_structure.py",
+    "src/metaphysica/simulations/PM/geometry/four_face_structure/",
+    "tests/programme/test_split_four_face_structure.py"
+   ],
+   "test": "tests/programme/test_split_four_face_structure.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "L",
+   "kind": "code",
+   "notes": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle."
+  },
+  {
+   "id": "WD-S07",
+   "epic": "wave D split",
+   "title": "Split master_action under 500 lines",
+   "target": "src/metaphysica/simulations/PM/gauge/master_action.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:66 (wave D row)",
+    "src/metaphysica/simulations/PM/gauge/master_action.py (2500 lines, 8 long functions)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/gauge/master_action.py",
+    "src/metaphysica/simulations/PM/gauge/master_action/",
+    "tests/programme/test_split_master_action.py"
+   ],
+   "test": "tests/programme/test_split_master_action.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle."
+  },
+  {
+   "id": "WD-S08",
+   "epic": "wave D split",
+   "title": "Split neutrino_mixing under 500 lines",
+   "target": "src/metaphysica/simulations/PM/particle/neutrino_mixing.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:66 (wave D row)",
+    "src/metaphysica/simulations/PM/particle/neutrino_mixing.py (2442 lines, 7 long functions)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/particle/neutrino_mixing.py",
+    "src/metaphysica/simulations/PM/particle/neutrino_mixing/",
+    "tests/programme/test_split_neutrino_mixing.py"
+   ],
+   "test": "tests/programme/test_split_neutrino_mixing.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle."
+  },
+  {
+   "id": "WD-S09",
+   "epic": "wave D split",
+   "title": "Split complete_residue_registry under 500 lines",
+   "target": "src/metaphysica/simulations/PM/support/complete_residue_registry.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:66 (wave D row)",
+    "src/metaphysica/simulations/PM/support/complete_residue_registry.py (2436 lines, 7 long functions)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/support/complete_residue_registry.py",
+    "src/metaphysica/simulations/PM/support/complete_residue_registry/",
+    "tests/programme/test_split_complete_residue_registry.py"
+   ],
+   "test": "tests/programme/test_split_complete_residue_registry.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle."
+  },
+  {
+   "id": "WD-S10",
+   "epic": "wave D split",
+   "title": "Split s8_suppression under 500 lines",
+   "target": "src/metaphysica/simulations/PM/cosmology/s8_suppression.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:66 (wave D row)",
+    "src/metaphysica/simulations/PM/cosmology/s8_suppression.py (2429 lines, 8 long functions)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/s8_suppression.py",
+    "src/metaphysica/simulations/PM/cosmology/s8_suppression/",
+    "tests/programme/test_split_s8_suppression.py"
+   ],
+   "test": "tests/programme/test_split_s8_suppression.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle."
+  },
+  {
+   "id": "WD-S11",
+   "epic": "wave D split",
+   "title": "Split predictions_aggregator under 500 lines",
+   "target": "src/metaphysica/simulations/PM/paper/predictions_aggregator.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:66 (wave D row)",
+    "src/metaphysica/simulations/PM/paper/predictions_aggregator.py (2363 lines, 5 long functions)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/predictions_aggregator.py",
+    "src/metaphysica/simulations/PM/paper/predictions_aggregator/",
+    "tests/programme/test_split_predictions_aggregator.py"
+   ],
+   "test": "tests/programme/test_split_predictions_aggregator.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle."
+  },
+  {
+   "id": "WD-S12",
+   "epic": "wave D split",
+   "title": "Split geometric_anchors under 500 lines",
+   "target": "src/metaphysica/simulations/PM/geometry/geometric_anchors.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:66 (wave D row)",
+    "src/metaphysica/simulations/PM/geometry/geometric_anchors.py (2319 lines, 7 long functions)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/geometric_anchors.py",
+    "src/metaphysica/simulations/PM/geometry/geometric_anchors/",
+    "tests/programme/test_split_geometric_anchors.py"
+   ],
+   "test": "tests/programme/test_split_geometric_anchors.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle."
+  },
+  {
+   "id": "WD-S13",
+   "epic": "wave D split",
+   "title": "Split dark_energy_thawing under 500 lines",
+   "target": "src/metaphysica/simulations/PM/cosmology/dark_energy_thawing.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:66 (wave D row)",
+    "src/metaphysica/simulations/PM/cosmology/dark_energy_thawing.py (2246 lines, 6 long functions)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/dark_energy_thawing.py",
+    "src/metaphysica/simulations/PM/cosmology/dark_energy_thawing/",
+    "tests/programme/test_split_dark_energy_thawing.py"
+   ],
+   "test": "tests/programme/test_split_dark_energy_thawing.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle."
+  },
+  {
+   "id": "WD-S14",
+   "epic": "wave D split",
+   "title": "Split gauge_sector_complete under 500 lines",
+   "target": "src/metaphysica/simulations/PM/derivations/gauge_sector_complete.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:66 (wave D row)",
+    "src/metaphysica/simulations/PM/derivations/gauge_sector_complete.py (2212 lines, 10 long functions)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/derivations/gauge_sector_complete.py",
+    "src/metaphysica/simulations/PM/derivations/gauge_sector_complete/",
+    "tests/programme/test_split_gauge_sector_complete.py"
+   ],
+   "test": "tests/programme/test_split_gauge_sector_complete.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle."
+  },
+  {
+   "id": "WD-S15",
+   "epic": "wave D split",
+   "title": "Split appendix_f_72gates under 500 lines",
+   "target": "src/metaphysica/simulations/PM/paper/appendices/appendix_f_72gates.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:66 (wave D row)",
+    "src/metaphysica/simulations/PM/paper/appendices/appendix_f_72gates.py (2209 lines, 5 long functions)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/appendices/appendix_f_72gates.py",
+    "src/metaphysica/simulations/PM/paper/appendices/appendix_f_72gates/",
+    "tests/programme/test_split_appendix_f_72gates.py"
+   ],
+   "test": "tests/programme/test_split_appendix_f_72gates.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle."
+  },
+  {
+   "id": "WD-S16",
+   "epic": "wave D split",
+   "title": "Split matter_sector_complete under 500 lines",
+   "target": "src/metaphysica/simulations/PM/derivations/matter_sector_complete.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:66 (wave D row)",
+    "src/metaphysica/simulations/PM/derivations/matter_sector_complete.py (2173 lines, 10 long functions)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/derivations/matter_sector_complete.py",
+    "src/metaphysica/simulations/PM/derivations/matter_sector_complete/",
+    "tests/programme/test_split_matter_sector_complete.py"
+   ],
+   "test": "tests/programme/test_split_matter_sector_complete.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle."
+  },
+  {
+   "id": "WD-S17",
+   "epic": "wave D split",
+   "title": "Split pneuma_mechanism under 500 lines",
+   "target": "src/metaphysica/simulations/PM/field_dynamics/pneuma_mechanism.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:66 (wave D row)",
+    "src/metaphysica/simulations/PM/field_dynamics/pneuma_mechanism.py (2139 lines, 7 long functions)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/field_dynamics/pneuma_mechanism.py",
+    "src/metaphysica/simulations/PM/field_dynamics/pneuma_mechanism/",
+    "tests/programme/test_split_pneuma_mechanism.py"
+   ],
+   "test": "tests/programme/test_split_pneuma_mechanism.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle."
+  },
+  {
+   "id": "WD-S18",
+   "epic": "wave D split",
+   "title": "Split gr_spacetime under 500 lines",
+   "target": "src/metaphysica/simulations/PM/derivations/gr_spacetime.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:66 (wave D row)",
+    "src/metaphysica/simulations/PM/derivations/gr_spacetime.py (2137 lines, 8 long functions)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/derivations/gr_spacetime.py",
+    "src/metaphysica/simulations/PM/derivations/gr_spacetime/",
+    "tests/programme/test_split_gr_spacetime.py"
+   ],
+   "test": "tests/programme/test_split_gr_spacetime.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle."
+  },
+  {
+   "id": "WD-S19",
+   "epic": "wave D split",
+   "title": "Split introduction under 500 lines",
+   "target": "src/metaphysica/simulations/PM/paper/introduction.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:66 (wave D row)",
+    "src/metaphysica/simulations/PM/paper/introduction.py (2065 lines, 3 long functions)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/introduction.py",
+    "src/metaphysica/simulations/PM/paper/introduction/",
+    "tests/programme/test_split_introduction.py"
+   ],
+   "test": "tests/programme/test_split_introduction.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle."
+  },
+  {
+   "id": "WD-S20",
+   "epic": "wave D split",
+   "title": "Split gauge_unification under 500 lines",
+   "target": "src/metaphysica/simulations/PM/gauge/gauge_unification.py is a package of modules each at most 500 lines holding no function over 60 lines, its public names import from the old path, and the artifact diff of a build is empty.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:66 (wave D row)",
+    "src/metaphysica/simulations/PM/gauge/gauge_unification.py (2041 lines, 9 long functions)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/gauge/gauge_unification.py",
+    "src/metaphysica/simulations/PM/gauge/gauge_unification/",
+    "tests/programme/test_split_gauge_unification.py"
+   ],
+   "test": "tests/programme/test_split_gauge_unification.py: every module under the package has at most 500 lines and no function over 60 lines (ast), every public name of the old module imports from the old dotted path, and a registry snapshot taken before the split equals one taken after.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "The package directory holds many mechanical moves, so more than five files change; move code only, change no value. The lane that owns this file must be idle."
+  },
+  {
+   "id": "WD-S21",
+   "epic": "wave D split",
+   "title": "Split the remaining oversize files",
+   "target": "Each of the 132 remaining source files over 500 lines is cut into a later item of the WD-S form (one file, one test, empty artifact diff).",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:66",
+    "one-liner: python walk of src/metaphysica counting newlines per .py file, keep above 500 (list in notes)"
+   ],
+   "files": [],
+   "test": "A later planning run turns each listed file into an item with tests/programme/test_split_<name>.py.",
+   "depends": [
+    "WD-S01"
+   ],
+   "size": "L",
+   "kind": "epic",
+   "notes": "Measured 2026-11-11, 152 files over 500 lines in all, as path(lines,long functions): simulations/PM/particle/ckm_matrix.py(2020,9); simulations/PM/cosmology/dark_energy.py(2011,6); simulations/base/registry.py(1974,5); simulations/PM/derivations/cosmology_sector_complete.py(1844,8); simulations/PM/particle/octonionic_mixing.py(1815,7); simulations/PM/geometry/modular_invariance.py(1697,6); simulations/PM/cosmology/bridge_axion_ede.py(1694,6); simulations/PM/paper/appendices/appendix_q_index_theorem.py(1630,4); simulations/PM/cosmology/dynamical_lambda.py(1630,7); simulations/PM/paper/appendices/appendix_r_vacuum_stability.py(1620,6); simulations/PM/geometry/geometric_anchors_core.py(1599,1); simulations/PM/particle/higgs_mass.py(1580,7); simulations/PM/paper/appendices/appendix_n_vielbein.py(1569,2); simulations/PM/particle/proton_decay.py(1567,6); simulations/PM/paper/appendices/appendix_m_tensor_calc.py(1539,3); simulations/PM/paper/appendices/appendix_s_spectral_residue.py(1530,6); simulations/PM/paper/abstract.py(1526,7); simulations/PM/particle/chirality.py(1519,7); simulations/PM/cosmology/cosmological_constant.py(1510,9); simulations/PM/paper/appendices/appendix_p_g2_holonomy.py(1486,5); simulations/PM/cosmology/evolution_engine.py(1469,4); simulations/PM/portals/alp_portals.py(1468,6); simulations/PM/portals/dark_matter_portals.py(1467,6); simulations/PM/cosmology/moduli_dm_coupling.py(1443,7); simulations/PM/cosmology/multi_sector.py(1439,7); simulations/PM/portals/sterile_neutrino_portals.py(1434,7); simulations/PM/field_dynamics/orch_or_geometry.py(1431,10); simulations/PM/cosmology/cosmology_intro.py(1431,7); simulations/PM/consciousness/gnosis_unlocking.py(1377,5); simulations/PM/paper/appendices/appendix_o_kk_reduction.py(1364,2); simulations/PM/paper/foundations.py(1356,2); simulations/PM/validation/rigorous_validator.py(1349,7); simulations/base/simulation_base.py(1342,4); simulations/PM/cosmology/ricci_flow_h0.py(1324,6); simulations/PM/cosmology/speed_of_light.py(1320,3); simulations/PM/paper/discussion.py(1313,2); simulations/PM/paper/appendices/appendix_h_288_roots.py(1296,4); simulations/PM/field_dynamics/sampler_entropy_dynamics.py(1271,7); simulations/PM/particle/fermion_generations.py(1270,4); simulations/PM/field_dynamics/thermal_time.py(1257,6); simulations/PM/cosmology/axion_dm.py(1232,4); simulations/PM/cosmology/f_r_t_tau_gravity.py(1224,6); simulations/PM/particle/yukawa_textures.py(1223,8); simulations/core/free_variable_ledger.py(1220,1); simulations/PM/paper/appendices/appendix_g_omega_seal.py(1209,3); simulations/PM/cosmology/attractor_potential.py(1199,7); testground/cli.py(1197,2); simulations/PM/cosmology/baryon_asymmetry.py(1192,6); simulations/PM/paper/methodology.py(1190,2); simulations/PM/paper/appendices/appendix_z_terminal_ledger.py(1185,5); simulations/PM/particle/higgs_brane_partition.py(1180,6); simulations/PM/geometry/g2_differential.py(1177,3); simulations/PM/paper/results.py(1176,2); simulations/PM/gauge/topological_terms.py(1168,6); simulations/PM/consciousness/orch_or_pair_shielding.py(1159,4); simulations/PM/paper/appendices/appendix_c_derivations.py(1154,2); simulations/PM/geometry/alpha_rigor.py(1153,5); simulations/PM/validation/unitary_filter.py(1145,3); simulations/PM/cosmology/hubble_tension.py(1105,6); simulations/PM/consciousness/four_dice_sampling.py(1103,3); simulations/PM/geometry/orbifold_gauge_scan.py(1088,0); simulations/PM/algebra/neutrino_algebraic.py(1082,3); simulations/PM/paper/appendices/appendix_l_omega_unwinding.py(1063,2); simulations/PM/geometry/leech_partition.py(1052,3); simulations/validation/unitary_filter_legacy.py(1047,4); _get.py(1046,3); simulations/PM/paper/appendices/appendix_k_sterile_constants.py(1033,2); simulations/PM/paper/appendices/appendix_b_methods.py(1013,2); simulations/PM/particle/higgs_vev_refined.py(1011,4); simulations/core/dependency_resolver.py(998,2); simulations/PM/gauge/electroweak_mixing.py(994,4); generators/generate_72_certificates.py(985,0); simulations/PM/paper/appendices/appendix_a_math.py(983,2); simulations/PM/analysis/proof_completeness.py(950,4); simulations/PM/algebra/gaugino_condensation.py(941,3); simulations/PM/particle/yukawa_derivation.py(939,3); simulations/PM/geometry/flux_homogeneity.py(867,0); simulations/PM/paper/integrity.py(866,2); simulations/PM/validation/information_bottleneck_distiller.py(861,4); simulations/PM/paper/appendices/appendix_j_torsion_funnel.py(852,2); simulations/PM/gauge/kk_reduction_gr_gauge.py(849,2); simulations/PM/paper/appendices/appendix_i_terminal_states.py(847,2); build.py(835,1); simulations/PM/paper/appendices/appendix_b_sum_rule.py(824,3); config/nomenclature.py(820,1); simulations/PM/paper/appendices/appendix_d_tables.py(814,1); simulations/base/schema.py(802,1); simulations/PM/gauge/su3_qcd_gauge.py(778,2); simulations/base/established.py(774,3); simulations/PM/cosmology/cosmological_tensions.py(770,2); simulations/PM/gauge/u1_hypercharge.py(769,2); simulations/PM/gauge/su2_weak_gauge.py(744,1); _catalog.py(744,0); simulations/core/switch_search.py(743,1); simulations/PM/geometry/glued_orbit_scan.py(737,1); simulations/PM/gauge/non_abelian_kk_gauge.py(718,2); simulations/core/canonical_values.py(714,0); generators/eml_param_crosscheck.py(688,5); simulations/PM/geometry/eguchi_hanson.py(677,1); testground/graph/build.py(673,1); simulations/PM/geometry/bridge_geometry.py(667,2); config/formula.py(658,1); simulations/core/demon_lock_guard.py(641,0); simulations/PM/validation/falsification_oracle.py(640,2); simulations/PM/paper/appendices/appendix_e_proton.py(640,2); simulations/PM/geometry/geometry_narration.py(634,3); simulations/PM/algebra/qec_golay_bridge.py(634,2); simulations/PM/geometry/derived_contribution_table.py(620,2); simulations/validation/audit/certificate_stack.py(619,0); simulations/PM/gauge/asymptotic_safety.py(596,1); simulations/PM/paper/appendices/appendix_d_alignment.py(594,2); simulations/PM/qed/hartree_energy.py(589,2); simulations/PM/validation/adversarial_axiom_tester.py(587,3); simulations/PM/cosmology/inflation.py(587,1); testground/accept.py(585,1); simulations/PM/validation/unitary_closure_checker.py(584,3); simulations/validation/validate_theory_output.py(576,1); simulations/PM/validation/consistency_beacons.py(575,0); simulations/PM/qed/compton_wavelength.py(573,1); simulations/PM/paper/appendices/appendix_a_spectral_registry.py(567,2); simulations/validation/eta_s_derivation_test.py(566,2); simulations/PM/geometry/closed_geometry/topology.py(560,0); simulations/base/dynamic_metadata.py(557,0); simulations/visualizations/theory_overview_diagrams.py(555,2); simulations/core/eml_integration.py(550,0); simulations/PM/particle/mass_ratio.py(529,0); simulations/PM/geometry/g2_closure.py(529,0); simulations/core/observable_groups.py(523,0); simulations/core/free_set.py(521,2); simulations/PM/paper/appendices/appendix_c_gauge_matrices.py(513,2); generators/generate_72gates_json.py(512,1); testground/configurations/store.py(508,0)"
+  },
+  {
+   "id": "WD-S22",
+   "epic": "wave D split",
+   "title": "Split long functions in small files",
+   "target": "The 127 functions over 60 lines in the 98 source files of 500 lines or fewer are cut so none is over 60, file by file.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:66",
+    "one-liner: ast walk of src/metaphysica counting FunctionDef with end_lineno-lineno+1 over 60"
+   ],
+   "files": [],
+   "test": "A later planning run groups the files by package into items, each with tests/programme/test_longfn_<package>.py.",
+   "depends": [
+    "WD-S21"
+   ],
+   "size": "L",
+   "kind": "epic",
+   "notes": "Measured 2026-11-11: 715 functions over 60 lines in 235 files in all (the split items cover those in their files); most in: simulations/PM/algebra/leech_decomposition.py(5), simulations/Constants/ad-hoc/add_missing_params.py(4), simulations/PM/algebra/e7_representation.py(3), simulations/PM/geometry/b3_path.py(3), simulations/PM/paper/appendices/appendix_u_gamma_correction.py(3), simulations/Constants/generate_simulations_index.py(2), simulations/core/eml_cross_check.py(2), simulations/PM/algebra/e8x8_splitting.py(2), simulations/PM/algebra/leech_lattice.py(2), simulations/PM/geometry/generation_selection.py(2), simulations/PM/geometry/instanton_cycles.py(2), simulations/PM/paper/appendices/appendix_e_brane_map.py(2), simulations/PM/validation/geometric_pipeline.py(2), simulations/PM/validation/observer_integrator.py(2), simulations/validation/validate_param_references.py(2)"
+  },
+  {
+   "id": "WD-V01",
+   "epic": "wave D retired values",
+   "title": "Retired values in config",
+   "target": "No comment, string or description under src/metaphysica/config/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+    "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/config/",
+    "docs/claude-context.md (Facts that must not drift)"
+   ],
+   "files": [
+    "src/metaphysica/config/",
+    "tests/programme/test_retired_values_config.py"
+   ],
+   "test": "tests/programme/test_retired_values_config.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [7, 2, 7, 2].",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes."
+  },
+  {
+   "id": "WD-V02",
+   "epic": "wave D retired values",
+   "title": "Retired values in config-parameters",
+   "target": "No comment, string or description under src/metaphysica/config/parameters/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+    "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/config/parameters/",
+    "docs/claude-context.md (Facts that must not drift)"
+   ],
+   "files": [
+    "src/metaphysica/config/parameters/",
+    "tests/programme/test_retired_values_config_parameters.py"
+   ],
+   "test": "tests/programme/test_retired_values_config_parameters.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [27, 3, 2, 0].",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes."
+  },
+  {
+   "id": "WD-V03",
+   "epic": "wave D retired values",
+   "title": "Retired values in core",
+   "target": "No comment, string or description under src/metaphysica/simulations/core/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+    "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/core/",
+    "docs/claude-context.md (Facts that must not drift)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/core/",
+    "tests/programme/test_retired_values_core.py"
+   ],
+   "test": "tests/programme/test_retired_values_core.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [3, 85, 29, 250].",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes."
+  },
+  {
+   "id": "WD-V04",
+   "epic": "wave D retired values",
+   "title": "Retired values in base",
+   "target": "No comment, string or description under src/metaphysica/simulations/base/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+    "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/base/",
+    "docs/claude-context.md (Facts that must not drift)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/base/",
+    "tests/programme/test_retired_values_base.py"
+   ],
+   "test": "tests/programme/test_retired_values_base.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [4, 1, 0, 1].",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes."
+  },
+  {
+   "id": "WD-V05",
+   "epic": "wave D retired values",
+   "title": "Retired values in geometry",
+   "target": "No comment, string or description under src/metaphysica/simulations/PM/geometry/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+    "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/PM/geometry/",
+    "docs/claude-context.md (Facts that must not drift)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/geometry/",
+    "tests/programme/test_retired_values_geometry.py"
+   ],
+   "test": "tests/programme/test_retired_values_geometry.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [64, 62, 61, 9].",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "L",
+   "kind": "code",
+   "notes": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes."
+  },
+  {
+   "id": "WD-V06",
+   "epic": "wave D retired values",
+   "title": "Retired values in cosmology",
+   "target": "No comment, string or description under src/metaphysica/simulations/PM/cosmology/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+    "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/PM/cosmology/",
+    "docs/claude-context.md (Facts that must not drift)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/cosmology/",
+    "tests/programme/test_retired_values_cosmology.py"
+   ],
+   "test": "tests/programme/test_retired_values_cosmology.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [0, 32, 31, 75].",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "L",
+   "kind": "code",
+   "notes": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes."
+  },
+  {
+   "id": "WD-V07",
+   "epic": "wave D retired values",
+   "title": "Retired values in derivations",
+   "target": "No comment, string or description under src/metaphysica/simulations/PM/derivations/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+    "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/PM/derivations/",
+    "docs/claude-context.md (Facts that must not drift)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/derivations/",
+    "tests/programme/test_retired_values_derivations.py"
+   ],
+   "test": "tests/programme/test_retired_values_derivations.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [4, 1, 12, 97].",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes."
+  },
+  {
+   "id": "WD-V08",
+   "epic": "wave D retired values",
+   "title": "Retired values in validation-pm",
+   "target": "No comment, string or description under src/metaphysica/simulations/PM/validation/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+    "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/PM/validation/",
+    "docs/claude-context.md (Facts that must not drift)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/validation/",
+    "tests/programme/test_retired_values_validation_pm.py"
+   ],
+   "test": "tests/programme/test_retired_values_validation_pm.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [2, 36, 21, 43].",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes."
+  },
+  {
+   "id": "WD-V09",
+   "epic": "wave D retired values",
+   "title": "Retired values in validation",
+   "target": "No comment, string or description under src/metaphysica/simulations/validation/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+    "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/validation/",
+    "docs/claude-context.md (Facts that must not drift)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/validation/",
+    "tests/programme/test_retired_values_validation.py"
+   ],
+   "test": "tests/programme/test_retired_values_validation.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [0, 9, 9, 54].",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes."
+  },
+  {
+   "id": "WD-V10",
+   "epic": "wave D retired values",
+   "title": "Retired values in support",
+   "target": "No comment, string or description under src/metaphysica/simulations/support/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+    "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/support/",
+    "docs/claude-context.md (Facts that must not drift)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/support/",
+    "tests/programme/test_retired_values_support.py"
+   ],
+   "test": "tests/programme/test_retired_values_support.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [0, 0, 0, 92].",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes."
+  },
+  {
+   "id": "WD-V11",
+   "epic": "wave D retired values",
+   "title": "Retired values in particle",
+   "target": "No comment, string or description under src/metaphysica/simulations/PM/particle/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+    "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/PM/particle/",
+    "docs/claude-context.md (Facts that must not drift)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/particle/",
+    "tests/programme/test_retired_values_particle.py"
+   ],
+   "test": "tests/programme/test_retired_values_particle.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [3, 21, 21, 7].",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes."
+  },
+  {
+   "id": "WD-V12",
+   "epic": "wave D retired values",
+   "title": "Retired values in portals",
+   "target": "No comment, string or description under src/metaphysica/simulations/PM/portals/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+    "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/PM/portals/",
+    "docs/claude-context.md (Facts that must not drift)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/portals/",
+    "tests/programme/test_retired_values_portals.py"
+   ],
+   "test": "tests/programme/test_retired_values_portals.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [0, 0, 51, 0].",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes."
+  },
+  {
+   "id": "WD-V13",
+   "epic": "wave D retired values",
+   "title": "Retired values in gauge",
+   "target": "No comment, string or description under src/metaphysica/simulations/PM/gauge/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+    "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/PM/gauge/",
+    "docs/claude-context.md (Facts that must not drift)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/gauge/",
+    "tests/programme/test_retired_values_gauge.py"
+   ],
+   "test": "tests/programme/test_retired_values_gauge.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [7, 1, 9, 0].",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes."
+  },
+  {
+   "id": "WD-V14",
+   "epic": "wave D retired values",
+   "title": "Retired values in field-dynamics",
+   "target": "No comment, string or description under src/metaphysica/simulations/PM/field_dynamics/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+    "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/PM/field_dynamics/",
+    "docs/claude-context.md (Facts that must not drift)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/field_dynamics/",
+    "tests/programme/test_retired_values_field_dynamics.py"
+   ],
+   "test": "tests/programme/test_retired_values_field_dynamics.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [1, 1, 31, 0].",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes."
+  },
+  {
+   "id": "WD-V15",
+   "epic": "wave D retired values",
+   "title": "Retired values in algebra",
+   "target": "No comment, string or description under src/metaphysica/simulations/PM/algebra/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+    "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/PM/algebra/",
+    "docs/claude-context.md (Facts that must not drift)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/algebra/",
+    "tests/programme/test_retired_values_algebra.py"
+   ],
+   "test": "tests/programme/test_retired_values_algebra.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [0, 10, 14, 8].",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes."
+  },
+  {
+   "id": "WD-V16",
+   "epic": "wave D retired values",
+   "title": "Retired values in qed",
+   "target": "No comment, string or description under src/metaphysica/simulations/PM/qed/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+    "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/PM/qed/",
+    "docs/claude-context.md (Facts that must not drift)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/qed/",
+    "tests/programme/test_retired_values_qed.py"
+   ],
+   "test": "tests/programme/test_retired_values_qed.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [0, 0, 0, 35].",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes."
+  },
+  {
+   "id": "WD-V17",
+   "epic": "wave D retired values",
+   "title": "Retired values in visualizations",
+   "target": "No comment, string or description under src/metaphysica/simulations/visualizations/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+    "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/visualizations/",
+    "docs/claude-context.md (Facts that must not drift)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/visualizations/",
+    "tests/programme/test_retired_values_visualizations.py"
+   ],
+   "test": "tests/programme/test_retired_values_visualizations.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [4, 7, 23, 10].",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes."
+  },
+  {
+   "id": "WD-V18",
+   "epic": "wave D retired values",
+   "title": "Retired values in generators",
+   "target": "No comment, string or description under src/metaphysica/generators/ quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+    "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/generators/",
+    "docs/claude-context.md (Facts that must not drift)"
+   ],
+   "files": [
+    "src/metaphysica/generators/",
+    "tests/programme/test_retired_values_generators.py"
+   ],
+   "test": "tests/programme/test_retired_values_generators.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [1, 3, 11, 25].",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes."
+  },
+  {
+   "id": "WD-V19",
+   "epic": "wave D retired values",
+   "title": "Retired values in small packages and roots",
+   "target": "No comment, string or description under src/metaphysica/simulations/PM/consciousness/, src/metaphysica/simulations/PM/support/, src/metaphysica/testground/switches/, src/metaphysica/build.py, src/metaphysica/_gnostic_aliases.py, src/metaphysica/simulations/run_all_simulations.py quotes \"TCS #187\", \"seed_24\", \"b3 = 24\" or the retired 288 as a current value; each remaining mention sits on a line marked retired, superseded, withdrawn or off-path.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:95-100",
+    "grep -rn -F -e \"TCS #187\" -e \"seed_24\" -e \"b3 = 24\" -e \"288\" src/metaphysica/simulations/PM/consciousness/",
+    "docs/claude-context.md (Facts that must not drift)"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/consciousness/",
+    "src/metaphysica/simulations/PM/support/",
+    "src/metaphysica/testground/switches/",
+    "src/metaphysica/build.py",
+    "src/metaphysica/_gnostic_aliases.py",
+    "src/metaphysica/simulations/run_all_simulations.py",
+    "tests/programme/test_retired_values_small.py"
+   ],
+   "test": "tests/programme/test_retired_values_small.py: scans the .py files of the package for the four patterns and fails on any line without a retired, superseded, withdrawn or off-path marker; line counts before the item (TCS #187, seed_24, b3 = 24, 288): [3, 13, 0, 9].",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Counts are lines measured 2026-11-11; 288 may be a true count in a non-retired context, then the line gets a marker saying what it counts; comments and strings only, no value or formula changes."
+  },
+  {
+   "id": "WD-V20",
+   "epic": "wave D retired values",
+   "title": "Retired values in the paper package",
+   "target": "Every line under simulations/PM/paper that quotes a retired value (lines: TCS #187, seed_24, b3 = 24, 288 = [12, 41, 60, 497]) reads the path in force or sits on a marked retired line.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:190-196 (L8 paper)",
+    "docs/plan/programme/AUDIT_SUMMARY.md section 3 (59 paper rows)"
+   ],
+   "files": [],
+   "test": "A later planning run cuts it by file group into WD-V form items with tests/programme/test_retired_values_paper_<group>.py.",
+   "depends": [
+    "L8"
+   ],
+   "size": "L",
+   "kind": "epic",
+   "notes": "The paper package is lane L8 (wave C) and holds most hits, mostly the 288 count; cut it after L8 closes so the two share no file."
+  },
+  {
+   "id": "WD-R01",
+   "epic": "wave D path ranking",
+   "title": "Run the sweep over all selections",
+   "target": "A sweep over every selection of every fork, disabled options included, has finished with no run dropped, and the run count equals the enumerated count.",
+   "read": [
+    "src/metaphysica/testground/sweep/commands.py",
+    "src/metaphysica/testground/cli.py:1000-1030",
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:88-92"
+   ],
+   "files": [
+    "tests/programme/test_path_ranking_sweep_complete.py",
+    "docs/plan/programme/progress/path-ranking.md"
+   ],
+   "test": "tests/programme/test_path_ranking_sweep_complete.py: the sweep result lists as many finished runs as the enumeration gives selections, and a selection carrying a no-go label is present and was run.",
+   "depends": [
+    "WD-S01",
+    "WD-S02",
+    "WD-S03"
+   ],
+   "size": "M",
+   "kind": "data",
+   "notes": "Run with jobs above 1 and TEMP on D:\\ClaudeTemp; the executor times it and records wall time in the progress file."
+  },
+  {
+   "id": "WD-R02",
+   "epic": "wave D path ranking",
+   "title": "Write the path ranking from the sweep",
+   "target": "src/metaphysica/data/path_ranking.json exists, passes validate_ranking, ranks every selection from WD-R01, and drops no falsified option.",
+   "read": [
+    "src/metaphysica/testground/rank.py:149-200",
+    "src/metaphysica/generators/generate_path_ranking.py:1-40"
+   ],
+   "files": [
+    "src/metaphysica/data/path_ranking.json",
+    "tests/programme/test_path_ranking_committed.py"
+   ],
+   "test": "tests/programme/test_path_ranking_committed.py: validate_ranking returns no problems, searched equals the rows and the sweep count, and every falsified candidate still has a row.",
+   "depends": [
+    "WD-R01"
+   ],
+   "size": "S",
+   "kind": "data",
+   "notes": "The stale 137dd42 ranking in docs/plan/programme/stale stays and is not overwritten."
+  },
+  {
+   "id": "WD-R03",
+   "epic": "wave D path ranking",
+   "title": "Record the change in ranking as a finding",
+   "target": "progress/path-ranking.md names each selection whose rank moved against the stale 137dd42 ranking, with the fork that moved it, or says none moved.",
+   "read": [
+    "docs/plan/programme/stale/path_ranking_137dd42.json",
+    "src/metaphysica/data/path_ranking.json"
+   ],
+   "files": [
+    "docs/plan/programme/progress/path-ranking.md",
+    "tests/programme/test_path_ranking_diff_recorded.py"
+   ],
+   "test": "tests/programme/test_path_ranking_diff_recorded.py: the set of selections whose rank differs between the two files equals the set named in the progress file.",
+   "depends": [
+    "WD-R02"
+   ],
+   "size": "S",
+   "kind": "docs",
+   "notes": "A ranking compares speculative models and validates none; the file says so."
+  },
+  {
+   "id": "WD-R04",
+   "epic": "wave D path ranking",
+   "title": "Publish the ranking through the build step",
+   "target": "generate_path_ranking copies the committed ranking to AutoGenerated and a clean build lists it without a skipped line.",
+   "read": [
+    "src/metaphysica/generators/generate_path_ranking.py:20-60",
+    "tests/test_build_fresh_path_ranking.py"
+   ],
+   "files": [
+    "src/metaphysica/generators/generate_path_ranking.py",
+    "tests/programme/test_path_ranking_published.py"
+   ],
+   "test": "tests/programme/test_path_ranking_published.py: main() with the committed file writes AutoGenerated/path_ranking.json equal to the source and returns 0; a corrupted copy raises.",
+   "depends": [
+    "WD-R02"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Also edit the docstring line that says no ranking is committed."
+  },
+  {
+   "id": "WD-P5-01",
+   "epic": "P5",
+   "title": "Score predicted rows against data",
+   "target": "A p5 data check scores every registry row against its measured value and error with the programme tolerance, and a test fails when a row at 2.5 sigma is called agreeing.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:131-137 (tolerance)",
+    "src/metaphysica/simulations/PM/validation/statistical_rigor_validator.py",
+    "src/metaphysica/generators/headline_stats.py:120-160"
+   ],
+   "files": [
+    "src/metaphysica/generators/p5_data_check.py",
+    "src/metaphysica/data/p5_data_check.json",
+    "tests/programme/test_p5_data_check.py"
+   ],
+   "test": "tests/programme/test_p5_data_check.py: synthetic rows at 1.9, 2.1 and 3.1 sigma give agree, disagree, beyond; the theory error is read before scoring; alpha is scored once in the chi2.",
+   "depends": [
+    "wave A boundary"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "Default: 2 sigma per row, no predicted row beyond 3 sigma, chi2 p at least 0.01 (planner default; the owner may change it)."
+  },
+  {
+   "id": "WD-P5-02",
+   "epic": "P5",
+   "title": "Class every row: predicted or input",
+   "target": "Each scored row carries one class (predicted, input, calibrated, fitted, ansatz) read from the registry, and only predicted rows can count as agreement.",
+   "read": [
+    "src/metaphysica/generators/p5_data_check.py",
+    "src/metaphysica/simulations/base/established.py",
+    "docs/plan/programme/ideas/code-catalogue.md"
+   ],
+   "files": [
+    "src/metaphysica/generators/p5_data_check.py",
+    "tests/programme/test_p5_row_classes.py"
+   ],
+   "test": "tests/programme/test_p5_row_classes.py: a row marked input, calibrated, fitted or ansatz that matches data exactly is counted as not agreement; an unclassed row fails the check.",
+   "depends": [
+    "WD-P5-01"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "A row with no class is a failure, never a default of predicted."
+  },
+  {
+   "id": "WD-P5-03",
+   "epic": "P5",
+   "title": "Correct the p-value for paths tried",
+   "target": "Every p-value in the data check carries the number of paths tried and a p corrected for it.",
+   "read": [
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:134-137",
+    "src/metaphysica/data/path_ranking.json (searched)"
+   ],
+   "files": [
+    "src/metaphysica/generators/p5_data_check.py",
+    "tests/programme/test_p5_trials_correction.py"
+   ],
+   "test": "tests/programme/test_p5_trials_correction.py: with searched = 10 and p = 0.004 the corrected p is 0.04 (Bonferroni), and a missing trial count raises.",
+   "depends": [
+    "WD-P5-02",
+    "WD-R02"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Default correction: Bonferroni over the paths searched."
+  },
+  {
+   "id": "WD-P5-04",
+   "epic": "P5",
+   "title": "Check the path in force against data",
+   "target": "p5_data_check.json lists, for the path in force, each row with class, sigma, agree or not, and NOT_EVALUABLE where no value is derived, and a verdict built from the counts.",
+   "read": [
+    "src/metaphysica/generators/p5_data_check.py",
+    "AutoGenerated/ (a fresh build)",
+    "docs/claude-context.md (Facts that must not drift)"
+   ],
+   "files": [
+    "src/metaphysica/data/p5_data_check.json",
+    "tests/programme/test_p5_result_for_path.py"
+   ],
+   "test": "tests/programme/test_p5_result_for_path.py: every JSON row has a class and a sigma or NOT_EVALUABLE; the verdict string matches the counts; no value is borrowed from another path.",
+   "depends": [
+    "WD-P5-03"
+   ],
+   "size": "M",
+   "kind": "data",
+   "notes": "The verdict reports what the data show; a path that fails gate G6 is reported as failing."
+  },
+  {
+   "id": "WD-P5-05",
+   "epic": "P5",
+   "title": "Generate FALSIFIABILITY.md from the registry",
+   "target": "docs/plan/programme/FALSIFIABILITY.md is generated and names, per predicted row, the experiment, the threshold that rules it out and the registry row id.",
+   "read": [
+    "src/metaphysica/generators/kill_switch_rows.py",
+    "src/metaphysica/simulations/PM/validation/falsification_oracle.py:1-80",
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:125-131 (gate G5)"
+   ],
+   "files": [
+    "src/metaphysica/generators/generate_falsifiability.py",
+    "docs/plan/programme/FALSIFIABILITY.md",
+    "tests/programme/test_falsifiability_table.py"
+   ],
+   "test": "tests/programme/test_falsifiability_table.py: every KILL_SWITCH_ROWS id appears with an experiment and a threshold read from its registry row, Cross_Pair_Bell is marked qualitative, and a row with no threshold fails.",
+   "depends": [
+    "WD-P5-04"
+   ],
+   "size": "M",
+   "kind": "docs",
+   "notes": "The file states the model is speculative and unvalidated; no row is written as confirmed."
+  },
+  {
+   "id": "WD-P5-06",
+   "epic": "P5",
+   "title": "Build paper section 6 table from registry",
+   "target": "Paper section 6 is one table built from the falsifiability generator with a row count equal to the registry rows and no typed number.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:190-196",
+    "src/metaphysica/simulations/PM/paper/results.py",
+    "src/metaphysica/simulations/PM/paper/predictions_aggregator.py"
+   ],
+   "files": [
+    "src/metaphysica/simulations/PM/paper/predictions_aggregator.py",
+    "tests/programme/test_paper_section6_table.py"
+   ],
+   "test": "tests/programme/test_paper_section6_table.py: the rendered table rows equal the generator rows by id and value, and a changed registry value changes the table with no edit to the paper file.",
+   "depends": [
+    "WD-P5-05",
+    "L8"
+   ],
+   "size": "M",
+   "kind": "code",
+   "notes": "Paper files are lane L8; run after L8 closes."
+  },
+  {
+   "id": "WD-P5-07",
+   "epic": "P5",
+   "title": "Read the headline from the P5 check",
+   "target": "The site headline reads chi2, rows and p from the p5 data check (alpha scored once) and the neutrino ordering row reads unruled.",
+   "read": [
+    "src/metaphysica/generators/headline_stats.py:120-160",
+    "docs/plan/programme/PROGRAMME_2026-11-11.md:62-63 (gates 2 and 3)"
+   ],
+   "files": [
+    "src/metaphysica/generators/headline_stats.py",
+    "tests/programme/test_headline_from_p5.py"
+   ],
+   "test": "tests/programme/test_headline_from_p5.py: headline_statistics equals the p5 JSON values, and no row reads INVERTED beside a normal-ordering sum.",
+   "depends": [
+    "WD-P5-04"
+   ],
+   "size": "S",
+   "kind": "code",
+   "notes": "Closes release gates 2 and 3 for R1."
+  },
+  {
+   "id": "WD-X01",
+   "epic": "wave D",
+   "title": "Artifact diff after the splits is empty",
+   "target": "A fresh build after the WD-S items gives AutoGenerated byte-equal to the build before, and the full suite matches the baseline.",
+   "read": [
+    "docs/plan/programme/FIX_BRIEFS.md:66-69",
+    "docs/plan/programme/PROGRAMME_2026-11-11.md (baseline)"
+   ],
+   "files": [
+    "docs/plan/programme/progress/wave-d.md",
+    "tests/programme/test_wave_d_artifact_diff.py"
+   ],
+   "test": "tests/programme/test_wave_d_artifact_diff.py: hashes of AutoGenerated files before and after, read from the progress file, are equal and name the same files.",
+   "depends": [
+    "WD-S20",
+    "WD-V01"
+   ],
+   "size": "S",
+   "kind": "planner",
+   "notes": "Run once in the background after all split items land, on main, scratch under D:\\ClaudeScratch\\metaphysica."
+  }
+ ]
+}
