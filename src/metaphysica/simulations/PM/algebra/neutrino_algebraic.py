@@ -547,7 +547,8 @@ class NeutrinoAlgebraicSimulation(SimulationBase):
                 ),
                 eml_description=(
                     "EML: ops.mul(ops.div(eml_scalar(180.0), eml_pi()), "
-                    "ops.asin(ops.div(alpha_leak, ops.sqrt(ops.mul(eml_scalar(2.0), n_gen))))) — "
+                    "ops.asin(ops.div(eml_vec('geometry.alpha_leak'), "
+                    "ops.sqrt(ops.mul(eml_scalar(2.0), eml_vec('topology.n_gen')))))) — "
                     f"θ₁₃ = (180/π)·asin(α_leak/√(2·n_gen)) ≈ {V.theta13_deg:.2f}° "
                     f"[FALSIFIED: {_sig13(V):.1f}σ from NuFIT {_THETA13_NUFIT}°±{_THETA13_1SIGMA}°]"
                 ),
@@ -603,7 +604,8 @@ class NeutrinoAlgebraicSimulation(SimulationBase):
                     "the books labelled, per standing policy."
                 ),
                 eml_description=(
-                    "EML: ops.div(eml_scalar(1.0), ops.mul(eml_scalar(6.0), eml_scalar(1.0))) — "
+                    "EML: ops.div(eml_vec('geometry.alpha_leak'), "
+                    "ops.sqrt(ops.mul(eml_scalar(2.0), eml_vec('topology.n_gen')))) — "
                     f"sin(θ₁₃) = α_leak / √(2·n_gen) = {V.sin13:.4f} (alpha_leak = {V.alpha_leak:.4f})"
                 ),
                 derivation_formula="pmns-theta13-derived",
@@ -625,8 +627,8 @@ class NeutrinoAlgebraicSimulation(SimulationBase):
                     f"the seed in force, where {split_note}."
                 ),
                 eml_description=(
-                    "EML: ops.div(eml_scalar(24.0), eml_scalar(3.0)) — "
-                    "8 associative 3-cycles per generation at the off-path seed (b₃ = 24 / 3 generations)"
+                    "EML: ops.div(eml_vec('topology.elder_kads'), eml_vec('topology.n_gen')) — "
+                    "b₃/n_gen associative 3-cycles per generation"
                 ),
                 no_experimental_value=True,
             ),
@@ -641,8 +643,8 @@ class NeutrinoAlgebraicSimulation(SimulationBase):
                     "sector. The registered value follows the seed in force."
                 ),
                 eml_description=(
-                    "EML: ops.div(ops.mul(eml_scalar(2.0), eml_pi()), eml_scalar(8.0)) — "
-                    "φ_assoc = 2π / (b₃/n_gen) = 2π/8 = π/4 elementary holonomy angle at the off-path seed"
+                    "EML: ops.div(ops.mul(eml_scalar(2.0), eml_pi()), ops.div(eml_vec('topology.elder_kads'), eml_vec('topology.n_gen'))) — "
+                    "φ_assoc = 2π / (b₃/n_gen), the elementary holonomy angle"
                 ),
                 no_experimental_value=True,
             ),

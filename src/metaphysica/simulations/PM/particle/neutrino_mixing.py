@@ -1753,15 +1753,14 @@ class NeutrinoMixingSimulation(SimulationBase):
                 bound_type="measured",
                 bound_source="NuFIT6.0",
                 eml_description=(
-                    # The pi-prefactor gives radians while the parameter is in degrees,
-                    # and the FITTED +45.9 deg parity offset was prose outside the
-                    # expression. Both are folded in: pi rad -> 180 deg.
-                    "EML: ops.add(ops.mul(eml_scalar(180.0), ops.add("
+                    # Degrees (pi rad -> 180 deg), the FITTED +45.9 offset inside the
+                    # expression, and reduced mod 360 as _compute_delta_cp does.
+                    "EML: ops.mod(ops.add(ops.mul(eml_scalar(180.0), ops.add("
                     "ops.div(ops.add(eml_vec('topology.n_gen'), eml_vec('topology.b2')), "
                     "ops.mul(eml_scalar(2.0), eml_vec('topology.n_gen'))), "
                     "ops.div(eml_vec('topology.n_gen'), eml_vec('topology.elder_kads')))), "
-                    "eml_scalar(45.9)) "
-                    "— δ_CP = 180°·((n_gen+b₂)/(2 n_gen) + n_gen/b₃) + δ_parity, "
+                    "eml_scalar(45.9)), eml_scalar(360.0)) "
+                    "— δ_CP = [180°·((n_gen+b₂)/(2 n_gen) + n_gen/b₃) + δ_parity] mod 360°, "
                     "δ_parity = +45.9° FITTED — CALIBRATED to NuFIT 6.0 IO"
                 ),
                 validation={
@@ -1965,11 +1964,14 @@ class NeutrinoMixingSimulation(SimulationBase):
                 description="Flux suppression parameter from G2 topology: C_kaf = b3 / (b2 * n_gen)",
                 derivation_formula="neutrino-mass-spectrum",
                 no_experimental_value=True,  # Pure topological parameter, not experimentally measurable
-                eml_description="EML: ops.div(b3, ops.mul(b2, n_gen)) — C_kaf = b₃/(b₂·n_gen) = 24/(4·3) = 2.0 (module value)",
+                eml_description=(
+                    "EML: ops.div(eml_vec('topology.elder_kads'), ops.mul(eml_vec('topology.b2'), eml_vec('topology.n_gen'))) "
+                    "— C_kaf = b₃/(b₂·n_gen)"
+                ),
                 validation={
                     "bound_type": "theoretical",
                     "status": "GEOMETRIC",
-                    "notes": "Derived from G2 manifold topology. C_kaf = b3/(b2*n_gen) = 24/(4*3) = 2.0. Controls the lightest neutrino mass via G4-flux suppression."
+                    "notes": "Derived from G2 manifold topology. C_kaf = b3/(b2*n_gen). Controls the lightest neutrino mass via G4-flux suppression."
                 }
             ),
         ]

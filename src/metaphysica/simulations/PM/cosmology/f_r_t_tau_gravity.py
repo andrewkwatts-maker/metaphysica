@@ -706,7 +706,7 @@ class FRTTauGravityV18(SimulationBase):
                 units="dimensionless",
                 status="DERIVED",
                 description=f"R^2 coefficient from b3={int(_REG.elder_kads)} associative 3-cycles.",
-                eml_description=f"EML: ops.inv(ops.pow(b3_leaf(), eml_scalar(2.0))) — α_F = 1/b₃² = 1/{int(_REG.elder_kads) ** 2} from b₃={int(_REG.elder_kads)} associative 3-cycles",
+                eml_description=f"EML: ops.inv(ops.pow(eml_vec('topology.elder_kads'), eml_scalar(2.0))) — α_F = 1/b₃² = 1/{int(_REG.elder_kads) ** 2} from b₃={int(_REG.elder_kads)} associative 3-cycles",
                 no_experimental_value=True
             ),
             Parameter(

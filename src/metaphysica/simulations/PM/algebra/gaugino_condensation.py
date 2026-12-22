@@ -526,8 +526,8 @@ class GauginoCondensationSimulation(SimulationBase):
                 ),
                 derivation_formula="gaugino-racetrack-superpotential",
                 eml_description=(
-                    "EML: ops.exp(ops.neg(ops.div(ops.mul(eml_scalar(2.0), eml_pi()), eml_scalar(24.0)))) "
-                    "— W_np₁ = exp(−2π/24), the dominant condensate at the off-path seed N₁ = 24"
+                    "EML: ops.exp(ops.neg(ops.div(ops.mul(eml_scalar(2.0), eml_pi()), eml_vec('topology.elder_kads')))) "
+                    "— W_np₁ = exp(−2π/N₁), the dominant condensate, N₁ = b₃"
                 ),
                 no_experimental_value=True,
             ),
@@ -544,8 +544,8 @@ class GauginoCondensationSimulation(SimulationBase):
                 ),
                 derivation_formula="gaugino-racetrack-superpotential",
                 eml_description=(
-                    "EML: ops.exp(ops.neg(ops.div(ops.mul(eml_scalar(2.0), eml_pi()), eml_scalar(23.0)))) "
-                    "— W_np₂ = exp(−2π/23), the sub-dominant condensate at the off-path seed N₂ = 23"
+                    "EML: ops.exp(ops.neg(ops.div(ops.mul(eml_scalar(2.0), eml_pi()), ops.sub(eml_vec('topology.elder_kads'), eml_scalar(1.0))))) "
+                    "— W_np₂ = exp(−2π/N₂), the sub-dominant condensate, N₂ = b₃ − 1"
                 ),
                 no_experimental_value=True,
             ),
@@ -562,8 +562,8 @@ class GauginoCondensationSimulation(SimulationBase):
                 ),
                 derivation_formula="gaugino-lambda-eff",
                 eml_description=(
-                    "EML: ops.exp(ops.neg(ops.div(ops.mul(eml_scalar(2.0), eml_pi()), eml_scalar(24.0)))) "
-                    "— λ_eff = exp(−2π/24) ≈ 0.7676 Yukawa texture suppression"
+                    "EML: ops.exp(ops.neg(ops.div(ops.mul(eml_scalar(2.0), eml_pi()), eml_vec('topology.elder_kads')))) "
+                    "— λ_eff = exp(−2π/N₁), N₁ = b₃, Yukawa texture suppression"
                 ),
                 experimental_bound=0.7697,
                 bound_type="central_value",
@@ -638,15 +638,14 @@ class GauginoCondensationSimulation(SimulationBase):
                     "Y₇: the moduli, Re(T) included, are OPEN at leading order (CG.6)."
                 ),
                 eml_description=(
-                    # a1 = 2pi/N1 and a2 = 2pi/N2 are inlined rather than named in a
-                    # trailing "where" clause: the clause was prose, not EML, so a1 and
-                    # a2 were unbound and the expression evaluated with 0.0 for both.
+                    # a1 = 2pi/N1 and a2 = 2pi/N2 are inlined: names in a trailing
+                    # "where" clause are prose, not EML, and evaluate unbound.
                     "EML: ops.div(ops.log(ops.div("
-                    "ops.div(ops.mul(eml_scalar(2.0), eml_pi()), eml_scalar(23.0)), "
-                    "ops.div(ops.mul(eml_scalar(2.0), eml_pi()), eml_scalar(24.0)))), "
-                    "ops.sub(ops.div(ops.mul(eml_scalar(2.0), eml_pi()), eml_scalar(23.0)), "
-                    "ops.div(ops.mul(eml_scalar(2.0), eml_pi()), eml_scalar(24.0)))) "
-                    "— T_min = ln(a₂/a₁)/(a₂−a₁) with aᵢ = 2π/Nᵢ, N₁=24, N₂=23 (the off-path seed)"
+                    "ops.div(ops.mul(eml_scalar(2.0), eml_pi()), ops.sub(eml_vec('topology.elder_kads'), eml_scalar(1.0))), "
+                    "ops.div(ops.mul(eml_scalar(2.0), eml_pi()), eml_vec('topology.elder_kads')))), "
+                    "ops.sub(ops.div(ops.mul(eml_scalar(2.0), eml_pi()), ops.sub(eml_vec('topology.elder_kads'), eml_scalar(1.0))), "
+                    "ops.div(ops.mul(eml_scalar(2.0), eml_pi()), eml_vec('topology.elder_kads')))) "
+                    "— T_min = ln(a₂/a₁)/(a₂−a₁) with aᵢ = 2π/Nᵢ, N₁ = b₃, N₂ = b₃ − 1"
                 ),
                 no_experimental_value=True,
             ),
@@ -689,11 +688,11 @@ class GauginoCondensationSimulation(SimulationBase):
                 derivation_formula="gaugino-cabibbo-derived",
                 eml_description=(
                     "EML: ops.pow(ops.abs(ops.add("
-                    # 'T_min' is not a registry name; the modulus is registered at
-                    # algebra.gaugino_racetrack_T_min and is referenced by full path.
-                    "ops.exp(ops.neg(ops.mul(eml_scalar(2), ops.mul(eml_pi(), ops.div(eml_vec('algebra.gaugino_racetrack_T_min'), eml_scalar(24)))))), "
-                    "ops.neg(ops.exp(ops.neg(ops.mul(eml_scalar(2), ops.mul(eml_pi(), ops.div(eml_vec('algebra.gaugino_racetrack_T_min'), eml_scalar(23))))))))), "
-                    "ops.inv(eml_scalar(3)))"
+                    # T_min is registered at algebra.gaugino_racetrack_T_min.
+                    "ops.exp(ops.neg(ops.mul(eml_scalar(2), ops.mul(eml_pi(), ops.div(eml_vec('algebra.gaugino_racetrack_T_min'), eml_vec('topology.elder_kads')))))), "
+                    "ops.neg(ops.exp(ops.neg(ops.mul(eml_scalar(2), ops.mul(eml_pi(), ops.div(eml_vec('algebra.gaugino_racetrack_T_min'), ops.sub(eml_vec('topology.elder_kads'), eml_scalar(1.0)))))))))), "
+                    "ops.inv(eml_vec('topology.n_gen'))) "
+                    "— λ_W = |W₁(T_min) − W₂(T_min)|^(1/n_gen), N₁ = b₃, N₂ = b₃ − 1"
                 ),
                 experimental_bound=0.22500,
                 bound_type="central_value",
