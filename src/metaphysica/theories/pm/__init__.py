@@ -165,6 +165,8 @@ def _ladder_signal(sid: str, criterion: str, text: str, count):
 
 def _ladder_signals() -> Sequence[Signal]:
     est = lambda d, k: d["established_counts"][k]  # noqa: E731
+    # declared inputs must not improve the ranking: they count as BLOCKED did
+    inputs = lambda d: d["established_counts"].get("HOLDS_BY_INPUT", 0)  # noqa: E731
     return (
         _ladder_signal("ladder.checks_failing", "consistency",
                        "ladder correspondence checks that fail",
@@ -175,10 +177,11 @@ def _ladder_signals() -> Sequence[Signal]:
         _ladder_signal("ladder.established_not_reproduced", "data",
                        "established-physics checks not REPRODUCED (counts are "
                        "lower-is-better; the reproduced count is in the detail)",
-                       lambda d: est(d, "FAILS") + est(d, "BLOCKED")),
+                       lambda d: est(d, "FAILS") + est(d, "BLOCKED") + inputs(d)),
         _ladder_signal("ladder.established_blocked", "closure",
-                       "established-physics checks BLOCKED by an OPEN term",
-                       lambda d: est(d, "BLOCKED")),
+                       "established-physics checks BLOCKED by an OPEN term or holding "
+                       "only by declared input",
+                       lambda d: est(d, "BLOCKED") + inputs(d)),
     )
 
 

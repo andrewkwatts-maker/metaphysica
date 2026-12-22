@@ -27,6 +27,8 @@ from metaphysica.actions.spinors import (
     REF as SPINOR_REF, dirac_dim, majorana_allowed, majorana_weyl_allowed,
     product_spinor_dim, weyl_dim,
 )
+from metaphysica.simulations.PM.gauge import master_ladder_declared as D
+from metaphysica.simulations.PM.gauge import master_ladder_expansion as X
 from metaphysica.simulations.PM.gauge import master_ladder_steps as S
 from metaphysica.simulations.PM.gauge import master_ladder_vacuum as V
 from metaphysica.simulations.PM.gauge import master_ladder_zero as Z
@@ -63,6 +65,18 @@ OWNER_ITEMS: Dict[int, tuple] = {
 # forks ruled outside the audit's owner items: fork id -> the ruled option
 RULED_FORKS: Dict[str, str] = {"residual_space": "flat_t2",
                                "second_time": "sp2r_invoked"}
+
+
+# owner rulings D-031 to D-033: the declared sectors of the 4D step (declared, not derived)
+SECTOR_FORKS: Dict[str, str] = {"action_matter_sector": D.SM_DECLARED,
+                                "action_vacuum_sector": D.TWO_SCALAR}
+
+
+def sector_choices() -> Tuple[str, str]:
+    """(matter, vacuum) options in force, read through `resolve`."""
+    from metaphysica.simulations.core.variants import resolve
+
+    return resolve("action_matter_sector"), resolve("action_vacuum_sector")
 
 
 def ruled_choices() -> Dict[str, str]:
@@ -223,7 +237,7 @@ def build_ladder(opts: Mapping[int, Any]) -> Ladder:
     conv = _CONVENTION[opts[5]]
     a26 = _apply_sectors(S.action_26(opts[2], int(opts[4]), conv), opts[1])
     a13 = _apply_sectors(S.action_13(conv), opts[1])
-    a4 = S.action_4(conv)
+    a4 = S.action_4(conv, *sector_choices())
     k2 = ruled_choices()["residual_space"]
     bridge, internal = _internals(k2)
     r13 = Reduction(a26, a13, bridge, {"M13_11": "M_star_24*Vol_13"}, signature_change=True)
@@ -277,31 +291,43 @@ def _spinor_counts() -> Dict[str, Any]:
 
 # gauge and Higgs physics enters the PM ladder only through this OPEN term (D-011)
 ROLE_OPEN = {"vector_kinetic": "A4:L_SM", "gauge_sm": "A4:L_SM", "scalar_potential": "A4:L_SM"}
+
+
+def role_open_for(a4: Action) -> Dict[str, str]:
+    """`ROLE_OPEN`; once the 4D step declares the SM, the open item is the gauge source."""
+    if any(t.id == "L_SM" for t in a4.terms):
+        return dict(ROLE_OPEN)
+    return {role: "A4:gauge_source" for role in ROLE_OPEN}
+
+
 _ACTION_CACHE: Dict[Any, Any] = {}
 
 
-def _action_verdicts(action: Action, refs: Mapping[str, str]) -> list:
+def _action_verdicts(action: Action, refs: Mapping[str, str],
+                     role_open: Mapping[str, str]) -> list:
     """Verdicts of the per-action catalogue; cached because the sympy work is heavy."""
     from metaphysica.actions import established as E
     from metaphysica.actions import established_catalogue as C
 
-    if action not in _ACTION_CACHE:
-        _ACTION_CACHE[action] = E.run(action, C.action_checks(), refs, ROLE_OPEN)
-    return _ACTION_CACHE[action]
+    key = (action, tuple(sorted(role_open.items())))
+    if key not in _ACTION_CACHE:
+        _ACTION_CACHE[key] = E.run(action, C.action_checks(), refs, role_open)
+    return _ACTION_CACHE[key]
 
 
 def established(ladder: Ladder) -> Dict[str, Any]:
-    """Per action, per established-physics check: REPRODUCED, FAILS or BLOCKED."""
+    """Per action and check: REPRODUCED, HOLDS_BY_INPUT, FAILS or BLOCKED."""
     from metaphysica.actions import established as E
     from metaphysica.actions import established_catalogue as C
     from metaphysica.actions.established_matter import reduction_checks
 
     refs = {k: v[0] for k, v in S.OPEN_TERMS.items()}
     out: Dict[str, Any] = {}
+    role_open = role_open_for(ladder.steps[-1].action)
     for step in ladder.steps:
-        verdicts = list(_action_verdicts(step.action, refs))
+        verdicts = list(_action_verdicts(step.action, refs, role_open))
         if step.reduction is not None:
-            verdicts += E.run(step.action, reduction_checks(step.reduction), refs, ROLE_OPEN)
+            verdicts += E.run(step.action, reduction_checks(step.reduction), refs, role_open)
         out[step.action.id] = {v.id: v.as_dict() for v in verdicts}
         out[step.action.id]["_skipped"] = sorted(
             c.id for c in C.action_checks()
@@ -310,11 +336,13 @@ def established(ladder: Ladder) -> Dict[str, Any]:
 
 
 def established_counts(est: Mapping[str, Any]) -> Dict[str, int]:
+    """Count per verdict. HOLDS_BY_INPUT is its own key, present only when it occurs, and
+    is never added to REPRODUCED."""
     counts = {"REPRODUCED": 0, "FAILS": 0, "BLOCKED": 0}
     for checks in est.values():
         for k, v in checks.items():
             if k != "_skipped":
-                counts[v["verdict"]] += 1
+                counts[v["verdict"]] = counts.get(v["verdict"], 0) + 1
     return counts
 
 
@@ -326,7 +354,7 @@ def report(option_overrides: Optional[Mapping[int, Any]] = None) -> Dict[str, An
     open_terms = _open_terms(ladder)
     est = established(ladder)
     failing = sorted(c["id"] for s in rep["steps"] for c in s["checks"] if not c["holds"])
-    return {"ladder": rep,
+    out = {"ladder": rep,
             "owner_items_used": {str(k): opts[k] for k in (2, 4, 5, 11)},
             "owner_items_unresolved": _unresolved(opts, open_terms),
             "open_terms": open_terms, "failing_checks": failing,
@@ -336,6 +364,11 @@ def report(option_overrides: Optional[Mapping[int, Any]] = None) -> Dict[str, An
             "spinors": _spinor_counts(), "item_11": item_11(),
             "ruled_choices": ruled_choices(),
             "second_time": second_time_result(ladder.steps[0].action)}
+    sectors = sector_choices()
+    if sectors != (D.NONE, D.NONE):
+        out["declared_sector"] = D.summary(*sectors)
+        out.update(X.blocks(ladder.steps[-1].action, *sectors))
+    return out
 
 
 def main(argv: List[str]) -> int:

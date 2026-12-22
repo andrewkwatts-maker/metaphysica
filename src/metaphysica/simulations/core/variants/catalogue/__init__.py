@@ -60,6 +60,8 @@ _ORDER = (
     "action_sign_convention",
     "residual_space",
     "second_time",
+    "action_matter_sector",
+    "action_vacuum_sector",
 )
 
 FORKS: Dict[str, Fork] = {k: _BY_DOMAIN[k] for k in _ORDER}

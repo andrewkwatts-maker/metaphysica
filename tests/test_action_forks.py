@@ -93,13 +93,14 @@ def test_choosing_a_sector_resolves_item_1_only(undecided, sector):
 
 
 def test_no_sectors_removes_the_item_1_terms(default, undecided):
-    """`none` is adopted since 2026-11-01: open terms 15 -> 8, no item 1 left unresolved.
+    """`none` is adopted since 2026-11-01: seven fewer open terms, no item 1 unresolved.
 
-    8, not 9, since P4b-05: xi R phi^2 is a sector term as well."""
+    15 -> 8 until D-031 (2026-12-23) declared the 4D matter terms: L_SM, L_portal and
+    L_DM left the list and L_nu_mass joined it, so both counts are two lower."""
     gone = {"A26:ym", "A26:kT", "A26:V", "A26:L_bridge", "A26:L_C", "A13:V_face",
             "A26:xi_R_phi2"}
     assert gone <= set(undecided["open_terms"])
     assert not gone & set(default["open_terms"])
-    assert undecided["counts"]["open_terms"] == 15
-    assert default["counts"]["open_terms"] == 8
+    assert undecided["counts"]["open_terms"] == 13
+    assert default["counts"]["open_terms"] == 6
     assert "1" not in default["owner_items_unresolved"]

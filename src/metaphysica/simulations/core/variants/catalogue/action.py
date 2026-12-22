@@ -13,6 +13,8 @@ from typing import Dict
 from ..model import DISABLED, Fork, VariantOption
 from ..adopted import (
     _action_bulk_sectors_adopted,
+    _action_matter_sector_adopted,
+    _action_vacuum_sector_adopted,
     _action_bulk_spinor_adopted,
     _action_planck_exponent_adopted,
     _action_sign_convention_adopted,
@@ -148,5 +150,36 @@ FORKS: Dict[str, Fork] = {
                  "action down.", adopted=True),
         ],
         notes="ACTION_SOLUTION_DESIGN.md, 26D -> 13D.",
+        consumers=_CONSUMER, kind="physics", binding="call_time"),
+    "action_matter_sector": Fork(
+        id="action_matter_sector",
+        question="What matter does the 4D step of the ladder carry?",
+        source="simulations.PM.gauge.master_ladder.SECTOR_FORKS",
+        status="RULED", read_adopted=_action_matter_sector_adopted,
+        options=[
+            _opt("sm_declared", "the Standard Model with massless neutrinos as declared input",
+                 "Contained, not derived: gauge, Higgs and anomaly checks on 4D read "
+                 "HOLDS_BY_INPUT, 19 parameters are inputs, the neutrino mass stays OPEN.",
+                 adopted=True),
+            _opt("none", "no declared matter: L_SM, L_portal and L_DM stay OPEN",
+                 "The action before 2026-12-23: the 4D gauge checks are BLOCKED."),
+        ],
+        notes="MASTER_ACTION_2026-12-23.md s1, s2; rulings D-031 to D-033.",
+        consumers=_CONSUMER, kind="physics", binding="call_time"),
+    "action_vacuum_sector": Fork(
+        id="action_vacuum_sector",
+        question="Which declared scalar sector gives the 4D vacuum energy?",
+        source="simulations.PM.gauge.master_ladder.SECTOR_FORKS",
+        status="RULED", read_adopted=_action_vacuum_sector_adopted,
+        options=[
+            _opt("two_scalar_potential", "a massive sigma and an exponential potential for chi",
+                 "Declared input: m_sigma, V0 and lambda_chi; chi couples to no matter "
+                 "(assumed).", adopted=True),
+            _opt("constant_lambda", "a massive sigma and a constant -V0",
+                 "Keeps the heavy sigma; the dark energy is a constant."),
+            _opt("none", "no scalar term and zero potential",
+                 "The action before 2026-12-23: no vacuum energy term."),
+        ],
+        notes="MASTER_ACTION_2026-12-23.md s2; rulings D-031 to D-033.",
         consumers=_CONSUMER, kind="physics", binding="call_time"),
 }

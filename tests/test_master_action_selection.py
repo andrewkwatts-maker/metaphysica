@@ -14,9 +14,11 @@ def report():
     return ml.report()
 
 
-def test_adopted_action_has_eight_open_terms_and_the_five_known_failures(report):
+def test_adopted_action_has_six_open_terms_and_the_five_known_failures(report):
     # 9 -> 8 (P4b-05): xi R phi^2 is a sector term, dropped under item 1 = "none".
-    assert report["counts"]["open_terms"] == 8
+    # 8 -> 6 (D-031): L_SM is declared input, L_portal and L_DM are left out, the
+    # neutrino mass is a new open term. Declared, not derived.
+    assert report["counts"]["open_terms"] == 6
     assert sorted(report["failing_checks"]) == [
         "nonabelian_gauge_source", "owner_item_6", "zero_modes:Psi", "zero_modes:scalar",
         "zero_modes:vector"]

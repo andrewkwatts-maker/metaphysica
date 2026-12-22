@@ -38,7 +38,10 @@ def test_forced_sector_brings_the_scalar_term_back_open():
 
 def test_no_rung_coefficient_is_derived():
     steps = ML.build_ladder(ML.resolve_options()).steps
-    rungs = [t for s in steps[1:] for t in s.action.terms if not t.open]
+    closed = [t for s in steps[1:] for t in s.action.terms if not t.open]
+    sector = [t for t in closed if t.origin == AM.DECLARED_SECTOR]
+    assert sector and {t.coefficient.source for t in sector} == {AM.DECLARED, AM.INPUT}
+    rungs = [t for t in closed if t.origin != AM.DECLARED_SECTOR]
     assert {t.coefficient.symbol for t in rungs} == {
         "M13_11", "M_Pl_2", "c_kin_A13", "c_kin_A4"}
     assert {t.coefficient.source for t in rungs} == {AM.DECLARED}

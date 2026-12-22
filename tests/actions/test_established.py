@@ -54,8 +54,9 @@ def test_wrong_gravity_coefficient_dimension_fails():
 
 def test_open_or_absent_term_gives_blocked_naming_the_term():
     from metaphysica.simulations.PM.gauge import master_ladder as ML
-    ladder = ML.build_ladder(ML.resolve_options())
-    a4 = ladder.steps[-1].action
+    from metaphysica.simulations.core import variants
+    with variants.forced({"action_matter_sector": "none"}):  # L_SM is open only here
+        a4 = ML.build_ladder(ML.resolve_options()).steps[-1].action
     refs = {"A4:L_SM": "audit s2"}
     out = _verdicts(a4, C.action_checks(), refs)
     gauge = out["gauge_anomaly_cancellation"]

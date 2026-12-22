@@ -363,6 +363,20 @@ def _ruled_fork(fork_id: str) -> str:
     return RULED_FORKS[fork_id]
 
 
+def _sector_fork(fork_id: str) -> str:
+    from metaphysica.simulations.PM.gauge.master_ladder import SECTOR_FORKS
+
+    return SECTOR_FORKS[fork_id]
+
+
+def _action_matter_sector_adopted() -> str:
+    return _sector_fork("action_matter_sector")
+
+
+def _action_vacuum_sector_adopted() -> str:
+    return _sector_fork("action_vacuum_sector")
+
+
 def _residual_space_adopted() -> str:
     return _ruled_fork("residual_space")
 

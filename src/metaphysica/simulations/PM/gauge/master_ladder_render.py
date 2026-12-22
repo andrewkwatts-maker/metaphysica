@@ -12,7 +12,7 @@ Copyright (c) 2025-2026 Andrew Keith Watts. All rights reserved.
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import Dict, Tuple
+from typing import Dict, Iterable, Optional, Tuple
 
 from metaphysica.actions.latex import action_latex
 from metaphysica.actions.model import Action
@@ -61,6 +61,12 @@ TERM_FORMULAS: Dict[str, Tuple[str, str]] = {
         r"\mathcal{L}_{\rm DM} = \bar{\chi}(i\gamma^\mu D_\mu - m_\chi)\chi + "
         r"\frac{\epsilon}{2}F_{\mu\nu}F'^{\mu\nu}"),
 }
+# formula id -> the declared term it states once `action_matter_sector` is sm_declared
+DECLARED_ANCHOR: Dict[str, str] = {
+    "su3-qcd-lagrangian-v22": "A4:ym_su3",
+    "su2-weak-lagrangian-v22": "A4:ym_su2",
+    "u1-hypercharge-lagrangian-v19": "A4:ym_u1",
+}
 NOT_DERIVED = "Not derived from the master action."
 
 
@@ -69,13 +75,21 @@ def step_actions() -> Dict[str, Action]:
     opts = L.resolve_options()
     conv = L._CONVENTION[opts[5]]
     return {"26D": S.action_26(opts[2], int(opts[4]), conv), "13D": S.action_13(conv),
-            "4D": S.action_4(conv)}
+            "4D": S.action_4(conv, *L.sector_choices())}
 
 
 def defined_action(step_id: str) -> Action:
     """The step's action with only its defined terms."""
     action = step_actions()[step_id]
     return replace(action, terms=tuple(t for t in action.terms if not t.open))
+
+
+def term_anchor(formula_id: str, actions: Iterable[Action]) -> Optional[str]:
+    """The term of *actions* a term formula states; None if they do not contain it
+    (the default 4D action omits L_portal and L_DM)."""
+    present = {"%s:%s" % (a.id, t.id) for a in actions for t in a.terms}
+    keys = (DECLARED_ANCHOR.get(formula_id), TERM_FORMULAS[formula_id][0])
+    return next((k for k in keys if k in present), None)
 
 
 def formula_latex(formula_id: str) -> str:

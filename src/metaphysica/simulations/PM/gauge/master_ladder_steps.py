@@ -16,6 +16,7 @@ from metaphysica.actions.model import (
     DECLARED, HOLOMORPHIC, INPUT, OPEN, Action, Coefficient, Field, Term,
 )
 from metaphysica.actions.spinors import dirac_dim, weyl_dim
+from metaphysica.simulations.PM.gauge import master_ladder_declared as D
 
 P_MASTER = "metaphysica.simulations.PM.gauge.master_action"
 P_LADDER = "metaphysica.simulations.PM.gauge.master_ladder"
@@ -35,6 +36,10 @@ OPEN_TERMS: Dict[str, Tuple[str, Tuple[int, ...]]] = {
     "A4:L_SM": (AUDIT + " s2 F and J (SU(3)/SU(2) sources OPEN, D-011)", ()),
     "A4:L_portal": (AUDIT + " s2 F (named, not defined)", ()),
     "A4:L_DM": (AUDIT + " s2 F (named, not defined)", ()),
+    "A4:L_nu_mass": ("MASTER_ACTION_2026-12-23.md s1 (Majorana or Dirac is undecided)", ()),
+    # not a term: what still blocks gauge checks above 4D once the SM is declared input
+    "A4:gauge_source": (AUDIT + " s2 F and J (SU(3)/SU(2) sources OPEN, D-011; the 4D "
+                        "gauge terms are declared input)", ()),
 }
 UNDEFINED_SYMBOLS: Dict[str, str] = {
     "rho_breath": AUDIT + " s4 (L_bridge row)",
@@ -71,6 +76,7 @@ TERM_LATEX: Dict[str, str] = {
     "A4:L_SM": r"\mathcal{L}_{\mathrm{SM}}",
     "A4:L_portal": r"\mathcal{L}_{\mathrm{portal}}",
     "A4:L_DM": r"\mathcal{L}_{\mathrm{DM}}",
+    "A4:L_nu_mass": r"\mathcal{L}_{\nu\,\mathrm{mass}}",
 }
 
 
@@ -133,8 +139,8 @@ def action_26(spinor: str, exponent: int, convention: str) -> Action:
     return Action(a, 26, (24, 2), fields, tuple(terms), convention)
 
 
-def _simple(aid, dim, sig, comps, grav_sym, grav_dim, extra, convention):
-    fields = (Field("G", "metric", 1, Fr(0)), _spinor(comps, dim))
+def _simple(aid, dim, sig, comps, grav_sym, grav_dim, extra, convention, extra_fields=()):
+    fields = (Field("G", "metric", 1, Fr(0)), _spinor(comps, dim)) + extra_fields
     terms = (_gravity(aid, grav_sym, grav_dim, DECLARED, P_LADDER),
              _kinetic(aid, DECLARED, P_LADDER)) + extra
     return Action(aid, dim, sig, fields, terms, convention)
@@ -145,6 +151,11 @@ def action_13(convention: str) -> Action:
                    (_open("A13", "V_face", 13),), convention)
 
 
-def action_4(convention: str) -> Action:
-    extra = tuple(_open("A4", n, 4) for n in ("L_SM", "L_portal", "L_DM"))
-    return _simple("A4", 4, (3, 1), dirac_dim(4), "M_Pl_2", 2, extra, convention)
+def action_4(convention: str, matter: str, vacuum: str) -> Action:
+    """The 4D step under the `action_matter_sector` and `action_vacuum_sector` options."""
+    matter_fields, matter_terms = D.matter(matter, convention)
+    vacuum_fields, vacuum_terms = D.vacuum(vacuum, convention)
+    names = ("L_SM", "L_portal", "L_DM") if matter == D.NONE else ("L_nu_mass",)
+    extra = matter_terms + tuple(_open("A4", n, 4) for n in names) + vacuum_terms
+    return _simple("A4", 4, (3, 1), dirac_dim(4), "M_Pl_2", 2, extra, convention,
+                   matter_fields + vacuum_fields)

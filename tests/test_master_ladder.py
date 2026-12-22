@@ -8,6 +8,7 @@ import json
 import pytest
 
 from metaphysica.simulations.PM.gauge import master_ladder as ML
+from metaphysica.simulations.PM.gauge import master_ladder_declared as D
 from metaphysica.simulations.PM.gauge import master_ladder_steps as S
 
 # Ratchet: these only go down. Recorded 2026-10-27 under the recommended options.
@@ -54,12 +55,14 @@ def test_every_provider_is_importable_or_term_is_open():
             else:
                 importlib.import_module(c.provider)
                 seen.add(c.provider)
-    assert seen == {S.P_MASTER, S.P_LADDER}
+    assert seen == {S.P_MASTER, S.P_LADDER, D.P_DECLARED}
 
 
 def test_open_terms_cite_the_audit():
     rep = ML.report()
-    assert all("master_action_audit" in v for v in rep["open_terms"].values())
+    cited = dict(rep["open_terms"])
+    assert "MASTER_ACTION_2026-12-23.md s1" in cited.pop("A4:L_nu_mass")
+    assert all("master_action_audit" in v for v in cited.values())
     assert {"undefined:rho_breath", "undefined:OR^i", "undefined:V_bridge",
             "undefined:V_face", "undefined:V_tor"} <= set(rep["open_terms"])
     assert "A26:L_C" not in rep["open_terms"]  # dropped by the 2026-11-01 selection
@@ -155,7 +158,7 @@ def test_g2_zero_modes_and_gauge_source_are_reported_not_patched():
     assert not four["zero_modes:scalar"]["holds"] and not four["zero_modes:vector"]["holds"]
     assert "expected 46 components, child has None" in four["zero_modes:scalar"]["detail"]
     gs = four["nonabelian_gauge_source"]
-    assert not gs["holds"] and "SU(2)^12" in gs["detail"] and "A4:L_SM" in gs["detail"]
+    assert not gs["holds"] and "SU(2)^12" in gs["detail"] and "A4:ym_su3" in gs["detail"]
 
 
 MIN_ESTABLISHED_REPRODUCED = 21  # ratchet: only rises. P4b-07 removed the 6D action (was 29).

@@ -33,6 +33,7 @@ from metaphysica.simulations.PM.derivations.lagrangian_master import (
 from metaphysica.simulations.PM.field_dynamics.pneuma_mechanism import PneumaMechanismV16
 from metaphysica.simulations.PM.gauge import master_ladder as ML
 from metaphysica.simulations.PM.gauge import master_ladder_render as R
+from metaphysica.simulations.PM.gauge import master_ladder_steps as S
 from metaphysica.simulations.PM.gauge.master_action import MasterActionSimulationV22
 from metaphysica.simulations.PM.gauge.master_ladder_map import KINDS, MAP
 
@@ -92,10 +93,16 @@ def test_adopted_statement_is_the_step_without_its_open_terms(formulas, ladder):
 
 @pytest.mark.parametrize("fid", sorted(R.TERM_FORMULAS))
 def test_term_formula_is_anchored_to_an_existing_ladder_term(formulas, ladder, fid):
+    """Anchored in the default action, or, for the two terms it omits, in the action
+    under `action_matter_sector` = none."""
+    undeclared = [s.action for s in ladder.steps[:-1]] + [
+        S.action_4(ladder.steps[-1].action.convention, "none", "none")]
+    default = R.term_anchor(fid, [s.action for s in ladder.steps])
     key, text = R.TERM_FORMULAS[fid]
-    aid, tid = key.split(":")
-    action = next(s.action for s in ladder.steps if s.action.id == aid)
-    assert any(t.id == tid for t in action.terms)
+    omitted = {"dark-matter-portal-lagrangian", "dm-lagrangian-mirror-v19"}
+    assert (default is None) == (fid in omitted)
+    assert default == (None if fid in omitted else R.DECLARED_ANCHOR.get(fid, key))
+    assert R.term_anchor(fid, undeclared) == key
     assert formulas[fid].latex == text
 
 

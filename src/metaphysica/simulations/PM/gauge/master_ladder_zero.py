@@ -14,7 +14,7 @@ from fractions import Fraction
 from typing import Callable, Dict, List, Mapping, Optional
 
 from metaphysica.actions.correspondence import Correspondence
-from metaphysica.actions.model import Action, Field
+from metaphysica.actions.model import DECLARED_SECTOR, Action, Field
 from metaphysica.actions.spinors import dirac_dim
 from metaphysica.actions.zero_modes import zero_modes
 from metaphysica.simulations.PM.gauge import master_ladder_steps as S
@@ -52,6 +52,13 @@ def massless_spectrum(parent: Action, betti: Mapping[int, int], k2: str) -> Dict
     return zero_modes(_as_fields(on_y7), 2, T2_BETTI, "flat")
 
 
+def reduced_fields(child: Action) -> List[Field]:
+    """The child's fields that come from the reduction: not those of declared terms only."""
+    declared = {f for t in child.terms if t.origin == DECLARED_SECTOR for f in t.factors}
+    other = {f for t in child.terms if t.origin != DECLARED_SECTOR for f in t.factors}
+    return [f for f in child.fields if f.name not in declared - other]
+
+
 def zero_mode_rule_for(parent: Action, child: Action, k2: str
                        ) -> Optional[Callable[[Mapping[int, int]], Dict[str, int]]]:
     """Betti -> {child field name: components}, from `massless_spectrum`; None if K_2 is
@@ -65,7 +72,7 @@ def zero_mode_rule_for(parent: Action, child: Action, k2: str
     def rule(betti: Mapping[int, int]) -> Dict[str, int]:
         out: Dict[str, int] = {}
         for kind, count in massless_spectrum(parent, betti, k2).items():
-            fields = [f for f in child.fields
+            fields = [f for f in reduced_fields(child)
                       if f.kind == kind or (kind == "vector" and f.kind == "form:1")]
             name = fields[0].name if fields else kind
             out[name] = count * (dirac_dim(child.dim) if kind == "spinor" else 1)
@@ -92,6 +99,8 @@ def declared_nonabelian(*actions: Action) -> Dict[str, str]:
             ref = S.OPEN_TERMS.get("%s:%s" % (a.id, t.id), ("", ()))[0]
             if "SU(3)" in ref or "SU(2)" in ref:
                 out["%s:%s" % (a.id, t.id)] = ref
+            if t.id in ("ym_su3", "ym_su2") and t.origin == DECLARED_SECTOR:
+                out["%s:%s" % (a.id, t.id)] = "declared input, not derived"
     return out
 
 
