@@ -68,6 +68,7 @@ import numpy as np
 
 from metaphysica.actions.spinors import dirac_dim, majorana_weyl_allowed, weyl_dim
 from metaphysica.simulations.core.FormulasRegistry import get_registry as _get_reg
+from metaphysica.simulations.core.triple_helpers import closed_form
 from metaphysica.simulations.PM.geometry.geometric_anchors_core import GeometricAnchors
 
 #: SSoT read. b3 follows the ADOPTED seed. The prose that still reports the
@@ -194,6 +195,11 @@ def _pneuma_formula() -> Formula:
     text = f"dim Ψ_26D = {c['bulk']} = {c['shadow']} × {c['reduction']}; dim Ψ_13D = {c['shadow']}"
     return Formula(
         id="pneuma-reduction",
+        # The bulk count (Weyl, from D = 26) against the shadow count squared
+        # (Dirac, from D = 13): two separate dimension formulas.
+        value=float(c["bulk"]),
+        **closed_form(("mul", "dim_Psi_13D", "dim_Psi_13D"),
+                      {"dim_Psi_13D": float(c["shadow"])}),
         label="(5.6)",
         latex=_pneuma_latex(c),
         plain_text=text,

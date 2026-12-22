@@ -4,6 +4,7 @@ import json
 
 from metaphysica.simulations.PM.cosmology import cosmology_intro as ci
 from metaphysica.simulations.PM.geometry.geometric_anchors_core import GeometricAnchors
+from metaphysica.simulations.core.triple_validator import triple_assert
 
 
 def _published_text() -> str:
@@ -11,7 +12,7 @@ def _published_text() -> str:
     parts = [sim.get_section_content(), sim.get_formulas(),
              sim.get_output_param_definitions(), sim.get_certificates(),
              sim.validate_self(), sim.get_gate_checks()]
-    return json.dumps(parts, default=lambda o: vars(o), ensure_ascii=False) + ci.__doc__
+    return json.dumps(parts, default=lambda o: getattr(o, "__dict__", None) or str(o), ensure_ascii=False) + ci.__doc__
 
 
 def test_no_8192_component_bulk_field_or_majorana_weyl_claim():
@@ -41,3 +42,12 @@ def test_gate_fails_when_the_anchor_disagrees(monkeypatch):
     assert _gate(sim) == "FAIL"
     assert sim.validate_self()["checks"][1]["passed"] is False
     assert sim.get_certificates()[0]["status"] == "FAIL"
+
+
+def test_the_count_formula_is_triple_checked():
+    """4096 (Weyl, D = 26) against 64 x 64 (Dirac, D = 13, squared)."""
+    formula = ci._pneuma_formula()
+    assert formula.value == 4096.0
+    assert formula.triple_env == {"dim_Psi_13D": 64.0}
+    triple_assert(formula.arithma, formula.eml, formula.value,
+                  env=formula.triple_env)
