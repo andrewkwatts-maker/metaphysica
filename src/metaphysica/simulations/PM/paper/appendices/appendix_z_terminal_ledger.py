@@ -292,8 +292,8 @@ class AppendixZTerminalLedger(SimulationBase):
                 name="Gauge Unification Sum",
                 units="dimensionless",
                 status="TERMINAL",
-                description="Sum of gauge couplings alpha_s + alpha_w + alpha_e = 2/3 from 24-pin torsion ratios.",
-                eml_description="EML: ops.div(eml_scalar(2.0), eml_scalar(3.0)) — Σαᵢ = 2/3 from 24-pin torsion ratios (8+8+8=24 pins per group)",
+                description=f"Sum of gauge couplings alpha_s + alpha_w + alpha_e = 8/{self.PINS} + 3/12 + 1/12; 2/3 only at the retired b3 = 24.",
+                eml_description="EML: ops.add(ops.div(eml_scalar(8.0), eml_vec('topology.elder_kads')), ops.div(eml_scalar(4.0), eml_scalar(12.0))) — Σαᵢ = 8/b₃ + 3/12 + 1/12",
                 no_experimental_value=True,
             ),
             Parameter(
@@ -301,8 +301,8 @@ class AppendixZTerminalLedger(SimulationBase):
                 name="Mass Hierarchy Ratio",
                 units="dimensionless",
                 status="TERMINAL",
-                description="Mass hierarchy ratio (288/24)^2 = 144 = chi_eff linking mass hierarchy to topology.",
-                eml_description="EML: ops.pow(ops.div(eml_scalar(288.0), eml_scalar(24.0)), eml_scalar(2.0)) — (288/24)² = 144 = χ_eff (mass hierarchy from topology)",
+                description=f"Mass hierarchy ratio ({self.ROOTS}/{self.PINS})^2; it equals 144 = chi_eff only at the retired b3 = 24.",
+                eml_description=f"EML: ops.pow(ops.div(eml_scalar({float(self.ROOTS)}), eml_vec('topology.elder_kads')), eml_scalar(2.0)) — ({self.ROOTS}/b₃)²",
                 no_experimental_value=True,
             ),
             Parameter(
@@ -310,8 +310,8 @@ class AppendixZTerminalLedger(SimulationBase):
                 name="Speed of Light (Geometric)",
                 units="m/s",
                 status="TERMINAL",
-                description="Speed of light in geometric units: c = 288/24 = 12 (root-to-pin causal ratio).",
-                eml_description="EML: ops.div(eml_scalar(288.0), eml_scalar(24.0)) — c_geom = 288/24 = 12 (root-to-pin causal ratio)",
+                description=f"Speed of light in geometric units: c = {self.ROOTS}//{self.PINS}, the root-to-pin ratio rounded down; exactly 12 only at the retired b3 = 24.",
+                eml_description=f"EML: ops.div(ops.sub(eml_scalar({float(self.ROOTS)}), ops.mod(eml_scalar({float(self.ROOTS)}), eml_vec('topology.elder_kads'))), eml_vec('topology.elder_kads')) — c_geom = {self.ROOTS}//b₃ (rounded down)",
                 no_experimental_value=True,
             ),
             Parameter(
@@ -319,8 +319,8 @@ class AppendixZTerminalLedger(SimulationBase):
                 name="Cabibbo Angle",
                 units="degrees",
                 status="TERMINAL",
-                description="Cabibbo quark mixing angle from torsion geometry: arcsin(sqrt(1/24)).",
-                eml_description="EML: ops.mul(ops.div(eml_scalar(180.0), eml_pi()), ops.asin(ops.sqrt(ops.inv(eml_scalar(24.0))))) — θ_C = (180/π)·arcsin(1/√24) in degrees from torsion pin geometry",
+                description=f"Cabibbo quark mixing angle from torsion geometry: arcsin(sqrt(1/{self.PINS})).",
+                eml_description="EML: ops.mul(ops.div(eml_scalar(180.0), eml_pi()), ops.asin(ops.sqrt(ops.inv(eml_vec('topology.elder_kads'))))) — θ_C = (180/π)·arcsin(1/√b₃) in degrees from torsion pin geometry",
                 no_experimental_value=True,
             ),
             Parameter(

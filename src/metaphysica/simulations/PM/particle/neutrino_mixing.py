@@ -595,7 +595,8 @@ class NeutrinoMixingSimulation(SimulationBase):
             4. Total CP phase: delta_CP = base + offset
 
         Returns:
-            delta_CP in degrees (matches NuFIT 6.0 IO: 278°)
+            delta_CP in degrees. The offset was fitted to NuFIT 6.0 IO (278°) at the
+            retired b3 = 24; at the adopted seed the result is about 148.5°.
         """
         # Lepton sector phase contribution
         lepton_phase = (self._n_gen + self._b2) / (2 * self._n_gen)
@@ -665,7 +666,7 @@ class NeutrinoMixingSimulation(SimulationBase):
 
             MECHANISM:
             1. Base: G2 ~ Aut(O) gives maximal mixing theta_23^(0) = 45°
-            2. Kahler correction: (b2 - n_gen)*n_gen/b2 = 0.75°
+            2. Kahler correction: (b2 - n_gen)*n_gen/b2
             3. Flux perturbation from G4 threading 3-cycles:
 
                delta_flux = (S_orient/b3) × (b2×chi_eff)/(b3×n_gen)
@@ -688,10 +689,8 @@ class NeutrinoMixingSimulation(SimulationBase):
             - chi_eff (effective index; ruled 48 n, D-015)
 
         PREDICTION:
-            theta_23 = 45° + 0.75° + 4.0° = 49.75°
-
-            This matches NuFIT 6.0 upper octant preference (≈49°) within 0.5σ,
-            resolving the octant ambiguity WITHOUT tuning.
+            45° + 0.75° + 4.0° = 49.75° only at the retired (b2, b3) = (4, 24);
+            at the adopted seed the same formula gives about 51.0°.
 
         Returns:
             theta_23 in degrees
@@ -1606,32 +1605,15 @@ class NeutrinoMixingSimulation(SimulationBase):
         Returns:
             List of Parameter instances describing the mixing angles
         """
-        # Use topology values to compute predictions (same as run())
-        b2, b3 = 4, 24
-        chi_eff, n_gen = 144, 3
-        orientation_sum = 12
-
-        # Compute predicted mixing angles dynamically
-        # theta_12
-        base_sin_12 = 1.0 / np.sqrt(3)
-        perturbation_12 = (b3 - b2 * n_gen) / (2 * chi_eff)
-        sin_theta_12 = base_sin_12 * (1 - perturbation_12)
-        theta_12_pred = np.degrees(np.arcsin(sin_theta_12))
-
-        # theta_13
-        base_13 = np.sqrt(b2 * n_gen) / b3
-        correction_13 = 1 + orientation_sum / (2 * chi_eff)
-        sin_theta_13 = base_13 * correction_13
-        theta_13_pred = np.degrees(np.arcsin(sin_theta_13))
-
-        # theta_23
-        base_23 = 45.0
-        kahler_23 = (b2 - n_gen) * n_gen / b2
-        flux_23 = (orientation_sum / b3) * (b2 * chi_eff) / (b3 * n_gen)
-        theta_23_pred = base_23 + kahler_23 + flux_23
-
-        # delta_CP with parity offset
-        delta_cp_pred, _ = delta_cp_with_parity(n_gen, b2, b3, parity_offset=45.9)
+        # The angles come from the functions run() publishes with, on the topology
+        # in force. This block once retyped the formulas at the retired
+        # (b2, b3) = (4, 24), so every note and status described a value the
+        # run did not publish.
+        self._seed_topology_if_unset()
+        theta_12_pred = self._compute_theta_12()
+        theta_13_pred = self._compute_theta_13()
+        theta_23_pred = self._compute_theta_23()
+        delta_cp_pred = self._compute_delta_cp()
 
         # NuFIT 6.0 experimental values - using IO since PM predicts IO
         nufit_theta_12 = (33.41, 0.75)
@@ -1672,9 +1654,9 @@ class NeutrinoMixingSimulation(SimulationBase):
                     "uncertainty_plus": 0.75,
                     "uncertainty_minus": 0.72,
                     "bound_type": "measured",
-                    "status": "PASS" if sigma_12 < 2 else "MARGINAL",
+                    "status": "PASS" if sigma_12 < 2 else "MARGINAL" if sigma_12 < 3 else "TENSION",
                     "source": "NuFIT6.0",
-                    "notes": f"NuFIT 6.0 (2024): θ₁₂ = {nufit_theta_12[0]}° ± {nufit_theta_12[1]}°. PM: {theta_12_pred:.2f}° ({sigma_12:.2f}σ). Excellent agreement."
+                    "notes": f"NuFIT 6.0 (2024): θ₁₂ = {nufit_theta_12[0]}° ± {nufit_theta_12[1]}°. PM: {theta_12_pred:.2f}° ({sigma_12:.2f}σ)."
                 }
             ),
             Parameter(
@@ -1768,9 +1750,9 @@ class NeutrinoMixingSimulation(SimulationBase):
                     "uncertainty_plus": 22.0,
                     "uncertainty_minus": 30.0,
                     "bound_type": "measured",
-                    "status": "PASS" if sigma_cp < 2 else "MARGINAL",
+                    "status": "PASS" if sigma_cp < 2 else "MARGINAL" if sigma_cp < 3 else "TENSION",
                     "source": "NuFIT6.0",
-                    "notes": f"NuFIT 6.0 IO: δ_CP = {nufit_delta_cp_io[0]}° ± {nufit_delta_cp_io[1]}°. PM: {delta_cp_pred:.1f}° ({sigma_cp:.2f}σ). Excellent agreement."
+                    "notes": f"NuFIT 6.0 IO: δ_CP = {nufit_delta_cp_io[0]}° ± {nufit_delta_cp_io[1]}°. PM: {delta_cp_pred:.1f}° ({sigma_cp:.2f}σ)."
                 }
             ),
             Parameter(

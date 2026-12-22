@@ -505,7 +505,7 @@ class UnitaryFilterSimulation(SimulationBase if SimulationBase != object else ob
                 latex=r"c_{\text{total}} = c_{\text{matter}} + c_{\text{ghost}} = 26 - 26 = 0",
                 plain_text="c_total = c_matter + c_ghost = 26 - 26 = 0",
                 eml_tree_str="ops.add(eml_vec('c_left'), ops.neg(eml_vec('c_right')))",
-                category="DERIVED",
+                category="SPECULATIVE",
                 description=(
                     "RETIRED (signature ruling 2026-08-31): Weyl anomaly count for a 26D "
                     "one-time bosonic string. The matter contribution (26 from "

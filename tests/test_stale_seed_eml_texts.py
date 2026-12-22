@@ -14,6 +14,9 @@ from metaphysica.simulations.PM.algebra.neutrino_algebraic import (
     NeutrinoAlgebraicSimulation,
 )
 from metaphysica.simulations.PM.cosmology.f_r_t_tau_gravity import FRTTauGravityV18
+from metaphysica.simulations.PM.paper.appendices.appendix_z_terminal_ledger import (
+    AppendixZTerminalLedger,
+)
 from metaphysica.simulations.PM.particle.neutrino_mixing import NeutrinoMixingSimulation
 
 TOLERANCE = 0.001  # the cross-check's
@@ -27,6 +30,9 @@ ROWS = {
         ("theta13_derived", "sin_theta13_derived", "cycles_per_gen", "phi_assoc")],
     NeutrinoMixingSimulation: ["neutrino.delta_CP_pred", "neutrino.C_kaf"],
     FRTTauGravityV18: ["gravity.alpha_F_r2"],
+    AppendixZTerminalLedger: [
+        "physics.%s" % n for n in
+        ("gauge_sum", "hierarchy_ratio", "c_geometric", "cabibbo_angle")],
 }
 
 
@@ -74,3 +80,24 @@ def test_control_the_old_off_path_text_is_caught(fresh):
     values, _ = fresh
     old = "EML: ops.div(eml_scalar(24.0), eml_scalar(3.0)) — off-path"
     assert not _agrees(old, "neutrino.cycles_per_gen", values)
+
+
+def test_the_cp_phase_note_does_not_claim_agreement_it_lacks():
+    row = next(p for p in NeutrinoMixingSimulation().get_output_param_definitions()
+               if p.path == "neutrino.delta_CP_pred")
+    assert "agreement" not in row.validation["notes"]
+    assert row.validation["status"] == "TENSION"
+    assert "Strong tension" in row.description
+
+
+def test_published_angle_notes_describe_the_angles_run_publishes():
+    sim = NeutrinoMixingSimulation()
+    sim._seed_topology_if_unset()
+    published = {
+        "neutrino.theta_12_pred": sim._compute_theta_12(),
+        "neutrino.theta_13_pred": sim._compute_theta_13(),
+        "neutrino.theta_23_pred": sim._compute_theta_23(),
+    }
+    rows = {p.path: p for p in NeutrinoMixingSimulation().get_output_param_definitions()}
+    for path, value in published.items():
+        assert f"{value:.2f}°" in rows[path].validation["notes"], path

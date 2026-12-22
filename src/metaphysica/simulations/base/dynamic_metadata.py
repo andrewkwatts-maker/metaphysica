@@ -147,7 +147,7 @@ class MetadataBuilder:
             f"w₀ = {value_str}. "
             f"{source}: w₀ = {target} ± {uncertainty}. "
             f"Deviation: {sigma:.2f}σ. "
-            f"{'Excellent agreement.' if sigma < 1 else 'Good agreement.' if sigma < 2 else 'Moderate tension.'}"
+            f"{'Excellent agreement.' if sigma < 1 else 'Good agreement.' if sigma < 2 else 'Moderate tension.' if sigma < 3 else 'Strong tension.'}"
         )
 
     @staticmethod
@@ -222,7 +222,7 @@ class MetadataBuilder:
             f"13D parity offset ({parity_offset}°): δ_CP = {delta_cp:.1f}°. "
             f"{source}: {target}° ± {uncertainty}°. "
             f"Deviation: {sigma:.2f}σ. "
-            f"{'Excellent agreement.' if sigma < 1 else 'Good agreement.' if sigma < 2 else 'Moderate tension.'}"
+            f"{'Excellent agreement.' if sigma < 1 else 'Good agreement.' if sigma < 2 else 'Moderate tension.' if sigma < 3 else 'Strong tension.'}"
         )
 
     @staticmethod

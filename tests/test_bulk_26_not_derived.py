@@ -62,3 +62,11 @@ def test_virasoro_formula_is_retired_with_its_value_unchanged():
     assert formula.category == "SPECULATIVE"
     assert "not derived" in formula.description
     assert formula.computed_value == 26
+
+
+def test_the_retired_weyl_count_is_not_labelled_derived():
+    for name in ("simulations/PM/validation/unitary_filter.py",
+                 "simulations/validation/unitary_filter_legacy.py"):
+        source = (SRC / name).read_text(encoding="utf-8")
+        block = source.split('id="weyl-anomaly-cancellation"')[1][:700]
+        assert 'category="SPECULATIVE"' in block and "RETIRED" in block, name
