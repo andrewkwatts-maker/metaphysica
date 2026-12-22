@@ -26,6 +26,8 @@ def _status(run, path):
     ("geometry.alpha_gut", "ANSATZ"),
     ("geometry.alpha_gut_inv", "ANSATZ"),
     ("geometry.n_s", "ANSATZ"),
+    ("geometry.unity_seal", "ANSATZ"),
+    ("geometry.elder_kads", "CALIBRATED"),
 ])
 def test_status_equals_the_parameter_status(run, path, expected):
     declared = {p.path: p.status for p in run[0].get_output_param_definitions()}

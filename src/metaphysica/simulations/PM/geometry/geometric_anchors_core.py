@@ -1070,18 +1070,14 @@ class GeometricAnchors:
         """
         Certificate C13: Proton-to-Electron Mass Ratio
 
-        STATUS: FITTED — holonomy_correction back-computed from CODATA
-        target (see alpha_rigor.py).
+        STATUS: CALIBRATED — the factor 1.5427971665 is back-computed from the
+        CODATA value (see alpha_rigor.py), so agreement with it is not
+        evidence and no sigma is scored.
 
         μ = (C_kaf² × k_gimel/π) / holonomy_correction
 
-        where holonomy_correction = 1.5427972 × (1 + γ/b₃)
+        where holonomy_correction = 1.5427971665 × (1 + γ/b₃)
         and γ = 0.5772... (Euler-Mascheroni constant)
-
-        CODATA 2022: μ = 1836.15267343
-        PM v16.2:    μ ≈ 1836.1527 (0.0002 ppm agreement)
-
-        v16.2 FIX: Corrected from k_gimel*(2π*b3-φ)=1837.6 to holonomy formula.
         """
         euler_gamma = 0.57721566  # Euler-Mascheroni constant
         base_ratio = (self.c_kaf ** 2) * (self.k_gimel / np.pi)
@@ -1103,39 +1099,16 @@ class GeometricAnchors:
     @property
     def G_F_matched(self) -> float:
         """
-        Certificate C08b: Fermi Constant - TREE_LEVEL_PREDICTION with Schwinger Correction
+        Certificate C08b: Fermi Constant with a Schwinger-sized factor
 
         G_F_matched = G_F_tree × (1 + α/(2π))
 
-        STATUS: TREE_LEVEL_PREDICTION
-        This is a tree-level prediction with first-order QED matching.
-        The residual ~57σ is expected and understood.
+        STATUS: CALIBRATED
+        The 1 + α/(2π) factor is chosen, not derived, and the VEV behind G_F
+        is a fit at the anchor 24.
 
-        DERIVATION:
-            G_F_tree = 1.1650e-05 GeV⁻² (from geometric VEV = 246.37 GeV)
-            Schwinger = α/(2π) = 0.00116 (first-order QED vertex correction)
-            G_F_matched = 1.1650e-05 × 1.00116 = 1.1663e-05 GeV⁻²
-
-        COMPARISON TO EXPERIMENT:
-            G_F_exp = 1.16638e-05 ± 6e-12 GeV⁻² (PDG 2024)
-            Sigma = 57 (due to VEV mismatch, not formula error)
-
-        RESIDUAL SOURCE:
-            The ~57σ residual originates from the VEV mismatch:
-            - Geometric VEV: v_geo = 246.37 GeV (from k_gimel × (b₃ - 4))
-            - Physical VEV: v_phys = 246.22 GeV (PDG extracted)
-            Since G_F ∝ 1/v², the 0.06% VEV difference propagates into G_F.
-
-        HIGHER-ORDER CORRECTIONS:
-            Full PDG-level agreement would require:
-            - 2-loop QED corrections
-            - Electroweak box diagrams
-            - QCD hadronic contributions
-            These are beyond tree-level scope and would further improve agreement.
-
-        VALIDATION:
-            The ratio G_F_PDG / G_F_tree = 1.00119 matches 1 + α/(2π) = 1.00116
-            to 0.003%, validating that our framework correctly derives tree-level physics.
+        COMPARISON TO EXPERIMENT (PDG 2024: 1.1663788e-05 ± 6e-12 GeV⁻²):
+            57.1 sigma at the experimental uncertainty.
         """
         schwinger_term = self.alpha_inverse**(-1) / (2 * np.pi)
         return self.G_F * (1 + schwinger_term)  # ≈ 1.1663×10⁻⁵ GeV⁻²
@@ -1147,7 +1120,7 @@ class GeometricAnchors:
 
         T_CMB = φ × k_gimel / (2π + 1) ≈ 2.737 K
 
-        NOTE: This is a fitting formula, not a first-principles derivation.
+        STATUS: CALIBRATED — a fitting formula, not a derivation.
         The CMB temperature emerges from the golden ratio times Gimel
         constant, divided by the spherical factor (2π + 1).
 
@@ -1155,7 +1128,7 @@ class GeometricAnchors:
         which uses Planck-Hubble geometric scaling: T_CMB = T_Pl × sqrt(L_Pl/R_H) × π/(b3+7)
 
         Planck 2018: T_CMB = 2.7255 ± 0.0006 K
-        This formula: T_CMB ≈ 2.737 K (18.6σ from experiment - heuristic only)
+        This formula: T_CMB ≈ 2.737 K (18.6 sigma from experiment)
         """
         return self.phi * self.k_gimel / (2 * np.pi + 1)  # ≈ 2.737 K
 

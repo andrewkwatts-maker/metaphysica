@@ -235,7 +235,8 @@ _RULES = [
 
     ("FLUX_DEPENDENT",
      lambda name, row: bool(re.search(
-         r"alpha_inverse|alpha_s|sin2_theta_W|su2_|su3_|M_GUT|as_weight", name)),
+         r"alpha_inverse|^electromagnetic\.alpha_inv$|alpha_s|sin2_theta_W"
+         r"|su2_|su3_|M_GUT|as_weight", name)),
      "a gauge coupling or unification scale: needs flux and thresholds"),
 
     ("METRIC_DEPENDENT",

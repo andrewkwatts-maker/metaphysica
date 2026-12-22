@@ -291,6 +291,55 @@ def planck_input_definitions() -> List[Parameter]:
     ]
 
 
+def calibrated_anchor_definitions() -> List[Parameter]:
+    """Rows whose formula holds a chosen or back-computed factor."""
+    return [
+        Parameter(
+            path="geometry.mu_pe",
+            name="Proton/Electron Mass Ratio",
+            units="dimensionless",
+            status="CALIBRATED",
+            description=(
+                "CALIBRATED: the holonomy factor 1.5427971665 is back-computed "
+                "from the CODATA value of mu_pe, so no experimental comparison "
+                "is made."
+            ),
+            derivation_formula=None,
+            no_experimental_value=True,
+        ),
+        Parameter(
+            path="geometry.G_F_matched",
+            name="Fermi Constant (matched)",
+            units="GeV^-2",
+            status="CALIBRATED",
+            description=(
+                "CALIBRATED: the tree value from the fitted VEV times a chosen "
+                "1 + alpha/(2 pi) factor, compared at the PDG 2024 uncertainty."
+            ),
+            derivation_formula=None,
+            experimental_bound=1.1663788e-5,
+            bound_type="measured",
+            bound_source="PDG2024",
+            uncertainty=6e-12,
+        ),
+        Parameter(
+            path="geometry.T_CMB",
+            name="CMB Temperature",
+            units="K",
+            status="CALIBRATED",
+            description=(
+                "CALIBRATED: phi * k_gimel / (2 pi + 1) is a fitting formula, "
+                "compared at the measured uncertainty."
+            ),
+            derivation_formula=None,
+            experimental_bound=2.7255,
+            bound_type="measured",
+            bound_source="Planck2018",
+            uncertainty=0.0006,
+        ),
+    ]
+
+
 class GeometricAnchorsSimulation(SimulationBase):
     """
     Simulation wrapper for GeometricAnchors - builds all fundamental
@@ -960,15 +1009,6 @@ class GeometricAnchorsSimulation(SimulationBase):
             # the two slots independent: experimental_uncertainty is what the
             # experiment measured, theory_uncertainty is what this framework
             # cannot yet compute.
-            "mu_pe": {
-                # CODATA 2022: mu_pe = 1836.152673426(32). The value was stale
-                # (1836.15267343) and the sigma was the theory tolerance.
-                "experimental_value": 1836.152673426,
-                "experimental_uncertainty": 3.2e-08,  # CODATA 2022, codata_2022.json
-                "experimental_source": "CODATA2022",
-                "theory_uncertainty": 2.0,  # QED/QCD corrections ~0.1%
-                "theory_uncertainty_source": "QED_loop_corrections"
-            },
             "alpha_inverse": {
                 "experimental_value": 137.035999177,  # CODATA 2022
                 "experimental_uncertainty": 2.1e-08,  # CODATA 2022, codata_2022.json
@@ -992,27 +1032,17 @@ class GeometricAnchorsSimulation(SimulationBase):
             },
             # v18.0: Added missing certificate params with TRUE experimental uncertainties
             # High sigma values indicate where geometric derivations deviate from experiment
-            # v18.3: Added theory_uncertainty showing PM precision limits
+            # G_F_matched and T_CMB are fits: experimental uncertainty only.
             # v22.0: G_F_matched (loop-corrected) now compared to PDG, not G_F (tree-level)
             "G_F_matched": {
                 "experimental_value": 1.1663788e-5,  # PDG 2024 (GeV^-2)
                 "experimental_uncertainty": 6e-12,  # PDG 2024 precision
                 "experimental_source": "PDG2024",
-                # Theory uncertainty: ~0.12% from geometric VEV precision
-                # v_geo = k_gimel*(b3-4) = 246.37 GeV vs physical 246.22 GeV
-                # G_F ~ 1/v^2, so dG_F/G_F ~ 2*dv/v ~ 2*0.15/246.37 = 0.12%
-                # Dominates over Schwinger matching residual (~0.01%)
-                "theory_uncertainty": 1.4e-8,  # 0.12% of G_F (geometric VEV precision)
-                "theory_uncertainty_source": "geometric_vev_precision"
             },
             "T_CMB": {
                 "experimental_value": 2.7255,  # COBE/Planck 2018 (K)
                 "experimental_uncertainty": 0.0006,  # COBE/Planck precision
                 "experimental_source": "Planck2018",
-                # Theory uncertainty: ~0.5% from expansion history approximations
-                # Full derivation requires complete thermal history integration
-                "theory_uncertainty": 0.014,  # 0.5% of T_CMB value
-                "theory_uncertainty_source": "expansion_history_approximation"
             },
             "eta_baryon": {
                 "experimental_value": 6.12e-10,  # BBN/Planck 2018 (n_b/n_gamma)
@@ -1713,7 +1743,7 @@ class GeometricAnchorsSimulation(SimulationBase):
                 path="geometry.elder_kads",
                 name="Third Betti Number",
                 units="dimensionless",
-                status="GEOMETRIC",
+                status="CALIBRATED",
                 description=("The integer anchor %d, emitted under the name "
                              "'Third Betti Number'. It was described as "
                              "'b3 = 24 of TCS (retired reading) G2 manifold #187 ... counting "
@@ -1722,7 +1752,8 @@ class GeometricAnchorsSimulation(SimulationBase):
                              "never supplied 24, and the adopted Joyce "
                              "orbifold has b_3 = %d. %s. No experimental "
                              "measurement exists for internal manifold "
-                             "topology."
+                             "topology. CALIBRATED: 24 is a fitted value, "
+                             "the retired seed b3, not the adopted b3."
                              % (ANCHOR_FIT, live_b3(), anchor_note())),
                 derivation_formula="k-gimel-anchor",
                 no_experimental_value=True
@@ -1787,45 +1818,13 @@ class GeometricAnchorsSimulation(SimulationBase):
                 path="geometry.unity_seal",
                 name="Unity Seal",
                 units="dimensionless",
-                status="GEOMETRIC",
-                description="Internal consistency seal: I_unity = k_gimel*phi/(b3-4) = 0.9966. Deviation from 1.0 is 0.34%, well below the 1% threshold for DEMON_LOCKED status. No experimental value; pure internal consistency metric.",
+                status="ANSATZ",
+                description="Internal consistency seal: I_unity = k_gimel*phi/(b3-4) = 0.9966. Deviation from 1.0 is 0.34%, well below the 1% threshold for DEMON_LOCKED status. No experimental value; pure internal consistency metric. ANSATZ: the combination is chosen, with no derivation.",
                 derivation_formula="unity-seal-anchor",
                 no_experimental_value=True
             ),
             *planck_input_definitions(),
-            # Proton-to-electron mass ratio
-            Parameter(
-                path="geometry.mu_pe",
-                name="Proton/Electron Mass Ratio",
-                units="dimensionless",
-                status="DERIVED",
-                description=(
-                    "Proton-to-electron mass ratio: mu_pe = k_gimel * "
-                    "(2*pi*b3 - phi). CODATA 2022 measures "
-                    "mu_pe = 1836.152673426(32), i.e. an EXPERIMENTAL sigma of "
-                    "3.2e-08. This row previously scored against "
-                    "'CODATA2022 +/- 2.0' and reported 0.0000 sigma PASS: the "
-                    "2.0 is the framework's own theory uncertainty for missing "
-                    "higher-order QCD corrections, placed in the experimental "
-                    "slot and attributed to CODATA. codata_2022.json already "
-                    "separates the two fields -- the split simply never "
-                    "propagated to the scoring row. Against the real sigma the "
-                    "prediction sits about 12.6 sigma out. Reproducing mu_pe to "
-                    "2 parts in 10^10 from three topological inputs is a "
-                    "striking coincidence; it is not agreement at CODATA "
-                    "precision."
-                ),
-                derivation_formula=None,
-                experimental_bound=1836.152673426,
-                bound_type="measured",
-                bound_source="CODATA2022",
-                uncertainty=3.2e-08,
-                # Uncited: "higher-order QCD corrections" names no calculation.
-                # Declared here so the generator's cited / load_bearing policy
-                # can see it, which it could not while it was disguised as an
-                # experimental sigma.
-                theory_uncertainty=2.0
-            ),
+            *calibrated_anchor_definitions(),
             Parameter(
                 path="geometry.alpha_gut",
                 name="GUT Coupling Constant",
