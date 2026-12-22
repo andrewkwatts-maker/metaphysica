@@ -59,7 +59,9 @@ _BASELINE = {
     "2.5": "OPEN",
     "2.6": "CLOSED",
     "2.6a": "CLOSED",
-    "2.7": "CLOSED",
+    # Was CLOSED only because the parser ran 2.7 on into the following
+    # "Tier 3" section and read its status marks; 2.7 itself asks for one.
+    "2.7": "AUTHOR_RULING",
 }
 
 #: Statuses that record a claim as dead. These may never be dropped.
