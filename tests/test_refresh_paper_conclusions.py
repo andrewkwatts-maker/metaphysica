@@ -57,3 +57,19 @@ def test_refresh_fails_early_without_files(build):
     (build / "sections.json").unlink()
     with pytest.raises(SystemExit, match="sections.json"):
         R.refresh()
+
+
+def test_refresh_covers_appendix_f(build):
+    """Appendix F is rendered before the report exists, so the refresh re-renders it."""
+    rigor = {"chi_squared_from_rows": {"all_scoring_rows": {"chi_squared": 9.0, "n": 5}},
+             "summary": {"status": "POOR_FIT", "p_value_n_dof": 0.0,
+                         "dof": 5, "dof_is_ansatz": False}}
+    (build / "statistical_rigor_report.json").write_text(json.dumps(rigor))
+    (build / "GATES_CERTIFICATES.json").write_text(json.dumps({"certificates": [
+        {"gate_id": "1", "evaluation_status": "COMPUTED_PASS"},
+        {"gate_id": "2", "evaluation_status": "COMPUTED_FAIL"}]}))
+    R.refresh()
+    text = json.dumps(json.loads(
+        (build / "sections.json").read_text(encoding="utf-8"))["sections"]["F"])
+    assert "not available in this build" not in text
+    assert "1 of 2 testable gates LOCKED" in text and "over 5 scoring rows" in text
