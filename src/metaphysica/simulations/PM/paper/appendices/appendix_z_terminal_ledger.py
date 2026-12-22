@@ -581,7 +581,7 @@ class AppendixZTerminalLedger(SimulationBase):
                 id="speed-of-light-geometric",
                 label="(Z.8)",
                 latex=r"c = \frac{288}{24} = 12",
-                plain_text=f"c = {self.ROOTS}//{self.PINS} = {c_geo} (geometric units)",
+                plain_text=f"c = {self.ROOTS}//{self.PINS} = {c_geo} (geometric units; FALSIFIED on the adopted path)",
                 # T4 (b): c_geometric = 288/24 = 12·b3 / b3 = 12 → expose b3_leaf in both num/denom
                 eml_tree_str="ops.div(ops.mul(eml_scalar(12.0), b3_leaf()), b3_leaf())",
                 category="FALSIFIED",
