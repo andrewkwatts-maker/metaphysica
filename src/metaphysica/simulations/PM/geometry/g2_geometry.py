@@ -356,6 +356,7 @@ class G2GeometryV16(SimulationBase):
             Dict with consistency checks. A failure in the lattice route raises.
         """
         from metaphysica.simulations.PM.algebra.lattice_bridge import LatticeBridgeConnector
+        from metaphysica.simulations.PM.geometry.g2_differential import G2DifferentialGeometry
 
         checks = {}
         connector = LatticeBridgeConnector()
@@ -375,23 +376,18 @@ class G2GeometryV16(SimulationBase):
             chain['bridge_decomposition']['num_bridges'] == self._b3 // 2
         )
 
-        # Hitchin identity: φ_{iab}φ_{jab} = 6δ_{ij}
-        # Verify on the local G2 3-form
-        phi_local = self._construct_g2_three_form()
-        hitchin_local = np.einsum('iab,jab->ij', phi_local, phi_local)
-        checks['hitchin_local'] = bool(
-            np.allclose(hitchin_local, 6.0 * np.eye(7))
+        # The form, as the g2_form_convention fork gives it
+        phi = self._construct_g2_three_form()
+
+        # Normalisation only: phi_iab phi_jab = 6 delta_ij holds for either
+        # sign choice, so it says nothing about the real form.
+        checks['phi_normalised'] = bool(
+            np.allclose(np.einsum('iab,jab->ij', phi, phi), 6.0 * np.eye(7))
         )
 
-        # Verify on the lattice-derived G2 3-form (from octonions)
-        phi_lattice = connector.octonions.g2_structure_as_3form()
-        hitchin_lattice = np.einsum('iab,jab->ij', phi_lattice, phi_lattice)
-        checks['hitchin_lattice'] = bool(
-            np.allclose(hitchin_lattice, 6.0 * np.eye(7))
-        )
-
-        # Cross-check: both 3-forms are identical
-        checks['phi_matches'] = bool(np.allclose(phi_local, phi_lattice))
+        # Fails on the split form: measured from Hitchin's cubic metric
+        report = G2DifferentialGeometry(phi).real_form_report()
+        checks['phi_compact_real_form'] = bool(report['supports_g2_holonomy'])
 
         # G2 from E8 compatibility
         checks['g2_e8_compatible'] = chain['g2_from_e8']['e8_compatible']
@@ -734,37 +730,20 @@ class G2GeometryV16(SimulationBase):
 
     def _construct_g2_three_form(self) -> np.ndarray:
         """
-        Construct the standard G₂ 3-form φ.
+        The G₂ 3-form φ in local flat coordinates, from the octonion algebra.
 
-        In local flat coordinates the G₂ 3-form is:
-        φ = dx¹²³ + dx¹⁴⁵ + dx¹⁶⁷ + dx²⁴⁶ + dx²⁵⁷ + dx³⁴⁷ + dx³⁵⁶
-
-        where dx^{ijk} = dx^i ∧ dx^j ∧ dx^k
+        The signs follow the `g2_form_convention` fork. On the adopted branch
+        `octonion_derived` (indices 1-7):
+        φ = dx¹²³ + dx¹⁴⁵ + dx¹⁶⁷ − dx²⁴⁶ + dx²⁵⁷ + dx³⁴⁷ + dx³⁵⁶,
+        the compact real form. On `all_plus_one` the dx²⁴⁶ sign is +, which
+        is the split real form.
 
         Returns:
-            Array representation of φ (simplified for validation)
+            (7,7,7) antisymmetric tensor
         """
-        # Simplified representation: coefficients of standard basis 3-forms
-        # Full implementation would use differential form algebra
-        phi = np.zeros((7, 7, 7))  # Antisymmetric tensor
+        from metaphysica.simulations.PM.algebra.octonions import OctonionAlgebra
 
-        # Standard G₂ 3-form in flat coordinates (Bryant-Salamon form)
-        # φ_{123} = 1, φ_{145} = 1, etc.
-        indices = [
-            (0, 1, 2), (0, 3, 4), (0, 5, 6),
-            (1, 3, 5), (1, 4, 6), (2, 3, 6), (2, 4, 5)
-        ]
-
-        for (i, j, k) in indices:
-            phi[i, j, k] = 1.0
-            # Antisymmetrize
-            phi[j, k, i] = 1.0
-            phi[k, i, j] = 1.0
-            phi[i, k, j] = -1.0
-            phi[k, j, i] = -1.0
-            phi[j, i, k] = -1.0
-
-        return phi
+        return OctonionAlgebra().g2_structure_as_3form()
 
     def _construct_g2_metric(self) -> np.ndarray:
         """

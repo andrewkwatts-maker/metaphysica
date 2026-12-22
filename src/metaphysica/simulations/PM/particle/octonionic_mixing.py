@@ -274,57 +274,35 @@ class OctonionicMixing(SimulationBase):
         ]
 
     def verify_lattice_octonions(self) -> Dict[str, Any]:
-        """Cross-verify local octonionic structure against lattice-chain OctonionAlgebra.
+        """Verify the octonionic G2 3-form that the lattice chain uses.
 
-        Compares the G2 3-form (associative structure constants) used in this
-        simulation with those from the verified lattice algebra module, and
-        checks the Hitchin identity phi_{iab} phi_{jab} = 6 delta_{ij} on both.
+        The form comes from OctonionAlgebra and follows the
+        `g2_form_convention` fork. The checks are: its support is the Fano
+        lines, it is normalised, it is the compact real form (False on the
+        split form), and the algebra verifies itself.
 
         Returns:
-            Dict with boolean check results; empty dict if lattice module unavailable.
+            Dict with boolean check results.
         """
-        try:
-            from metaphysica.simulations.PM.algebra.octonions import OctonionAlgebra, FANO_TRIPLES
-        except ImportError:
-            return {"lattice_available": False}
+        from metaphysica.simulations.PM.algebra.octonions import OctonionAlgebra, FANO_TRIPLES
+        from metaphysica.simulations.PM.geometry.g2_differential import G2DifferentialGeometry
+
+        algebra = OctonionAlgebra()
+        phi = algebra.g2_structure_as_3form()
+        support = {tuple(sorted(int(i) for i in ix)) for ix in np.argwhere(phi)}
 
         checks: Dict[str, Any] = {"lattice_available": True}
+        checks["fano_triples_match"] = support == set(FANO_TRIPLES)
 
-        # Build the local G2 3-form (all-positive Fano orientation)
-        local_phi = np.zeros((7, 7, 7), dtype=np.float64)
-        fano_triples_local = [
-            (0, 1, 2), (0, 3, 4), (0, 5, 6),
-            (1, 3, 5), (1, 4, 6), (2, 3, 6), (2, 4, 5),
-        ]
-        for (i, j, k) in fano_triples_local:
-            local_phi[i, j, k] = +1.0
-            local_phi[j, k, i] = +1.0
-            local_phi[k, i, j] = +1.0
-            local_phi[i, k, j] = -1.0
-            local_phi[k, j, i] = -1.0
-            local_phi[j, i, k] = -1.0
+        # Normalisation only: phi_iab phi_jab = 6 delta_ij holds for either
+        # sign choice, so it says nothing about the real form.
+        gram = np.einsum("iab,jab->ij", phi, phi)
+        checks["phi_normalised"] = bool(np.allclose(gram, 6.0 * np.eye(7)))
 
-        # Get lattice-verified G2 3-form (use _C_geom per Gemini review)
-        algebra = OctonionAlgebra()
-        lattice_phi = algebra.g2_structure_as_3form()
+        report = G2DifferentialGeometry(phi).real_form_report()
+        checks["phi_compact_real_form"] = bool(report["supports_g2_holonomy"])
 
-        # Check 1: Structure constants agree
-        checks["structure_constants_match"] = bool(np.allclose(local_phi, lattice_phi))
-
-        # Check 2: Fano triples agree
-        checks["fano_triples_match"] = (fano_triples_local == list(FANO_TRIPLES))
-
-        # Check 3: Hitchin identity phi_{iab} phi_{jab} = 6 delta_{ij}
-        def hitchin_check(phi: np.ndarray) -> bool:
-            gram = np.einsum("iab,jab->ij", phi, phi)
-            return bool(np.allclose(gram, 6.0 * np.eye(7)))
-
-        checks["hitchin_local"] = hitchin_check(local_phi)
-        checks["hitchin_lattice"] = hitchin_check(lattice_phi)
-
-        # Check 4: Lattice algebra self-verification
-        algebra_checks = algebra.verify()
-        checks["lattice_algebra_valid"] = all(algebra_checks.values())
+        checks["lattice_algebra_valid"] = all(algebra.verify().values())
 
         checks["all_passed"] = all(
             v for k, v in checks.items() if k != "lattice_available"
