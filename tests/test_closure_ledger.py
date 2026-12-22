@@ -26,6 +26,7 @@ from metaphysica.simulations.core.closure_ledger import (
     closure_ledger,
     closure_report,
 )
+from metaphysica.simulations.core.coded_relations import CODED_RELATIONS
 from metaphysica.simulations.core.free_set import build_free_set
 
 
@@ -82,6 +83,10 @@ ANCHOR_CALIBRATED = (
     "geometry.T_CMB",
     "geometry.elder_kads",
 )
+
+#: Rows that are one quantity with a kept row (free_set.coded_relations,
+#: 2026-12-22), so the ledger lists the kept row only.
+COUNTED_ONCE = {rel.removed for rel in CODED_RELATIONS}
 
 #: Row -> (status it declares, layer). Several are removed by the free-set
 #: reduction, so they are pinned on the classifier and not only on the ledger.
@@ -175,12 +180,13 @@ def test_each_newly_calibrated_row_is_pinned_to_its_layer(report):
     """Every one of the 15 rows, by name, sits in the layer a rule gave it."""
     assert len(NEWLY_CALIBRATED) == 15
     rows = {r["name"]: r for r in report["ledger"]}
-    absent = sorted(set(NEWLY_CALIBRATED) - set(rows))
+    listed = {n: v for n, v in NEWLY_CALIBRATED.items() if n not in COUNTED_ONCE}
+    absent = sorted(set(listed) - set(rows))
     assert not absent, "rows that left the free set need a new reading: %s" % absent
-    wrong = {name: rows[name]["layer"] for name, layer in NEWLY_CALIBRATED.items()
+    wrong = {name: rows[name]["layer"] for name, layer in listed.items()
              if rows[name]["layer"] != layer}
     assert not wrong, "rows outside their pinned layer: %s" % wrong
-    for name in NEWLY_CALIBRATED:
+    for name in listed:
         assert rows[name]["status"] == "CALIBRATED", rows[name]
 
 
@@ -206,7 +212,8 @@ def test_the_buckets_sum_to_n_free(report):
     assert len(named) == 22
     in_new_layers = {r["name"] for r in report["ledger"] if r["layer"] in (
         "OFF_PATH_CALIBRATED", "NON_GEOMETRIC_CALIBRATED")}
-    assert in_new_layers == named, sorted(in_new_layers ^ named)
+    listed = named - COUNTED_ONCE
+    assert in_new_layers == listed, sorted(in_new_layers ^ listed)
 
 
 def test_the_flavour_rule_is_anchored_to_the_higgs_rows():
@@ -231,10 +238,11 @@ def test_the_flavour_rule_is_anchored_to_the_higgs_rows():
 def test_the_gaugino_lambda_eff_row_left_the_flavour_layer(report):
     """In the ledger itself: the row is off-path, and the Higgs rows stay."""
     rows = {r["name"]: r for r in report["ledger"]}
-    absent = sorted((set(MOVED_OUT_OF_FLAVOUR) | set(HIGGS_FLAVOUR_ROWS))
-                    - set(rows))
+    moved = {n: v for n, v in MOVED_OUT_OF_FLAVOUR.items()
+             if n not in COUNTED_ONCE}
+    absent = sorted((set(moved) | set(HIGGS_FLAVOUR_ROWS)) - set(rows))
     assert not absent, "rows that left the free set need a new reading: %s" % absent
-    for name, layer in MOVED_OUT_OF_FLAVOUR.items():
+    for name, layer in moved.items():
         assert rows[name]["layer"] == layer, rows[name]
         assert rows[name]["status"] == "CALIBRATED", rows[name]
     for name in HIGGS_FLAVOUR_ROWS:

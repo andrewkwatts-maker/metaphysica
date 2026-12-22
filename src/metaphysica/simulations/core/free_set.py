@@ -41,6 +41,8 @@ from __future__ import annotations
 import math
 from typing import Any, Callable, Dict, List, Optional
 
+from metaphysica.simulations.core.coded_relations import verify_coded_relations
+
 __all__ = [
     "REASON_DERIVED",
     "REASON_DUPLICATE",
@@ -312,6 +314,29 @@ def not_model_knobs(params=None) -> Dict[str, str]:
     return {k: v for k, v in reasons.items() if k in params}
 
 
+def _coded_removals(params, rows, removals) -> Dict[str, Dict[str, str]]:
+    """Aliases and inverses named in `coded_relations`, one quantity once.
+
+    The kept row must itself still be counted, or the quantity would be counted
+    no times at all.
+    """
+    out: Dict[str, Dict[str, str]] = {}
+    for name, rec in verify_coded_relations(params).items():
+        kept = rec["kept"]
+        gone = removals.get(kept, {}).get("reason", REASON_CLAIMED)
+        if name not in rows or kept not in rows or gone != REASON_CLAIMED:
+            continue
+        if rec["reproduced"]:
+            reason = REASON_DERIVED if rec["is_formula"] else REASON_DUPLICATE
+            detail = "one quantity with %s: %s" % (kept, rec["why"])
+        else:
+            reason = REASON_CLAIMED
+            detail = ("relation to %s did NOT hold on these values; stays in "
+                      "the free set" % kept)
+        out[name] = {"reason": reason, "detail": detail}
+    return out
+
+
 # --------------------------------------------------------------- the free set
 
 
@@ -425,6 +450,9 @@ def build_free_set(params=None) -> Dict[str, Any]:
     for name, why in metadata_rows(params).items():
         if name in rows:
             removals.setdefault(name, {"reason": REASON_NOT_A_KNOB, "detail": why})
+
+    for name, record in _coded_removals(params, rows, removals).items():
+        removals.setdefault(name, record)
 
     removed = {k: v for k, v in removals.items() if v["reason"] != REASON_CLAIMED}
     free = [r for r in rows if r not in removed]

@@ -186,10 +186,14 @@ def test_the_free_parameter_counts_are_pinned_in_both_directions(bundled):
     #                topology.{K_MATCHING, d_over_R}
     #   1c43e95   2  geometry.{m_KK_central, n_generations}
     #   12068f7   2  topology.orientation_sum, dynamical_lambda.Lambda_obs
-    # Some of these are one quantity under two names and are still counted
-    # twice; the reduction has not been taught them.
+    #
+    # Free 86 -> 78, removed +8, ledger rows unchanged, dated 2026-12-22:
+    # `coded_relations` counts once the eight rows that the code computes
+    # from, or identically to, another row (alpha_gut, M_star,
+    # demiurgic_coupling, alpha_inv, mu_pe, e8_hidden_condensate,
+    # gaugino_lambda_eff, e8_portal_coupling). No model parameter changed.
     assert seedless["ledger_rows"] == 114
-    assert seedless["free_set_size"] == 86, (
+    assert seedless["free_set_size"] == 78, (
         "the seedless reduction moved; this is the number a bare process "
         "reports, and it is NOT the adopted path's count"
     )
@@ -197,11 +201,11 @@ def test_the_free_parameter_counts_are_pinned_in_both_directions(bundled):
     # The reseeded probes: the retired-wa removal lands in both, so the
     # dead-code fix is what these numbers demonstrate.
     # Each +1 on 2026-10-01: eta_baryon_geometric counted as CALIBRATED (D-015).
-    assert (adopted["free_set_size"], adopted["removed_count"]) == (85, 29)
-    assert off_path["free_set_size"] == 84
+    assert (adopted["free_set_size"], adopted["removed_count"]) == (77, 37)
+    assert off_path["free_set_size"] == 76
 
     # And the probe's own inconsistency is asserted rather than hidden, so
-    # nobody reads 85 as a verified adopted-path count.
+    # nobody reads 77 as a verified adopted-path count.
     assert "algebra.freudenthal_quartic" in adopted["unverified_claims"], (
         "the reseeded probe stopped being internally inconsistent -- if the "
         "bundled snapshot is now built at the adopted seed, this test and the "
