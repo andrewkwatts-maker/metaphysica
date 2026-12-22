@@ -1,33 +1,52 @@
 """Does a discrete ansatz freeze a metric-dependent parameter? Measured: no.
 
-RE-MEASURED 2026-09-22 after the b3_seed adoption, because the ruling moved
-the free set underneath this graph. ``cosmology.wa_thawing`` used to be
-REMOVED by free_set's own check -- it matched -4/sqrt(b_3) exactly at
-b_3 = 24 -- and at b_3 = 43 that formula is retired, so the row survives as a
-39th free row and is classified METRIC_DEPENDENT. The continuous count is
-therefore 23 (8 METRIC_DEPENDENT + 13 FLAVOUR + 2 FLUX_DEPENDENT), up from
-22, and 29 candidate edges are traced where 20 were before.
+RE-MEASURED 2026-11-11 (PT-02). Commits 7af0d85, 38a9339 and 6bad1bd
+relabelled rows of PM/algebra, portals and consciousness CALIBRATED or ANSATZ,
+which put them in the free set; PT-01 (66a3a55) and PT-03 (bed94cc) gave
+closure_ledger a rule for each. Measured on the source tree at c595db1, with
+the values of the fast build of 249f362 (METAPHYSICA_OUT set to that build):
 
-The headline survives, but it is no longer a bare zero and must not be
-reported as one. TWO candidate DISCRETE_CHOICE -> METRIC_DEPENDENT edges now
-exist, ``algebra.freudenthal_quartic`` and ``yukawa.best_scaling``, both
-pointing at ``cosmology.wa_thawing``, and the reading a candidate edge is
-owed is this: the single module they share is
-``simulations/core/free_set.py``, which is the free-set BOOKKEEPING module.
-It names those rows in its removal checks -- the wa_thawing check against
--4/sqrt(b_3) sits a few lines from the ``yukawa.best_scaling == "phi"``
-branch and the ``algebra.freudenthal_quartic`` check -- so the co-occurrence
-is the ledger listing its own candidates, not a physics module computing a
-modulus from a discrete choice. ``tightening`` is still 0 and
-``demonstrated_freezings`` is still empty. The tests below pin the two edges
-by name and by shared module, so a THIRD edge, or either of these appearing
-in a module that actually computes something, fails this file.
+  * no row is UNCLASSIFIED;
+  * the continuous count is 24 (9 METRIC_DEPENDENT + 13 FLAVOUR +
+    2 FLUX_DEPENDENT);
+  * the non-knob sources are 22 (13 DISCRETE_CHOICE + 9 EXPERIMENTAL);
+  * 23 candidate edges are traced, every one from an EXPERIMENTAL anchor:
+    21 to METRIC_DEPENDENT rows and 2 to FLUX_DEPENDENT ones;
+  * no DISCRETE_CHOICE -> METRIC_DEPENDENT candidate edge exists,
+    ``tightening`` is 0 and ``demonstrated_freezings`` is empty.
 
-The other 27 candidate edges run from EXPERIMENTAL anchors: 25 to
-METRIC_DEPENDENT rows and 2 to FLUX_DEPENDENT ones. Those are not a tightening
-even if one were demonstrated -- an anchor determining a modulus is a FIT, not
-a derivation. They are recorded because a measured constant being read in the
-same module that computes a modulus deserves someone's attention.
+The rows calibrated on a path that is not in force (OFF_PATH_CALIBRATED) and
+the rows fitted with no data (NON_GEOMETRIC_CALIBRATED) are layers of their
+own and are in none of the counts above; tests/test_closure_ledger.py pins
+them by name.
+
+The anchor edges are not a tightening even if one were demonstrated -- an
+anchor determining a modulus is a FIT, not a derivation. They are recorded
+because a measured constant being read in the same module that computes a
+modulus deserves someone's attention.
+
+History of the pins (both directions of the transient were measured):
+
+2026-09-22, b3_seed adoption. ``cosmology.wa_thawing`` used to be REMOVED by
+free_set's own check -- it matched -4/sqrt(b_3) exactly at b_3 = 24 -- and
+against an artifact that still carried b_3 = 24 it survived as a 39th free
+row, classified METRIC_DEPENDENT. The continuous count was then 23 (8 + 13 +
+2), up from 22, and 29 candidate edges were traced where 20 were before. Two
+of them were DISCRETE_CHOICE -> METRIC_DEPENDENT, from
+``algebra.freudenthal_quartic`` and ``yukawa.best_scaling``, both pointing at
+``cosmology.wa_thawing``. The single module they shared was
+``simulations/core/free_set.py``, the free-set BOOKKEEPING module, which names
+those rows in its removal checks: the ledger listing its own candidates, not
+a physics module computing a modulus from a discrete choice. The other 27
+edges ran from EXPERIMENTAL anchors (25 to METRIC_DEPENDENT, 2 to
+FLUX_DEPENDENT).
+
+2026-09-27, artifact rebuilt on the adopted seed. wa_thawing left the free
+set again: the count returned to 22 (7 + 13 + 2), the two ansatz edges went
+with their target, and 20 anchor edges remained.
+
+2026-10-26. ``cosmology.eta_baryon_geometric`` became CALIBRATED under D-015
+and is METRIC_DEPENDENT: 23 (8 + 13 + 2) and 23 anchor edges.
 
 A measured null is worth as much as a reduction, and this one comes with the
 condition that would change it.
@@ -53,10 +72,12 @@ def test_the_layers_are_read_live_not_tabulated():
     )
 
 
-def test_the_continuous_count_is_twenty_three():
-    """HEALED 2026-09-27, exactly as the transient predicted: 23 -> 22.
+def test_the_continuous_count_is_twenty_four():
+    """MEASURED 2026-11-11 (PT-02): 24 = 9 + 13 + 2, and 22 non-knobs.
 
-    The 23 was a TRANSIENT of a half-built tree. cosmology.wa_thawing
+    History. HEALED 2026-09-27, exactly as the transient predicted: 23 -> 22.
+
+    That 23 was a TRANSIENT of a half-built tree. cosmology.wa_thawing
     stopped being removable when -4/sqrt(b_3) was checked against a
     pre-adoption artifact still carrying b_3 = 24 while the fork said 43,
     so it survived into the free set and pushed METRIC_DEPENDENT to 8.
@@ -73,11 +94,29 @@ def test_the_continuous_count_is_twenty_three():
     # then. n_non_knobs 16 -> 17: +2 when gauge.qcd_cycle_type and gauge.weak_cycle_type became ANSATZ (C4),
     # -1 when algebra.freudenthal_quartic verified under its true identity
     # (81/4)(b_3/27)^4 and left the free set (free_set.py).
+    #
+    # 2026-11-11 (PT-02), 23 -> 24 and n_non_knobs 17 -> 22. Measured with
+    # adg.dependency_report() on the source tree at c595db1, values from the
+    # fast build of 249f362 (METAPHYSICA_OUT set to that build). Cause: 7af0d85,
+    # 38a9339 and 6bad1bd relabelled rows of PM/algebra, portals and
+    # consciousness CALIBRATED or ANSATZ, so they entered the free set, and
+    # closure_ledger classifies each since PT-01 (66a3a55) and PT-03 (bed94cc).
+    #   METRIC_DEPENDENT 8 -> 9: algebra.gaugino_racetrack_T_min (CALIBRATED),
+    #     by the racetrack rule of closure_ledger. It stays a row of its own;
+    #     it is a probable duplicate of cosmology.racetrack_Re_T, for wave B.
+    #   FLAVOUR 13 -> 13: algebra.gaugino_lambda_eff is OFF_PATH_CALIBRATED
+    #     since PT-03, not FLAVOUR.
+    #   n_non_knobs 17 -> 22 = 13 DISCRETE_CHOICE + 9 EXPERIMENTAL: five ANSATZ
+    #     rows joined DISCRETE_CHOICE (algebra.e7_alp_mass_gev,
+    #     algebra.e7_alpha_leak, algebra.e8_portal_coupling,
+    #     consciousness.dice_branches, consciousness.dice_entropy).
+    # The OFF_PATH_CALIBRATED and NON_GEOMETRIC_CALIBRATED rows are in neither
+    # number: a quantity calibrated on another path is not counted on this one.
     report = adg.dependency_report()
-    assert report["continuous_count"] == 23
+    assert report["continuous_count"] == 24
     assert report["continuous_breakdown"] == {
-        "METRIC_DEPENDENT": 8, "FLAVOUR": 13, "FLUX_DEPENDENT": 2}
-    assert report["n_non_knobs"] == 17
+        "METRIC_DEPENDENT": 9, "FLAVOUR": 13, "FLUX_DEPENDENT": 2}
+    assert report["n_non_knobs"] == 22
 
 
 def test_row_names_are_matched_whole():
@@ -111,16 +150,26 @@ def test_every_row_is_mentioned_somewhere_in_the_tree():
 def test_no_discrete_ansatz_reaches_a_metric_dependent_row():
     """The measured null, and the headline of this file.
 
-    Measured 2026-09-22, b3_seed adoption: the null is no longer a bare zero.
-    Exactly two candidate edges exist, both into cosmology.wa_thawing, both
-    sharing only simulations/core/free_set.py -- the free-set bookkeeping
-    module, whose removal checks name the discrete rows and the metric row a
-    few lines apart. Each is pinned by name and by shared module, so a third
-    edge, a different source, or a shared module that actually computes
-    something fails here and gets the reading it is owed.
+    MEASURED 2026-11-11 (PT-02): no candidate edge, from 13 DISCRETE_CHOICE
+    rows to 9 METRIC_DEPENDENT rows. Any edge fails here and gets the reading
+    it is owed; one whose shared module is not the free-set bookkeeping
+    module fails a second time.
+
+    History. On 2026-09-22 (b3_seed adoption) exactly two candidate edges
+    existed, both into cosmology.wa_thawing, both sharing only
+    simulations/core/free_set.py -- the free-set bookkeeping module, whose
+    removal checks name the discrete rows and the metric row a few lines
+    apart. They went on 2026-09-27 with their target (comment below).
     """
     report = adg.dependency_report()
     edges = report["ansatz_to_metric_edges"]
+    # 2026-11-11 (PT-02): the pinned set stays EMPTY, re-measured on the
+    # source tree at c595db1 with the values of the fast build of 249f362.
+    # Five rows joined DISCRETE_CHOICE (algebra.e7_alp_mass_gev,
+    # algebra.e7_alpha_leak, algebra.e8_portal_coupling,
+    # consciousness.dice_branches, consciousness.dice_entropy) and one joined
+    # METRIC_DEPENDENT (algebra.gaugino_racetrack_T_min); no module names one
+    # of the 13 sources together with one of the 9 targets.
     # HEALED 2026-09-27, and the reading the old message demanded is this:
     # both candidate edges pointed INTO cosmology.wa_thawing, and that row
     # left the free set when the artifact was rebuilt on the adopted seed
@@ -153,13 +202,15 @@ def test_no_discrete_ansatz_reaches_a_metric_dependent_row():
 
 
 def test_every_edge_comes_from_an_anchor():
-    """MEASURED 2026-09-27 on the rebuilt tree: 20 edges, ALL anchors.
+    """MEASURED 2026-11-11 (PT-02): 23 edges, ALL anchors (21 metric, 2 flux).
 
-    Before the ruling every traced edge was an EXPERIMENTAL_ANCHOR one. The
-    two exceptions are the free_set.py co-occurrences read in
-    test_no_discrete_ansatz_reaches_a_metric_dependent_row; they are excluded
-    here by mechanism and pinned there by name, so neither test can absorb a
-    new one silently.
+    History. 2026-09-27 on the rebuilt tree: 20 edges, all anchors;
+    2026-10-26: 23. Before the b3_seed ruling every traced edge was an
+    EXPERIMENTAL_ANCHOR one. The two exceptions of 2026-09-22 were the
+    free_set.py co-occurrences read in
+    test_no_discrete_ansatz_reaches_a_metric_dependent_row; an ansatz edge is
+    excluded here by mechanism and pinned there by name, so neither test can
+    absorb a new one silently.
     """
     graph = adg.candidate_edges()
     assert graph["n_candidate_edges"] > 0, (
@@ -189,7 +240,18 @@ def test_every_edge_comes_from_an_anchor():
     )
     # 20 -> 23 on 2026-10-26: the three anchors H0_early, H0_local and
     # theta_13 -> cosmology.eta_baryon_geometric, a METRIC row since D-015.
+    #
+    # 2026-11-11 (PT-02): still 23, re-measured with adg.candidate_edges() on
+    # the source tree at c595db1, values from the fast build of 249f362:
+    # 21 anchor -> METRIC_DEPENDENT and 2 anchor -> FLUX_DEPENDENT (H0_early
+    # and H0_local -> geometry.alpha_inverse). The new METRIC_DEPENDENT row
+    # algebra.gaugino_racetrack_T_min shares no module with any of the 9
+    # anchors, so it adds no edge.
     assert len(anchors) == 23
+    assert len([e for e in anchors
+                if e["target_layer"] == "METRIC_DEPENDENT"]) == 21
+    assert len([e for e in anchors
+                if e["target_layer"] == "FLUX_DEPENDENT"]) == 2
 
 
 def test_an_anchor_edge_is_not_counted_as_a_tightening():
@@ -199,7 +261,11 @@ def test_an_anchor_edge_is_not_counted_as_a_tightening():
 
 
 def test_the_two_mechanisms_are_kept_distinguishable():
-    """Flux freezing and ansatz freezing are different edges into the same 7."""
+    """Flux freezing and ansatz freezing are different edges into the same rows.
+
+    The METRIC_DEPENDENT rows: 7 when this was written, 9 as measured on
+    2026-11-11 (PT-02; see test_the_continuous_count_is_twenty_four).
+    """
     report = adg.dependency_report()
     assert "flux" in report["kept_distinct_from_flux"].lower()
     mechanisms = {e["mechanism"] for e in report["graph"]["edges"]}

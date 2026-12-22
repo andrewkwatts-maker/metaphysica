@@ -2,8 +2,8 @@
 
 Unit tests cover the grouping and keeper rules. The ratchet counts the groups on
 the published build (tests/conftest.py published_root: PM_PUBLISHED_ROOT, or the
-output directory of the engine) and is skipped when no build is there, failed
-under CI. The ceiling only goes down.
+METAPHYSICA_OUT the caller set, or the repository root) and is skipped when no
+build is there, failed under CI. The ceiling only goes down.
 """
 from __future__ import annotations
 

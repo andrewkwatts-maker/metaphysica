@@ -1,8 +1,9 @@
 """Derivation chains recorded at export, calibration checks, kill switches that match.
 
 Fixtures test the rules; the real-build tests read the published root of
-tests/conftest.py (PM_PUBLISHED_ROOT, or the output directory of the engine) and
-skip when it holds no build (fail under CI). Ceilings may only fall.
+tests/conftest.py (PM_PUBLISHED_ROOT, or the METAPHYSICA_OUT the caller set, or
+the repository root) and skip when it holds no build (fail under CI). Ceilings
+may only fall.
 """
 import json
 

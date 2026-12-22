@@ -2,8 +2,8 @@
 
 Each lint has a passing and a failing example. The ratchet runs the lints over
 the published build (tests/conftest.py published_root: PM_PUBLISHED_ROOT, or the
-output directory of the engine) and is skipped when the build is absent, failed
-under CI. Ceilings only go down.
+METAPHYSICA_OUT the caller set, or the repository root) and is skipped when the
+build is absent, failed under CI. Ceilings only go down.
 """
 from __future__ import annotations
 

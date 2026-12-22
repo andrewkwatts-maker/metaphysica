@@ -4,9 +4,9 @@ Companion to test_superseded_geometry_prose.py (sections.json, ceiling 0). The
 vocabulary is the retired b3 = 24 / TCS claims plus the claim of every DISABLED
 option in variants.FORKS, so disabling a new option widens the scan with no
 edit. Published surfaces are read from a finished build (tests/conftest.py
-published_root: PM_PUBLISHED_ROOT, or the output directory of the engine) and
-skipped when it is absent, failed under CI. The website source is scanned in
-place. Ceilings only go down.
+published_root: PM_PUBLISHED_ROOT, or the METAPHYSICA_OUT the caller set, or the
+repository root) and skipped when it is absent, failed under CI. The website
+source is scanned in place. Ceilings only go down.
 """
 from __future__ import annotations
 
