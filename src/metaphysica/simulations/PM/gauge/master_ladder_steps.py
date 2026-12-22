@@ -8,11 +8,12 @@ Copyright (c) 2025-2026 Andrew Keith Watts. All rights reserved.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from fractions import Fraction as Fr
 from typing import Dict, Tuple
 
 from metaphysica.actions.model import (
-    DERIVED, INPUT, OPEN, Action, Coefficient, Field, Term,
+    DERIVED, HOLOMORPHIC, INPUT, OPEN, Action, Coefficient, Field, Term,
 )
 from metaphysica.actions.spinors import dirac_dim, weyl_dim
 
@@ -22,7 +23,7 @@ AUDIT = "master_action_audit.md"
 
 # term key "<action id>:<term id>" -> (audit reference, owner items blocking it)
 OPEN_TERMS: Dict[str, Tuple[str, Tuple[int, ...]]] = {
-    "A26:psi_mass": (AUDIT + " s4 (m Psi-bar Psi: no value; vanishes for a Weyl spinor)", (2,)),
+    "A26:psi_mass": (AUDIT + " s4 (m Psi-bar Psi: no value and no coefficient source)", (2,)),
     "A26:psi_quartic": (AUDIT + " s4 (lambda (Psi-bar Psi)^2: no value; 0.408 unproven)", (2, 3)),
     "A26:ym": (AUDIT + " s4 (-(1/4g^2) Tr F^2: g map and E8xE8 vs SM unreconciled)", (1, 8)),
     "A26:kT": (AUDIT + " s4 (-K|dT|^2: no value)", (1,)),
@@ -91,16 +92,30 @@ def _spinor(components, dim, chirality=None):
     return Field("Psi", "spinor", components, Fr(dim - 1, 2), chirality)
 
 
+HOLOMORPHIC_KINETIC_LATEX = (
+    r"\tfrac{1}{2}\left(\Psi_P^{T} C\,\Gamma^M D_M \Psi_P + \mathrm{h.c.}\right)")
+BULK_SPINORS = ("weyl_holomorphic", "weyl", "dirac")
+
+
+def _bulk_kinetic(spinor: str) -> Term:
+    term = _kinetic("A26", INPUT, P_MASTER)
+    if spinor != "weyl_holomorphic":
+        return term
+    return replace(term, bilinear=HOLOMORPHIC, latex=HOLOMORPHIC_KINETIC_LATEX)
+
+
 def action_26(spinor: str, exponent: int, convention: str) -> Action:
     """Audit section 3 canonical statement, one term per summand."""
-    weyl = spinor == "weyl"
+    if spinor not in BULK_SPINORS:
+        raise ValueError("bulk spinor %r; use one of %s" % (spinor, BULK_SPINORS))
+    weyl = spinor != "dirac"
     psi = _spinor(weyl_dim(26) if weyl else dirac_dim(26), 26, "weyl" if weyl else None)
     fields = (Field("G", "metric", 1, Fr(0)), psi, Field("A", "form:1", 1, Fr(1)),
               Field("T", "scalar", 1, Fr(0)), Field("phi", "scalar", 1, Fr(12)))
     a = "A26"
     terms = [
         _gravity(a, "M_star_24", exponent, INPUT, P_MASTER),
-        _kinetic(a, INPUT, P_MASTER),
+        _bulk_kinetic(spinor),
         _open(a, "ym", 22, ("d", "A", "d", "A"), -1),
         _open(a, "kT", 24, ("d", "T", "d", "T"), -1),
         _open(a, "V", 26, (), -1),
@@ -108,7 +123,7 @@ def action_26(spinor: str, exponent: int, convention: str) -> Action:
         _open(a, "L_bridge", 26),
         _open(a, "L_C", 26),
     ]
-    if not weyl:  # a Weyl field has no mass or quartic term
+    if not weyl:  # mass and quartic are only carried for Dirac
         terms[2:2] = [_open(a, "psi_mass", 1, ("Psi", "Psi"), -1),
                       _open(a, "psi_quartic", -24, ("Psi",) * 4)]
     return Action(a, 26, (24, 2), fields, tuple(terms), convention)

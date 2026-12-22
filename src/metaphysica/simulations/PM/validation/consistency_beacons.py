@@ -451,7 +451,7 @@ def _bulk_spinor_components(d: int) -> Tuple[str, int]:
     option = resolve("action_bulk_spinor")
     if option == "dirac":
         return option, dirac_dim(d)
-    if option == "weyl":
+    if option in ("weyl_holomorphic", "weyl"):
         return option, dirac_dim(d) // 2 if d % 2 == 0 else 0
     raise ValueError("action_bulk_spinor option %r has no spinor rule" % (option,))
 
@@ -483,7 +483,7 @@ def beacon_two_time_bulk_accounting(
         spinor = _bulk_spinor_components(sum(_registry_signatures()[0]))[1]
     residual = (abs(2 * d_shadow - d_bulk) + abs(2 * s_time - time)
                 + abs(count - spinor))
-    halving = "/2" if option == "weyl" else ""
+    halving = "" if option == "dirac" else "/2"
     return _mk(
         beacon_id="beacon.two_time_bulk_accounting",
         name="Cl(%d,%d) bookkeeping: %d+%d = %d vs 2x%d; %s = %d vs %d"

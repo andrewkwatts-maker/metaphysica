@@ -73,7 +73,9 @@ def test_weyl_and_dirac_differ_only_in_mass_quartic_and_spinor_counts():
     w, d = _ids(weyl), _ids(dirac)
     only = set(w) ^ set(d)
     assert only == {"dim:A26:psi_mass", "source:A26:psi_mass", "open:A26:psi_mass",
-                    "dim:A26:psi_quartic", "source:A26:psi_quartic", "open:A26:psi_quartic"}
+                    "dim:A26:psi_quartic", "source:A26:psi_quartic", "open:A26:psi_quartic",
+                    # the Weyl kinetic check has no Dirac counterpart
+                    "spinor_bilinear:A26:psi_kin"}
     assert {k: v["holds"] for k, v in w.items() if k in d} == \
            {k: v["holds"] for k, v in d.items() if k in w}
     assert w["spinor_product:26D"]["measured"] == "4096"
@@ -101,7 +103,7 @@ def test_item_6_gate_is_the_first_failure():
     assert rep["ladder"]["verdict"] == "owner_item_6"
     assert rep["failing_checks"] == ["nonabelian_gauge_source", "owner_item_6",
                                       "zero_modes:scalar"]
-    assert rep["owner_items_used"] == {"2": "weyl", "4": 24, "5": "mostly_plus_mtw",
+    assert rep["owner_items_used"] == {"2": "weyl_holomorphic", "4": 24, "5": "mostly_plus_mtw",
                                        "11": "computed"}
 
 

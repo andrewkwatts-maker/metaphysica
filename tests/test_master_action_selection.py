@@ -24,7 +24,7 @@ def test_the_adopted_sector_choice_is_none_and_weyl_24_mostly_plus():
 
     adopted = {f: [o.id for o in fk.options if o.adopted] for f, fk in FORKS.items()}
     assert adopted["action_bulk_sectors"] == ["none"]
-    assert adopted["action_bulk_spinor"] == ["weyl"]
+    assert adopted["action_bulk_spinor"] == ["weyl_holomorphic"]
     assert adopted["action_planck_exponent"] == ["exponent_24"]
     assert adopted["action_sign_convention"] == ["mostly_plus_mtw"]
 

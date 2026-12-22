@@ -20,6 +20,7 @@ from metaphysica.actions.correspondence import Correspondence
 from metaphysica.actions.ladder import Ladder, Step
 from metaphysica.actions.model import Action
 from metaphysica.actions.reduction import InternalSpace, Reduction
+from metaphysica.actions.spinor_bilinears import check_spinor_bilinears
 from metaphysica.actions.spinors import (
     REF as SPINOR_REF, dirac_dim, majorana_allowed, majorana_weyl_allowed,
     product_spinor_dim, weyl_dim,
@@ -37,8 +38,11 @@ OWNER_ITEMS: Dict[int, tuple] = {
         "gravity plus the Weyl spinor is the common core of the nine statements; every term "
         "is defined; a dropped term returns only with a definition, a coefficient source and "
         "a ladder check that can fail (MASTER_ACTION_SELECTION_2026-11-01)"),
-    2: ("Weyl vs Dirac bulk spinor", ("weyl", "dirac"), "weyl",
-        "matches the 2026-08-31 signature ruling; m and lambda vanish for a Weyl field"),
+    2: ("Weyl vs Dirac bulk spinor, and the form of the Weyl kinetic term",
+        ("weyl_holomorphic", "weyl", "dirac"), "weyl_holomorphic",
+        "4096-component Weyl field of the 2026-08-31 signature ruling with its non-vanishing "
+        "holomorphic kinetic term (owner ruling R1, 2026-11-11, D-030); reality of the "
+        "action is open; m and lambda stay dropped (no coefficient source)"),
     3: ("What is value 0.4082 (1/sqrt6) attached to pneuma-master-action-v23?", (), None, ""),
     4: ("Bulk Planck exponent", (23, 24, 25), 24,
         "D - 2 = 24 for D = 26; already the engine convention"),
@@ -160,6 +164,14 @@ def _item6_gate(bulk: Action) -> Correspondence:
     return Correspondence("owner_item_6", "A13", ITEM6_REF, compute)
 
 
+def _spinor_bilinear_checks(bulk: Action) -> tuple:
+    """`check_spinor_bilinears` on the bulk, as step checks (none for a Dirac field)."""
+    return tuple(
+        Correspondence(c.id, bulk.id, c.source,
+                       lambda c=c: (c.measured, c.holds, c.detail))
+        for c in check_spinor_bilinears(bulk))
+
+
 def _internals() -> List[InternalSpace]:
     from metaphysica.simulations.PM.geometry.b3_path import resolve_path, seed_values
 
@@ -197,7 +209,7 @@ def build_ladder(opts: Mapping[int, Any]) -> Ladder:
                    zero_mode_rule=Z.zero_mode_rule_for(a13, a6))
     r4 = Reduction(a6, a4, kk, {"M_Pl_2": "M6_4*Vol_2"})
     return Ladder((
-        Step("26D", a26),
+        Step("26D", a26, None, _spinor_bilinear_checks(a26)),
         Step("13D", a13, r13, (_product_check("26D", a26, 13, 13), _item6_gate(a26))),
         Step("6D", a6, r6, (_product_check("13D", a13, 6, 7),
                             Z.nonabelian_gauge_source(a6, a4, g2.betti[2]))),

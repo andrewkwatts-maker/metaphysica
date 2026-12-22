@@ -62,13 +62,21 @@ FORKS: Dict[str, Fork] = {
         ],
         "Drop or define L_C, V_bridge, V_face, V_tor, OR^i, rho_breath."),
     "action_bulk_spinor": _fork(
-        "action_bulk_spinor", 2, "Weyl or Dirac bulk spinor?",
+        "action_bulk_spinor", 2,
+        "Weyl or Dirac bulk spinor, and which form is its kinetic term?",
         _action_bulk_spinor_adopted,
         [
-            _opt("weyl", "a Weyl bulk spinor (4096 components in 26D)",
-                 "Matches the 2026-08-31 signature ruling; m and lambda vanish "
-                 "for a Weyl field, so psi_mass and psi_quartic are absent.",
-                 adopted=True),
+            _opt("weyl_holomorphic", "a Weyl bulk spinor (4096 components in 26D) "
+                 "with the kinetic term (1/2) Psi^T C Gamma^M D_M Psi + h.c.",
+                 "Buys a non-zero covariant kinetic term for one Weyl spinor at (24,2), "
+                 "with the 2026-08-31 count of 4096. Leaves open the reality of the "
+                 "action: the form is holomorphic and h.c. is added to it. m and lambda "
+                 "stay absent: no coefficient source. Owner ruling R1, 2026-11-11 "
+                 "(D-030).", adopted=True),
+            _opt("weyl", "a Weyl bulk spinor with the hermitian Psi-bar kinetic term",
+                 "With two times Psi-bar Gamma^M D_M Psi vanishes identically for one "
+                 "Weyl spinor, so the ladder's kinetic check fails. Kept as a switch, "
+                 "off by default."),
             _opt("dirac", "a Dirac bulk spinor (8192 components in 26D)",
                  "Doubles the 26D spinor count and adds the OPEN psi_mass and "
                  "psi_quartic terms; the 26 = 13 + 13 product rule then holds "

@@ -157,7 +157,8 @@ def test_how_many_options_are_inert_is_recorded():
     # P4b-01: residual_space (3 options, resolved in master_ladder): 76 -> 79.
     # P4b-02: second_time (3 options, resolved in master_ladder): 79 -> 82.
     # 2026-12-22: figure1_m27_decomposition resolves bulk_signature (3 options): 13 -> 10.
-    assert (inert_options, total_options) == (10, 82), (
+    # P4b-03: action_bulk_spinor gains weyl_holomorphic (read in master_ladder): 82 -> 83.
+    assert (inert_options, total_options) == (10, 83), (
         "inert/total option counts moved: %s of %s"
         % (inert_options, total_options)
     )

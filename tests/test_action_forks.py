@@ -12,7 +12,7 @@ from metaphysica.simulations.PM.gauge import master_ladder as ML
 
 FORKS = {1: "action_bulk_sectors", 2: "action_bulk_spinor",
          4: "action_planck_exponent", 5: "action_sign_convention"}
-ADOPTED = {"action_bulk_sectors": "none", "action_bulk_spinor": "weyl",
+ADOPTED = {"action_bulk_sectors": "none", "action_bulk_spinor": "weyl_holomorphic",
            "action_planck_exponent": "exponent_24",
            "action_sign_convention": "mostly_plus_mtw"}
 

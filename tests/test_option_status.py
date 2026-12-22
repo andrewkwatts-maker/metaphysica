@@ -218,5 +218,6 @@ def test_the_status_population_is_pinned_in_both_directions():
     # planck_exponent 3, sign_convention 2): 4 active, 8 considered.
     # P4b-01 (2026-12-22): +1 fork residual_space (1 active, 1 considered, 1 disabled).
     # P4b-02 (2026-12-22): +1 fork second_time (1 active, 2 disabled: both fail).
-    assert measured == {ACTIVE: 28, CONSIDERED: 40, DISABLED: 14}, measured
+    # P4b-03 (D-030): +1 option action_bulk_spinor.weyl_holomorphic (active); weyl -> considered.
+    assert measured == {ACTIVE: 28, CONSIDERED: 41, DISABLED: 14}, measured
     assert len(FORKS) == 28
