@@ -11,18 +11,11 @@ name: Build wheels
 # Plus a single source distribution and a release job that publishes
 # every artifact to PyPI on tag push (v*) or manual dispatch.
 
+# By hand only, to save Actions minutes: Actions tab > Run workflow.
 on:
   push:
     tags:
       - 'v*'
-  pull_request:
-    branches: [main]
-    paths:
-      - '.github/workflows/wheels.yml'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
-      - 'rust/**'
-      - 'pyproject.toml'
   workflow_dispatch:
     inputs:
       publish:
