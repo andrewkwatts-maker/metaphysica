@@ -1686,21 +1686,15 @@ class SimulationRunner:
                                          metadata={"eml_description": "EML: eml_scalar(topology.b2) — second Betti number, from the same seed as b3",
                                                    "seed_path": _seed_path()})
 
-            # chi_eff = 144 is an effective index carried over from the
-            # seed_24 (TCS) model. It is NOT an Euler characteristic of the
-            # manifold: chi(Y_7) = 0 (closed_geometry,
-            # y7-euler-characteristic). What it should count on the adopted
-            # path is the open G1 ruling, so the value is left as it was.
-            # NOT seed-derived: it comes from the TCS Hodge numbers via
-            # 2(h11 - h21 + h31) and never references b_3. The rival route
-            # b_3^2/4 also gives 144 at b_3 = 24 but 462.25 at 43, so the two
-            # agree there by coincidence rather than by being the same
-            # statement. Which is meant is an author ruling; see g2_geometry.
+            # chi_eff is the K3 reading 48n (D-015), n from the n_gen_source
+            # fork. It is NOT the Euler characteristic of Y_7, which is 0.
+            from metaphysica.simulations.PM.geometry.b3_path import (
+                require_three_generations)
+            _chi_eff = 48 * require_three_generations(_seed_path())
             if not self.registry.has_param("topology.mephorash_chi"):
-                self.registry.set_param("topology.mephorash_chi", 144,
-                                         source="GEOMETRIC:TCS_G2_manifold (calibrated at the retired TCS seed; not re-derived on Y7)", status="GEOMETRIC",
-                                         metadata={"eml_description": "EML: ops.mul(eml_scalar(2), eml_scalar(72))",
-                                                   "not_seed_derived": "2(h11-h21+h31); the b_3^2/4 route diverges off b_3 = 24"})
+                self.registry.set_param("topology.mephorash_chi", _chi_eff,
+                                         source="GEOMETRIC:K3_reading_48n (D-015)", status="GEOMETRIC",
+                                         metadata={"eml_description": "EML: ops.mul(eml_scalar(48), eml_scalar(n_gen))"})
 
             # Pre-compute k_gimel for early use. Rides on the seed.
             k_gimel = _b3_seed / 2 + 1 / np.pi
@@ -1714,7 +1708,7 @@ class SimulationRunner:
                 print(f"  - topology.elder_kads = {_b3_seed} "
                       f"({_seed_status} on {_seed_path()})")
                 print(f"  - topology.b2 = {_b2_seed}")
-                print(f"  - topology.mephorash_chi = 144 (chi_eff ruling OPEN)")
+                print(f"  - topology.mephorash_chi = {_chi_eff} (K3 reading 48n)")
                 print(f"  - topology.k_gimel = {k_gimel:.6f} (derived: b3/2 + 1/pi)")
                 print(f"  Note: Full geometric anchors computed in Phase 1")
 

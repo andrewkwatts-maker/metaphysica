@@ -32,8 +32,8 @@ OUTPUTS:
 
 FORMULAS:
 - g2-holonomy: G2 holonomy condition (parallel spinor)
-- euler-characteristic: χ_eff = 2(h11 - h21 + h31), an off-path TCS route
-  whose value 144 equals the adopted K3 reading 48n at n = 3
+- euler-characteristic: χ_eff = 48 n_gen, the adopted K3 reading; the
+  off-path TCS Hodge expression 2(h11 - h21 + h31) is a cross-check only
 - betti-numbers: Betti number sequence from the Joyce resolution count
 
 REFERENCES:
@@ -249,12 +249,10 @@ class G2GeometryV16(SimulationBase):
         #   (b) b_3^2 / 4 = 576/4 = 144, recorded in FormulasRegistry.
         # At b_3 = 43 route (b) gives 462.25, not an integer, so it cannot be an
         # effective index there. The author has since ADOPTED the K3 reading
-        # (D-015): chi_eff = 2 x sum chi(K3) = 48 n, 144 at n = 3. Route (a)'s
-        # value is used because it equals that reading on the adopted path;
-        # the divergence of (a) and (b) is still REPORTED.
+        # (D-015): chi_eff = 2 x sum chi(K3) = 48 n, 144 at n = 3. Neither (a)
+        # nor (b) supplies the value; their divergence is still REPORTED.
         self._chi_eff_from_hodge = 2 * (self.h11 - self.h21 + self.h31)
         self._chi_eff_from_b3 = (self._b3 ** 2) / 4.0
-        self._chi_eff = self._chi_eff_from_hodge
         self._chi_eff_routes_agree = (
             abs(self._chi_eff_from_b3 - self._chi_eff_from_hodge) < 1e-9
         )
@@ -262,6 +260,9 @@ class G2GeometryV16(SimulationBase):
         # n_gen: b_3/8 fails on every Joyce-reachable b_3 (all odd), so the
         # source is the n_gen_source fork, coupled to b3_seed by construction.
         self._n_gen = self._resolve_n_gen()
+        # chi_eff is the K3 reading (D-015), computed from the fork's n_gen.
+        # The Hodge expression above is a cross-check only.
+        self._chi_eff = 48 * self._n_gen
 
         # Matching and separation parameters. K_matching is h^{1,1}, which is a
         # TCS Hodge number of the off-path model and does NOT ride on the seed
@@ -553,13 +554,10 @@ class G2GeometryV16(SimulationBase):
 
         Key EML derivations:
           k_gimel = b₃/2 + 1/π  →  ops.add(ops.div(b3, 2), ops.inv(π))
-          χ_eff   = 2(h11 - h21 + h31) →  ops.mul(2, ops.add(ops.sub(h11, h21), h31))
-          n_gen   = χ_eff / 48  →  ops.div(chi_eff, 48)
+          χ_eff   = 48 n_gen →  ops.mul(48, n_gen)
 
-        STATUS: χ_eff = 6 b₃ was used here until 2026-10-26; it equals 144
-        only at the retired seed b₃ = 24 (258 at b₃ = 43, n_gen 5), so the
-        cross-check failed on the adopted path. Now the Hodge route, as in
-        run(); n_gen = χ_eff/48 is the K3 reading χ_eff = 48n (D-015).
+        STATUS: χ_eff = 48n is the adopted K3 reading (D-015); n_gen is the
+        n_gen_source fork's value.
         k_gimel is CALIBRATED at the off-path seed (D-007).
 
         The G₂-holonomy metric tensor is retrieved from MetricTensor.g2_holonomy();
@@ -587,16 +585,9 @@ class G2GeometryV16(SimulationBase):
         b3_pt = eml_scalar(float(b3))
         k_gimel = eml_compute(eml_add(eml_div(b3_pt, eml_scalar(2.0)), eml_inv(eml_pi())))
 
-        # EML: χ_eff = 2 × (h11 - h21 + h31), the route run() publishes. The
-        # old 6 × b₃ route equals it only at the retired seed b₃ = 24 (258 at
-        # b₃ = 43), which made this cross-check FAIL on the adopted path.
-        hodge = eml_add(eml_sub(eml_scalar(float(h11)), eml_scalar(float(self.h21))),
-                        eml_scalar(float(self.h31)))
-        chi_eff = eml_compute(eml_mul(eml_scalar(2.0), hodge))
-
-        # EML: n_gen = χ_eff / 48 (use round to handle float precision);
-        # equals n only when χ_eff = 48n, the adopted K3 reading
-        n_gen = int(round(eml_compute(eml_div(eml_scalar(chi_eff), eml_scalar(48.0)))))
+        # EML: χ_eff = 48 n_gen, the K3 reading (D-015), as in __init__
+        chi_eff = round(eml_compute(eml_mul(eml_scalar(48.0), eml_scalar(float(self._n_gen)))))
+        n_gen = int(self._n_gen)
 
         # EML: K_matching = h11 (a TCS Hodge number, off-path — direct)
         K_matching = h11
@@ -1822,21 +1813,21 @@ class G2GeometryV16(SimulationBase):
         formulas.append(Formula(
             id="euler-characteristic",
             label="(2.2)",
-            latex=r"\chi_{\text{eff}} = 2(h^{1,1} - h^{2,1} + h^{3,1})",
-            plain_text="chi_eff = 2(h^{1,1} - h^{2,1} + h^{3,1})",
-            category="DERIVED",
+            latex=r"\chi_{\text{eff}} = 48\, n_{\text{gen}}",
+            plain_text="chi_eff = 48 n_gen",
+            category="ANSATZ",
             description=(
-                "Effective index chi_eff, read on the adopted K3 reading "
-                "(D-015) as 2 x sum chi(K3) = 48n over the n singular "
-                "involutions, 144 on the active path. This formula computes "
-                "it by an OFF-PATH route (g2_construction = fano_tcs): "
-                "2(h11 - h21 + h31) with the Hodge data of the TCS #187 "
-                "model, which gives the same 144. It is NOT the Euler "
-                "characteristic of Y_7, which is 0 (y7-euler-characteristic)"),
+                "Effective index chi_eff = 48 n_gen = %d, the K3 reading "
+                "adopted as a reading (D-015), not derived: 2 x sum chi(K3) "
+                "over the n singular involutions. The off-path TCS #187 "
+                "Hodge expression 2(h11 - h21 + h31) = %d is a cross-check "
+                "only. It is NOT the Euler characteristic of Y_7, which is "
+                "0 (y7-euler-characteristic)"
+                % (self._chi_eff, self._chi_eff_from_hodge)),
             title="Effective index chi_eff (not chi(Y_7))",
-            inputParams=[],
+            inputParams=["topology.b2"],
             outputParams=["topology.mephorash_chi"],
-            input_params=["geometry.h11", "geometry.h21", "geometry.h31"],
+            input_params=["topology.b2"],
             output_params=["topology.mephorash_chi"],
             derivation={
                 "steps": [
@@ -1849,16 +1840,17 @@ class G2GeometryV16(SimulationBase):
                     "model attached to a 'TCS #187' (no published TCS "
                     "enumeration contains such an entry); they are not "
                     "invariants of the adopted Joyce manifold",
-                    "Substitute: h^{1,1}=%d, h^{2,1}=%d, h^{3,1}=%d"
+                    "Value: chi_eff = 48 n_gen = 48 * %d = %d, with n_gen "
+                    "read from the n_gen_source fork"
+                    % (self._n_gen, self._chi_eff),
+                    "Cross-check only: h^{1,1}=%d, h^{2,1}=%d, h^{3,1}=%d"
                     % (self.h11, self.h21, self.h31),
-                    "Evaluate: chi_eff = 2(%d - %d + %d) = 2 * %d = %d"
+                    "Cross-check only: 2(%d - %d + %d) = 2 * %d = %d"
                     % (self.h11, self.h21, self.h31,
                        self.h11 - self.h21 + self.h31, self._chi_eff_from_hodge),
                     "NOTE: the competing route chi_eff = b_3^2/4 gives %g on the "
-                    "active seed (b_3 = %d). The two routes %s; both are "
-                    "off-path, since the author adopted the K3 reading "
-                    "chi_eff = 48n (D-015), whose value on the active path "
-                    "is the 144 used here."
+                    "active seed (b_3 = %d). It and the Hodge expression %s; "
+                    "both are off-path and neither supplies the value."
                     % (self._chi_eff_from_b3, self._b3,
                        "agree" if self._chi_eff_routes_agree else "DIVERGE"),
                 ],
@@ -1914,33 +1906,21 @@ class G2GeometryV16(SimulationBase):
                 }
             },
             eml_latex=(
-                r"\chi_{\text{eff}} = \mathrm{ops.mul}(\mathrm{eml\_scalar}(6),"
-                r"\, \mathrm{b3\_leaf}()) = %g,\ \text{verified by}\ "
-                r"2(h^{1,1} - h^{2,1} + h^{3,1}) = 2(%d - %d + %d) = %d"
-                % (6.0 * self._b3, self.h11, self.h21, self.h31,
-                   self._chi_eff_from_hodge)
+                r"\chi_{\text{eff}} = \mathrm{ops.mul}(\mathrm{eml\_scalar}(48),"
+                r"\, \mathrm{eml\_scalar}(%d)) = %d" % (self._n_gen, self._chi_eff)
             ),
-            eml_tree_str="ops.mul(eml_scalar(6.0), b3_leaf())",
+            eml_tree_str="ops.mul(eml_scalar(48.0), eml_scalar(%d.0))" % self._n_gen,
             eml_description=(
-                "EML: OFF-PATH route ops.mul(eml_scalar(6), b3_leaf()) — "
-                "chi_eff = 6 * b3 = %g on the active seed (144 only at the "
-                "retired seed b_3 = 24); the Hodge-number derivation "
-                "2*(h11 - h21 + h31) = 2*(%d - %d + %d) = %d is an INDEPENDENT "
-                "route that does not reference b_3. The two %s, and the "
-                "agreement at b_3 = 24 is a coincidence of two different "
-                "statements rather than one fact. The adopted reading is the "
-                "K3 reading, chi_eff = 48n (D-015)."
-                % (6.0 * self._b3, self.h11, self.h21, self.h31,
-                   self._chi_eff_from_hodge,
-                   "agree" if self._chi_eff_routes_agree else "DIVERGE")
+                "EML: ops.mul(eml_scalar(48), eml_scalar(n_gen)) — the K3 "
+                "reading chi_eff = 48n (D-015), n_gen from the fork"
             ),
             arithma=_arithma_mul(
-                _arithma_num(6.0),
-                _arithma_const("b3"),
+                _arithma_num(48.0),
+                _arithma_num(float(self._n_gen)),
             ),
             eml=_eml_mul(
-                _eml_scalar(6.0),
-                _b3_leaf(),
+                _eml_scalar(48.0),
+                _eml_scalar(float(self._n_gen)),
             ),
             value=float(self._chi_eff),
         ))
@@ -2226,23 +2206,20 @@ class G2GeometryV16(SimulationBase):
                 units="dimensionless",
                 status="GEOMETRIC",
                 description=(
-                    "Effective index chi_eff = %d: on the adopted K3 reading "
-                    "(D-015), 2 x sum chi(K3) = 48n over the singular "
+                    "Effective index chi_eff = %d = 48 n_gen: the adopted K3 "
+                    "reading (D-015), 2 x sum chi(K3) over the singular "
                     "involutions, counted once per shadow. Not the Euler "
-                    "characteristic of Y_7, which is 0. It is computed here "
-                    "by the off-path TCS #187 Hodge route 2(h11 - h21 + h31), "
-                    "which gives the same value; the competing route "
-                    "b_3^2/4 gives %g on the active seed, so the two %s. No "
-                    "direct experimental observable."
-                    % (self._chi_eff, self._chi_eff_from_b3,
-                       "agree" if self._chi_eff_routes_agree else "DIVERGE")
+                    "characteristic of Y_7, which is 0. Cross-checks only, "
+                    "both off-path: the TCS #187 Hodge expression gives %d "
+                    "and b_3^2/4 gives %g on the active seed. No direct "
+                    "experimental observable."
+                    % (self._chi_eff, self._chi_eff_from_hodge,
+                       self._chi_eff_from_b3)
                 ),
                 derivation_formula="euler-characteristic",
                 no_experimental_value=True,
                 eml_description=(
-                    "EML: ops.mul(eml_scalar(2), ops.add(eml_scalar(%d), "
-                    "ops.neg(eml_scalar(%d)), eml_scalar(%d)))"
-                    % (self.h11, self.h21, self.h31)
+                    "EML: ops.mul(eml_scalar(48), eml_scalar(%d))" % self._n_gen
                 )
             ),
             Parameter(
@@ -2669,15 +2646,12 @@ class G2GeometryV16(SimulationBase):
                 "status": "PASS",
                 "sigma": 0.0,
                 "test_description": (
-                    "Verify the carried effective index "
-                    "chi_eff = 2(h11 - h21 + h31) = 2(%d - %d + %d) = %g. "
-                    "The adopted reading is the K3 reading (D-015), "
-                    "chi_eff = 2 x sum chi(K3) = 48n. This Hodge expression "
-                    "is an OFF-PATH route (a Joyce orbifold has no h21 or "
-                    "h31), and it, b_3^2/4 and 6*b_3 agree only at the "
-                    "retired seed b_3 = 24. What is checked here is the "
-                    "arithmetic of the carried numbers."
-                    % (self.h11, self.h21, self.h31, self._chi_eff)
+                    "Verify chi_eff = 48 n_gen = %d (the K3 reading, D-015). "
+                    "Cross-check only: the off-path Hodge expression "
+                    "2(%d - %d + %d) = %d (a Joyce orbifold has no h21 or "
+                    "h31). What is checked here is arithmetic."
+                    % (self._chi_eff, self.h11, self.h21, self.h31,
+                       self._chi_eff_from_hodge)
                 ),
                 "details": {
                     "h11": self.h11,
@@ -2688,11 +2662,9 @@ class G2GeometryV16(SimulationBase):
                     # equal to B3^2/4 only at the off-path seed B3 = 24
                     "expected": 144,
                 },
-                "assertion": ("Effective index chi_eff = %g from the carried "
-                              "Hodge numbers (off-path route; equals the "
-                              "adopted K3 reading 48n)"
-                              % self._chi_eff),
-                "condition": "chi_eff == 2 * (h11 - h21 + h31)",
+                "assertion": ("Effective index chi_eff = %d, the K3 reading "
+                              "48 n_gen" % self._chi_eff),
+                "condition": "chi_eff == 48 * n_gen",
                 "tolerance": 0.0,
                 "sector": "geometry",
                 "reference": "Corti et al. (2015), arXiv:1207.4470 (off-path TCS route; it contains no '#187' entry)"
@@ -2960,7 +2932,7 @@ class G2GeometryV16(SimulationBase):
             "passed": chi_eff_ok,
             "confidence_interval": {},
             "log_level": "INFO",
-            "message": f"chi_eff = 2({self.h11} - {self.h21} + {self.h31}) = {self._chi_eff}"
+            "message": f"chi_eff = 48 * {self._n_gen} = {self._chi_eff}"
         })
 
         # Check 4: Generation count
