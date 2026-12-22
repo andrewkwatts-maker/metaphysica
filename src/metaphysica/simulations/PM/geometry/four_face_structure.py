@@ -946,9 +946,9 @@ class FourFaceG2Structure(SimulationBase):
                     },
                     r"b_3": {
                         "description": (
-                            "Third Betti number of TCS (retired reading) G2 manifold (= 24)"
+                            f"Third Betti number b3 on the path in force (= {v.b3})"
                         ),
-                        "value": 24,
+                        "value": v.b3,
                     },
                 },
                 arithma=_arithma_div(

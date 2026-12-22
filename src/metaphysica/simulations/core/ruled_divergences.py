@@ -4,12 +4,13 @@ WHY THIS EXISTS
 ===============
 The b3_seed adoption (author ruling 2026-09-22: the active path is the found
 solution, (b_2, b_3) = (12, 43)) moved every b_3-consuming expression, and the
-chi_eff dichotomy remains UNRULED. So a measured subset of formulas now
+chi_eff reading was then open (ruled 2026-10-01, D-015: k3_reading,
+chi_eff = 48 n). So a measured subset of formulas still
 carries three tracks that legitimately DISAGREE: one side follows the seed,
-the other still encodes the off-path 24 or the unruled 144/72, and the
+the other still encodes the off-path 24 or a chi_eff constant, and the
 disagreement IS the published, honest cost of the ruling -- visible on the
-site as a FAIL, recorded on the register, and awaiting either the chi_eff
-ruling or its row's wording pass.
+site as a FAIL, recorded on the register, and awaiting its row's wording
+pass.
 
 The triple-track CI gate must neither be weakened (formulas outside this
 ledger must still agree at 1e-12) nor allowed to hide the cost (a formula in
@@ -36,9 +37,9 @@ from typing import Dict
 __all__ = ["RULED_DIVERGENCES", "divergence_reason"]
 
 _CHI_EFF = (
-    "chi_eff-coupled: the dichotomy is UNRULED -- one track carries the "
-    "constant 144/72 reading, the b_3-dependent track moved with the seed. "
-    "Retired by the chi_eff ruling."
+    "chi_eff-coupled: chi_eff is ruled (D-015, 2026-10-01: k3_reading, "
+    "48 n), but one track still derives from b_3 and moved with the seed. "
+    "Retired by this row's wording pass, which re-expresses that track."
 )
 _B3_CONSUMER = (
     "b_3-consuming relation: the expected/arithma side still encodes the "
@@ -56,8 +57,9 @@ _FALSIFIED_BY_RULING = (
 #: failure surface of the first complete 43-path run (2026-09-22) or in the
 #: triple-track sweep of the same tree. MEASURED, not curated by taste.
 RULED_DIVERGENCES: Dict[str, str] = {
-    # -- chi_eff-coupled (await the ruling) --------------------------------
-    "euler-characteristic": _CHI_EFF,
+    # -- chi_eff-coupled (await their wording pass) ------------------------
+    # "euler-characteristic" retired 2026-12-22: D-015 ruled chi_eff = 48 n
+    # (k3_reading) and 2e15111 put all three tracks on it.
     "dirac-zero-modes": _CHI_EFF,
     "three-generations": _CHI_EFF,
     # -- b_3-consuming relations (await their wording pass) ----------------

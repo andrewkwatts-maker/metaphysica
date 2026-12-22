@@ -67,3 +67,12 @@ def test_text_gives_the_computed_values():
     if b3 != 24:
         assert "alpha_leak = 1/sqrt(6)" not in text
         assert "T_1 = 94" not in text
+
+
+def test_alpha_leak_b3_term_reads_the_path():
+    b3 = seed_values(resolve_path())[0]
+    formula = next(f for f in ffs.FourFaceG2Structure().get_formulas()
+                   if f.id == "alpha-leak-coupling")
+    term = formula.terms[r"b_3"]
+    assert term["value"] == b3
+    assert f"(= {b3})" in term["description"]
