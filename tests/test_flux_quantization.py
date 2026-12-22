@@ -14,7 +14,7 @@ Consequences, all measured below:
     B = sum of twisted quanta.
   * dW/dL = 0 has a positive root iff A and B have opposite signs, and it is a
     minimum there. 8 of 25 (A, B) pairs in the box |A|,|B| <= 2 qualify.
-  * none of the 2 FLUX_DEPENDENT or 7 METRIC_DEPENDENT ledger rows is frozen,
+  * none of the 2 FLUX_DEPENDENT or 9 METRIC_DEPENDENT ledger rows is frozen,
     so the continuous count stays at **22**.
 
 The test that matters most is `test_t_is_absent_from_the_leading_order_pairing`:
@@ -142,25 +142,27 @@ def test_stationarity_of_W_is_never_called_a_vacuum():
 
 # ------------------------------------------------------------- the ledger
 
-def test_the_ledger_targets_are_the_two_and_the_eight():
-    """Read live, so a reclassification reaches this rather than a stale list.
+#: 7 rows, then 9 (2026-12-22). cosmology.wa_thawing left when the rebuild
+#: registered its seed-consistent value. Two rows joined by relabelling, not as
+#: new parameters: eta_baryon_geometric (CALIBRATED, D-015) and
+#: gaugino_racetrack_T_min (DERIVED -> CALIBRATED).
+METRIC_ROWS = {
+    "abstract.vev_coefficient", "algebra.gaugino_racetrack_T_min",
+    "axion.theta_i", "cosmology.alpha_shadow",
+    "cosmology.delta_b3_asymmetry", "cosmology.eta_baryon_geometric",
+    "cosmology.racetrack_Re_T", "geometry.alpha_R_squared_phenom",
+    "geometry.alpha_T_phenomenological",
+}
 
-    METRIC_DEPENDENT moved 7 -> 8 with the b3_seed adoption (2026-09-22):
-    cosmology.wa_thawing RETURNED to the free set when its -4/sqrt(b_3)
-    removal stopped reproducing against the pre-adoption artifact -- the
-    removal was 24-arithmetic. It re-removes after a rebuild registers the
-    seed-consistent value, at which point this pin goes back to 7 and the
-    change is register-worthy in either direction.
-    """
+
+def test_the_ledger_targets_are_the_two_flux_and_nine_metric_rows():
+    """Read live, so a reclassification reaches this rather than a stale list."""
     targets = fq.ledger_targets()
     assert targets["n_flux_dependent"] == 2, (
         "the FLUX_DEPENDENT layer is no longer 2 rows: %s"
         % targets["flux_dependent_rows"])
-    assert targets["n_metric_dependent"] in (7, 8), (
-        "the METRIC_DEPENDENT layer is %d rows, outside the transient "
-        "window (7 = post-rebuild steady state, 8 = wa_thawing returned "
-        "against a stale artifact): %s"
-        % (targets["n_metric_dependent"], targets["metric_dependent_rows"]))
+    assert set(targets["metric_dependent_rows"]) == METRIC_ROWS
+    assert targets["n_metric_dependent"] == len(METRIC_ROWS)
 
 
 def test_no_ledger_row_is_frozen_and_the_null_is_recorded():

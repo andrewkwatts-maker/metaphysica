@@ -63,10 +63,10 @@ are blocked on.
 
 WHAT THIS DOES TO THE CLOSURE LEDGER: NOTHING, AND THE NULL IS THE RESULT
 ========================================================================
-The correct targets are the **2 FLUX_DEPENDENT and 7 METRIC_DEPENDENT** rows.
+The correct targets are the **2 FLUX_DEPENDENT and 9 METRIC_DEPENDENT** rows.
 Measured, none of them is frozen here:
 
-  * the 7 METRIC_DEPENDENT rows are moduli VEVs and quantities built from them
+  * the 9 METRIC_DEPENDENT rows are moduli VEVs and quantities built from them
     (`racetrack_Re_T`, `axion.theta_i`, `alpha_shadow`, `delta_b3_asymmetry`,
     `alpha_R_squared_phenom`, `alpha_T_phenomenological`, `vev_coefficient`,
     `H0_local`). They are t-like, and t is absent from the leading-order K_IJ.
@@ -296,7 +296,7 @@ def scan_flux_vectors(bound: int = 2,
 
 
 def ledger_targets() -> Dict[str, Any]:
-    """The 2 FLUX_DEPENDENT and 7 METRIC_DEPENDENT rows, and what freezes them.
+    """The 2 FLUX_DEPENDENT and 9 METRIC_DEPENDENT rows, and what freezes them.
 
     Read live from `closure_ledger`, so a reclassification reaches this report
     instead of leaving a stale list behind.

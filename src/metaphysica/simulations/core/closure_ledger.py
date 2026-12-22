@@ -179,6 +179,7 @@ _MEASURED_INPUT_ROWS = frozenset({
     "geometry.m_planck_4d",
     "cosmology.M_Pl_4D",
     "geometry.m_KK_bound",
+    "dynamical_lambda.Lambda_obs",
     "geometry.omega_Lambda_Planck",
     "geometry.w0_error_DESI",
     "geometry.w0_observed_DESI",

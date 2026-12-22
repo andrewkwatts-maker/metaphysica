@@ -96,6 +96,7 @@ CLASSIFIED_BY_NAME = {
     "geometry.m_planck_4d": ("MEASURED", "EXPERIMENTAL"),
     "cosmology.M_Pl_4D": ("MEASURED", "EXPERIMENTAL"),
     "geometry.m_KK_bound": ("MEASURED", "EXPERIMENTAL"),
+    "dynamical_lambda.Lambda_obs": ("MEASURED", "EXPERIMENTAL"),
     "geometry.omega_Lambda_Planck": ("MEASURED", "EXPERIMENTAL"),
     "geometry.w0_error_DESI": ("MEASURED", "EXPERIMENTAL"),
     "geometry.w0_observed_DESI": ("MEASURED", "EXPERIMENTAL"),
