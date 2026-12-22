@@ -9,6 +9,12 @@ import pytest
 
 from metaphysica.simulations.core.variants import selection
 from metaphysica.simulations.PM.geometry.b3_path import resolve_path, seed_values
+from metaphysica.simulations.core.arithma_backend import ARITHMA
+
+#: shape_search takes pi from Arithma's constant table and raises without it.
+#: PyPI ships a stub with no table (what CI installs), so these need the backend.
+needs_arithma = pytest.mark.skipif(
+    ARITHMA is None, reason="arithma has no constant table here (PyPI stub)")
 
 
 def _forced(seed):
@@ -82,6 +88,7 @@ def test_nomenclature_k_gimel_and_c_kaf_follow_the_path(seed):
             math.exp(-k_gimel * math.pi / 3))
 
 
+@needs_arithma
 def test_shape_search_primitives_read_the_path():
     from metaphysica.simulations.core import shape_search
 
@@ -98,6 +105,16 @@ def test_shape_search_missing_primitive_raises(monkeypatch):
         shape_search.primitives()
 
 
+def test_shape_search_without_a_constant_table_raises(monkeypatch):
+    """No backend must stop the search, not shrink its grammar."""
+    from metaphysica.simulations.core import arithma_formula, shape_search
+
+    monkeypatch.setattr(arithma_formula, "arithma_constant", lambda name: None)
+    with pytest.raises(ValueError, match="primitive pi"):
+        shape_search.primitives()
+
+
+@needs_arithma
 def test_shape_search_has_a_command_line_entry(capsys):
     from metaphysica.simulations.core import shape_search
 
