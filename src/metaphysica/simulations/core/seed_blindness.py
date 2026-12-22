@@ -55,9 +55,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from typing import Any, Dict, List
+from concurrent.futures import ThreadPoolExecutor
+from typing import Any, Dict, List, Optional, Tuple
 
-__all__ = ["rows_under_seed", "classify_rows", "seed_blindness_report"]
+__all__ = ["rows_under_seed", "rows_under_both_seeds", "classify_rows", "seed_blindness_report"]
 
 _CLAIM_TOKENS = ("b3", "b_3", "elder_kads", "betti")
 
@@ -155,10 +156,22 @@ def classify_rows(at_24: Dict[str, Any],
     return out
 
 
-def seed_blindness_report() -> Dict[str, Any]:
-    """The search, run over both seeds in fresh processes."""
-    at_24 = rows_under_seed("seed_24")
-    at_43 = rows_under_seed("seed_43_joyce")
+def rows_under_both_seeds() -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """(rows at seed_24, rows at seed_43_joyce), harvested side by side.
+
+    Each harvest is its own process with its own scratch directory, so the two
+    share nothing and running them together changes only the wait.
+    """
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        at_24, at_43 = pool.map(rows_under_seed, ("seed_24", "seed_43_joyce"))
+    return at_24, at_43
+
+
+def seed_blindness_report(
+        rows: Optional[Tuple[Dict[str, Any], Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
+    """The search over both seeds; `rows` reuses a harvest already made."""
+    at_24, at_43 = rows if rows is not None else rows_under_both_seeds()
     if "error" in at_24 or "error" in at_43:
         return {
             "available": False,

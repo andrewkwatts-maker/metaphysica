@@ -20,6 +20,7 @@ import pytest
 
 from metaphysica.simulations.core.seed_blindness import (
     classify_rows,
+    rows_under_both_seeds,
     seed_blindness_report,
 )
 
@@ -35,6 +36,13 @@ from metaphysica.simulations.core.seed_blindness import (
 #: match counts; the values are rightly frozen. Out: topology.modular_weight,
 #: yukawa.n_generations.
 _FROZEN_CEILING = 137
+
+
+@pytest.fixture(scope="module")
+def seed_rows():
+    """One harvest per seed, shared by the slow checks: the pipeline is
+    deterministic, and each check used to repeat both runs."""
+    return rows_under_both_seeds()
 
 
 def test_the_classifier_separates_the_three_cases():
@@ -66,8 +74,8 @@ def test_a_row_that_moves_is_never_called_frozen():
 
 
 @pytest.mark.slow
-def test_the_frozen_claim_count_does_not_rise():
-    report = seed_blindness_report()
+def test_the_frozen_claim_count_does_not_rise(seed_rows):
+    report = seed_blindness_report(seed_rows)
     if not report.get("available"):
         pytest.skip("harvest unavailable: %s" % str(report.get("reason"))[:120])
     assert report["n_frozen_claim"] <= _FROZEN_CEILING, (
@@ -80,14 +88,14 @@ def test_the_frozen_claim_count_does_not_rise():
 
 
 @pytest.mark.slow
-def test_the_seed_actually_reaches_a_large_part_of_the_pipeline():
+def test_the_seed_actually_reaches_a_large_part_of_the_pipeline(seed_rows):
     """A detector over a pipeline that ignores the seed would be vacuous.
 
     MEASURED 2026-09-22: 182 of 786 rows move. If this collapses, the fork
     stopped propagating and every 'cost of the adoption' on the register
     needs re-deriving before it can be believed.
     """
-    report = seed_blindness_report()
+    report = seed_blindness_report(seed_rows)
     if not report.get("available"):
         pytest.skip("harvest unavailable: %s" % str(report.get("reason"))[:120])
     assert report["n_moved"] >= 150, (
@@ -98,17 +106,14 @@ def test_the_seed_actually_reaches_a_large_part_of_the_pipeline():
 
 
 @pytest.mark.slow
-def test_the_confirmed_costs_really_move():
+def test_the_confirmed_costs_really_move(seed_rows):
     """The re-assessment, pinned: eta_B and m_higgs_local are PHYSICS.
 
     Both were in doubt for the same reason the axion claim failed -- a
     value can look like a cost while being frozen. These two move; the
     axion status string does not, and that asymmetry is the finding.
     """
-    from metaphysica.simulations.core.seed_blindness import rows_under_seed
-
-    at_24 = rows_under_seed("seed_24")
-    at_43 = rows_under_seed("seed_43_joyce")
+    at_24, at_43 = seed_rows
     if "error" in at_24 or "error" in at_43:
         pytest.skip("harvest unavailable")
 
@@ -173,3 +178,19 @@ def test_the_harvest_does_not_write_into_the_callers_cwd(monkeypatch):
     assert not os.path.exists(seen["cwd"]), "scratch dir not cleaned up"
     for entry in seen["pythonpath"].split(os.pathsep):
         assert os.path.isabs(entry), entry
+
+
+def test_the_two_harvests_overlap_and_keep_their_order(monkeypatch):
+    """Side by side, each seed's rows still land in its own slot."""
+    import threading
+    from metaphysica.simulations.core import seed_blindness as sb
+
+    both_running = threading.Barrier(2, timeout=10)
+
+    def fake(seed):
+        both_running.wait()  # raises unless the two harvests overlap
+        return {"seed": seed}
+
+    monkeypatch.setattr(sb, "rows_under_seed", fake)
+    assert sb.rows_under_both_seeds() == (
+        {"seed": "seed_24"}, {"seed": "seed_43_joyce"})
