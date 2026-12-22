@@ -181,7 +181,9 @@ class PathValues(NamedTuple):
     ratio: float            # chi_eff / b3
     alpha_leak: float       # 1 / sqrt(chi_eff / b3)
     T: tuple                # T_i = b3 k_gimel / (i pi), i = 1..4
-    n_aligned: int          # bridge-pair count, 2 n_gen
+    n_gen: int              # the n_gen fork
+    n_bridges: int          # bridge pairs, 4 n_gen
+    n_aligned: int          # aligned bridge pairs, 2 n_gen
 
 
 def path_values() -> PathValues:
@@ -199,6 +201,8 @@ def path_values() -> PathValues:
         b3=b3, k_gimel=k_gimel, chi_eff=chi_eff, ratio=ratio,
         alpha_leak=1.0 / math.sqrt(ratio),
         T=tuple(b3 * k_gimel / (i * math.pi) for i in range(1, 5)),
+        n_gen=registry.n_gen,
+        n_bridges=4 * registry.n_gen,
         n_aligned=2 * registry.n_gen)
 
 
@@ -643,20 +647,11 @@ class FourFaceG2Structure(SimulationBase):
         # Racetrack stability: all VEVs positive and asymmetry bounded
         racetrack_stability = all(t > 0 for t in T) and shadow_asymmetry < 1.0
 
-        # Aligned bridge pairs under the OR rotation R_perp. The 12 bridge
-        # pairs split into two equal classes; the aligned count is the 6 that
-        # alpha_leak = 1/sqrt(6) is built on. bridge-pair-decomposition
-        # declared this as an output but no registry path existed, so the
-        # edge from that formula was invisible and alpha_leak's independent
-        # justification was unreachable from the dependency graph.
-        # n_bridges is derived, not asserted: the Leech lattice splits as
-        # 8 + 8 + 8, giving b3 / 8 = 3 E8 blocks, and each of the n_faces
-        # faces carries one bridge into each block -- the same 3 that
-        # generation_count_report() gets independently from the q + 1 = 3
-        # lines through each point of the Fano plane.
-        n_e8_blocks = int(b3) // 8
-        n_bridges = int(n_faces) * n_e8_blocks
-        n_aligned_pairs = float(n_bridges // 2)
+        # Aligned bridge pairs under the OR rotation R_perp: the 4 n_gen
+        # bridge pairs split into two equal classes. Both counts follow the
+        # n_gen fork through path_values(), the source the formula text reads;
+        # neither is derived from b3.
+        n_aligned_pairs = float(path_values().n_aligned)
 
         # ------------------------------------------------------------------
         # CAN A KAHLER MODULUS BE THE QUINTESSENCE FIELD?  No, by 45 orders.
@@ -1057,40 +1052,44 @@ class FourFaceG2Structure(SimulationBase):
                 id="bridge-pair-decomposition",
                 label="(2.7.3)",
                 latex=(
-                    r"n_{\text{pairs}} = \frac{\chi_{\text{eff}}}{12} = 12, \quad "
-                    r"n_{\text{aligned}} = \frac{n_{\text{pairs}}}{2} = 6, \quad "
-                    r"n_{\text{orth}} = \frac{n_{\text{pairs}}}{2} = 6"
+                    rf"n_{{\text{{pairs}}}} = 4 n_{{\text{{gen}}}} = {v.n_bridges}, \quad "
+                    rf"n_{{\text{{aligned}}}} = 2 n_{{\text{{gen}}}} = {v.n_aligned}, \quad "
+                    rf"n_{{\text{{orth}}}} = 2 n_{{\text{{gen}}}} = {v.n_aligned}"
                 ),
                 plain_text=(
-                    "n_pairs = chi_eff/12 = 12, "
-                    "n_aligned = n_pairs/2 = 6, "
-                    "n_orthogonal = n_pairs/2 = 6"
+                    f"n_pairs = 4 n_gen = {v.n_bridges}, "
+                    f"n_aligned = 2 n_gen = {v.n_aligned}, "
+                    f"n_orthogonal = 2 n_gen = {v.n_aligned}"
                 ),
                 eml_latex=(
-                    r"n_{\text{pairs}} = \mathrm{ops.div}(\chi_{\text{eff}}, \mathrm{eml\_scalar}(12)), \quad "
+                    r"n_{\text{pairs}} = \mathrm{ops.mul}(\mathrm{eml\_scalar}(4), n_{\text{gen}}), \quad "
                     r"n_{\text{aligned}} = \mathrm{ops.div}(n_{\text{pairs}}, \mathrm{eml\_scalar}(2))"
                 ),
                 eml_tree_str=(
-                    "ops.div(eml_scalar(144.0), eml_scalar(12.0))  # n_pairs=12\n"
-                    "ops.div(eml_scalar(12.0), eml_scalar(2.0))    # n_aligned=6"
+                    f"ops.mul(eml_scalar(4.0), eml_scalar({v.n_gen}.0))  # n_pairs={v.n_bridges}\n"
+                    f"ops.div(eml_scalar({v.n_bridges}.0), eml_scalar(2.0))  # n_aligned={v.n_aligned}"
                 ),
-                eml_description="EML: n_pairs=ops.div(eml_scalar(144),eml_scalar(12))=12; n_aligned=ops.div(n_pairs,eml_scalar(2))=6 — Z2 bridge pair decomposition",
+                eml_description=(
+                    "EML: n_pairs=ops.mul(eml_scalar(4),eml_vec('topology.n_gen'))"
+                    f"={v.n_bridges}; n_aligned=ops.div(n_pairs,eml_scalar(2))"
+                    f"={v.n_aligned} — Z2 bridge pair decomposition"),
                 category="GEOMETRIC",
                 description=(
                     "Bridge pair decomposition under the OR rotation R_perp. The "
-                    "chi_eff/12 = 12 bridge pairs connecting dual shadows split into "
+                    f"4 n_gen = {v.n_bridges} bridge pairs connecting dual shadows split into "
                     "two equal classes under the 90-degree Mobius rotation R_perp = "
-                    "[[0,-1],[1,0]]: 6 ALIGNED pairs whose orientation is preserved "
-                    "by the visible-sector projection, and 6 ORTHOGONAL pairs whose "
+                    f"[[0,-1],[1,0]]: {v.n_aligned} ALIGNED pairs whose orientation is preserved "
+                    f"by the visible-sector projection, and {v.n_aligned} ORTHOGONAL pairs whose "
                     "orientation is rotated into the hidden sector. The aligned pair "
-                    "count n_aligned = 6 is set against the ratio chi_eff/b3 in "
+                    f"count n_aligned = {v.n_aligned} is set against the ratio chi_eff/b3 in "
                     "alpha_leak. " + pair_route_sentence(v)
                 ),
-                input_params=["topology.mephorash_chi", "topology.elder_kads"],
+                input_params=["topology.n_gen", "topology.mephorash_chi",
+                              "topology.elder_kads"],
                 output_params=["pneuma.n_bridge_pairs", "geometry.n_aligned_pairs"],
                 derivation={
                     "steps": [
-                        "Start with n_pairs = chi_eff/12 = 144/12 = 12 total bridge "
+                        f"Start with n_pairs = 4 n_gen = {v.n_bridges} total bridge "
                         "pairs connecting the dual shadows across the Euclidean bridge "
                         "(each pair comprises one associative 3-cycle from each shadow)",
                         "The OR rotation operator R_perp = [[0,-1],[1,0]] acts on the "
@@ -1104,7 +1103,7 @@ class FourFaceG2Structure(SimulationBase):
                         "By the Z_2 symmetry of R_perp (which satisfies R_perp^2 = -I, "
                         "so the eigenvalues of R_perp^2 are degenerate), exactly half "
                         "the pairs are aligned and half orthogonal: "
-                        "n_aligned = n_orthogonal = n_pairs/2 = 12/2 = 6",
+                        f"n_aligned = n_orthogonal = n_pairs/2 = 2 n_gen = {v.n_aligned}",
                         "The aligned pairs contribute to the visible-sector inter-face "
                         "coupling. The orthogonal pairs are geometrically inaccessible "
                         "to the visible sector; they become accessible only through "
@@ -1124,16 +1123,16 @@ class FourFaceG2Structure(SimulationBase):
                 },
                 terms={
                     r"n_{\text{pairs}}": {
-                        "description": "Total bridge pairs: χ_eff/12 = 12",
-                        "value": 12,
+                        "description": f"Total bridge pairs: 4 n_gen = {v.n_bridges}",
+                        "value": v.n_bridges,
                     },
                     r"n_{\text{aligned}}": {
-                        "description": "Bridge pairs aligned with visible sector: n_pairs/2 = 6",
-                        "value": 6,
+                        "description": f"Bridge pairs aligned with visible sector: 2 n_gen = {v.n_aligned}",
+                        "value": v.n_aligned,
                     },
                     r"n_{\text{orth}}": {
-                        "description": "Bridge pairs orthogonal to visible sector: n_pairs/2 = 6",
-                        "value": 6,
+                        "description": f"Bridge pairs orthogonal to visible sector: 2 n_gen = {v.n_aligned}",
+                        "value": v.n_aligned,
                     },
                     r"R_\perp": {
                         "description": "OR rotation operator: 90° Möbius rotation",
@@ -1143,10 +1142,10 @@ class FourFaceG2Structure(SimulationBase):
                         "value": 144,
                     },
                 },
-                # Track n_pairs = chi_eff/12 = 12 as canonical scalar
-                arithma=_arithma_div(_arithma_num(144.0), _arithma_num(12.0)),
-                eml=_eml_div(_eml_scalar(144.0), _eml_scalar(12.0)),
-                value=12.0,
+                # Track n_pairs = 4 n_gen as canonical scalar
+                arithma=_arithma_mul(_arithma_num(4.0), _arithma_num(float(v.n_gen))),
+                eml=_eml_mul(_eml_scalar(4.0), _eml_scalar(float(v.n_gen))),
+                value=float(v.n_bridges),
                 triple_rel=1e-12,
             ),
             Formula(
@@ -1863,9 +1862,9 @@ class FourFaceG2Structure(SimulationBase):
                 status="GEOMETRIC",
                 description=(
                     "Number of bridge pairs whose orientation is preserved by "
-                    "the visible-sector projection: the 12 bridges split into "
+                    f"the visible-sector projection: the {v.n_bridges} bridges split into "
                     "two equal classes under the 90-degree OR rotation "
-                    "R_perp = [[0,-1],[1,0]], giving n_aligned = 12/2 = 6. "
+                    f"R_perp = [[0,-1],[1,0]], giving n_aligned = 2 n_gen = {v.n_aligned}. "
                     + pair_route_sentence(v) + " The pairing "
                     "argument assumes every face carries positive area, which "
                     "compute_leakage_from_lattice checks against the moduli "
@@ -1873,7 +1872,9 @@ class FourFaceG2Structure(SimulationBase):
                 ),
                 derivation_formula="bridge-pair-decomposition",
                 no_experimental_value=True,
-                eml_description="EML: ops.div(ops.mul(eml_vec('geometry.n_faces'), ops.div(eml_vec('topology.elder_kads'), eml_scalar(8.0))), eml_scalar(2.0)) — n_aligned = n_faces·(b3/8)/2 = 4·3/2 = 6 aligned bridge pairs",
+                eml_description=(
+                    "EML: ops.mul(eml_scalar(2.0), eml_vec('topology.n_gen'))"
+                    f" — n_aligned = 2 n_gen = {v.n_aligned} aligned bridge pairs"),
             ),
             Parameter(
                 path="geometry.shadow_asymmetry_delta_T",
@@ -1917,6 +1918,7 @@ class FourFaceG2Structure(SimulationBase):
         )
 
         b3, b2 = seed_values(resolve_path())
+        v = path_values()
 
         return SectionContent(
             section_id="2",
@@ -1992,7 +1994,7 @@ class FourFaceG2Structure(SimulationBase):
                 ),
                 ContentBlock(
                     type="heading",
-                    content="Bridge Pair Decomposition: Why 6 = 12/2",
+                    content=f"Bridge Pair Decomposition: {v.n_aligned} = {v.n_bridges}/2",
                     level=3,
                 ),
                 ContentBlock(
@@ -2004,18 +2006,17 @@ class FourFaceG2Structure(SimulationBase):
                     type="paragraph",
                     content=(
                         "A natural criticism of the α<sub>leak</sub> formula is that "
-                        "1/√(χ<sub>eff</sub>/b₃) appears to merely repackage the topological "
-                        "ratio χ<sub>eff</sub>/b₃ = 6 without independent geometric content. "
-                        "The bridge pair decomposition resolves this by showing that "
-                        "the number 6 has an independent structural meaning: it is the "
-                        "count of bridge pairs aligned with the visible-sector OR "
-                        "projection."
+                        "1/√(χ<sub>eff</sub>/b₃) repackages a topological ratio "
+                        "without independent geometric content. The bridge pair "
+                        "decomposition offers a second route, the count of bridge "
+                        "pairs aligned with the visible-sector OR projection. "
+                        + pair_route_sentence(v)
                     ),
                 ),
                 ContentBlock(
                     type="paragraph",
                     content=(
-                        "The χ<sub>eff</sub>/12 = 144/12 = 12 total bridge pairs connect the "
+                        f"The 4 n<sub>gen</sub> = {v.n_bridges} total bridge pairs connect the "
                         "dual shadows across the Euclidean bridge. Each pair comprises "
                         "one associative 3-cycle from each shadow. Under the OR rotation "
                         "R<sub>⊥</sub> = [[0,−1],[1,0]] -- the 90-degree Mobius operator that "
@@ -2030,10 +2031,12 @@ class FourFaceG2Structure(SimulationBase):
                     content=(
                         "By the Z₂ symmetry of R<sub>⊥</sub> (which satisfies R<sub>⊥</sub>² = −I), "
                         "the decomposition is exactly 50/50: n<sub>aligned</sub> = n<sub>orthogonal</sub> = "
-                        "n<sub>pairs</sub>/2 = 12/2 = 6. The 6 aligned pairs are the geometric "
+                        f"n<sub>pairs</sub>/2 = 2 n<sub>gen</sub> = {v.n_aligned}. "
+                        f"The {v.n_aligned} aligned pairs are the geometric "
                         "channels through which the visible sector couples to the bridge "
-                        "structure, giving α<sub>leak</sub> = 1/√(n<sub>aligned</sub>) = 1/√6. "
-                        "The 6 orthogonal pairs are geometrically inaccessible to the "
+                        "structure, giving α<sub>leak</sub> = 1/√(n<sub>aligned</sub>) = "
+                        f"1/√{v.n_aligned} on this route. "
+                        f"The {v.n_aligned} orthogonal pairs are geometrically inaccessible to the "
                         "visible sector under normal conditions; they become accessible "
                         "only through gnosis unlocking (see Section 2.8, "
                         "orch_or_bridge.py), where the OR operator is extended to "
