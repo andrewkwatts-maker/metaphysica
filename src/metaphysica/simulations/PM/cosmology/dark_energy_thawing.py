@@ -4,8 +4,9 @@ Dark Energy Thawing Evolution v22.0 - DESI 2025 "Thawing" Alignment
 
 Licensed under the MIT License. See LICENSE file for details.
 
-Derives w_0 and w_a (CPL parametrization) from G2 geometry, matching
-DESI 2025 "thawing dark energy" signature.
+States w_0 and w_a (CPL parametrization) for the DESI 2025 "thawing dark
+energy" comparison. w_0 is assumed. w_a is FITTED: the factor 4 = dim(Psi)
+in it was chosen after the fact to match at the retired b3 = 24.
 
 v22 KEY CHANGE - 12-Pair Breathing Aggregation:
 -----------------------------------------------
@@ -40,10 +41,11 @@ GEOMETRIC DERIVATION
     associative 3-cycles of the G₂ manifold. As the universe expands,
     this pressure is released, driving w above the cosmological constant.
 
-    wₐ = -1/√b₃
+    wₐ = -(1/√b₃) × dim(Ψ),  dim(Ψ) = 4     (FITTED)
 
-    The evolution parameter comes from the square root of the cycle count,
-    representing the rate of torsional leakage from the G₂ 3-form.
+    The factor 4 was chosen after the fact to match at the retired b₃ = 24.
+    It has no derivation. The result lies outside the module's own thawing
+    band [-3/b₃, -1/b₃], so it fails the published definition of thawing.
 
 EXPERIMENTAL COMPARISON (DESI 2025 Thawing)
 -------------------------------------------
@@ -52,9 +54,8 @@ EXPERIMENTAL COMPARISON (DESI 2025 Thawing)
     every one of them moved when the seed moved. The wₐ tension in
     particular is recorded there, not softened.
 
-    The wₐ tension is acknowledged as a geometric constraint: PM predicts
-    weaker thawing from G₂ holonomy than current DESI measurements indicate.
-    This may be resolved by future DESI data releases.
+    Agreement of wₐ with DESI is the agreement of a fitted number. It is not a
+    prediction.
 
 The key insight: What DESI calls "thawing" is actually the torsional
 leakage from the G₂ 3-form as the manifold relaxes under Ricci flow.
@@ -89,6 +90,22 @@ from metaphysica.simulations.core.FormulasRegistry import get_registry
 
 # Get registry SSoT
 _REG = get_registry()
+
+
+# Chosen after the fact to match w_a at the retired b3 = 24. No derivation.
+DIM_PSI = 4
+
+
+def thawing_band(w0: float) -> Tuple[float, float]:
+    """Caldwell-Linder thawing limits (min, max) on wa for this w0."""
+    one_plus_w0 = 1.0 + w0
+    return -3.0 * one_plus_w0, -one_plus_w0
+
+
+def field_mass_over_h0(z_thaw: float, omega_m: float) -> float:
+    """m_phi/H0 = 3 E(z_thaw), from the onset condition 3H = m_phi."""
+    return 3.0 * float(np.sqrt(
+        omega_m * (1.0 + z_thaw) ** 3 + (1.0 - omega_m)))
 
 
 def path_b3() -> int:
@@ -129,7 +146,8 @@ class DarkEnergyEvolution(SimulationBase):
     """
     Dark energy thawing evolution from G2 geometry.
 
-    Derives the CPL parametrization w(z) = w0 + wa * z/(1+z) from:
+    CPL parametrization w(z) = w0 + wa * z/(1+z). w0 is assumed and wa is
+    FITTED (dim(Psi) = 4 was chosen after the fact). The picture uses:
     1. G2 topology (b3 associative 3-cycles, read from the adopted seed)
     2. Torsional leakage from the G2 3-form
     3. Ricci flow relaxation dynamics
@@ -150,6 +168,7 @@ class DarkEnergyEvolution(SimulationBase):
         self.n_points = n_points
 
         # Computed values (set during run)
+        self._omega_m = None
         self.w0_derived = None
         self.wa_derived = None
         self.z_thaw = None
@@ -170,7 +189,7 @@ class DarkEnergyEvolution(SimulationBase):
             domain="cosmology",
             title="Dark Energy Thawing from G2 Geometry with Breathing Aggregation",
             description=(
-                f"Derives CPL parameters w0, wa from G2 geometry with breathing "
+                f"CPL parameters w0 (assumed) and wa (FITTED) with breathing "
                 f"aggregation over b₃//2 = {int(_REG.elder_kads) // 2} pairs, against the "
                 f"DESI 2025 thawing dark energy signature. The 'thawing' is Ricci flow "
                 f"relaxation of the G2 3-form. b₃ = {int(_REG.elder_kads)} is read from "
@@ -195,8 +214,8 @@ class DarkEnergyEvolution(SimulationBase):
     def output_params(self) -> List[str]:
         """Return output parameter paths."""
         return [
-            "cosmology.w0_thawing",           # Derived w0 from G2 geometry
-            "cosmology.wa_thawing",           # Derived wa from 2T projection
+            "cosmology.w0_thawing",           # Assumed w0
+            "cosmology.wa_thawing",           # Fitted wa (chosen factor dim(Psi))
             "cosmology.z_thaw",               # Characteristic thawing redshift
             "cosmology.torsional_leakage",    # Leakage coefficient
             "cosmology.w0_desi_sigma",        # Sigma deviation from DESI w0
@@ -228,11 +247,10 @@ class DarkEnergyEvolution(SimulationBase):
 
     def run(self, registry: PMRegistry) -> Dict[str, Any]:
         """
-        Execute the dark energy thawing derivation.
+        Execute the dark energy thawing computation.
 
-        Derives w0 and wa from G2 geometry:
-        - w0 = -1 + 1/b3 (static pressure of 24-cycle)
-        - wa = -1/sqrt(b3) (thawing rate from 2T projection)
+        - w0 = -1 + 1/b3 (assumed)
+        - wa = -(1/sqrt(b3)) * dim(Psi) (FITTED; dim(Psi) = 4 was chosen)
 
         Validates against DESI 2025 constraints.
         """
@@ -245,10 +263,10 @@ class DarkEnergyEvolution(SimulationBase):
         w0_desi = registry.get_param("desi.w0")
         wa_desi = registry.get_param("desi.wa")
 
-        # Step 1: Derive w0 from static 24-cycle pressure
+        # Step 1: assumed w0 from static 24-cycle pressure
         self.w0_derived = self.calculate_w_params_w0(b3)
 
-        # Step 2: Derive wa from G2 geometric projection
+        # Step 2: fitted wa
         self.wa_derived = self.calculate_w_params_wa(b3)
 
         # Step 3: Calculate torsional leakage coefficient
@@ -294,91 +312,26 @@ class DarkEnergyEvolution(SimulationBase):
         # ------------------------------------------------------------------
         # THE THAWING DEFINITION IS ITSELF A CONSTRAINT, AND IT BINDS.
         #
-        # Caldwell & Linder (2005), "The Limits of Quintessence"
-        # (astro-ph/0505494), show that thawing models occupy a narrow wedge
-        # of the w-w' plane:
+        # Caldwell & Linder (2005), astro-ph/0505494: thawing models satisfy
+        # (1 + w) <= w' <= 3(1 + w). In CPL, w' = -wa at a = 1. With the
+        # assumed w0, 1 + w0 = 1/b3, so the band is wa in [-3/b3, -1/b3].
         #
-        #       (1 + w)  <=  w'  <=  3(1 + w)
-        #
-        # In the CPL parametrisation w(a) = w0 + wa(1-a), the present-day
-        # w' = dw/dln(a) evaluated at a = 1 is exactly -wa, so the wedge reads
-        #
-        #       (1 + w0)  <=  -wa  <=  3(1 + w0)
-        #
-        # This framework's w0 is -(b3-1)/b3, so 1 + w0 = 1/b3 EXACTLY, and the
-        # band collapses to a pure statement about b3:
-        #
-        #       wa  in  [ -3/b3, -1/b3 ]
-        #
-        # That is a zero-parameter prediction, derived rather than posited:
-        # given the topological w0 and the published definition of thawing,
-        # wa is no longer free. It is a band, not a point, and the honest
-        # reading is that the framework predicts a RANGE for wa.
-        #
-        # The code below returns wa = -4/sqrt(b3) = -0.8165 (registry status
-        # FITTED: the factor 4 = dim(Psi) has no derivation beyond the match
-        # at b3 = 24). It is OUTSIDE the band by 6.5x. The unscaled
-        # -1/sqrt(b3) = -0.2041 is outside by 1.63x, and wa = 0 fails the
-        # lower limit. So the module named "thawing", which registers
-        # cosmology.wa_thawing, does not currently satisfy the definition of
-        # thawing.
-        #
-        # Reported, not repaired: replacing -4/sqrt(b3) with a point in the
-        # band is a physics ruling, and every point in the band is FURTHER
-        # from DESI DR2 (-0.86 +/- 0.22) than the present value -- 3.34 sigma
-        # at the band edge -3/b3 (2.98 sigma for -1/sqrt(b3), 0.2 sigma for
-        # the fitted -4/sqrt(b3)). Deriving wa properly makes the tension
-        # worse, which is exactly why it must not be chosen to make a number
-        # look good.
+        # The registered wa = -(1/sqrt(b3)) * dim(Psi) is FITTED and lies
+        # OUTSIDE that band, so it does not satisfy the definition of
+        # thawing. The unscaled -1/sqrt(b3) is outside too, and wa = 0 fails
+        # the other limit. Reported, not repaired: moving wa into the band is
+        # a physics ruling and takes it further from the DESI DR2 headline.
         # ------------------------------------------------------------------
+        # z_thaw = sqrt(b3) is a statement about the field mass: a scalar
+        # frozen by Hubble friction starts to roll when 3 H(z_thaw) = m_phi,
+        # so m_phi/H0 = 3 E(z_thaw). It was close to b3 only on the retired
+        # b3 = 24; run() returns the live value. A modulus (TeV scale) would
+        # start rolling near z ~ 1e22, so this is a quintessence mass.
         # ------------------------------------------------------------------
-        # WHAT z_thaw = sqrt(b3) ACTUALLY SAYS: a field mass.
-        #
-        # A scalar frozen by Hubble friction begins to roll when the standard
-        # onset condition is met,
-        #
-        #       3 H(z_thaw) = m_phi
-        #
-        # so the framework's z_thaw is not an independent ansatz -- it is a
-        # statement about the mass of the field, in units of H0:
-        #
-        #       m_phi / H0 = 3 E(z_thaw),   E(z) = sqrt(Om (1+z)^3 + OL)
-        #
-        # Evaluated at z_thaw = sqrt(b3) = 4.899 this gives 24.25, which is
-        # b3 to 1.05%. So "z_thaw = sqrt(b3)" and "m_phi = b3 * H0" are the
-        # same claim to one percent, and the second form is the physical one:
-        # it is falsifiable, it is in natural units, and it can be compared
-        # against other sectors.
-        #
-        # THIS ALSO SETTLES THE S8 FRICTION ONSET (register 1.4), which asked
-        # for the onset to be derived from the compactification. It cannot be
-        # a MODULUS. Running the same condition backwards for a realistic
-        # modulus mass:
-        #
-        #       m = 1 TeV   -> z_osc ~ 3e22
-        #       m = 30 TeV  -> z_osc ~ 2e23      (the BBN-safe floor)
-        #
-        # A string modulus starts oscillating twenty-two orders of magnitude
-        # before the z ~ 3-4 that a weak-lensing-friendly S8 requires. The
-        # field that has to switch on at z ~ 3-5 has m ~ 15-25 H0 ~ 3e-32 eV,
-        # which is a quintessence mass, not a modulus mass.
-        #
-        # That is consistent with moduli_dm_coupling.py's own numerical
-        # verdict that multiplying the moduli coupling by 8 moves S8 by 0.2%:
-        # the moduli coupling was never the relevant knob. If the S8
-        # suppression is real, the field responsible is THIS field -- the
-        # dark energy scalar, at m_phi = b3 H0 -- and the two sectors are one
-        # sector. Recorded as a finding; wiring S8 to it is a physics ruling
-        # and is not taken here.
-        # ------------------------------------------------------------------
-        omega_m = registry.get("geometry.Omega_matter")
-        e_of_z_thaw = float(np.sqrt(
-            omega_m * (1.0 + self.z_thaw) ** 3 + (1.0 - omega_m)))
-        m_phi_over_h0 = 3.0 * e_of_z_thaw
+        self._omega_m = registry.get("geometry.Omega_matter")
+        m_phi_over_h0 = field_mass_over_h0(self.z_thaw, self._omega_m)
 
-        one_plus_w0 = 1.0 + self.w0_derived
-        wa_band_max = -one_plus_w0           # = -1/b3
-        wa_band_min = -3.0 * one_plus_w0     # = -3/b3
+        wa_band_min, wa_band_max = thawing_band(self.w0_derived)
         wa_in_band = wa_band_min <= self.wa_derived <= wa_band_max
 
         # Overall validation: both must be within 3 sigma
@@ -479,50 +432,22 @@ class DarkEnergyEvolution(SimulationBase):
 
     def calculate_w_params_wa(self, b3: int) -> float:
         """
-        Calculate wa from G2 geometric projection with 4-form scaling.
+        FITTED wa = -(1/sqrt(b3)) * dim(Psi), with dim(Psi) = 4.
 
-        v16.2 THEOREM OF DIMENSIONAL PROJECTION:
-        ----------------------------------------
-        The evolution parameter wa is derived in two steps:
-
-        1. LINEAR (3-form Φ) CONTRIBUTION:
-           wa_linear = -1/√b₃
-
-           The 3-form Φ is the associative form on G₂, with dim(Φ) = 3.
-           This represents the "intrinsic" thawing rate from G₂ holonomy.
-
-        2. 4-FORM (co-associative Ψ) PROJECTION:
-           wa_projected = wa_linear × dim(Ψ)
-
-           The 4-form Ψ = *Φ is the co-associative form, with dim(Ψ) = 4.
-           Observables in 4D spacetime project through Ψ, acquiring this
-           scaling factor.
-
-        PHYSICAL INTERPRETATION:
-        -----------------------
-        - wa_linear = -1/√b₃: raw G₂ holonomy constraint
-        - wa_projected = 4 × wa_linear: the value compared with DESI
-
-        See Appendix O: Theorem of Dimensional Projection for full derivation.
+        The factor 4 was chosen after the fact to match at the retired
+        b3 = 24. It has no derivation. The picture offered for it (a linear
+        3-form rate -1/sqrt(b3), scaled by the dimension of the 4-form Psi)
+        is an assumption, so the value is a fit and not a prediction. It lies
+        outside the thawing band [-3/b3, -1/b3].
 
         Args:
             b3: Number of associative 3-cycles (read from the adopted seed)
 
         Returns:
-            wa evolution parameter (negative for thawing)
+            wa evolution parameter
         """
-        # v16.2: Direct geometric derivation with 4-form scaling
-
-        # Step 1: Linear wa from G2 holonomy (associative 3-form)
-        # wa_linear = -1/√b₃
         wa_linear = -1.0 / np.sqrt(b3)
-
-        # Step 2: 4-form projection (co-associative Ψ, dim=4)
-        # Observables project through Ψ, acquiring dim(Ψ) scaling
-        dim_psi = 4  # Dimension of co-associative 4-form
-        wa_projected = wa_linear * dim_psi
-
-        return wa_projected
+        return wa_linear * DIM_PSI
 
     def get_w_z(self, z: float) -> float:
         """
@@ -759,13 +684,13 @@ class DarkEnergyEvolution(SimulationBase):
             subsection_id="5.6",
             title="Dark Energy Thawing from G₂ Ricci Flow Relaxation",
             abstract=(
-                "We derive the CPL dark energy parameters (w₀, w\u2090) from G₂ geometry, "
-                "demonstrating that DESI 2025's 'thawing' dark energy signature is "
-                "the manifestation of Ricci flow relaxation of the G₂ 3-form. The "
+                "We state CPL dark energy parameters (w₀, w\u2090) and compare them with "
+                "DESI 2025's 'thawing' signature, read here as a possible "
+                "Ricci flow relaxation of the G₂ 3-form. The "
                 f"equation of state w₀ = -1 + 1/b₃ = {thawing_w0():.3f} is assumed from the b₃ "
-                f"cycle count, while w\u2090 = (-1/\u221ab₃) \u00d7 dim(\u03a8) = {self._current_wa():.3f} comes from "
-                "G₂ 4-form projection into 4D spacetime. This provides a geometric "
-                "origin for the observed dynamic dark energy behavior."
+                f"cycle count. w\u2090 = (-1/\u221ab₃) \u00d7 dim(\u03a8) = {self._current_wa():.3f} is "
+                "FITTED: the factor dim(\u03a8) = 4 was chosen after the fact. It is not "
+                "a prediction."
             ),
             content_blocks=[
                 ContentBlock(
@@ -831,16 +756,15 @@ class DarkEnergyEvolution(SimulationBase):
                 ),
                 ContentBlock(
                     type="heading",
-                    content="Derivation of w\u2090",
+                    content="The fitted w\u2090",
                     level=3
                 ),
                 ContentBlock(
                     type="paragraph",
                     content=(
-                        "The evolution parameter w\u2090 arises from the G₂ holonomy "
-                        "in two steps: the linear contribution w\u2090(linear) = -1/\u221ab₃ "
-                        "from the associative 3-form, followed by projection through "
-                        "the co-associative 4-form \u03a8 (dim = 4) into 4D spacetime:"
+                        "w\u2090 is FITTED. A linear rate -1/\u221ab₃ is multiplied by "
+                        "dim(\u03a8) = 4. That factor was chosen after the fact to match "
+                        "at the retired b₃ = 24; it has no derivation:"
                     )
                 ),
                 ContentBlock(
@@ -852,10 +776,10 @@ class DarkEnergyEvolution(SimulationBase):
                 ContentBlock(
                     type="paragraph",
                     content=(
-                        "The negative w\u2090 with w₀ > -1 is precisely the 'thawing' "
-                        "signature: dark energy was closer to w = -1 in the past "
-                        "and has evolved toward w > -1 today. This is the opposite "
-                        "of 'freezing' models where w < -1 in the past."
+                        "A negative w\u2090 with w₀ > -1 has the 'thawing' sign. The "
+                        "sign is not enough: thawing requires w\u2090 in [-3/b₃, -1/b₃] = "
+                        f"[{thawing_band(w0)[0]:.4f}, {thawing_band(w0)[1]:.4f}], and "
+                        f"the fitted {wa:.4f} lies outside it. This check fails."
                     )
                 ),
                 ContentBlock(
@@ -1104,8 +1028,9 @@ class DarkEnergyEvolution(SimulationBase):
                 plain_text=f"wa = -1/sqrt(b3) × dim(Ψ) = -1/sqrt({b3}) × 4 ~ {-4.0 / (b3 ** 0.5):.4f}",
                 category="FITTED",
                 description=(
-                    "Dark energy evolution parameter from G2 4-form projection (v16.2). "
-                    "FITTED: dim(Ψ)=4 multiplier introduced post-hoc; see audit."
+                    "FITTED dark energy evolution parameter. The factor dim(Ψ) = 4 was "
+                    "chosen after the fact to match at the retired b3 = 24; it has no "
+                    "derivation. Not a prediction."
                 ),
                 inputParams=["topology.elder_kads"],
                 outputParams=["cosmology.wa_thawing"],
@@ -1114,7 +1039,7 @@ class DarkEnergyEvolution(SimulationBase):
                 derivation={
                     "steps": [
                         {
-                            "description": "Step 1: Linear wa from G2 holonomy (associative 3-form Φ)",
+                            "description": "Step 1: assumed linear rate tied to the associative 3-form Φ",
                             "formula": rf"w_{{a,\text{{linear}}}} = -\frac{{1}}{{\sqrt{{{b3}}}}} \approx {-1.0 / b3 ** 0.5:.3f}"
                         },
                         {
@@ -1122,29 +1047,29 @@ class DarkEnergyEvolution(SimulationBase):
                             "formula": r"\dim(\Psi) = 4"
                         },
                         {
-                            "description": "Step 3: Observables project through Ψ into 4D spacetime",
+                            "description": "Step 3: multiply by dim(Ψ) = 4, the chosen factor (an assumption)",
                             "formula": r"w_{a,\text{projected}} = w_{a,\text{linear}} \times \dim(\Psi)"
                         },
                         {
-                            "description": "Final result: 4-form projection scaling",
+                            "description": "Fitted value",
                             "formula": rf"w_a = {-1.0 / b3 ** 0.5:.3f} \times 4 = {-4.0 / b3 ** 0.5:.3f}"
                         }
                     ],
                     "references": [
-                        "PM Appendix O - Theorem of Dimensional Projection",
+                        "PM Appendix O - dimensional projection (dim(Ψ) = 4 is chosen)",
                         "Joyce (2000) - G2 3-form and 4-form structures"
                     ]
                 },
                 terms={
-                    "wa": "CPL evolution parameter (projected)",
-                    "wa_linear": f"Raw G2 holonomy constraint ({-1.0 / (b3 ** 0.5):.3f})",
+                    "wa": "CPL evolution parameter (FITTED)",
+                    "wa_linear": f"Assumed linear rate ({-1.0 / (b3 ** 0.5):.3f})",
                     "b3": f"Third Betti number ({b3}, read from the adopted seed)",
                     "Φ": "Associative 3-form on G2",
                     "Ψ": "Co-associative 4-form, Ψ = *Φ"
                 },
-                eml_latex=r"\mathrm{ops.neg}(\mathrm{ops.inv}(\mathrm{ops.sqrt}(b_3)))",
-                eml_tree_str="ops.neg(ops.inv(ops.sqrt(b3_leaf())))",
-                eml_description="EML: w_a = ops.neg(ops.inv(ops.sqrt(b3))) — dynamical dark energy amplitude",
+                eml_latex=r"\mathrm{ops.neg}(\mathrm{ops.mul}(\mathrm{ops.inv}(\mathrm{ops.sqrt}(b_3)),\, \mathrm{eml\_scalar}(4)))",
+                eml_tree_str="ops.neg(ops.mul(ops.inv(ops.sqrt(b3_leaf())), eml_scalar(4.0)))",
+                eml_description="EML: w_a = ops.neg(ops.mul(ops.inv(ops.sqrt(b3)), 4)), 4 = dim(Psi) chosen (FITTED)",
             ),
             Formula(
                 id="cpl-parametrization",
@@ -1164,7 +1089,7 @@ class DarkEnergyEvolution(SimulationBase):
                             "formula": rf"w(0) = w_0 = {w0_val:.3f}"
                         },
                         {
-                            "description": f"At z=1 (with 4-form projected wa = {wa_val:.3f})",
+                            "description": f"At z=1 (with fitted wa = {wa_val:.3f})",
                             "formula": rf"w(1) = w_0 + w_a/2 = {w1_val:.3f}"
                         },
                         {
@@ -1185,7 +1110,7 @@ class DarkEnergyEvolution(SimulationBase):
                     "w(z)": "Equation of state at redshift z",
                     "z": "Cosmological redshift",
                     "w0": f"Present-day value ({w0_val:.3f})",
-                    "wa": f"Evolution parameter ({wa_val:.3f}, from 4-form projection)"
+                    "wa": f"Evolution parameter ({wa_val:.3f}, FITTED)"
                 },
                 eml_latex=r"\mathrm{ops.add}(w_0,\, \mathrm{ops.mul}(w_a,\, \mathrm{ops.div}(z,\, \mathrm{ops.add}(\mathrm{eml\_scalar}(1), z))))",
                 eml_tree_str="ops.add(w0, ops.mul(wa, ops.div(z, ops.add(eml_scalar(1.0), z))))",
@@ -1376,18 +1301,19 @@ class DarkEnergyEvolution(SimulationBase):
             Formula(
                 id="wa-nonlinear-correction",
                 label="(DE.4F3)",
-                latex=r"w_{a,\text{NL}} = w_a \times \left(1 + \alpha_{\text{leak}} \, \varepsilon_{\text{NL}}\right), \quad \varepsilon_{\text{NL}} = \frac{n_{\text{faces}} \, (n_{\text{faces}} - 1)}{2 \, b_3} = \frac{4 \times 3}{2 \times 24} = \frac{1}{4}",
+                latex=r"w_{a,\text{NL}} = w_a \times \left(1 + \alpha_{\text{leak}} \, \varepsilon_{\text{NL}}\right), \quad \varepsilon_{\text{NL}} = \frac{n_{\text{faces}} \, (n_{\text{faces}} - 1)}{2 \, b_3} = \frac{4 \times 3}{2 \times " + str(b3) + r"}",
                 plain_text=f"w_a,NL = w_a x (1 + alpha_leak x eps_NL), eps_NL = n_faces*(n_faces-1)/(2*b3) = 4*3/(2*{b3}) = {eps_nl:.4f}",
-                category="DERIVED",
+                category="FITTED",
                 description=(
+                    "FITTED, because it starts from the fitted w_a and a row is no stronger "
+                    "than its weakest input. "
                     "Non-linear correction to w_a from face-face interactions in the 4-face "
                     f"bridge architecture. The leading-order w_a = -1/sqrt(b3) x dim(Psi) = {wa_val:.3f} "
                     "receives a correction from pairwise interactions between the h^{1,1} = 4 "
                     f"Kahler faces. The non-linear coupling epsilon_NL = C(4,2)/b3 = 6/{b3} = {eps_nl:.4f} "
                     "captures the combinatorial count of face-face interaction pairs relative to "
                     "the total cycle count. With alpha_leak ~ 1/(4*pi), the corrected w_a,NL "
-                    "shifts toward the DESI 2024/2025 central value, potentially reducing the "
-                    "DESI tension."
+                    "moves toward the DESI 2024/2025 central value. This is not evidence."
                 ),
                 inputParams=["topology.elder_kads", "topology.mephorash_chi", "cosmology.wa_thawing"],
                 outputParams=[],
@@ -1395,7 +1321,7 @@ class DarkEnergyEvolution(SimulationBase):
                 output_params=[],
                 derivation={
                     "steps": [
-                        {"description": "Leading-order w_a from 4-form projection (already derived)",
+                        {"description": "Leading-order w_a (FITTED; dim(Psi) = 4 was chosen)",
                          "formula": rf"w_a = -\frac{{\dim(\Psi)}}{{\sqrt{{b_3}}}} = -\frac{{4}}{{\sqrt{{{b3}}}}} \approx {wa_val:.3f}"},
                         {"description": "Face-face interactions: C(h^{1,1}, 2) = C(4,2) = 6 pairwise couplings",
                          "formula": r"\binom{n_{\text{faces}}}{2} = \binom{4}{2} = 6"},
@@ -1410,12 +1336,12 @@ class DarkEnergyEvolution(SimulationBase):
                     "parentFormulas": ["thawing-wa-derivation", "4face-bridge-flux"],
                     "references": [
                         "DESI Collaboration (2024), arXiv:2404.03002",
-                        "PM Appendix O: Theorem of Dimensional Projection"
+                        "PM Appendix O: dimensional projection (dim(Psi) = 4 is chosen)"
                     ]
                 },
                 terms={
                     r"w_{a,\text{NL}}": {"description": "Non-linearly corrected dark energy evolution parameter"},
-                    r"w_a": {"description": f"Leading-order evolution parameter = {wa_val:.3f} from 4-form projection"},
+                    r"w_a": {"description": f"Leading-order evolution parameter = {wa_val:.3f} (FITTED)"},
                     r"\alpha_{\text{leak}}": {"description": "Kahler moduli mixing coupling = 1/(4*pi)"},
                     r"\varepsilon_{\text{NL}}": {"description": f"Non-linear face-face interaction parameter = 6/{b3}"},
                     r"n_{\text{faces}}": {"description": "Number of Kahler faces = h^{1,1} = 4"},
@@ -1449,6 +1375,49 @@ class DarkEnergyEvolution(SimulationBase):
             return self.calculate_torsional_leakage(
                 path_b3(), int(_REG.mephorash_chi))
         return self.torsional_leakage
+
+    def _band_check_description(
+            self, wa: float, band_min: float, band_max: float) -> str:
+        """Text of the thawing-band check, from the live values."""
+        inside = band_min <= wa <= band_max
+        unscaled = wa / DIM_PSI
+        row = self._desi_row_wa()
+        edge_sigma = abs(band_min - float(row.value)) / float(
+            row.uncertainty_toward(band_min))
+        now_sigma = abs(wa - float(row.value)) / float(row.uncertainty_toward(wa))
+        return (
+            f"Whether the FITTED wa = {wa:.6f} lies in [-3/b3, -1/b3] = "
+            f"[{band_min:.6f}, {band_max:.6f}]. It "
+            f"{'does' if inside else 'does NOT'}. It is {wa / band_max:.2f} times "
+            f"the upper limit; the unscaled -1/sqrt(b3) = {unscaled:.6f} is "
+            f"{unscaled / band_max:.2f} times it, and wa = 0 fails the other end. "
+            f"Recorded, not repaired. From DESI DR2 ({row.value}) the band edge "
+            f"-3/b3 is {edge_sigma:.2f} sigma and the fitted wa "
+            f"{now_sigma:.2f} sigma, so the choice must not be made to improve "
+            f"a number."
+        )
+
+    @staticmethod
+    def _desi_row_wa():
+        from metaphysica.simulations.data.experimental_data_loader import get_loader
+        return get_loader().get_desi("wa")
+
+    def _field_mass_description(self, z_thaw: float) -> str:
+        """Text for m_phi/H0. The number needs the Omega_m that run() read."""
+        if self._omega_m is None:
+            value = "computed by run() from geometry.Omega_matter"
+        else:
+            mass = field_mass_over_h0(z_thaw, self._omega_m)
+            value = f"{mass:.2f}, which is {mass / path_b3():.2f} times b3"
+        return (
+            "Mass of the thawing scalar implied by the module's z_thaw = "
+            "sqrt(b3), from the onset condition 3 H(z_thaw) = m_phi: "
+            f"m_phi/H0 = 3 E(z_thaw) = {value}. It was close to b3 only on the "
+            "retired b3 = 24, so m_phi = b3 H0 is not claimed. A modulus of TeV "
+            "mass would start oscillating near z ~ 1e22, so this is a "
+            "quintessence mass. Whether this field drives the S8 suppression is "
+            "open."
+        )
 
     # -------------------------------------------------------------------------
     # Parameter Definitions
@@ -1500,6 +1469,7 @@ class DarkEnergyEvolution(SimulationBase):
 
         sigma_w0 = (w0 - w0_desi) / w0_desi_unc
         sigma_wa = (wa - wa_desi) / wa_desi_unc
+        band_min, band_max = thawing_band(w0)
 
         return [
             Parameter(
@@ -1526,12 +1496,11 @@ class DarkEnergyEvolution(SimulationBase):
                 units="dimensionless",
                 status="FITTED",
                 description=(
-                    f"Evolution parameter from G2 4-form projection: "
-                    f"wa = (-1/sqrt(b3)) * dim(Psi) = {wa:.6f}. "
-                    f"FITTED: dim(Psi)=4 multiplier introduced post-hoc; see audit. "
-                    f"This is the 4D-observable projection of the linear G2 holonomy "
-                    f"constraint wa_linear = -1/sqrt(b3), scaled by dim(Psi) = 4. "
-                    f"DESI 2025 target: wa = {wa_desi} +/- {wa_desi_unc}. "
+                    f"FITTED: wa = (-1/sqrt(b3)) * dim(Psi) = {wa:.6f}. The factor "
+                    f"dim(Psi) = 4 was chosen after the fact to match at the retired "
+                    f"b3 = 24; it has no derivation. Not a prediction. It lies outside "
+                    f"the thawing band [{band_min:.6f}, {band_max:.6f}]. "
+                    f"DESI 2025: wa = {wa_desi} +/- {wa_desi_unc}. "
                     f"Deviation: {abs(sigma_wa):.2f} sigma."
                 ),
                 derivation_formula="thawing-wa-derivation",
@@ -1539,7 +1508,7 @@ class DarkEnergyEvolution(SimulationBase):
                 bound_type="central_value",
                 bound_source="DESI2025",
                 uncertainty=wa_desi_unc,
-                eml_description="EML: ops.mul(ops.neg(ops.inv(ops.sqrt(eml_vec('topology.elder_kads')))), eml_scalar(4)) — 4-form projection"
+                eml_description="EML: ops.neg(ops.mul(ops.inv(ops.sqrt(eml_vec('topology.elder_kads'))), eml_scalar(4.0))) — factor 4 = dim(Psi) chosen (FITTED)"
             ),
             Parameter(
                 path="cosmology.z_thaw",
@@ -1607,6 +1576,7 @@ class DarkEnergyEvolution(SimulationBase):
                 description=(
                     f"Deviation of predicted wa = {wa:.6f} from DESI 2025 "
                     f"(wa = {wa_desi} +/- {wa_desi_unc}): {abs(sigma_wa):.2f} sigma. "
+                    f"wa is FITTED, so this measures a fit, not a prediction. "
                     f"Values within 3 sigma indicate consistency with current "
                     f"experimental limits. Close monitoring with future improved "
                     f"precision from DESI Year 3+ data releases is warranted."
@@ -1626,27 +1596,7 @@ class DarkEnergyEvolution(SimulationBase):
                 name="Dark Energy Field Mass in Hubble Units",
                 units="H_0",
                 status="DERIVED",
-                description=(
-                    "Mass of the thawing scalar implied by the framework's "
-                    "own z_thaw, via the standard onset condition "
-                    "3 H(z_thaw) = m_phi: m_phi/H0 = 3 E(sqrt(b3)) = 24.25. "
-                    "That is b3 to 1.05%, so z_thaw = sqrt(b3) and "
-                    "m_phi = b3 H0 are the same statement -- and the second "
-                    "is the physical one, being falsifiable and in natural "
-                    "units. "
-                    "It also settles the S8 friction onset that register 1.4 "
-                    "asks to be derived: the field cannot be a modulus. Run "
-                    "the same condition backwards and a 1 TeV modulus starts "
-                    "oscillating at z ~ 3e22, a BBN-safe 30 TeV one at "
-                    "z ~ 2e23 -- twenty-two orders of magnitude before the "
-                    "z ~ 3-4 a weak-lensing-friendly S8 needs. The field that "
-                    "switches on there has m ~ 3e-32 eV, a quintessence mass. "
-                    "This matches moduli_dm_coupling.py's finding that "
-                    "multiplying the moduli coupling by 8 moves S8 by 0.2%: "
-                    "the moduli coupling was never the relevant knob. If the "
-                    "S8 suppression is real, the responsible field is this "
-                    "one and the two sectors are one sector."
-                ),
+                description=self._field_mass_description(z_thaw),
                 derivation_formula="thawing-w0-derivation",
                 no_experimental_value=True,
                 eml_description="EML: ops.mul(eml_scalar(3.0), ops.sqrt(ops.add(ops.mul(eml_vec('geometry.Omega_matter'), ops.pow(ops.add(eml_scalar(1.0), eml_vec('cosmology.z_thaw')), eml_scalar(3.0))), ops.sub(eml_scalar(1.0), eml_vec('geometry.Omega_matter'))))) — m_phi/H0 = 3E(z_thaw), the onset condition 3H = m_phi",
@@ -1657,11 +1607,10 @@ class DarkEnergyEvolution(SimulationBase):
                 units="dimensionless",
                 status="DERIVED",
                 description=(
-                    "Upper limit -1/b3 = -0.041667 on wa from the Caldwell & "
+                    f"Upper limit -1/b3 = {band_max:.6f} on wa from the Caldwell & "
                     "Linder (2005) definition of thawing, (1+w) <= w' <= "
-                    "3(1+w), with w' = -wa in CPL at a = 1. Because this "
-                    "framework's w0 = -(b3-1)/b3 gives 1 + w0 = 1/b3 exactly, "
-                    "the bound is a pure function of b3 with nothing fitted."
+                    "3(1+w), with w' = -wa in CPL at a = 1. It uses the assumed "
+                    "w0 = -(b3-1)/b3, so 1 + w0 = 1/b3."
                 ),
                 derivation_formula="thawing-wa-derivation",
                 no_experimental_value=True,
@@ -1673,11 +1622,10 @@ class DarkEnergyEvolution(SimulationBase):
                 units="dimensionless",
                 status="DERIVED",
                 description=(
-                    "Lower limit -3/b3 = -0.125 on wa from the same "
-                    "Caldwell & Linder wedge. Together with the upper limit "
-                    "this makes wa a DERIVED BAND rather than an ansatz: "
-                    "given the topological w0, thawing forces "
-                    "wa in [-3/b3, -1/b3]."
+                    f"Lower limit -3/b3 = {band_min:.6f} on wa from the same "
+                    "Caldwell & Linder wedge. Given the assumed w0, thawing needs "
+                    f"wa in [{band_min:.6f}, {band_max:.6f}]. The registered wa is "
+                    "FITTED and lies outside it."
                 ),
                 derivation_formula="thawing-wa-derivation",
                 no_experimental_value=True,
@@ -1688,20 +1636,7 @@ class DarkEnergyEvolution(SimulationBase):
                 name="wa Satisfies the Thawing Definition",
                 units="boolean",
                 status="VALIDATION",
-                description=(
-                    "Whether the registered wa lies in [-3/b3, -1/b3]. It "
-                    "does NOT: wa = -1/sqrt(b3) = -0.2041 exceeds the upper "
-                    "limit -0.125 by a factor of 1.63, so the module named "
-                    "'thawing' does not satisfy the published definition of "
-                    "thawing. The retired -4/sqrt(b3) = -0.8165 misses by "
-                    "6.5x and wa = 0 fails the other end. "
-                    "This is recorded rather than repaired, because every "
-                    "point in the band is FURTHER from DESI DR2 "
-                    "(-0.86 +/- 0.22) than the present value: 3.34 sigma at "
-                    "the band edge -3/b3 against 2.98 sigma now. Deriving wa "
-                    "correctly makes the tension worse, which is precisely "
-                    "why the choice must not be made to improve a number."
-                ),
+                description=self._band_check_description(wa, band_min, band_max),
                 no_experimental_value=True,
             ),
             Parameter(
@@ -1730,9 +1665,8 @@ class DarkEnergyEvolution(SimulationBase):
         """
         Return certificate assertions for dark energy thawing derivation.
 
-        Certifies that w0 (from 24-cycle pressure) and wa (4-form projected)
-        derived from G2 geometry are consistent with DESI 2025 thawing dark
-        energy measurements within 3 sigma tolerance.
+        Checks the assumed w0 and the FITTED wa against DESI 2025 within
+        3 sigma. A pass for wa is a pass for a fit, not for a prediction.
         """
         w0 = self._current_w0()
         wa = self._current_wa()
@@ -1765,8 +1699,8 @@ class DarkEnergyEvolution(SimulationBase):
             {
                 "id": "CERT_THAWING_WA_DESI",
                 "assertion": (
-                    f"Derived wa = {wa:.6f} from 4-form projection is within "
-                    f"3sigma of DESI 2025 wa = {wa_desi} +/- {wa_unc} "
+                    f"FITTED wa = {wa:.6f} (dim(Psi) = 4 chosen after the fact; "
+                    f"not a prediction) is within 3sigma of DESI 2025 wa = {wa_desi} +/- {wa_unc} "
                     f"(deviation: {sigma_wa:.2f}sigma)"
                 ),
                 "condition": f"abs(({wa:.6f}) - ({wa_desi})) / {wa_unc} < 3.0",
@@ -1821,9 +1755,9 @@ class DarkEnergyEvolution(SimulationBase):
                 "url": "https://en.wikipedia.org/wiki/Dark_energy#Equation_of_state",
                 "relevance": (
                     "The equation of state parameter w relates dark energy pressure "
-                    "to its density via p = w * rho. This simulation derives w0 and wa "
-                    "from G2 topology, predicting thawing quintessence where w evolves "
-                    "from near -1 in the past to w > -1 today."
+                    "to its density via p = w * rho. Here w0 is assumed and wa is "
+                    "FITTED. In thawing quintessence w evolves from near -1 in the "
+                    "past to w > -1 today."
                 ),
                 "validation_hint": (
                     "Verify that the cosmological constant corresponds to w = -1 exactly. "
@@ -1836,7 +1770,7 @@ class DarkEnergyEvolution(SimulationBase):
                 "relevance": (
                     "The Chevallier-Polarski-Linder parametrization w(z) = w0 + wa * z/(1+z) "
                     "is the standard model used by DESI and Planck to describe evolving dark "
-                    "energy. This simulation derives the CPL parameters from first principles."
+                    "energy. Here w0 is assumed and wa is FITTED."
                 ),
                 "validation_hint": (
                     "Confirm that w(z=0) = w0 and w(z -> inf) = w0 + wa. "
@@ -1848,12 +1782,12 @@ class DarkEnergyEvolution(SimulationBase):
                 "url": "https://arxiv.org/abs/2404.03002",
                 "relevance": (
                     "DESI 2024/2025 BAO measurements provide the experimental values "
-                    "that validate this simulation's geometric prediction of thawing "
-                    "dark energy from G2 holonomy."
+                    "this simulation compares with. wa is "
+                    "FITTED, so agreement in wa is not a confirmation."
                 ),
                 "validation_hint": (
                     "Verify that DESI reports preference for w0 > -1 and wa < 0, "
-                    "consistent with the thawing quintessence model derived here."
+                    "as the sign of thawing quintessence."
                 )
             },
         ]
@@ -1982,7 +1916,7 @@ class DarkEnergyEvolution(SimulationBase):
                 "gate_id": "G60_desi_static_anchor",
                 "simulation_id": self.metadata.id,
                 "assertion": (
-                    f"PM wa = {wa:.6f} (from 4-form projection) is within 3sigma "
+                    f"FITTED wa = {wa:.6f} (dim(Psi) = 4 chosen) is within 3sigma "
                     f"of DESI 2025 wa = {wa_desi} +/- 0.32 "
                     f"(deviation: {sigma_wa:.2f}sigma)"
                 ),
@@ -1993,7 +1927,7 @@ class DarkEnergyEvolution(SimulationBase):
                     "wa_desi": wa_desi,
                     "wa_uncertainty": 0.32,
                     "deviation_sigma": sigma_wa,
-                    "derivation": f"wa = -1/sqrt(b3) * dim(Psi) = {wa:.3f}",
+                    "derivation": f"FITTED: wa = -1/sqrt(b3) * dim(Psi) = {wa:.3f}, dim(Psi) chosen",
                 }
             },
         ]
@@ -2142,7 +2076,7 @@ class DarkEnergyEvolution(SimulationBase):
                 f"v22 Testable predictions: (1) w0 = -{b3 - 1}/{b3}, assumed from w0 = -1 + 1/b3. "
                 f"(2) Stability from {n_pairs}-pair aggregation (σ reduced by √{n_pairs} ≈ 3.5×). "
                 f"(3) Target: w ≈ {thawing_w0(b3):.3f} ± 0.003 (variance from aggregation). "
-                f"(4) The ratio |wa/w0| is fixed by geometry. "
+                f"(4) wa is fitted (the factor 4 was chosen), so it is not a prediction. "
                 f"(5) Future precision measurements from Euclid and LSST should converge toward these values "
                 f"and confirm the reduced variance from aggregation."
             )
@@ -2238,12 +2172,12 @@ if __name__ == "__main__":
     print("\n" + "=" * 70)
     print(" THAWING DARK ENERGY RESULTS")
     print("=" * 70)
-    print(f"\n  DERIVED FROM G2 GEOMETRY (b3 = {int(_REG.elder_kads)}):")
+    print(f"\n  w0 ASSUMED, wa FITTED (b3 = {int(_REG.elder_kads)}):")
     print(f"  {'='*50}")
     w0 = results['outputs']['cosmology.w0_thawing']
     wa = results['outputs']['cosmology.wa_thawing']
     print(f"  w0 = -1 + 1/b3 = {w0:.6f}")
-    print(f"  wa = -1/sqrt(b3) = {wa:.6f}")
+    print(f"  wa = -1/sqrt(b3) x dim(Psi) = {wa:.6f} (FITTED)")
 
     print(f"\n  DESI 2025 COMPARISON:")
     print(f"  {'='*50}")
