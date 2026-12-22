@@ -620,6 +620,9 @@ def fragments(register: str = "plain",
     k3 = chi_eff_claim()["may_claim_a_derivation"]
     chi_val = "%g" % (48 * n_gen)
 
+    # b_3 = 24 is not off the path when it is the path.
+    seed_24 = "the %s seed" % ("retired" if b3 == 24 else "off-path")
+
     path_phrases = _geometry_phrases(register, seed)
     path_phrases.update(_b3_phrases(register, b3, b2))
     index_only = "" if _has_involutions(seed) else _index_only(register,
@@ -640,9 +643,9 @@ def fragments(register: str = "plain",
                          "ruling; the Euler characteristic of Y<sub>7</sub> "
                          "is 0)")),
             "chi_y7": "&chi;(Y<sub>7</sub>) = 0",
-            "off_path_seed": "the off-path seed b<sub>3</sub> = 24",
-            "calibrated_at_24": ("calibrated at the off-path seed "
-                                 "b<sub>3</sub> = 24"),
+            "off_path_seed": seed_24 + " b<sub>3</sub> = 24",
+            "calibrated_at_24": ("calibrated at " + seed_24
+                                 + " b<sub>3</sub> = 24"),
             "bulk": ("a 26D bulk of signature (24,2): 24 space directions "
                      "and 2 times, one per shadow"),
         }
@@ -659,8 +662,9 @@ def fragments(register: str = "plain",
                         (r"the effective index $\chi_{\rm eff}$ (an open "
                          r"ruling; the Euler characteristic of $Y_7$ is 0)")),
             "chi_y7": r"$\chi(Y_7) = 0$",
-            "off_path_seed": r"the off-path seed $b_3 = 24$",
-            "calibrated_at_24": r"calibrated at the off-path seed $b_3 = 24$",
+            "off_path_seed": seed_24 + r" $b_3 = 24$",
+            "calibrated_at_24": ("calibrated at " + seed_24
+                                 + r" $b_3 = 24$"),
             "bulk": (r"a 26D bulk of signature $(24,2)$: 24 space directions "
                      r"and 2 times, one per shadow"),
         }
@@ -676,8 +680,8 @@ def fragments(register: str = "plain",
                     ("the effective index chi_eff (D-015 reading switched "
                      "off; the Euler characteristic of Y_7 is 0)")),
         "chi_y7": "chi(Y_7) = 0",
-        "off_path_seed": "the off-path seed b_3 = 24",
-        "calibrated_at_24": "calibrated at the off-path seed b_3 = 24",
+        "off_path_seed": seed_24 + " b_3 = 24",
+        "calibrated_at_24": "calibrated at " + seed_24 + " b_3 = 24",
         "bulk": ("a 26D bulk of signature (24,2): 24 space directions and "
                  "2 times, one per shadow"),
     }

@@ -69,11 +69,11 @@ import numpy as np
 from metaphysica.actions.spinors import dirac_dim, majorana_weyl_allowed, weyl_dim
 from metaphysica.simulations.core.FormulasRegistry import get_registry as _get_reg
 from metaphysica.simulations.core.triple_helpers import closed_form
+from metaphysica.simulations.PM.cosmology import cosmology_intro_text as text
 from metaphysica.simulations.PM.geometry.geometric_anchors_core import GeometricAnchors
 
-#: SSoT read. b3 follows the ADOPTED seed. The prose that still reports the
-#: old pair count b3//2 generates it from this read rather than typing it;
-#: the 12 bridge pairs themselves are the bulk's, not b3/2.
+#: SSoT read, for the bulk dimensions only. It is the registry of the first
+#: seed resolved in the process, so b_3 is read per call through `text`.
 _REG = _get_reg()
 from typing import Dict, Any, List, Optional
 from dataclasses import dataclass
@@ -192,7 +192,7 @@ def _pneuma_derivation(c: Dict[str, Any]) -> Dict[str, Any]:
 def _pneuma_formula() -> Formula:
     """Formula (5.6): the Pneuma component counts."""
     c = spinor_counts()
-    text = f"dim Ψ_26D = {c['bulk']} = {c['shadow']} × {c['reduction']}; dim Ψ_13D = {c['shadow']}"
+    plain = f"dim Ψ_26D = {c['bulk']} = {c['shadow']} × {c['reduction']}; dim Ψ_13D = {c['shadow']}"
     return Formula(
         id="pneuma-reduction",
         # The bulk count (Weyl, from D = 26) against the shadow count squared
@@ -202,7 +202,7 @@ def _pneuma_formula() -> Formula:
                       {"dim_Psi_13D": float(c["shadow"])}),
         label="(5.6)",
         latex=_pneuma_latex(c),
-        plain_text=text,
+        plain_text=plain,
         category="DERIVED",
         description=f"Pneuma component count: {c['bulk']} in the bulk, {c['shadow']} per shadow",
         inputParams=["geometry.D_bulk", "gauge.so10_spinor_dim", "bridge.n_pairs"],
@@ -522,10 +522,9 @@ class CosmologyIntroV16(SimulationBase):
                 "shadow. Each shadow compactifies on a G₂ manifold, "
                 f"{fr['manifold']} = {fr['construction']} with {fr['betti_pair']}, "
                 "which gives both gravity and gauge fields from the geometry. The volume "
-                "modulus is OPEN on Y₇: the leading-order flux potential fixes no modulus "
-                "(CG.6). The racetrack value ε = e^{-T_min} ≈ 0.22572 used here is "
-                "CALIBRATED at the off-path seed b₃ = 24; no gaugino racetrack exists on "
-                "Y₇ (CG.5, CG.10). (ε is a KK spectrum parameter, distinct from the CKM "
+                f"modulus is OPEN on Y₇: {text.volume_open()}. "
+                "The racetrack value ε = e^{-T_min} ≈ 0.22572 used here is "
+                f"{text.calibrated('b₃', 'Y₇')}. (ε is a KK spectrum parameter, distinct from the CKM "
                 "Cabibbo parameter; canonical Cabibbo candidate e^{-3/2} = 0.22313.) BPS "
                 "brane configurations are used to bound the brane tensions."
             ),
@@ -563,8 +562,7 @@ class CosmologyIntroV16(SimulationBase):
                         "the UNIQUE holonomy group in 7 dimensions that preserves exactly one "
                         "covariantly constant spinor, yielding N = 1 supersymmetry in 4D \u2014 the "
                         "minimal amount compatible with a chiral fermion spectrum matching the "
-                        "Standard Model (chirality itself is OPEN on Y_7: its singular loci are "
-                        "disjoint, so there are no codimension-7 points; D-011). The T\u00b2 torus "
+                        f"Standard Model ({text.chirality_status()}).{text.holonomy_note()} The T\u00b2 torus "
                         "factor provides the two additional compact "
                         "directions needed for the heterotic-like gauge sector embedding."
                     )
@@ -578,9 +576,7 @@ class CosmologyIntroV16(SimulationBase):
                         f"{fr['betti_pair']}: b₂ counts the abelian vector multiplets "
                         "(harmonic 2-forms) and b₃ the neutral chiral multiplets, the moduli "
                         f"(harmonic 3-forms). The generation count is {fr['n_gen_route']}. "
-                        "(The earlier text gave b₂ = 4 and b₃ = 24, the retired seed_24 "
-                        "branch, and read matter generations "
-                        "off the harmonic 3-forms.) The T\u00b2 factor is used for the GUT-scale "
+                        f"{text.earlier_betti_note()}The T\u00b2 factor is used for the GUT-scale "
                         "coupling unification. The 4D observer never 'sees' these dimensions "
                         "directly because they are compactified at scales near the Planck length "
                         "(~10\u207b\u00b3\u2075 m); the model aims to read coupling constants, "
@@ -646,11 +642,10 @@ class CosmologyIntroV16(SimulationBase):
                         "4D gravity: The 4D Planck mass M_Pl\u00b2 = M_*\u00b9\u00b9 \u00d7 V₉ where V₉ = V₇(G₂) \u00d7 V₂(T\u00b2) is the 9-dimensional internal volume. NOTE: M_Pl = 1.22 \u00d7 10\u00b9\u2079 GeV is MEASURED (PDG 2024), not derived.",
                         "Gauge fields: The off-diagonal metric components become SO(10) gauge bosons A_\u03bc\u1d43",
                         "Scalar moduli: The internal metric fluctuations become scalar fields \u03c6\u1d62 in 4D; "
-                        f"on {fr['manifold']} there are b_3 = {fr['b3']} of them, unfixed at leading order "
-                        "(OPEN: the flux potential is positive and runs away, CG.6). The racetrack value "
+                        f"on {fr['manifold']} there are b_3 = {fr['b3']} of them, {text.moduli_unfixed()}. The racetrack value "
                         "T_min = 1.4885, from W = A\u00b7exp(\u2212aT) + B\u00b7exp(\u2212bT), and "
-                        "\u03b5 = e^{-T_min} \u2248 0.22572 are CALIBRATED at the off-path seed b_3 = 24; "
-                        "no gaugino racetrack exists on Y_7 (CG.5, CG.10) (canonical Cabibbo candidate "
+                        "\u03b5 = e^{-T_min} \u2248 0.22572 are "
+                        f"{text.calibrated()} (canonical Cabibbo candidate "
                         "e^{-3/2} = 0.22313; see Section 6.3)"
                     ]
                 ),
@@ -685,13 +680,12 @@ class CosmologyIntroV16(SimulationBase):
                     callout_type="warning",
                     title="Volume Stabilization (calibrated)",
                     content=(
-                        "CALIBRATED at the off-path seed b_3 = 24; no gaugino racetrack exists on Y_7 "
-                        "(CG.5, CG.10). In that calibration the breathing mode VEV \u27e8\u03c3\u27e9 is fixed by the "
+                        f"{text.calibrated()}. In that calibration the breathing mode VEV \u27e8\u03c3\u27e9 is fixed by the "
                         "racetrack superpotential minimization: at T_min = 1.4885 the volume ratio "
                         "Vol(K₃)/Vol(S³) = 4.43 sets the size of K_Pneuma and the Kaluza-Klein spectrum "
                         "parameter \u03b5 = e^{-T_min} \u2248 0.22572 (distinct from the CKM Cabibbo parameter). "
-                        "On Y_7 the volume modulus is OPEN: the leading-order flux potential is positive and "
-                        "runs away (CG.6), so \u03b5 is a calibrated input, not a derived quantity. See Section 6.3 "
+                        "On Y_7 the volume modulus is OPEN: "
+                        f"{text.volume_runs_away()}, so \u03b5 is a calibrated input, not a derived quantity. See Section 6.3 "
                         "for the moduli stabilization discussion."
                     )
                 ),
@@ -708,10 +702,9 @@ class CosmologyIntroV16(SimulationBase):
                         "pairs, and 2 times, one for each shadow (a postulate of the model, signature ruling "
                         "2026-08-31). The 26D bulk splits into dual 13D(12,1) shadows via the OR reduction "
                         "operator R_\u22a5. The 12 pairs are the bulk's 12 bridge pairs (24 space directions = "
-                        "12 \u00d7 2); under WA-1 (adopted) each bridge is one resolved A₁ component of Y_7's "
-                        "singular set, one U(1) (CG.8). Ghost control of the second time is OPEN. RETIRED "
+                        f"12 \u00d7 2); {text.bridges("Y_7's singular set")}. Ghost control of the second time is OPEN. RETIRED "
                         "(signature ruling 2026-08-31): the earlier text gave both shadows one shared T¹ time "
-                        "fiber and read the 12 pairs as b₃/2, which holds only at the off-path seed b₃ = 24."
+                        f"fiber and read the 12 pairs as b₃/2, which holds only at {text.frozen_seed('b₃')}."
                     )
                 ),
                 ContentBlock(
@@ -726,7 +719,7 @@ class CosmologyIntroV16(SimulationBase):
                         "M²⁶(24,2) = ⊕ᵢ₌₁¹² Bᵢ^(2,0) ⊕ T^(0,2) \u2192 12 bridge pairs WARP to create 2\u00d713D(12,1) shadows:\n"
                         "Each shadow: 12 spatial (from bridge coordinate selection) + its own time = 13D(12,1)\n"
                         "RETIRED (signature ruling 2026-08-31): the earlier split 12\u00d7(2,0) + (0,1) + S²·⁰ with one shared time fiber, T¹ \u00d7_fiber (\u2295ᵢ₌₁¹² Bᵢ²·⁰).\n"
-                        f"WHY 12 PAIRS: the 12 pairs are the bulk's 12 bridge pairs (24 space directions = 12 \u00d7 2); under WA-1 (adopted) each bridge is one resolved A₁ component of Y₇, one U(1) (CG.8). The old wording '12 pairs from b₃ = 24' (b₃/2) is retired: on the adopted seed b₃ is odd, so b₃//2 is a floor with one cycle left unpaired (live seed: b₃ = {int(_REG.elder_kads)}, b₃//2 = {int(_REG.elder_kads) // 2}).\n\n"
+                        f"WHY 12 PAIRS: the 12 pairs are the bulk's 12 bridge pairs (24 space directions = 12 \u00d7 2); {text.bridges('Y₇')}. The old wording '12 pairs from b₃ = 24' (b₃/2) is retired: {text.pairing_status()}.\n\n"
                         "Step 3: Per-Pair Breathing Energy Density\n"
                         "Each bridge pair i contributes:\n"
                         "\u03c1ᵢ = |T_normal_i \u2212 R_\u22a5_i T_mirror_i|\n"
@@ -737,9 +730,9 @@ class CosmologyIntroV16(SimulationBase):
                         "<Speculation>Connection to consciousness: 12 I/O channels provide robust experience.</Speculation>\n\n"
                         "Step 5: Equation of State from Aggregated Breathing\n"
                         "w = \u22121 + (1/\u03c6²) \u00d7 \u27e8\u03c1_breath\u27e9 / max(\u03c1_breath)\n"
-                        "Target: w \u2248 \u22120.958 \u00b1 0.003 (w₀ = −23/24, frozen at the off-path seed b₃ = 24; "
+                        f"Target: w \u2248 \u22120.958 \u00b1 0.003 (w₀ = −23/24, frozen at {text.frozen_seed('b₃')}; "
                         "w₀ = −1 + 1/b₃ has no derivation). It sits more than 3σ from the DESI DR2 w0waCDM "
-                        "value w₀ = −0.752 ± 0.057; dark energy is OPEN (CG.11)."
+                        f"value w₀ = −0.752 ± 0.057; dark energy is OPEN (CG.11).{text.published_w0_note()}"
                     )
                 ),
                 ContentBlock(
@@ -926,7 +919,7 @@ class CosmologyIntroV16(SimulationBase):
                         {"description": "Dimensional structure (retired single time fiber T^1)", "formula": r"T^1 \times_{fiber} (\oplus_{i=1}^{12} B_i^{2,0})"},
                         {"description": "Aggregate metric (retired one-time form)", "formula": r"ds² = -dt² + \sum_{i=1}^{12} (dy_{1i}² + dy_{2i}²)"},
                         {"description": "Per-pair OR reduction", "formula": r"R_{\perp,i}^2 = -I \text{ (Möbius per pair)}"},
-                        {"description": f"Formerly the pairs were read as b_3/2, which gives 12 only at the off-path seed b_3 = 24; at the live seed that reading gives the floor {int(_REG.elder_kads) // 2}. The 12 pairs are the bulk's bridge pairs", "formula": rf"b_3 = {int(_REG.elder_kads)} \Rightarrow \lfloor {int(_REG.elder_kads)}/2 \rfloor = {int(_REG.elder_kads) // 2} \text{{ normal/mirror pairs}}"}
+                        {"description": f"Formerly the pairs were read as b_3/2, which gives 12 only at {text.frozen_seed()}; at the live seed that reading gives {text.pairs_at_live_seed()}. The 12 pairs are the bulk's bridge pairs", "formula": rf"b_3 = {text.live_b3()} \Rightarrow \lfloor {text.live_b3()}/2 \rfloor = {text.live_b3() // 2} \text{{ normal/mirror pairs}}"}
                     ],
                     "references": ["12-pair breathing aggregation", "Euclidean bridge mechanism"]
                 },
@@ -934,7 +927,7 @@ class CosmologyIntroV16(SimulationBase):
                     "R_⊥_i": "Per-pair OR reduction operator (90° rotation for pair i)",
                     "13D(12,1)": "Per-shadow signature (12 space + 1 time)",
                     "12×(2,0)": "12 Euclidean bridge pairs (positive-definite each)",
-                    "b₃ = 24": "OFF-PATH (b3_seed = seed_24): associative 3-cycles at the retired seed, formerly read as 12 normal/mirror pairs; the 12 pairs are the bulk's 12 bridge pairs"
+                    "b₃ = 24": text.frozen_cycles_term()
                 },
                 eml_latex=r"R_{\perp,i} = \mathrm{ops.neg}(\mathrm{ops.inv}(R_{\perp,i})),\quad R_{\perp,i}^2 = \mathrm{ops.neg}(I)",
                 eml_tree_str="ops.neg(I)  # R_perp^2 = -I (Moebius property of OR reduction operator)",
@@ -955,7 +948,7 @@ class CosmologyIntroV16(SimulationBase):
                 derivation={
                     "steps": [
                         {"description": "Separate volume dependence", "formula": r"g_{mn} = e^{2σ} g_{mn}^{(0)}"},
-                        {"description": "Volume modulus T from racetrack (CALIBRATED at the off-path seed b_3 = 24; no gaugino racetrack exists on Y_7: CG.5, CG.10)", "formula": r"W = A e^{-aT} - B e^{-bT}"},
+                        {"description": f"Volume modulus T from racetrack ({text.calibrated()})", "formula": r"W = A e^{-aT} - B e^{-bT}"},
                         {"description": "Minimize potential", "formula": r"\partial_T V = 0 \Rightarrow T_{min} = 1.4885"},
                         {"description": "Breathing mode VEV", "formula": r"\langle σ \rangle = \phi_0 \approx 0.075 M_{\text{Pl}}"}
                     ],
@@ -1046,10 +1039,10 @@ class CosmologyIntroV16(SimulationBase):
                 name="Breathing Mode VEV",
                 units="GeV",
                 status="DERIVED",
-                description="CALIBRATED at the off-path seed b_3 = 24; no gaugino racetrack exists on Y_7 (CG.5, CG.10): breathing mode VEV ⟨σ⟩ = φ₀ ≈ 0.075 M_Pl from racetrack stabilization",
+                description=f"{text.calibrated()}: breathing mode VEV ⟨σ⟩ = φ₀ ≈ 0.075 M_Pl from racetrack stabilization",
                 derivation_formula="breathing-mode",
                 no_experimental_value=True,
-                eml_description="EML: ops.mul(eml_scalar(0.075), eml_vec('constants.M_PLANCK')) — ⟨σ⟩ = 0.075 × M_Pl, VEV from racetrack superpotential minimum at T_min=1.4885 (calibrated at the off-path seed b3 = 24; no gaugino racetrack on Y_7). Qualified: M_PLANCK is ambiguous (reduced 2.435e18 vs codata full 1.22089e19); run() reads constants.M_PLANCK"
+                eml_description=f"EML: ops.mul(eml_scalar(0.075), eml_vec('constants.M_PLANCK')) — ⟨σ⟩ = 0.075 × M_Pl, VEV from racetrack superpotential minimum at T_min=1.4885 ({text.calibrated('b3')}). Qualified: M_PLANCK is ambiguous (reduced 2.435e18 vs codata full 1.22089e19); run() reads constants.M_PLANCK"
             ),
             Parameter(
                 path="cosmology.epsilon_KK",
@@ -1057,15 +1050,15 @@ class CosmologyIntroV16(SimulationBase):
                 units="dimensionless",
                 status="GEOMETRIC",
                 description=(
-                    "CALIBRATED at the off-path seed b_3 = 24; no gaugino racetrack exists on "
-                    "Y_7 (CG.5, CG.10). KK spectrum parameter epsilon = e^{-T_min} = 0.22572 "
+                    f"{text.calibrated()}. KK spectrum parameter epsilon = e^{{-T_min}} = 0.22572 "
                     "from the volume ratio Vol(K3)/Vol(S3) = e^{T_min} = 4.43 within the G2 "
                     "holonomy manifold K_Pneuma. Distinct from the CKM Cabibbo parameter "
                     "(canonical candidate e^{-3/2} = 0.22313; PDG 2024: 0.22500). "
                     "OFF-PATH: the K3 and S3 substructures were described as calibrated cycles "
                     "in a TCS (twisted connected sum) construction, where K3 x S1 provides one "
-                    "building block; the construction in force is Joyce's resolution of "
-                    "T^7/(Z/2)^3, and the volume modulus is OPEN (CG.6)."
+                    "building block; "
+                    f"{text.construction_in_force()}, and the volume modulus is OPEN: "
+                    f"{text.volume_open()}."
                 ),
                 derivation_formula="breathing-mode",
                 no_experimental_value=True,
@@ -1181,7 +1174,7 @@ class CosmologyIntroV16(SimulationBase):
                 "doi": "10.1215/00127094-3120743",
                 "arxiv": "1207.4470",
                 "url": "https://arxiv.org/abs/1207.4470",
-                "notes": "TCS construction of compact G2 manifolds from K3 surface fibrations. OFF-PATH for this framework: the exhibited TCS range is 71 <= b_3 <= 155, which excludes the adopted b_3, so TCS is cited here as an exclusion. The construction in force is the Joyce orbifold T^7/(Z/2)^3.",
+                "notes": f"TCS construction of compact G2 manifolds from K3 surface fibrations. OFF-PATH for this framework: the exhibited TCS range is 71 <= b_3 <= 155, which excludes the adopted b_3, so TCS is cited here as an exclusion; {text.construction_in_force()}.",
             },
             {
                 "id": "kklt2003",
@@ -1268,16 +1261,15 @@ class CosmologyIntroV16(SimulationBase):
                 "url": "https://en.wikipedia.org/wiki/G2_manifold",
                 "relevance": (
                     f"G2 manifolds are 7-dimensional spaces with special holonomy used "
-                    f"for string compactification to 4D with N=1 supersymmetry. The "
-                    f"construction in force is a Joyce orbifold T^7/(Z/2)^3 with "
-                    f"Eguchi-Hanson resolutions, giving b3={int(_REG.elder_kads)} "
+                    f"for string compactification to 4D with N=1 supersymmetry. Here "
+                    f"{text.construction_in_force()}, with b3 = {text.live_b3()} "
                     f"(the count of neutral moduli). The earlier claim that these cycles "
                     f"determine the dark energy equation of state has no derivation "
-                    f"(w0 = -1 + 1/b3 is frozen at the off-path seed b3 = 24; dark energy "
+                    f"(w0 = -1 + 1/b3 is frozen at {text.frozen_seed('b3')}; dark energy "
                     f"is OPEN, CG.11). PROVENANCE CORRECTION: the count was previously "
                     f"attributed to the TCS (twisted connected sum) construction. TCS "
                     f"as exhibited gives 71 <= b_3 <= 155, which EXCLUDES "
-                    f"b_3 = {int(_REG.elder_kads)}, so TCS serves here as an exclusion "
+                    f"b_3 = {text.live_b3()}, so TCS serves here as an exclusion "
                     f"rather than as the source."
                 ),
                 "validation_hint": (
@@ -1331,7 +1323,7 @@ class CosmologyIntroV16(SimulationBase):
         # question the pairing story actually depends on -- whether b3 is
         # even -- and on the adopted seed the answer is NO, so it FAILS and
         # records the cost instead of certifying a coincidence.
-        b3_live = int(_REG.elder_kads)
+        b3_live = text.live_b3()
         pairs = b3_live // 2
         pairs_ok = (b3_live % 2 == 0)
         checks.append({
@@ -1409,7 +1401,7 @@ class CosmologyIntroV16(SimulationBase):
             "keyTakeaway": (
                 "Kaluza-Klein reduction: M^{26}(24,2) = 12×(2,0) ⊕ (0,2) → 12 bridge pairs warp to create 2×13D(12,1) shadows, one time each → 4D per shadow (via G₂ compactification). "
                 "12-pair aggregation: ρ_breath = (1/12) ∑ρ_i reduces variance by √12. The value it was tuned to, w ≈ -0.958 ± 0.003, "
-                "is w₀ = -23/24, frozen at the off-path seed b₃ = 24 and more than 3σ from DESI DR2 (w₀ = -0.752 ± 0.057)."
+                f"is w₀ = -23/24, frozen at {text.frozen_seed('b₃')} and more than 3σ from DESI DR2 (w₀ = -0.752 ± 0.057).{text.published_w0_note()}"
             ),
             "technicalDetail": (
                 "Starting from 26D with (24,2) = 12×(2,0) ⊕ (0,2) signature (24 space directions in 12 bridge pairs plus 2 times; ghost control "
@@ -1418,14 +1410,14 @@ class CosmologyIntroV16(SimulationBase):
                 "structure T¹ ×_fiber (⊕_{i=1}^{12} B_i^{2,0}) with metric ds² = -dt² + ∑_{i=1}^{12} (dy_{1i}² + dy_{2i}²) shared one time between the shadows. "
                 "Per-pair energy: ρ_i = |T_normal_i - R_⊥_i T_mirror_i|. "
                 "Aggregated: ρ_breath = (1/12) ∑ρ_i over the bulk's 12 bridge pairs. "
-                f"The pairs were formerly read as b₃/2, which gives 12 only at the off-path seed b₃ = 24; at the live seed b₃ = {int(_REG.elder_kads)} that reading gives the floor {int(_REG.elder_kads) // 2}. "
+                f"The pairs were formerly read as b₃/2, which gives 12 only at {text.frozen_seed('b₃')}; at the live seed b₃ = {text.live_b3()} that reading gives {text.pairs_at_live_seed()}. "
                 "Aggregation reduces variance: σ_eff = σ_single/√12. <Speculation>Consciousness connection: 12 I/O channels.</Speculation>"
             ),
             "prediction": (
-                "CALIBRATED at the off-path seed b₃ = 24: 12-pair bridge pressure aggregation is proposed to drive breathing dark energy with "
+                f"CALIBRATED at {text.frozen_seed('b₃')}: 12-pair bridge pressure aggregation is proposed to drive breathing dark energy with "
                 "w = -1 + (1/φ²) × ⟨ρ_breath⟩/max(ρ_breath) ≈ -0.958 ± 0.003 (w₀ = -23/24, frozen at that seed; w₀ = -1 + 1/b₃ has no derivation). "
                 "That value is more than 3σ from the DESI DR2 w0waCDM value w₀ = -0.752 ± 0.057, and the leading-order flux potential "
-                "on Y₇ cannot accelerate (CG.11): dark energy is OPEN."
+                f"on Y₇ cannot accelerate (CG.11): dark energy is OPEN.{text.published_w0_note()}"
             )
         }
 
@@ -1462,8 +1454,10 @@ def export_cosmology_intro_v16() -> Dict[str, Any]:
     registry = PMRegistry.get_instance()
     EstablishedPhysics.load_into_registry(registry)
 
-    # Add topology parameters
-    for param, value in [("topology.mephorash_chi", 144), ("topology.b2", 4), ("topology.elder_kads", 24)]:
+    # Topology of the seed in force, where the registry has none yet
+    from metaphysica.simulations.PM.paper.results_text import chi_eff
+    for param, value in [("topology.mephorash_chi", chi_eff()), ("topology.b2", text.live_b2()),
+                         ("topology.elder_kads", text.live_b3())]:
         if not registry.has_param(param):
             registry.set_param(param, value, source="ESTABLISHED", status="ESTABLISHED")
 
