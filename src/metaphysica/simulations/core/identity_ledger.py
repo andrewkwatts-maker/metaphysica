@@ -266,7 +266,7 @@ IDENTITIES: List[Identity] = [
             "BULK quantity depend on the seed."
         ),
         claimed=13,
-        source="PM.paper.appendices.appendix_c_gauge_matrices (I_13 rank)",
+        source="PM.paper.appendices.appendix_c_gauge_matrices (I_13 rank; reads the bulk since D-018 OT18)",
         evaluate=lambda b3, b2, chi: b3 / 2 + 1,
     ),
     Identity(
