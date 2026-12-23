@@ -52,6 +52,8 @@ STEP_OUTPUTS: Dict[str, tuple] = {
     "refresh_validation_statistics_from_this_build_s_rigor_report":
         ("statistics.json",),
     "build_simulations_index": ("simulations-index.json",),
+    "publish_the_selected_layout": ("layout.json",),
+    "write_the_path_status": ("path_status.json",),
 }
 # Rewritten per path by publish, so a path never shows main's images.
 PLOTS_MANIFEST = "plots-manifest.json"
@@ -115,7 +117,9 @@ def _gates(root: Path) -> Optional[list]:
     rows = _get(_load(root, "theory_output.json"), "gate_checks")
     if not isinstance(rows, list):
         return None
-    return [{"id": r.get("gate_id"), "passed": r.get("result") == "PASS",
+    # Simulations publish either the string "PASS" or the boolean True.
+    return [{"id": r.get("gate_id"),
+             "passed": r.get("result") is True or r.get("result") == "PASS",
              "detail": _get(r, "details", "note")}
             for r in rows if isinstance(r, dict)]
 
