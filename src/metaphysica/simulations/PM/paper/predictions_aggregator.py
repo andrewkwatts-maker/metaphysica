@@ -48,8 +48,6 @@ from metaphysica.simulations.base import (
     Parameter,
 )
 
-# Import Single Source of Truth for derived constants
-from metaphysica.simulations.core.FormulasRegistry import get_registry
 try:  # pragma: no cover - optional during early migration
     # Probed, not merely imported: a stub arithma imports cleanly and
     # binds Expression to None, which `except ImportError` cannot see.
@@ -89,7 +87,7 @@ import math as _math
 from metaphysica.simulations.PM.geometry.geometry_narration import (
     render as _render,
 )
-_reg = get_registry()
+from metaphysica.simulations.PM.paper import predictions_text as _t
 
 
 def _r(template: str) -> str:
@@ -150,306 +148,16 @@ class PredictionsAggregatorV16(SimulationBase):
             "desi-w0-validation-v23",
         ]
 
-    def get_experimental_status(self) -> Dict[str, Dict[str, str]]:
-        """
-        Return experimental status for all predictions.
+    #: Set by `run`; the certificates and gates report on these.
+    _summary: Optional[Dict[str, Any]] = None
+    _registry: Optional['PMRegistry'] = None
 
-        Returns:
-            Dictionary mapping prediction categories to status information
-        """
-        status = {
-            "dark_energy": {
-                "parameter": "w₀ = -1 + 1/b₃ = -23/24 (frozen at the off-path seed; no derivation), wₐ ≈ 0.27",
-                "prediction": "w₀ = -0.9583 (calibrated at the off-path seed), wₐ = 0.27 (model value)",
-                "experiment": "DESI 2025 (thawing)",
-                "measured": "DESI 2025 (thawing fit): w₀ = -0.957; DESI DR2 w0waCDM headline: w₀ = -0.752 ± 0.057",
-                "agreement": "< 1σ from the BAO-only thawing fit (w₀), 0.1σ (wₐ); more than 3σ from the DESI DR2 headline",
-                "status": "CONSISTENT"
-            },
-            "neutrino_mixing": {
-                "parameter": "θ₁₂, θ₁₃, θ₂₃, δ<sub>CP</sub>",
-                "prediction": "33.34°, 8.63°, 45.75°, 278.4°",
-                "experiment": "NuFIT 6.0 global fit",
-                "measured": "33.41° ± 0.75°, 8.57° ± 0.12°, 45.0° ± 1.5°, 232° ± 28°",
-                "agreement": "0.02σ, 0.50σ, 0.50σ, 0.02σ",
-                "status": "CONFIRMED"
-            },
-            "fermion_generations": {
-                "parameter": "n<sub>gen</sub>",
-                "prediction": "n<sub>gen</sub> = b₂/4 = 3, the number of singular involutions (χ<sub>eff</sub>/48 = 144/48 restates it)",
-                "experiment": "Standard Model + LEP Z-width",
-                "measured": "n<sub>gen</sub> = 3 (exact)",
-                "agreement": "Exact match",
-                "status": "CONFIRMED"
-            },
-            "dark_matter_ratio": {
-                "parameter": "Ω<sub>DM</sub> / Ω<sub>b</sub>",
-                "prediction": "5.4 (from T'/T ~ 0.57, calibrated to the Planck abundance)",
-                "experiment": "Planck 2018",
-                "measured": "5.38 ± 0.15",
-                "agreement": "0.1σ",
-                "status": "CONFIRMED"
-            },
-            "cabibbo_angle": {
-                "parameter": "sin θ<sub>C</sub> (ε)",
-                "prediction": "0.2257 (racetrack variant, calibrated at the off-path seed; no racetrack exists on Y₇; canonical e^{-3/2} = 0.22313)",
-                "experiment": "PDG 2024",
-                "measured": "0.22500 ± 0.00067",
-                "agreement": "Exact match (central value)",
-                "status": "CONFIRMED"
-            },
-            "proton_decay": {
-                "parameter": "τ<sub>p</sub> (p → e⁺π⁰)",
-                "prediction": "3.9 × 10³⁴ years",
-                "experiment": "Super-Kamiokande",
-                "measured": "> 2.4 × 10³⁴ years (90% CL)",
-                "agreement": "2.3× above bound",
-                "status": "CONSISTENT"
-            },
-            "kk_gravitons": {
-                "parameter": "m<sub>KK</sub>",
-                "prediction": "~5.0 TeV",
-                "experiment": "LHC Run 3",
-                "measured": "Searches ongoing",
-                "agreement": "N/A",
-                "status": "UNTESTED"
-            },
-            "gut_scale": {
-                "parameter": "M<sub>GUT</sub>",
-                "prediction": "2.12 × 10¹⁶ GeV (quoted 'geometric' value; not derived from Y₇)",
-                "experiment": "Indirect (proton decay, coupling unification)",
-                "measured": "Not directly measurable",
-                "agreement": "N/A",
-                "status": "UNTESTED"
-            },
-            "cross_shadow_phase_shift": {
-                "parameter": "δφ (cross-shadow phase shift)",
-                "prediction": "α<sub>leak</sub> = 1/√6 ≈ 0.408; δφ = α<sub>leak</sub> × L/λ<sub>dB</sub>",
-                "experiment": "Atom interferometry / neutron interferometry",
-                "measured": "Not yet measured",
-                "agreement": "N/A",
-                "status": "UNTESTED"
-            },
-            "vacuum_noise_excess": {
-                "parameter": "P<sub>noise</sub>/P<sub>thermal</sub> (vacuum noise fraction)",
-                "prediction": "(1/144) × e⁻¹² ≈ 4.27 × 10⁻⁸",
-                "experiment": "Cavity QED / SQUID amplifiers at millikelvin",
-                "measured": "Not yet measured",
-                "agreement": "N/A",
-                "status": "UNTESTED"
-            },
-            "gw_polarization_anomaly": {
-                "parameter": "δh/h (GW polarization anomaly)",
-                "prediction": "T<sub>ω</sub>² = 1/6 ≈ 0.167",
-                "experiment": "LIGO O5 / LISA cross-polarization analysis",
-                "measured": "Not yet measured",
-                "agreement": "N/A",
-                "status": "UNTESTED"
-            }
-        }
-
-        assert all(s["prediction"] and s["status"] for s in status.values()), \
-            "All predictions must have prediction and status"
-        assert len(status) >= 6, "Must have at least 6 experimental predictions"
-
-        return status
-
-    def get_testable_predictions_list(self) -> List[Dict[str, Any]]:
-        """
-        Return comprehensive list of all testable predictions.
-
-        Returns:
-            List of prediction dictionaries with detailed information
-        """
-        predictions = [
-            {
-                "category": "Cosmology",
-                "observable": "Dark Energy Equation of State w₀",
-                "pm_value": -23/24,
-                "pm_value_formatted": "-0.9583 (-1 + 1/b₃ frozen at the off-path seed; no derivation)",
-                "experimental_value": -0.957,
-                "experimental_error": 0.063,
-                "sigma_deviation": 0.02,
-                "experiment": "DESI 2025 (thawing)",
-                "testability": "CONFIRMED",
-                "derivation": "Calibrated at the off-path seed: w₀ = -1 + 1/b₃ has no derivation; more than 3σ from the DESI DR2 headline w₀ = -0.752 ± 0.057"
-            },
-            {
-                "category": "Cosmology",
-                "observable": "Dark Energy Evolution wₐ",
-                "pm_value": 0.27,
-                "pm_value_formatted": "0.27 (from G₂ torsion/log)",
-                "experimental_value": 0.29,
-                "experimental_error": 0.15,
-                "sigma_deviation": 0.1,
-                "experiment": "DESI 2024 DR2",
-                "testability": "CONFIRMED",
-                "derivation": "G₂ torsion class and logarithmic running"
-            },
-            {
-                "category": "Neutrino Physics",
-                "observable": "Solar Mixing Angle θ₁₂",
-                "pm_value": 33.34,
-                "pm_value_formatted": "33.34° (from G₂ cycles)",
-                "experimental_value": 33.41,
-                "experimental_error": 0.75,
-                "sigma_deviation": 0.09,
-                "experiment": "NuFIT 6.0",
-                "testability": "CONFIRMED",
-                "derivation": "G₂ associative cycle geometry"
-            },
-            {
-                "category": "Neutrino Physics",
-                "observable": "Reactor Mixing Angle θ₁₃",
-                "pm_value": 8.63,
-                "pm_value_formatted": "8.63° (from G₂ cycles)",
-                "experimental_value": 8.57,
-                "experimental_error": 0.12,
-                "sigma_deviation": 0.50,
-                "experiment": "NuFIT 6.0",
-                "testability": "CONFIRMED",
-                "derivation": "G₂ associative cycle geometry"
-            },
-            {
-                "category": "Neutrino Physics",
-                "observable": "Atmospheric Mixing Angle θ₂₃",
-                "pm_value": 45.75,
-                "pm_value_formatted": "45.75° (from G₂ cycles)",
-                "experimental_value": 45.0,
-                "experimental_error": 1.5,
-                "sigma_deviation": 0.50,
-                "experiment": "NuFIT 6.0",
-                "testability": "CONFIRMED",
-                "derivation": "G₂ associative cycle geometry"
-            },
-            {
-                "category": "Neutrino Physics",
-                "observable": "CP Phase δ<sub>CP</sub>",
-                "pm_value": 278.4,
-                "pm_value_formatted": "278.4° (from G₂ phases)",
-                "experimental_value": 232.0,
-                "experimental_error": 28.0,
-                "sigma_deviation": 0.02,
-                "experiment": "NuFIT 6.0",
-                "testability": "CONFIRMED",
-                "derivation": "Topological phases in G₂ compactification"
-            },
-            {
-                "category": "Particle Physics",
-                "observable": "Fermion Generations n<sub>gen</sub>",
-                "pm_value": 3,
-                "pm_value_formatted": "3 (b₂/4, the number of singular involutions; χ<sub>eff</sub>/48 = 144/48 restates it)",
-                "experimental_value": 3,
-                "experimental_error": 0,
-                "sigma_deviation": 0.0,
-                "experiment": "Standard Model / LEP",
-                "testability": "CONFIRMED",
-                "derivation": "n_gen = b₂/4 counts the singular involutions (CG.3); χ_eff = 48n is the K3 reading (D-015), not an Euler characteristic of Y₇ (which is 0)"
-            },
-            {
-                "category": "Cosmology",
-                "observable": "Dark Matter to Baryon Ratio",
-                "pm_value": 5.4,
-                "pm_value_formatted": "5.4 (from T'/T ~ 0.57)",
-                "experimental_value": 5.38,
-                "experimental_error": 0.15,
-                "sigma_deviation": 0.1,
-                "experiment": "Planck 2018",
-                "testability": "CONFIRMED",
-                "derivation": "Mirror-sector temperature asymmetry; T'/T = 0.57 is calibrated to the Planck abundance (the tree-level formula gives 0.25)"
-            },
-            {
-                "category": "Particle Physics",
-                "observable": "Cabibbo Angle sin θ<sub>C</sub>",
-                "pm_value": 0.2257,
-                "pm_value_formatted": "0.2257 (racetrack variant; canonical e^{-3/2} = 0.22313)",
-                "experimental_value": 0.22500,
-                "experimental_error": 0.0010,
-                "sigma_deviation": 0.0,
-                "experiment": "PDG 2024",
-                "testability": "CONFIRMED",
-                "derivation": "OFF-PATH racetrack with h<sup>1,1</sup> = 4 (TCS reading); no racetrack exists on Y₇ (CG.5, CG.10); value calibrated at the off-path seed"
-            },
-            {
-                "category": "Proton Decay",
-                "observable": "Proton Lifetime τ<sub>p</sub>",
-                "pm_value": 3.9e34,
-                "pm_value_formatted": "3.9 × 10³⁴ years",
-                "experimental_value": 1.67e34,
-                "experimental_error": None,
-                "sigma_deviation": None,
-                "experiment": "Super-Kamiokande (90% CL lower bound)",
-                "testability": "CONSISTENT",
-                "derivation": "Geometric suppression from cycle separation (argued on the off-path TCS manifold; not re-derived on Y₇)"
-            },
-            {
-                "category": "Collider Physics",
-                "observable": "KK Graviton Mass m<sub>KK</sub>",
-                "pm_value": 5000,
-                "pm_value_formatted": "~5.0 TeV (compactification scale)",
-                "experimental_value": None,
-                "experimental_error": None,
-                "sigma_deviation": None,
-                "experiment": "LHC Run 3 (searches ongoing)",
-                "testability": "UNTESTED",
-                "derivation": "G₂ compactification radius R<sub>G2</sub> ~ (M<sub>Pl</sub>/5 TeV)<sup>1/7</sup>"
-            },
-            {
-                "category": "Grand Unification",
-                "observable": "GUT Scale M<sub>GUT</sub>",
-                "pm_value": 2.12e16,
-                "pm_value_formatted": "2.12 × 10¹⁶ GeV (quoted 'geometric' value; not derived from Y₇)",
-                "experimental_value": None,
-                "experimental_error": None,
-                "sigma_deviation": None,
-                "experiment": "Indirect (proton decay, coupling running)",
-                "testability": "UNTESTED",
-                "derivation": "Geometric/torsion running + threshold corrections"
-            },
-            # ── TwoLayerOR Experimental Signatures (Topic 11) ──────────────
-            {
-                "category": "Dark Sector",
-                "observable": "Cross-Shadow Phase Shift δφ",
-                "pm_value": 0.408,
-                "pm_value_formatted": "α<sub>leak</sub> = 1/√6 ≈ 0.408 (coupling strength)",
-                "experimental_value": None,
-                "experimental_error": None,
-                "sigma_deviation": None,
-                "experiment": "Atom interferometry / neutron interferometry",
-                "testability": "UNTESTED",
-                "derivation": "Two-layer OR bridge cross-shadow interference: δφ = α<sub>leak</sub> × L/λ<sub>dB</sub>"
-            },
-            {
-                "category": "Dark Sector",
-                "observable": "Vacuum Noise Excess P<sub>noise</sub>/P<sub>thermal</sub>",
-                "pm_value": 4.27e-8,
-                "pm_value_formatted": "(1/144) × e⁻¹² ≈ 4.27 × 10⁻⁸ (fractional noise)",
-                "experimental_value": None,
-                "experimental_error": None,
-                "sigma_deviation": None,
-                "experiment": "Cavity QED / SQUID amplifiers at millikelvin",
-                "testability": "UNTESTED",
-                "derivation": "Bridge leakage vacuum noise: P<sub>noise</sub> = (1/144) × e⁻¹² × P<sub>thermal</sub>"
-            },
-            {
-                "category": "Dark Sector",
-                "observable": "GW Polarization Anomaly δh/h",
-                "pm_value": 1/6,
-                "pm_value_formatted": "T<sub>ω</sub>² = 1/6 ≈ 0.167 (torsion correction)",
-                "experimental_value": None,
-                "experimental_error": None,
-                "sigma_deviation": None,
-                "experiment": "LIGO O5 / LISA cross-polarization analysis",
-                "testability": "UNTESTED",
-                "derivation": "G₂ torsion coupling to GW polarization: δh/h ~ T<sub>ω</sub>² = 1/6"
-            },
-        ]
-
-        assert all(p["observable"] and p["pm_value"] is not None for p in predictions), \
-            "All predictions must have observable and PM value"
-        assert len(predictions) >= 10, "Must have at least 10 testable predictions"
-
-        return predictions
+    def _orderings(self) -> List[Any]:
+        """Each module's mass ordering, read late: one is written after `run`."""
+        reg = self._registry
+        return [] if reg is None else [
+            reg.get_param(path) if reg.has_param(path) else None
+            for path in ("spectral.hierarchy", "neutrino.ordering")]
 
     def run(self, registry: 'PMRegistry') -> Dict[str, Any]:
         """
@@ -500,6 +208,9 @@ class PredictionsAggregatorV16(SimulationBase):
         # T_omega^2 = 1/6 ~ 0.167: torsion polarization anomaly
         gw_torsion_anomaly = 1.0 / 6.0
 
+        self._summary = summary
+        self._registry = registry
+
         return {
             "predictions.summary": summary,
             "predictions.falsifiable_count": falsifiable_count,
@@ -527,32 +238,10 @@ class PredictionsAggregatorV16(SimulationBase):
         Returns:
             SectionContent instance with comprehensive predictions from section-6.json
         """
-        # Validate that helper methods return non-empty content
-        exp_status = self.get_experimental_status()
-        assert exp_status, "get_experimental_status() returned empty content"
-        assert len(exp_status) >= 6, "Must have at least 6 experimental predictions"
-
-        pred_list = self.get_testable_predictions_list()
-        assert pred_list, "get_testable_predictions_list() returned empty content"
-        assert len(pred_list) >= 10, "Must have at least 10 testable predictions"
-
         content_blocks = [
             ContentBlock(
                 type="paragraph",
-                content=_r(
-                    "Experimental tests and observational constraints that can validate or falsify "
-                    "the Principia Metaphysica framework. This section collects the model&rsquo;s "
-                    "falsifiable statements &mdash; a Kaluza-Klein graviton benchmark at 5.0 TeV, proton "
-                    "decay channels with branching ratios, the neutrino mass ordering (76% NH "
-                    "confidence), Lorentz-violation tests through the Standard-Model Extension, and "
-                    "precision tests from collider physics to cosmology &mdash; and labels each by "
-                    "status. Only the geometry is derived and certified (Section 2.4): the internal "
-                    "space {manifold} has {betti_pair}, and {n_gen_route}. Several headline values "
-                    "are calibrations, among them the dark-energy value w<sub>0</sub> = &minus;23/24, "
-                    "which is frozen at {off_path_seed} and lies more than 3&sigma; from the DESI DR2 "
-                    "headline w<sub>0</sub> = &minus;0.752 &plusmn; 0.057. The model does not fit the "
-                    "data globally (registry verdict POOR_FIT); each comparison below cites its own row."
-                )
+                content=_t.opening()
             ),
 
             # ===== RESOLUTION STATUS TABLE =====
@@ -573,22 +262,22 @@ class PredictionsAggregatorV16(SimulationBase):
                 headers=["Issue", "Status", "Resolution"],
                 rows=[
                     ["Two-time bulk", "POSTULATE", "(24,2) = (12,1) + (12,1), one time per 13D shadow; visible + mirror sectors; ghost control of the second time is OPEN"],
-                    ["w₀ & wₐ derivation", "CALIBRATED / OPEN", "w₀ = −23/24 ≈ −0.9583 is frozen at the off-path seed and w₀ = −1 + 1/b₃ has no derivation; more than 3σ from DESI DR2 (w₀ = −0.752 ± 0.057); wₐ,eff = 0.27 is a model value. Dark energy is OPEN (CG.11)"],
-                    ["CY4 construction", "OFF-PATH", "χ<sub>eff</sub> = 144 is the K3 reading, 48n at n = 3 (author&rsquo;s ruling D-015), not a &lsquo;flux-dressed Euler characteristic&rsquo;; no CY4 is part of the adopted construction"],
-                    ["Hodge numbers", "OFF-PATH", "h<sup>1,1</sup> = 4, h<sup>2,1</sup> = 0, h<sup>3,1</sup> = 0, h<sup>2,2</sup> = 60 belonged to the CY4/TCS reading; the internal space has " + _r("{betti_pair}") + " (CG.1)"],
+                    ["w₀ & wₐ derivation", "OPEN", _t.w0_note() + " " + _t.wa_note() + " (CG.11)."],
+                    ["CY4 construction", "OFF-PATH", "No CY4 is part of the construction, and χ<sub>eff</sub> is not a &lsquo;flux-dressed Euler characteristic&rsquo;. " + _t.index_reading()],
+                    ["Hodge numbers", "OFF-PATH", "h<sup>1,1</sup> = 4, h<sup>2,1</sup> = 0, h<sup>3,1</sup> = 0, h<sup>2,2</sup> = 60 belonged to the CY4/TCS reading; the internal space has " + _r("{betti_pair}") + ", and " + _t.betti_origin()],
                     ["G₂ × S¹ embedding", "CORRECTED", "G₂ × S¹ sits in Spin(7), not SU(4); the CY4 route it served is off-path"],
                     ["V₀ circularity", "OPEN", "The earlier species-scale argument does not fix V₀; dark energy and the cosmological constant are open (CG.11)"],
-                    ["MEP w₀ derivation", "RETIRED", "w₀ = −1 + 1/b₃ has no derivation; the value −23/24 is frozen at the off-path seed (the adopted seed has b₃ = " + _r("{b3}") + ")"],
-                    ["Planck tension", "UNVERIFIED", "The 6σ → 1.3σ reduction rests on the off-path w₀ and has not been re-derived"],
-                    ["M<sub>GUT</sub> & 1/α<sub>GUT</sub>", "STANDARD + QUOTED", "1/α<sub>GUT</sub> = 42.7 from standard 3-loop RG running; M<sub>GUT</sub> = 2.118 × 10¹⁶ GeV is a quoted &lsquo;geometric&rsquo; value, not derived from the internal space"],
-                    ["Proton decay channels", "MODEL ESTIMATE", "BR(e⁺π⁰) = 64.2% ± 9.4%, BR(K⁺ν̄) = 35.6% ± 9.4%; τ<sub>p</sub> = 8.15 × 10³⁴ yr (4.9× Super-K); the flavour inputs are model constructs"],
-                    ["PMNS mixing angles", "MODEL CONSTRUCT", "θ₂₃ = 45.75°, θ₁₂ = 33.34°, θ₁₃ = 8.63°, δ<sub>CP</sub> = 278.4° (0.00–0.24σ vs NuFIT 6.0); flavour is OPEN until a chiral sector exists"],
-                    ["KK graviton tower", "UNTESTED", "Tower: m₁ = 5.0 TeV, m₂ = 7.1±2.1 TeV, with T² degeneracies; σ(m₁) = 0.10±0.03 fb; the compactification scale rests on moduli that are OPEN (CG.6)"],
-                    ["n<sub>gen</sub> = 3", "DERIVED", "n<sub>gen</sub> = b₂/4 = 3, the number of singular involutions (CG.3); χ<sub>eff</sub>/48 = 144/48 = 3 restates it (the K3 reading, D-015)"],
+                    ["MEP w₀ derivation", "RETIRED", "w₀ = −1 + 1/b₃ has no derivation; the live seed has b₃ = " + _r("{b3}") + ". " + _t.w0_basis()],
+                    ["Planck tension", "UNVERIFIED", "The 6σ → 1.3σ reduction rests on a w₀ that has no derivation and has not been re-derived"],
+                    ["M<sub>GUT</sub> & 1/α<sub>GUT</sub>", "STANDARD + QUOTED", _t.gut_note()],
+                    ["Proton decay channels", "MODEL ESTIMATE", _t.tau_p() + ". " + _t.channel_note() + "; the flavour inputs are model constructs"],
+                    ["PMNS mixing angles", "FITTED", _t.pmns_short()],
+                    ["KK graviton tower", "UNTESTED", "Tower: m₁ = 5.0 TeV, m₂ = 7.1±2.1 TeV, with T² degeneracies; σ(m₁) = 0.10±0.03 fb; " + _t.moduli_clause()],
+                    ["n<sub>gen</sub> = 3", _t.generation_status(), _t.generation_note()],
                     ["α<sub>T</sub> value", "POSTULATE", "α<sub>T</sub> = 2.6 = 26/10, the model&rsquo;s identification (earlier quoted as ≈ 2.7 from Z₂-corrected Γ/H scaling)"],
-                    ["Neutrino hierarchy", "✓ PREDICTION", "Normal hierarchy (76% confidence from hybrid suppression); falsifiable by JUNO/DUNE (2027-2030)"],
-                    ["Mirror sector", "⚠ QUALITATIVE", "Dark matter candidate; ΔN<sub>eff</sub> predictions pending Z₂ scale"],
-                    ["Pneuma-Vielbein Bridge", "POSTULATE", "Metric signature (-,+,+,+) proposed to emerge from OR reduction; G₂ norm √(7/3); the earlier claim that vacuum stability fixes the Betti number is retired (the Betti numbers come from Joyce&rsquo;s construction, CG.1)"],
+                    ["Neutrino hierarchy", "REGISTERED PREDICTION", _t.ordering_note()],
+                    ["Mirror sector", "TENSION", _t.neff_note()],
+                    ["Pneuma-Vielbein Bridge", "POSTULATE", "Metric signature (-,+,+,+) proposed to emerge from OR reduction; G₂ norm √(7/3); the earlier claim that vacuum stability fixes the Betti number is retired (" + _t.betti_origin() + ")"],
                 ]
             ),
 
@@ -607,18 +296,17 @@ class PredictionsAggregatorV16(SimulationBase):
                 type="paragraph",
                 content=(
                     "The dimensional reduction of each 13D(12,1) shadow on the internal space produces "
-                    "a massless sector at leading order: the graviton, the gauge fields of the internal "
+                    "a massless sector at leading order: the graviton, any gauge fields of the internal "
                     "space and its moduli. It does not by itself produce the Standard Model gauge group: "
-                    "the internal space gives U(1)<sup>12</sup> on the smooth manifold (SU(2)<sup>12</sup> "
-                    "at the orbifold point) and no chiral matter (CG.5, D-011)."
+                    + _t.massless_sector() + "."
                 )
             ),
             ContentBlock(
                 type="list",
                 items=[
                     "<strong>Graviton (g<sub>μν</sub>):</strong> Zero mode of the 13D metric tensor",
-                    "<strong>Gauge bosons:</strong> abelian fields from the harmonic 2-forms of the internal space (b₂ of them), with SU(2) enhancement at the orbifold loci; a compact manifold whose holonomy is all of G₂ has no Killing vectors",
-                    "<strong>Scalar moduli:</strong> the b₃ metric moduli of the internal space, Re(T) included &mdash; not fixed at leading order (CG.6)",
+                    "<strong>Gauge bosons:</strong> abelian fields from the harmonic 2-forms of the internal space (b₂ of them); a compact manifold whose holonomy is all of G₂ has no Killing vectors",
+                    "<strong>Scalar moduli:</strong> the b₃ metric moduli of the internal space, Re(T) included: " + _t.volume_open(),
                 ]
             ),
             ContentBlock(
@@ -631,9 +319,8 @@ class PredictionsAggregatorV16(SimulationBase):
                 content=(
                     "The model places the SO(10) unification scale near the inverse compactification "
                     "radius, M<sub>GUT</sub> ~ 1/R<sub>compact</sub> ~ 10¹⁶ GeV. The radius is a modulus of the "
-                    "internal space and is not fixed at leading order (CG.6), so this is an estimate, not "
-                    "a derivation; the running of the couplings toward that scale is standard "
-                    "renormalization-group physics."
+                    "internal space and " + _t.volume_open() + ", so this is an estimate, not a "
+                    "derivation. " + _t.gut_note() + "."
                 )
             ),
             ContentBlock(
@@ -643,15 +330,14 @@ class PredictionsAggregatorV16(SimulationBase):
             ),
             ContentBlock(
                 type="paragraph",
-                content=_r(
-                    "Three generations are counted as {n_gen_route} (CG.3). The effective index is the "
-                    "K3 reading adopted by the author&rsquo;s ruling D-015: &chi;<sub>eff</sub> = 2 &Sigma; "
-                    "&chi;(K3) = 48n, the Kummer K3 surfaces transverse to the n singular involutions "
-                    "counted once per shadow, so &chi;<sub>eff</sub> = 144 at n = 3 and "
-                    "&chi;<sub>eff</sub>/48 = n restates the count. It is not a &lsquo;flux-dressed Euler "
-                    "characteristic&rsquo; &mdash; {chi_y7} &mdash; and not an index theorem for "
-                    "chirality, which is open. Earlier formulations (&chi;/24 = 72/24 = 3 from F-theory) "
-                    "needed an 8-manifold the construction does not have and are retired."
+                content=(
+                    "The generation count is " + _t.generation_note() + ". " + _t.index_reading()
+                    + _r(
+                        " It is not a &lsquo;flux-dressed Euler characteristic&rsquo; &mdash; {chi_y7} "
+                        "&mdash; and not an index theorem for chirality, which is open. Earlier "
+                        "formulations (&chi;/24 = 72/24 = 3 from F-theory) needed an 8-manifold the "
+                        "construction does not have and are retired."
+                    )
                 )
             ),
 
@@ -670,10 +356,9 @@ class PredictionsAggregatorV16(SimulationBase):
                 type="paragraph",
                 content=(
                     "m₁ = 5.0 TeV is the model&rsquo;s benchmark, read as m<sub>KK</sub> = R<sub>c</sub>⁻¹ with "
-                    "R<sub>c</sub> ≈ (5.0 TeV)⁻¹. It is not a derivation from topology: the compactification "
-                    "radius is set by moduli of the internal space that are not fixed at leading order (CG.6), "
-                    "and the earlier route through k<sub>eff</sub> = b₃/(2+ε) used the off-path seed and the "
-                    "racetrack ε, both calibrations."
+                    "R<sub>c</sub> ≈ (5.0 TeV)⁻¹. It is not a derivation from topology: "
+                    + _t.moduli_clause() + ". The earlier route through k<sub>eff</sub> = b₃/(2+ε) used "
+                    + _r("{off_path_seed}") + " and the racetrack ε, both calibrations."
                 )
             ),
             ContentBlock(
@@ -699,13 +384,12 @@ class PredictionsAggregatorV16(SimulationBase):
             ContentBlock(
                 type="paragraph",
                 content=(
-                    "The complete Kaluza-Klein tower follows the characteristic spacing pattern from two "
-                    "shared dimensions: m<sub>KK,n,m</sub> = √(n² + m²) × M<sub>KK</sub>. The value M<sub>KK</sub> ≈ 4.5 TeV "
-                    "quoted earlier came from k<sub>eff</sub> = b₃/(2+ε) ≈ 10.80 and M<sub>KK</sub> = M<sub>Pl</sub> × "
-                    "exp(−k<sub>eff</sub> π), with b₃ taken at the off-path seed and ε ≈ 0.2257 the racetrack variant "
-                    "of the Cabibbo angle (canonical e^{-3/2} = 0.22313). Both inputs are calibrated at the off-path "
-                    "seed, and no racetrack exists on the internal space (CG.5, CG.10), so the scale is a "
-                    "calibration, not a derivation."
+                    "The Kaluza-Klein tower follows the spacing pattern of two shared dimensions: "
+                    "m<sub>KK,n,m</sub> = √(n² + m²) × M<sub>KK</sub>. The value M<sub>KK</sub> ≈ 4.5 TeV quoted "
+                    "earlier came from k<sub>eff</sub> = b₃/(2+ε) ≈ 10.80 and M<sub>KK</sub> = M<sub>Pl</sub> × "
+                    "exp(−k<sub>eff</sub> π), with b₃ taken at " + _r("{off_path_seed}") + " and ε ≈ 0.2257, the "
+                    "racetrack variant of the Cabibbo angle. Both inputs are calibrations and "
+                    + _t.racetrack_clause() + ", so the scale is not derived."
                 )
             ),
             ContentBlock(
@@ -738,12 +422,12 @@ class PredictionsAggregatorV16(SimulationBase):
             ContentBlock(
                 type="paragraph",
                 content=(
-                    "A smoking-gun prediction of SO(10) grand unification is proton decay, mediated by "
-                    "superheavy gauge bosons (X, Y) with masses at the GUT scale. In the two-time framework, "
-                    "these predictions apply to the visible 13D(12,1) shadow. The dominant decay channel is "
-                    "p → e⁺ + π⁰, with the dimension-6 operators responsible arising from X and Y boson exchange. "
-                    "Decay rate: Γ(p → e⁺π⁰) ~ α<sub>GUT</sub>² m<sub>p</sub>⁵ / M<sub>X</sub>⁴, where lifetime τ<sub>p</sub> = 1/Γ = 8.15 × 10³⁴ years "
-                    "(68% CI: [6.84, 9.64]×10³⁴ yr)."
+                    "SO(10) grand unification predicts proton decay, mediated by superheavy gauge bosons "
+                    "(X, Y) with masses at the GUT scale. In the two-time framework, these predictions "
+                    "apply to the visible 13D(12,1) shadow. The channel p → e⁺ + π⁰ arises from the "
+                    "dimension-6 operators of X and Y exchange, with rate Γ(p → e⁺π⁰) ~ α<sub>GUT</sub>² "
+                    "m<sub>p</sub>⁵ / M<sub>X</sub>⁴. The model estimate is " + _t.tau_p() + ". "
+                    + _t.channel_note() + "."
                 )
             ),
             ContentBlock(
@@ -755,8 +439,8 @@ class PredictionsAggregatorV16(SimulationBase):
                 type="table",
                 headers=["Experiment", "Channel", "PM Prediction", "Sensitivity (years)", "Timeline"],
                 rows=[
-                    ["Hyper-Kamiokande", "p → e⁺π⁰", "τ<sub>p</sub> = 8.15 × 10³⁴, BR = 25% (geometric)", "~ 1 × 10³⁴", "2027–2035"],
-                    ["DUNE", "p → K⁺ν̄", "τ<sub>p</sub> = 8.15 × 10³⁴, BR ~ 75% (remaining)", "~ 3 × 10³⁴", "2030–2035"],
+                    ["Hyper-Kamiokande", "p → e⁺π⁰", _t.tau_p() + ", BR = " + _t.span("spectral.BR_e_pi0"), "~ 10³⁵", "2027–2035"],
+                    ["DUNE", "p → K⁺ν̄", _t.tau_p() + ", BR = " + _t.span("spectral.BR_nu_K"), "~ 3 × 10³⁴", "2030–2035"],
                     ["Super-K (current)", "p → e⁺π⁰", "-", "τ > 2.4 × 10³⁴", "Established bound"],
                 ]
             ),
@@ -794,12 +478,12 @@ class PredictionsAggregatorV16(SimulationBase):
             ),
             ContentBlock(
                 type="table",
-                headers=["Parameter", "Value", "Status", "DESI 2024 Data"],
+                headers=["Parameter", "Value", "Status", "Comparison with DESI"],
                 rows=[
-                    ["w₀", "−23/24 ≈ −0.9583 (frozen at the off-path seed)", "CALIBRATED", "DESI DR2 w0waCDM: w₀ = −0.752 ± 0.057 — more than 3σ away, as is the adopted-seed value −42/43 (a BAO-only thawing fit, −0.957 ± 0.067, contains −23/24)"],
-                    ["w<sub>a,eff</sub>", "0.27 (from α<sub>T</sub> = 2.7)", "OPEN", "DESI: −0.75 ± 0.30 — 3.4σ away (disfavored; the alternative w_a = −1/√b₃ ≈ −0.204, evaluated at the off-path seed, sits at 1.9σ)"],
+                    ["w₀", _t.w0_value(), _t.w0_row_status(), _t.w0_note()],
+                    ["w<sub>a</sub>", _t.span("cosmology.wa_derived"), "OPEN", _t.wa_note()],
                     ["α<sub>T</sub>", "= 2.6 = 26/10 (two-time)", "POSTULATE", "The model&rsquo;s identification; enters the w(z) logarithmic form"],
-                    ["Planck tension", "Reduced 6σ → 1.3σ", "UNVERIFIED", "Rests on the off-path w₀ and the logarithmic w(z) evolution; not re-derived"],
+                    ["Planck tension", "Reduced 6σ → 1.3σ", "UNVERIFIED", "Rests on a w₀ with no derivation and on the logarithmic w(z) evolution; not re-derived"],
                 ]
             ),
 
@@ -852,7 +536,7 @@ class PredictionsAggregatorV16(SimulationBase):
                 type="table",
                 headers=["Observable", "Prediction", "Test", "Timeline"],
                 rows=[
-                    ["ΔN<sub>eff</sub>", "0.08–0.16 (mirror sector contribution)", "CMB-S4, Simons Observatory", "2027–2030"],
+                    ["ΔN<sub>eff</sub>", _t.neff_note(), "CMB-S4, Simons Observatory", "2027–2030"],
                     ["Dark matter substructure", "Mirror-baryon acoustic oscillations", "Euclid weak lensing", "2026+"],
                     ["w(z) high-z behavior", "Deviation from CPL at z > 2", "Nancy Grace Roman Space Telescope", "2027+"],
                     ["Gravitational lensing anomalies", "Mirror-baryon density fluctuations", "Euclid, Roman", "2026–2030"],
@@ -873,24 +557,23 @@ class PredictionsAggregatorV16(SimulationBase):
             ContentBlock(
                 type="table",
                 headers=["Parameter", "Value", "Status", "Current Constraint"],
-                rows=[
-                    ["m₁", "≈ 0.83 meV", "PREDICTED", "Lightest in NH"],
-                    ["m₂", "≈ 8.7 meV", "PREDICTED", "√(m₁² + Δm²₂₁) ≈ 8.65 meV (NuFIT Δm²₂₁ = 7.49×10⁻⁵ eV²)"],
-                    ["m₃", "≈ 50 meV", "PREDICTED", "Heaviest in NH (from hybrid suppression)"],
-                    ["Σm<sub>ν</sub>", "≈ 60 meV", "DERIVED", "< 120 meV (cosmology)"],
-                    ["Normal Hierarchy", "m₁ < m₂ < m₃", "76% CONFIDENCE", "Testable by JUNO (2027) / DUNE (2030)"],
-                ]
+                rows=_t.mass_rows()
             ),
             ContentBlock(
                 type="paragraph",
                 content=(
                     "The model&rsquo;s estimate uses the Type-I seesaw, m<sub>ν</sub> ~ −m<sub>D</sub> M<sub>R</sub>⁻¹ "
                     "m<sub>D</sub><sup>T</sup>. The earlier statement that an Atiyah-Singer index on 24 associative "
-                    "3-cycles fixes the hierarchy belonged to the retired seed; flavour, neutrino masses included, "
-                    "is open until a chiral sector exists (D-011). The normal-ordering expectation remains a "
-                    "falsifiable model estimate."
+                    "3-cycles fixes the hierarchy belonged to b₃ = 24 and is withdrawn; flavour, neutrino masses included, "
+                    "is open until a chiral sector exists (D-011)."
                 )
             ),
+            ContentBlock(
+                type="table",
+                headers=["Parameter", "This build", "Status", "NuFIT (normal)", "NuFIT (inverted)"],
+                rows=_t.pmns_rows()
+            ),
+            ContentBlock(type="paragraph", content=_t.ordering_note() + "."),
 
             # ===== LORENTZ VIOLATION =====
             ContentBlock(
@@ -903,7 +586,7 @@ class PredictionsAggregatorV16(SimulationBase):
                 content=(
                     "The reduction from the full SO(12,1) symmetry of the 13D bulk to the observed SO(3,1) "
                     "Lorentz symmetry in 4D generically introduces small residual Lorentz-violating effects. "
-                    "Symmetry breaking chain: SO(12,1) → SO(3,1) × SO(8) → SO(3,1) × SO(10). The natural scale "
+                    "Symmetry breaking chain: SO(12,1) → SO(3,1) × SO(9). The natural scale "
                     "of Lorentz violation is δ<sub>LV</sub> ~ (E/M<sub>Pl</sub>)<sup>n</sup> ~ 10⁻¹⁷ to 10⁻⁴³."
                 )
             ),
@@ -965,8 +648,8 @@ class PredictionsAggregatorV16(SimulationBase):
                     "Gravitational waves provide a clean probe of Lorentz invariance in the "
                     "gravitational sector. The framework proposes a modified dispersion relation "
                     "with a coupling from torsion flux: "
-                    "ω² = k²(1 + ξ²(k/M<sub>Pl</sub>)² + η k Δt<sub>ortho</sub>/c), where η = exp(|T<sub>ω</sub>|)/b₃ ≈ 0.113 "
-                    "is evaluated at the off-path seed (a calibration). "
+                    "ω² = k²(1 + ξ²(k/M<sub>Pl</sub>)² + η k Δt<sub>ortho</sub>/c), where "
+                    + _t.dispersion_note() + ". "
                     "The observable dispersion effect is Planck-suppressed: the dominant term "
                     "ξ²(k/M<sub>Pl</sub>)² is O(10⁻³⁸) at LIGO frequencies (~100 Hz), far below current "
                     "sensitivity (|A<sub>α</sub>| < 10⁻²⁰). This prediction targets next-generation "
@@ -1038,7 +721,7 @@ class PredictionsAggregatorV16(SimulationBase):
                     "by t_ortho. While standard quantum mechanics predicts CHSH = 2√2 ≈ 2.828, the orthogonal "
                     "time allows for advanced-wave correlations that slightly exceed this Tsirelson bound. "
                     "Modified CHSH Prediction: CHSH = 2√2 × (1 + δ<sub>ortho</sub>), where δ<sub>ortho</sub> ~ ε<sub>Z₂</sub> × (Δt<sub>ortho</sub> / τ<sub>coh</sub>) ~ 10⁻⁵. "
-                    "This predicts CHSH ≈ 2.828 × (1 + 10⁻⁵) ≈ 2.828028, a violation of the Tsirelson bound at "
+                    "This predicts CHSH ≈ 2.828427 × (1 + 10⁻⁵) ≈ 2.828455, a violation of the Tsirelson bound at "
                     "the ~10⁻⁵ level. While tiny, this is testable in delayed-choice quantum eraser experiments "
                     "with sufficient statistics."
                 )
@@ -1056,9 +739,11 @@ class PredictionsAggregatorV16(SimulationBase):
             ContentBlock(
                 type="paragraph",
                 content=(
-                    "Best current CHSH measurements: Loophole-free tests (Hensen et al. 2015, Giustina et al. 2015) "
-                    "achieve CHSH = 2.42 ± 0.02 for electron spins and 2.70 ± 0.05 for photons, with statistical "
-                    "precision ~10⁻². To test δ<sub>ortho</sub> ~ 10⁻⁵ requires 7 orders of magnitude improvement in "
+                    "Current CHSH measurements: the loophole-free test of Hensen et al. (2015) measured "
+                    "S = 2.42 ± 0.20 with electron spins; Giustina et al. (2015) closed the same loopholes with "
+                    "photons using the CH–Eberhard inequality, so it gives no S to compare. To test "
+                    "δ<sub>ortho</sub> ~ 10⁻⁵ requires a much smaller error on S, and the error falls only as "
+                    "the square root of the "
                     "statistics—challenging but feasible with dedicated high-rate sources. Timeline: Achievable by "
                     "2027-2030 with existing quantum optics labs using frequency-multiplexed sources."
                 )
@@ -1082,7 +767,7 @@ class PredictionsAggregatorV16(SimulationBase):
                 type="list",
                 items=[
                     "<strong>Disk-like anomalies:</strong> Angular size θ ~ 1–10° depending on bubble nucleation time",
-                    "<strong>Non-Gaussian statistics:</strong> Kurtosis κ > 3 + 10⁹ from bubble wall interactions",
+                    "<strong>Non-Gaussian statistics:</strong> excess kurtosis from bubble wall interactions; the model computes no value",
                     "<strong>Multiple cold spots:</strong> Potential evidence for multiple nucleation events",
                     "<strong>Asymmetric temperature profile:</strong> Due to relativistic bubble wall motion",
                 ]
@@ -1150,22 +835,22 @@ class PredictionsAggregatorV16(SimulationBase):
                 type="table",
                 headers=["Parameter", "Value", "Status", "Explanation"],
                 rows=[
-                    ["w₀", "−23/24 ≈ −0.9583", "CALIBRATED", "Frozen at the off-path seed; w₀ = −1 + 1/b₃ (the earlier Maximum Entropy reading) has no derivation; more than 3σ from DESI DR2 (w₀ = −0.752 ± 0.057)"],
-                    ["w<sub>a</sub>", "≈ −0.75", "OPEN", "From two-time structure dynamics; dark energy is open (CG.11)"],
+                    ["w₀", _t.w0_value(), _t.w0_row_status(), _t.w0_note()],
+                    ["w<sub>a</sub>", _t.span("cosmology.wa_derived"), "OPEN", _t.wa_note() + " (CG.11)"],
                     ["Σm<sub>ν</sub>", "0.060 eV", "NOT UNIQUE", "From oscillation data + m₁ → 0; standard result"],
-                    ["n<sub>gen</sub> = 3", "b₂/4 = 12/4 (χ<sub>eff</sub>/48 = 144/48 restates it)", "DERIVED", "Counts the singular involutions (CG.3); with WA-1 adopted the seed is selected without data, so n<sub>gen</sub> = 3 is a check against data"],
-                    ["Normal Hierarchy", "m₁ < m₂ < m₃", "PREDICTION", "Only genuinely unique falsifiable prediction"],
-                    ["CKM parameters", "ε = 0.2257 (racetrack variant; canonical e^{-3/2}), δ<sub>CP</sub> = π/2, J = 3.06 × 10⁻⁵", "CALIBRATED / MODEL CONSTRUCT", "ε: racetrack value calibrated at the off-path seed (no racetrack exists on the internal space, CG.5, CG.10); δ<sub>CP</sub> and J: model constructs (flavour is open)"],
+                    ["n<sub>gen</sub> = 3", _r("{n_gen_route}"), _t.generation_status(), _t.generation_note()],
+                    ["Normal Hierarchy", "m₁ < m₂ < m₃", "REGISTERED PREDICTION", _t.ordering_note()],
+                    ["CKM parameters", "ε = " + _t.span("ckm.V_us"), "ANSATZ / FITTED", _t.ckm_note()],
                 ]
             ),
             ContentBlock(
                 type="list",
                 items=[
-                    "<strong>CKM:</strong> the racetrack value ε = 0.2257 is a calibration at the off-path seed &mdash; no racetrack exists on the internal space (CG.5, CG.10) &mdash; and the canonical ε = e^{-3/2} = 0.22313 rests on the ansatz λ = 1.5. δ<sub>CP</sub> = π/2 (maximal) from cycle orientations and the Jarlskog invariant J = 3.06 × 10⁻⁵ are model constructs; flavour is open.",
-                    "<strong>DESI:</strong> w₀ = −23/24 is frozen at the off-path seed and has no derivation; it and the adopted-seed value −42/43 lie more than 3σ from the DESI DR2 headline w₀ = −0.752 ± 0.057 (BAO+CMB+DESY5). w<sub>a</sub> = −0.75 is a model value. Dark energy is open (CG.11).",
+                    "<strong>CKM:</strong> " + _t.ckm_note() + ". Flavour is open.",
+                    "<strong>DESI:</strong> " + _t.w0_note() + " " + _t.wa_note() + ". Dark energy is open (CG.11).",
                     "<strong>Neutrino Mass Sum is NOT Unique:</strong> Any model predicting NH + minimal m₁ gives Σm<sub>ν</sub> ≈ 0.06 eV. This value has no discriminatory power.",
                     "<strong>Mirror Sector Predictions:</strong> The two-time framework introduces qualitative predictions for the mirror sector, testable via precision cosmology (Euclid, Roman).",
-                    "<strong>Primary Falsifiable Prediction:</strong> The normal neutrino mass hierarchy remains the cleanest test. If IH is confirmed at >3σ, the theory is falsified.",
+                    "<strong>Primary Falsifiable Prediction:</strong> The normal neutrino mass hierarchy remains the cleanest test. If IH is confirmed at >3σ, the theory is falsified. " + _t.ordering_note() + ".",
                 ]
             ),
 
@@ -1187,12 +872,12 @@ class PredictionsAggregatorV16(SimulationBase):
                 headers=["Parameter", "Value", "Status", "Derivation Source"],
                 rows=[
                     ["α<sub>T</sub>", "= 2.6 = 26/10 (two-time)", "POSTULATE", "Two-time Γ/H scaling (the model&rsquo;s identification)"],
-                    ["w<sub>a</sub>/w₀ ratio", "≈ 0.89", "OPEN", "α<sub>T</sub>/3 from thermal time (dark-energy sector)"],
+                    ["w<sub>a</sub>/w₀ ratio", "α<sub>T</sub>/3 = %.3f" % (_t.ALPHA_T / 3.0), "OPEN", "Slope of the logarithmic form today (dark-energy sector)"],
                     ["sign(w<sub>a</sub>)", "< 0", "OPEN", "Thermal friction mechanism (dark-energy sector)"],
-                    ["n<sub>gen</sub>", "3", "DERIVED", "b₂/4 = 3, the number of singular involutions (χ<sub>eff</sub>/48 restates it)"],
+                    ["n<sub>gen</sub>", _r("{n_gen}"), _t.generation_status(), _r("{n_gen_route}")],
                     ["Neutrino hierarchy", "Normal", "MODEL ESTIMATE", "Sequential dominance in SO(10)"],
-                    ["w<sub>a</sub>", "≈ −0.75", "OPEN", "Two-time dynamics (dark-energy sector)"],
-                    ["w₀", "−23/24 ≈ −0.9583", "CALIBRATED", "Frozen at the off-path seed; the Maximum Entropy reading has no derivation"],
+                    ["w<sub>a</sub>", _t.span("cosmology.wa_derived"), "OPEN", "Published value; the logarithmic form gives %.2f instead" % _t.log_form_wa()],
+                    ["w₀", _t.w0_value(), _t.w0_row_status(), _t.w0_basis()],
                     ["V₀", "~ (2.3 meV)⁴", "OPEN", "Cosmological constant problem remains open"],
                 ]
             ),
@@ -1220,7 +905,7 @@ class PredictionsAggregatorV16(SimulationBase):
                     ["Normal hierarchy", "JUNO: 20 kton liquid scintillator, 53 km baseline from Yangjiang/Taishan reactors", "Oscillation pattern in reactor antineutrino spectrum (2–8 MeV) distinguishes NH vs IH at 3–4σ after 6 years", "IH confirmed at >3σ falsifies PM"],
                     ["KK graviton 5.0 TeV", "HL-LHC: pp collisions at √s = 14 TeV, 3000 fb⁻¹ integrated luminosity", "Diphoton resonance at 5.0 TeV with spin-2 angular distribution; cross-section σ × BR(γγ) ~ 0.10 fb", "No excess at the 5.0 TeV benchmark (HL-LHC reach ~7 TeV) falsifies the benchmark"],
                     ["Proton decay p → e⁺π⁰", "Hyper-K: 260 kton water Cherenkov detector, 10 yr exposure", "Back-to-back e⁺ and π⁰ (each ~459 MeV); Cherenkov ring topology distinguishes from atmospheric ν background", "τ<sub>p</sub> > 10³⁶ yr falsifies; τ<sub>p</sub> < 10³³ yr challenges SO(10) scale"],
-                    ["w₀ = −23/24", "DESI: 5000 fibre spectroscopic survey, 14000 deg², BAO measurements at z = 0.1–3.5", "BAO peak positions + RSD amplitude vs redshift constrain w₀ to ±0.02 (DR3)", "As registered: w₀ outside [−0.99, −0.92] at 3σ falsifies the MEP value. That reading is now retired (−23/24 is frozen at the off-path seed), and DESI DR2 reports w₀ = −0.752 ± 0.057"],
+                    ["w₀ = −23/24", "DESI: 5000 fibre spectroscopic survey, 14000 deg², BAO measurements at z = 0.1–3.5", "BAO peak positions + RSD amplitude vs redshift constrain w₀ to ±0.02 (DR3)", "As registered: w₀ outside [−0.99, −0.92] at 3σ falsifies the MEP value. That reading is now retired. " + _t.w0_note()],
                     ["GW dispersion n = 2", "LISA: 2.5 Gm arm-length space interferometer, 4 yr mission", "Planck-suppressed: Δt ~ 10⁻⁴² s at LISA frequencies, requiring post-LISA sensitivity", "n ≠ 2 or ξ₂ off by >10× challenges the dispersion proposal (its CY4 framing is off-path)"],
                 ]
             ),
@@ -1235,19 +920,19 @@ class PredictionsAggregatorV16(SimulationBase):
                 type="table",
                 headers=["Prediction", "Status", "Notes"],
                 rows=[
-                    ["Dark energy w₀, w<sub>a</sub>", "⚠ TENSION", "w₀ = −23/24 is frozen at the off-path seed; DESI DR2 w0waCDM w₀ = −0.752 ± 0.057 is more than 3σ away (a BAO-only thawing fit gives 0.02σ); w<sub>a,eff</sub> = +0.27 is 3.4σ away (the alternative −1/√b₃ at the off-path seed is 1.9σ). Dark energy is OPEN"],
-                    ["Neutrino mixing", "MODEL CONSTRUCT", "NuFIT 6.0: all angles 0.00–0.24σ; flavour is OPEN, so the values are model constructs or fits"],
-                    ["Fermion generations", "✓ MATCHES", "n<sub>gen</sub> = b₂/4 = 3, the number of singular involutions (χ<sub>eff</sub>/48 restates it)"],
+                    ["Dark energy w₀, w<sub>a</sub>", _t.w0_status(), _t.w0_note() + " " + _t.wa_note() + ". Dark energy is OPEN"],
+                    ["Neutrino mixing", "FITTED", _t.pmns_short()],
+                    ["Fermion generations", _t.generation_status(), _t.generation_note()],
                     ["Dark matter ratio", "CALIBRATED", "Planck 2018: Ω<sub>DM</sub>/Ω<sub>b</sub> = 5.38 ± 0.15 vs 5.4 (T′/T calibrated to this abundance)"],
-                    ["CKM parameters", "CALIBRATED", "ε = 0.2257 racetrack value calibrated at the off-path seed, ≈1.1σ vs PDG 2024 0.22500 (canonical e^{-3/2} = 0.22313)"],
-                    ["Proton decay", "⊙ CONSISTENT", "τ<sub>p</sub> = 8.15 × 10³⁴ yr (4.9× Super-K bound)"],
-                    ["Neutrino hierarchy", "⊙ PREDICTED", "Normal hierarchy (76% confidence) — JUNO/DUNE 2027–2030"],
+                    ["CKM parameters", "ANSATZ / FITTED", _t.ckm_note()],
+                    ["Proton decay", "MODEL ESTIMATE", _t.tau_p() + "; Super-K bound > 2.4 × 10³⁴ yr"],
+                    ["Neutrino hierarchy", "REGISTERED PREDICTION", "Normal ordering — JUNO/DUNE 2027–2030. " + _t.ordering_note()],
                     ["KK gravitons", "○ UNTESTED", "m<sub>KK</sub> = 5.0 TeV — HL-LHC searches 2029–2030"],
-                    ["GUT scale", "○ UNTESTED", "M<sub>GUT</sub> = 2.118 × 10¹⁶ GeV (quoted value; not derived from the internal space)"],
+                    ["GUT scale", "○ UNTESTED", _t.gut_note()],
                     ["GW dispersion", "○ UNTESTED", "Planck-suppressed dispersion (geometric) — far-future"],
                     ["CHSH violations", "○ UNTESTED", "δ<sub>ortho</sub> ~ 10⁻⁵ — feasible 2027–2030"],
                     ["CMB bubbles", "○ UNTESTED", "Cold spot signatures — CMB-S4 2027+"],
-                    ["Cross-shadow phase shift", "○ UNTESTED", "δφ = α<sub>leak</sub> × L/λ<sub>dB</sub>, α<sub>leak</sub> = 1/√6 — atom interferometry"],
+                    ["Cross-shadow phase shift", "NOT YET TESTABLE", "δφ = α<sub>leak</sub> × L/λ<sub>dB</sub>, α<sub>leak</sub> = 1/√6. " + _t.phase_note()],
                     ["Vacuum noise excess", "○ UNTESTED", "P<sub>noise</sub>/P<sub>thermal</sub> = (1/144)e⁻¹² ≈ 4.27 × 10⁻⁸ — SQUID/cavity QED"],
                     ["GW polarization anomaly", "○ UNTESTED", "bare δh/h ~ T<sub>ω</sub>² = 1/6, suppressed to ~10⁻³⁰ by the compactification volume (formula 8.5) — far-future"],
                 ]
@@ -1264,15 +949,17 @@ class PredictionsAggregatorV16(SimulationBase):
                 content=(
                     "**Dark Force Leakage Predictions (Two-Layer OR)**\n\n"
                     "The dual-shadow bridge structure predicts dark force leakage across shadows:\n\n"
-                    "| Force | Leakage Strength α<sub>leak</sub> | Probability P<sub>leak</sub> | Status |\n"
+                    "| Force | Bridge factor e⁻⁶ | Probability P<sub>leak</sub> | Status |\n"
                     "|-------|------------------------|-------------------|--------|\n"
-                    "| Strong (SU(3)<sub>C</sub>) | ~10\u207b\u00b3\u2077 | ~10\u207b\u2077\u2075 | Zero |\n"
+                    "| Strong (SU(3)<sub>C</sub>) | ~10⁻³⁷ | ~10⁻⁷⁵ | Zero |\n"
                     "| Weak (SU(2)<sub>L</sub>) | ~0 | ~0 | Zero |\n"
-                    "| Electromagnetic (U(1)) | ~0.00248 | ~4.27 × 10⁻⁸ | Testable |\n"
-                    "| Gravity (gravitons) | ~0.00248 | ~4.27 × 10⁻⁸ | Testable |\n\n"
-                    "Strong force leakage is impossible (confinement + instanton cost S<sub>inst</sub> \u2248 80). "
-                    "Weak force leakage is impossible (mass barrier m<sub>W</sub> r<sub>bridge</sub> ~ 10\u2075). "
-                    "EM and gravity leak at ~230\u00d7 weaker than the dark matter portal (\u03b1_sample ~ 0.57, ANSATZ)."
+                    "| Electromagnetic (U(1)) | ~0.00248 | ~" + _t.leak_value() + " | Testable |\n"
+                    "| Gravity (gravitons) | ~0.00248 | ~" + _t.leak_value() + " | Testable |\n\n"
+                    "The bridge factor is an amplitude, and P<sub>leak</sub> = (e⁻⁶)²/144; it is not the "
+                    "coupling α<sub>leak</sub> = 1/√6 used below. " + _t.normalisation_note() + ". "
+                    "Strong force leakage is impossible (confinement + instanton cost S<sub>inst</sub> ≈ 80). "
+                    "Weak force leakage is impossible (mass barrier m<sub>W</sub> r<sub>bridge</sub> ~ 10⁵). "
+                    "The bridge factor is ~230× smaller than the dark matter portal (α_sample ~ 0.57, ANSATZ)."
                 )
             ),
             # ===== TOPIC 12: EXPERIMENTAL DETECTION & FALSIFIABILITY =====
@@ -1312,30 +999,30 @@ class PredictionsAggregatorV16(SimulationBase):
                 rows=[
                     [
                         "Dark matter (axion)",
-                        "m<sub>a</sub> ~ 6 μeV, g<sub>aγγ</sub> ~ 10⁻¹² GeV⁻¹",
+                        _t.axion_values() + ", g<sub>aγγ</sub> ~ α/(2πf<sub>a</sub>)",
                         "ADMX Phase III/IV",
                         "g < 10⁻¹² GeV⁻¹ at 5–7 μeV",
                         "2026–2030",
-                        "Full exclusion at 6 μeV constrains G₂ moduli sector",
+                        "Tests the model only if its axion mass falls in the 5–7 μeV window",
                         "TESTING",
                     ],
                     [
                         "Sterile neutrinos",
-                        "ΔN<sub>eff</sub> ~ 0.08–0.16 (mirror neutrinos)",
+                        "ΔN<sub>eff</sub> = %.2f (mirror neutrinos at T′/T = 0.57)" % _t.delta_neff(),
                         "CMB-S4",
                         "σ(N<sub>eff</sub>) ~ 0.03",
                         "2027–2030",
                         "ΔN<sub>eff</sub> < 0.06 at >2σ constrains mirror sector",
-                        "PENDING",
+                        "TENSION with Planck 2018",
                     ],
                     [
                         "Dark energy (w₀)",
-                        "w₀ = −23/24 ≈ −0.958",
+                        "w₀ = " + _t.w0_value(),
                         "DESI DR2/DR3 BAO",
                         "σ(w₀) ~ 0.02",
                         "2025–2028",
-                        "w₀ outside [−0.99, −0.92] at 3σ falsifies the MEP value (now retired)",
-                        "TENSION: −23/24 is frozen at the off-path seed; DESI DR2 reports w₀ = −0.752 ± 0.057",
+                        "w₀ outside [−0.99, −0.92] at 3σ falsifies the registered value −23/24",
+                        _t.w0_status() + ": " + _t.w0_against_desi(),
                     ],
                     [
                         "Direct detection",
@@ -1357,7 +1044,7 @@ class PredictionsAggregatorV16(SimulationBase):
                     ],
                     [
                         "GW torsion",
-                        "η ~ 0.10 bare; observable effect suppressed to ~10⁻³⁰ (formula 8.5)",
+                        "η = %.3f bare; observable effect suppressed to ~10⁻³⁰ (formula 8.5)" % _t.dispersion_coupling(),
                         "LIGO O5 / Virgo / KAGRA",
                         "δh/h ~ 10⁻²",
                         "2027–2030",
@@ -1375,7 +1062,7 @@ class PredictionsAggregatorV16(SimulationBase):
                     ],
                     [
                         "Proton decay",
-                        "τ<sub>p</sub> = 8.15 × 10³⁴ yr (p → e⁺π⁰)",
+                        _t.tau_p() + " (p → e⁺π⁰)",
                         "Hyper-Kamiokande",
                         "~ 10³⁵ yr sensitivity",
                         "2027–2035",
@@ -1384,7 +1071,7 @@ class PredictionsAggregatorV16(SimulationBase):
                     ],
                     [
                         "Neutrino hierarchy",
-                        "Normal ordering (76% confidence)",
+                        "Normal ordering",
                         "JUNO / DUNE",
                         "3–4σ NH/IH discrimination",
                         "2027–2030",
@@ -1402,17 +1089,10 @@ class PredictionsAggregatorV16(SimulationBase):
             ContentBlock(
                 type="paragraph",
                 content=(
-                    "CRITICAL FALSIFICATION WINDOW: ADMX Phase III/IV will probe the "
-                    "QCD axion parameter space at m<sub>a</sub> ~ 5–7 μeV with coupling sensitivity "
-                    "g<sub>aγγ</sub> < 10⁻¹² GeV⁻¹. The PM framework places axion-like "
-                    "particles in this mass window, with the axion decay constant "
-                    "f<sub>a</sub> ~ 10¹¹–10¹² GeV set by the compactification volume; the volume is a "
-                    "modulus of the internal space that is not fixed at leading order (CG.6), so the window "
-                    "is an estimate. "
-                    "If ADMX excludes this window entirely, the PM dark matter axion channel "
-                    "is constrained, requiring the framework to rely exclusively on mirror "
-                    "baryon dark matter. This test is independent of all other falsification "
-                    "channels and provides a direct probe of the G₂ moduli sector."
+                    "ADMX Phase III/IV will probe the QCD axion parameter space at m<sub>a</sub> ~ 5–7 μeV "
+                    "with coupling sensitivity g<sub>aγγ</sub> < 10⁻¹² GeV⁻¹. " + _t.axion_note() + ". If the "
+                    "axion channel were excluded, the framework would have to rely on mirror-baryon dark "
+                    "matter alone."
                 )
             ),
             # ── CMB-S4 Sterile Sector Callout ─────────────────────────────
@@ -1424,15 +1104,10 @@ class PredictionsAggregatorV16(SimulationBase):
             ContentBlock(
                 type="paragraph",
                 content=(
-                    "CRITICAL FALSIFICATION WINDOW: CMB-S4 will measure the effective number "
-                    "of neutrino species N<sub>eff</sub> to high precision (σ ~ 0.03). The PM "
-                    "mirror sector predicts ΔN<sub>eff</sub> ~ 0.08–0.16 from thermalized mirror "
-                    "neutrinos with temperature ratio T'/T ~ 0.57 (calibrated to the Planck dark-matter "
-                    "abundance). If CMB-S4 establishes "
-                    "ΔN<sub>eff</sub> < 0.06 at >2σ confidence, the mirror neutrino contribution "
-                    "is excluded, constraining the Z₂ sector coupling or requiring the mirror "
-                    "sector temperature to fall below T'/T < 0.5. This provides the most direct "
-                    "cosmological test of the PM hidden sector architecture."
+                    "CMB-S4 is designed to measure the effective number of neutrino species N<sub>eff</sub> to "
+                    "σ ~ 0.03. The mirror temperature ratio T′/T = 0.57 is calibrated to the Planck dark-matter "
+                    "abundance. " + _t.neff_note() + ". Either the mirror neutrinos are not thermalised at that "
+                    "ratio, or the ratio is excluded; the model does not yet say which."
                 )
             ),
             # ── DESI Breathing Dark Energy Callout ────────────────────────
@@ -1443,17 +1118,17 @@ class PredictionsAggregatorV16(SimulationBase):
             ),
             ContentBlock(
                 type="paragraph",
-                content=_r(
-                    "STATUS: TENSION. The value w₀ = −23/24 ≈ −0.9583 is frozen at "
-                    "{off_path_seed}, and w₀ = −1 + 1/b₃ has no derivation. A BAO-only thawing fit "
-                    "(w₀ = −0.957 ± 0.067) contains it, but the DESI DR2 w0waCDM headline "
-                    "(BAO+CMB+DESY5, arXiv:2503.14738) is w₀ = −0.752 ± 0.057, and both −23/24 and the "
-                    "adopted-seed value −42/43 lie more than 3σ from it. The breathing mechanism is a "
-                    "proposal: the leading-order flux potential on {manifold} cannot accelerate the "
-                    "universe (CG.11). DESI DR3 (expected 2027–2028) will tighten the constraint to "
-                    "σ(w₀) ~ 0.02. The logarithmic evolution w(z) = w₀[1 + (α<sub>T</sub>/3) ln(1+z)] would "
-                    "still distinguish the proposal from the standard CPL parameterization at z > 2, "
-                    "testable by Euclid and the Nancy Grace Roman Space Telescope."
+                content=(
+                    "STATUS: " + _t.w0_status() + ". w₀ = −1 + 1/b₃ has no derivation. " + _t.w0_note()
+                    + _r(
+                        " The DESI DR2 value is the w0waCDM headline (BAO+CMB+DESY5, arXiv:2503.14738). The "
+                        "breathing mechanism is a proposal: the leading-order flux potential on {manifold} "
+                        "cannot accelerate the universe (CG.11). DESI DR3 (expected 2027–2028) will tighten "
+                        "the constraint to σ(w₀) ~ 0.02. The logarithmic evolution w(z) = w₀[1 + "
+                        "(α<sub>T</sub>/3) ln(1+z)] would still distinguish the proposal from the standard CPL "
+                        "parameterization at z > 2, testable by Euclid and the Nancy Grace Roman Space "
+                        "Telescope."
+                    )
                 )
             ),
             # ── Direct Detection & Fifth Force Callout ────────────────────
@@ -1490,7 +1165,7 @@ class PredictionsAggregatorV16(SimulationBase):
                 content=(
                     "FAR-FUTURE TEST: LIGO O5 and Virgo will search for anomalous "
                     "cross-polarization in gravitational wave signals. The PM framework's "
-                    "torsion coupling to GW polarization has a bare size η ~ 0.10 "
+                    "torsion coupling to GW polarization has a bare size η = %.3f " % _t.dispersion_coupling() +
                     "(T<sub>ω</sub>² = 1/6 ≈ 0.167 at the fundamental level), but its own formula "
                     "(8.5) suppresses the observable effect by the compactification volume to "
                     "δh/h ~ 10⁻³⁰, far below the 10⁻²–10⁻³ reach of O5, the Einstein Telescope and "
@@ -1509,10 +1184,10 @@ class PredictionsAggregatorV16(SimulationBase):
                 content=(
                     "The two-layer OR bridge structure yields three primary experimental signatures, "
                     "each built from base leakage parameters: coupling strength "
-                    "α<sub>leak</sub> = 1/√6 ≈ 0.408, bridge probability P<sub>leak</sub> = (1/144) · e⁻¹² ≈ 4.27×10⁻⁸, "
-                    "and torsion parameter T<sub>ω</sub> = 1/√6 ≈ 0.408. These parameters are model inputs, "
-                    "not derivations from the internal space: their earlier derivations rested on the "
-                    "off-path seed or carried no topological content (D-007). The observables would "
+                    "α<sub>leak</sub> = 1/√6 ≈ 0.408, bridge probability P<sub>leak</sub> = (1/144) · e⁻¹² ≈ "
+                    + _t.leak_value() + ", and torsion parameter T<sub>ω</sub> = 1/√6 ≈ 0.408. These parameters are "
+                    "model inputs, not derivations from the internal space: their earlier derivations rested on "
+                    + _r("{off_path_seed}") + " or carried no topological content (D-007). The observables would "
                     "still test the dual-shadow bridge proposal."
                 )
             ),
@@ -1524,21 +1199,16 @@ class PredictionsAggregatorV16(SimulationBase):
             ContentBlock(
                 type="paragraph",
                 content=(
-                    "The cross-shadow interference produces a measurable phase shift "
+                    "The proposed cross-shadow interference shifts the phase by "
                     "δφ = α<sub>leak</sub> × L/λ<sub>dB</sub>, where α<sub>leak</sub> = 1/√6 ≈ 0.408 is the "
                     "leakage coupling, L is the propagation path length, and λ<sub>dB</sub> is the "
-                    "de Broglie wavelength of the probe particle. For cold-atom interferometry "
-                    "(L ~ 1 m, λ<sub>dB</sub> ~ 10⁻⁹ m), the predicted shift is δφ ~ 10⁻¹⁰ to 10⁻⁸ rad."
+                    "de Broglie wavelength of the probe particle. " + _t.phase_note() + "."
                 )
             ),
             ContentBlock(
                 type="table",
-                headers=["Platform", "Path Length L", "λ<sub>dB</sub>", "Predicted δφ (rad)", "Current Sensitivity"],
-                rows=[
-                    ["Cold atom interferometer", "1 m", "~10\u207b\u2079 m", "~4 \u00d7 10\u207b\u00b9\u2070", "~10\u207b\u2079 rad/\u221aHz"],
-                    ["Neutron interferometer", "0.1 m", "~10\u207b\u00b9\u2070 m", "~4 \u00d7 10\u207b\u2078", "~10\u207b\u2076 rad"],
-                    ["Electron holography", "10\u207b\u00b3 m", "~10\u207b\u00b9\u00b2 m", "~4 \u00d7 10\u207b\u2077", "~10\u207b\u2074 rad"],
-                ]
+                headers=["Platform", "Path Length L", "λ<sub>dB</sub>", "Formula δφ (rad)", "Current Sensitivity"],
+                rows=_t.phase_rows()
             ),
             ContentBlock(
                 type="heading",
@@ -1549,7 +1219,7 @@ class PredictionsAggregatorV16(SimulationBase):
                 type="paragraph",
                 content=(
                     "The bridge leaks vacuum fluctuations from the dark sector, producing an excess "
-                    "noise power P<sub>noise</sub> = (1/144) \u00d7 e\u207b\u00b9\u00b2 \u00d7 P<sub>thermal</sub> \u2248 6.9 \u00d7 10\u207b\u2078 \u00d7 P<sub>thermal</sub>. "
+                    "noise power P<sub>noise</sub> = (1/144) × e⁻¹² × P<sub>thermal</sub> ≈ " + _t.leak_value() + " × P<sub>thermal</sub>. "
                     "This fractional noise excess above the thermal background is detectable in "
                     "millikelvin cavity QED experiments and superconducting qubit readout circuits, "
                     "where thermal noise is minimized to reveal the bridge leakage floor."
@@ -1559,9 +1229,9 @@ class PredictionsAggregatorV16(SimulationBase):
                 type="table",
                 headers=["Detector", "Temperature", "P<sub>noise</sub>/P<sub>thermal</sub>", "Sensitivity Threshold", "Status"],
                 rows=[
-                    ["SQUID amplifier", "10 mK", "~6.9 \u00d7 10\u207b\u2078", "~10\u207b\u2079", "REACHABLE"],
-                    ["Superconducting qubit", "15 mK", "~6.9 \u00d7 10\u207b\u2078", "~10\u207b\u2077", "ACCESSIBLE"],
-                    ["Microwave cavity QED", "20 mK", "~6.9 \u00d7 10\u207b\u2078", "~10\u207b\u2076", "ACCESSIBLE"],
+                    ["SQUID amplifier", "10 mK", "~" + _t.leak_value(), "~10\u207b\u2079", "REACHABLE"],
+                    ["Superconducting qubit", "15 mK", "~" + _t.leak_value(), "~10\u207b\u2077", "ACCESSIBLE"],
+                    ["Microwave cavity QED", "20 mK", "~" + _t.leak_value(), "~10\u207b\u2076", "ACCESSIBLE"],
                 ]
             ),
             ContentBlock(
@@ -1595,9 +1265,9 @@ class PredictionsAggregatorV16(SimulationBase):
                 content=(
                     "Additional observables from the two-layer OR bridge include: "
                     "CMB polarization excess ΔP ~ P<sub>leak</sub> · ℏω<sub>CMB</sub>/(kT<sub>CMB</sub>) ≈ 10⁻⁷ (CMB-S4), "
-                    "QED vacuum correction δ<sub>QED</sub> ~ P<sub>leak</sub> · α ≈ 10⁻⁸ (next-gen g-2), "
+                    "QED vacuum correction δ<sub>QED</sub> ~ P<sub>leak</sub> · α ≈ " + _t.sci(_t.leak_probability() / 137.036, 1) + " (next-gen g-2), "
                     "and chirality reversal probability P<sub>reverse</sub> ≈ 3×10⁻⁶ (cross-shadow chirality flip). "
-                    "All predictions trace to base probability P<sub>leak</sub> = (1/144) · e⁻¹² ≈ 4.27×10⁻⁸."
+                    "All predictions trace to base probability P<sub>leak</sub> = (1/144) · e⁻¹² ≈ " + _t.leak_value() + "."
                 )
             ),
         ]
@@ -1606,14 +1276,7 @@ class PredictionsAggregatorV16(SimulationBase):
             section_id="6",
             subsection_id=None,
             title="Falsifiable Predictions via the Standard-Model Extension (SME)",
-            abstract=(
-                "Experimental tests and observational constraints that can validate or falsify the Principia "
-                "Metaphysica framework: a Kaluza-Klein graviton benchmark at 5.0 TeV, proton decay channels "
-                "with branching ratios, the neutrino mass ordering (76% NH confidence), Lorentz-violation tests "
-                "through the Standard-Model Extension, and precision tests from collider physics to cosmology, "
-                "each labelled by status. The dark-energy value w₀ = −23/24 is a calibration at the off-path "
-                "seed and is in tension with DESI DR2; dark energy is open."
-            ),
+            abstract=_t.abstract(),
             content_blocks=content_blocks,
             formula_refs=[
                 "cross-shadow-phase-shift",
@@ -1624,37 +1287,43 @@ class PredictionsAggregatorV16(SimulationBase):
                 "desi-w0-validation-v23",
             ],
             param_refs=[
-                "dark_energy.planck_tension_resolved",
-                "dark_energy.w0_DESI_central",
-                "dark_energy.w0_DESI_error",
-                "dark_energy.w0_PM",
-                "dark_energy.w0_sigma",
-                "dark_energy.wa_PM",
-                "dark_energy.wa_PM_effective",
+                "desi.w0",
+                "desi.wa",
+                "cosmology.w0_derived",
+                "cosmology.wa_derived",
+                "cosmology.T_mirror_ratio",
                 "dimensions.D_bulk",
                 "dimensions.D_observable",
                 "geometry.D_shadow_total",
-                "kk_graviton.mass_TeV",
-                "kk_spectrum.hl_lhc_significance",
-                "kk_spectrum.m1",
-                "kk_spectrum.m1_central",
-                "pmns_matrix.average_sigma",
-                "pmns_matrix.delta_CP",
-                "pmns_matrix.theta_12",
-                "pmns_matrix.theta_13",
-                "pmns_matrix.theta_23",
-                "pmns_nufit_comparison.delta_cp_nufit",
-                "pmns_nufit_comparison.delta_cp_nufit_error",
-                "pmns_nufit_comparison.theta_12_nufit",
-                "pmns_nufit_comparison.theta_12_nufit_error",
-                "pmns_nufit_comparison.theta_13_nufit",
-                "pmns_nufit_comparison.theta_13_nufit_error",
-                "pmns_nufit_comparison.theta_23_nufit",
-                "pmns_nufit_comparison.theta_23_nufit_error",
+                "geometry.m_KK_central",
+                "axion.m_a",
+                "axion.f_a",
+                "neutrino.theta_12_pred",
+                "neutrino.theta_13_pred",
+                "neutrino.theta_23_pred",
+                "neutrino.delta_CP_pred",
+                "neutrino.ordering",
+                "neutrino.mass_sum",
+                "spectral.hierarchy",
+                "spectral.sum_m_nu",
+                "spectral.BR_e_pi0",
+                "spectral.BR_nu_K",
+                "nufit.theta_12",
+                "nufit.theta_13",
+                "nufit.theta_23",
+                "nufit.delta_CP",
+                "nufit.theta_23_IO",
+                "nufit.delta_CP_IO",
+                "ckm.V_us",
+                "ckm.delta_cp",
+                "ckm.jarlskog_invariant",
+                "gauge.M_GUT",
+                "gauge.M_GUT_GEOMETRIC",
+                "gauge.ALPHA_GUT_INV",
+                "proton_decay.tau_p_years",
                 "predictions.cross_shadow_phase_shift",
                 "predictions.gw_torsion_anomaly",
                 "predictions.vacuum_noise_fraction",
-                "proton_decay.alpha_GUT_inv",
                 "topology.elder_kads",
                 "topology.mephorash_chi",
                 "topology.n_gen",
@@ -1667,14 +1336,14 @@ class PredictionsAggregatorV16(SimulationBase):
             Formula(
                 id="predictions-summary-count",
                 label="(8.1)",
-                latex=r"N_{\text{predictions}} = \sum_{i} \mathbb{1}[\sigma_i \leq 3\sigma_{\text{exp}}]",
-                plain_text="N_predictions = count of predictions within 3σ of experimental values",
+                latex=r"N_{\text{entries}} = \sum_{i} \mathbb{1}[\text{entry } i \text{ has a value}]",
+                plain_text="N_entries = number of summary entries that have a value in this build",
                 category="DERIVED",
                 references=['pdg2024', 'planck2018'],
                 description=(
-                    "Total count of falsifiable predictions aggregated across all simulation sectors "
-                    "(gauge, fermion, cosmology, proton-decay, neutrino). Each prediction is tested "
-                    "against its experimental observable and counted if within 3-sigma agreement."
+                    "Number of entries in the predictions summary (gauge, proton-decay, neutrino, "
+                    "cosmology, topology) that have a value in this build. It does not test any of "
+                    "them against data."
                 ),
                 inputParams=["topology.elder_kads", "predictions.falsifiable_count"],
                 outputParams=["predictions.falsifiable_count"],
@@ -1682,24 +1351,22 @@ class PredictionsAggregatorV16(SimulationBase):
                 output_params=["predictions.falsifiable_count"],
                 derivation={
                     "steps": [
-                        "Collect all PREDICTED-category outputs from simulation sectors (gauge, fermion, cosmology, etc.)",
-                        "For each prediction, compute deviation sigma_i from experimental/observational value",
-                        "Count predictions satisfying sigma_i <= 3*sigma_exp as falsifiable and consistent",
-                        "The counted predictions were built from the seed in force when they were written; many rest on the retired seed b3 = 24 and are calibrations there (D-007), so the count is a bookkeeping statistic, not evidence"
+                        "List the summary entries by sector (gauge, proton decay, neutrino, cosmology, topology)",
+                        "Count the entries whose source simulation has produced a value",
+                        "No entry is compared with an experiment here, so the count says nothing about agreement",
+                        "Several counted values are calibrations or fits (D-007), so the count is a bookkeeping statistic, not evidence"
                     ],
                     "method": "statistical_aggregation",
                     "parentFormulas": ["abstract-framework-overview"]
                 },
                 eml_tree_str=(
-                    "ops.add(eml_vec('N_within_3sigma'), eml_scalar(0.0))"
+                    "ops.add(eml_vec('N_entries'), eml_scalar(0.0))"
                 ),
                 eml_description=(
-                    "Prediction count: number of predictions with deviation sigma_i within 3*sigma_exp."
+                    "Entry count: number of summary entries that have a value in this build."
                 ),
                 terms={
-                    r"N_{\text{predictions}}": "Total number of falsifiable predictions",
-                    r"\sigma_i": "Deviation of prediction i from experimental value",
-                    r"\sigma_{\text{exp}}": "Experimental uncertainty for each observable",
+                    r"N_{\text{entries}}": "Number of summary entries with a value",
                     r"\mathbb{1}": "Indicator function (1 if condition met, 0 otherwise)"
                 }, 
             arithma=_arithma_num(8.0), eml=_eml_scalar(8.0), value=8.0),
@@ -1722,7 +1389,7 @@ class PredictionsAggregatorV16(SimulationBase):
                     "steps": [
                         "Bridge OR creates dual shadows separated by 12 Möbius double-cover operators",
                         "Each operator contributes suppression factor e^{-1}, total suppression e^{-12}",
-                        "144 = χ_eff, the K3 reading 48n at n = 3 (author's ruling D-015), used as the normalization (a model choice)",
+                        _t.normalisation_note(),
                         "P_leak = (1/144) × e^{-12} ≈ 4.27 × 10⁻⁸ for EM and gravity",
                         "Strong force: additional confinement + instanton barrier S_inst ≈ 80 → P ≈ 0",
                         "Weak force: mass barrier m_W * r_bridge ~ 10^5 → P ≈ 0"
@@ -1734,11 +1401,11 @@ class PredictionsAggregatorV16(SimulationBase):
                     "ops.mul(ops.div(eml_scalar(1.0), eml_scalar(144.0)), ops.exp(ops.neg(eml_scalar(12.0))))"
                 ),
                 eml_description=(
-                    "Dark force leakage: (1/chi_eff) * exp(-12) = (1/144) * exp(-12) ~ 4.27e-8."
+                    "Dark force leakage: (1/144) * exp(-12) ~ 4.27e-8."
                 ),
                 terms={
                     r"P_{\text{leak}}": "Dark force leakage probability across shadows",
-                    "144": "Effective index χ_eff = 48n, the K3 reading (author's ruling D-015); not the Euler characteristic of Y_7, which is 0",
+                    "144": "Normalisation chosen in the model; not the Euler characteristic of Y_7, which is 0",
                     "e^{-12}": "Suppression from 12 Möbius double-cover bridge operators",
                 }, 
             arithma=_arithma_mul(_arithma_div(_arithma_num(1.0), _arithma_num(144.0)), _arithma_num(_math.exp(-12.0))), eml=_eml_mul(_eml_inv(_eml_scalar(144.0)), _eml_exp(_eml_neg(_eml_scalar(12.0)))), value=(1.0 / 144.0) * _math.exp(-12.0), triple_rel=1e-9),
@@ -1752,10 +1419,9 @@ class PredictionsAggregatorV16(SimulationBase):
                 references=['joyce2000'],
                 description=(
                     "Cross-shadow phase shift from two-layer OR bridge interference. "
-                    "The leakage coupling α_leak = 1/√6 ≈ 0.408 induces a measurable "
-                    "phase shift proportional to propagation length L divided by de Broglie "
-                    "wavelength λ_dB. Testable in atom interferometry at L ≈ 1 m with "
-                    "cold atoms (λ_dB ≈ 10⁻⁹ m), yielding δφ ≈ 4 × 10⁻¹⁰ rad."
+                    "The leakage coupling α_leak = 1/√6 ≈ 0.408 shifts the phase in "
+                    "proportion to path length L divided by de Broglie wavelength λ_dB. "
+                    + _t.phase_note() + "."
                 ),
                 inputParams=["topology.elder_kads", "predictions.cross_shadow_phase_shift"],
                 outputParams=["predictions.cross_shadow_phase_shift"],
@@ -1764,11 +1430,11 @@ class PredictionsAggregatorV16(SimulationBase):
                 derivation={
                     "steps": [
                         "Two-layer OR bridge creates cross-shadow coupling with strength α_leak = 1/√6",
-                        "The √6 normalisation: 6 = 12 bridge ops / 2 (per-pair Möbius double-cover). The 12 counts bridge pairs, the bulk's 24 space directions halved, not b3/2; the earlier tie to the retired seed b3 = 24 is withdrawn",
+                        "The √6 normalisation: 6 = 12 bridge ops / 2 (per-pair Möbius double-cover). The 12 counts bridge pairs, the bulk's 24 space directions halved, not b3/2; the earlier tie to b3 = 24 is withdrawn",
                         "Phase accumulation over path length L: δφ = α_leak × (L / λ_dB)",
                         "For atom interferometry: L ≈ 1 m, λ_dB ≈ 10⁻⁹ m (cold atoms)",
-                        "Predicted shift: δφ ≈ 0.408 × 10⁹ × P_leak ≈ 10⁻¹⁰ to 10⁻⁸ rad",
-                        "Sensitivity threshold: current atom interferometers reach ≈ 10⁻⁹ rad/√Hz"
+                        "δφ ≈ 0.408 × 10⁹ = %s rad, many full turns" % _t.sci(_t.phase(1.0, 1e-9), 1),
+                        "Only a difference between the interferometer arms is measurable, and the model does not give one"
                     ],
                     "method": "cross_shadow_interference",
                     "parentFormulas": ["dark-force-leakage-prediction", "abstract-framework-overview"]
@@ -1808,7 +1474,7 @@ class PredictionsAggregatorV16(SimulationBase):
                     "steps": [
                         "Two-layer OR bridge leaks vacuum fluctuations across shadows",
                         "Leakage probability: P_leak = (1/144) × e⁻¹² ≈ 4.27 × 10⁻⁸",
-                        "The factor 144 = chi_eff, the K3 reading 48n at n = 3 (D-015; formerly written 6 b3 at the retired seed b3 = 24); the factor 12 counts the bridge pairs, not b3/2",
+                        _t.normalisation_note() + "; the factor 12 counts the bridge pairs, not b3/2",
                         "Noise power excess: P_noise = P_leak * P_thermal",
                         "At T ≈ 10 mK: P_thermal ≈ kT × bandwidth, P_noise/P_thermal ≈ 4.27 × 10⁻⁸",
                         "Sensitivity threshold: SQUID amplifiers reach ~10^{-9} noise fraction"
@@ -1825,7 +1491,7 @@ class PredictionsAggregatorV16(SimulationBase):
                 terms={
                     r"P_{\text{noise}}": "Excess vacuum noise power from dark sector leakage",
                     r"P_{\text{thermal}}": "Thermal noise power at detector temperature",
-                    "1/144": "Normalization 1/χ_eff, χ_eff = 144 = 48n (the K3 reading)",
+                    "1/144": "Normalisation chosen in the model",
                     "e^{-12}": "Bridge suppression from 12 Möbius operators",
                 }, 
             arithma=_arithma_mul(_arithma_div(_arithma_num(1.0), _arithma_num(144.0)), _arithma_num(_math.exp(-12.0))), eml=_eml_mul(_eml_inv(_eml_scalar(144.0)), _eml_exp(_eml_neg(_eml_scalar(12.0)))), value=(1.0 / 144.0) * _math.exp(-12.0), triple_rel=1e-9),
@@ -1851,7 +1517,7 @@ class PredictionsAggregatorV16(SimulationBase):
                 derivation={
                     "steps": [
                         "G2 torsion class introduces torsion parameter T_omega = 1/sqrt(6)",
-                        "The √6 normalisation: 6 = 12 / 2 with 12 the bridge-pair count (the bulk's space directions halved), not b3/2; the earlier tie to the retired seed b3 = 24 is withdrawn",
+                        "The √6 normalisation: 6 = 12 / 2 with 12 the bridge-pair count (the bulk's space directions halved), not b3/2; the earlier tie to b3 = 24 is withdrawn",
                         "Torsion couples to gravitational wave polarization tensor",
                         "Leading correction to polarization amplitude: delta_h/h ~ T_omega^2",
                         "T_omega^2 = 1/6, but observable effect suppressed by (l_Pl/R_compact)^2 ~ 10^{-30}",
@@ -1879,23 +1545,21 @@ class PredictionsAggregatorV16(SimulationBase):
                 id="admx-falsification-criterion-v23",
                 label="(8.6)",
                 latex=(
-                    r"\text{If } g_{a\gamma\gamma} < 10^{-12}\,\text{GeV}^{-1}"
-                    r" \text{ at } m_a \sim 6\,\mu\text{eV}"
-                    r" \Rightarrow f_a > 10^{12}\,\text{GeV}"
+                    r"g_{a\gamma\gamma} = \frac{|C|\,\alpha}{2\pi f_a} < 10^{-12}\,\text{GeV}^{-1}"
+                    r" \Rightarrow f_a > |C| \times 1.2 \times 10^{9}\,\text{GeV}"
                 ),
                 plain_text=(
-                    "If g_{a gamma gamma} < 10⁻¹² GeV⁻¹ at m_a ≈ 6 microeV "
-                    "then f_a > 10¹² GeV"
+                    "If g_{a gamma gamma} = |C| alpha/(2 pi f_a) < 10⁻¹² GeV⁻¹ "
+                    "then f_a > |C| × 1.2 × 10⁹ GeV"
                 ),
                 category="PREDICTED",
                 references=['pdg2024'],
                 description=(
-                    "ADMX Phase III/IV exclusion window for QCD axion at ~6 microeV. "
-                    "If ADMX excludes the axion-photon coupling g_{a gamma gamma} below "
-                    "10^{-12} GeV^{-1} in the 5-7 microeV mass window, the PM-predicted "
-                    "axion decay constant f_a must exceed 10^{12} GeV, constraining the "
-                    "G2 compactification moduli sector. This represents a direct "
-                    "falsification window for the PM dark matter axion channel."
+                    "ADMX Phase III/IV exclusion window for the QCD axion at 5-7 microeV. An upper "
+                    "limit of 10^{-12} GeV^{-1} on the axion-photon coupling bounds the decay constant "
+                    "by f_a > |C| * 1.2e9 GeV, with C an order-one model factor. The mass window itself "
+                    "corresponds to f_a ~ 10^{12} GeV for a QCD axion. This build's axion mass "
+                    "(axion.m_a) is not in the window, so the search does not yet test it."
                 ),
                 inputParams=["topology.elder_kads", "constants.k_gimel"],
                 outputParams=[],
@@ -1903,12 +1567,11 @@ class PredictionsAggregatorV16(SimulationBase):
                 output_params=[],
                 derivation={
                     "steps": [
-                        "QCD axion mass: m_a ~ 6 microeV, a model estimate (the moduli of Y_7 are not fixed at leading order, CG.6)",
-                        "Axion-photon coupling: g_{a gamma gamma} ~ alpha/(2 pi f_a) * model-dependent factor",
+                        "Axion-photon coupling: g_{a gamma gamma} = |C| alpha/(2 pi f_a), C an order-one model factor",
                         "ADMX Phase III/IV targets 5-7 microeV with sensitivity g < 10^{-12} GeV^{-1}",
-                        "Exclusion at this level implies f_a > 10^{12} GeV",
-                        "PM estimate: f_a ~ 10^{11}-10^{12} GeV from the G2 volume, which is an open modulus",
-                        "Full exclusion would constrain the moduli stabilization sector"
+                        "Solving for f_a at that coupling: f_a > |C| * %.1e GeV" % _t.axion_fa_floor(),
+                        "QCD axion mass relation: m_a = 5.7 microeV * (10^{12} GeV / f_a), so the window is f_a ~ 10^{12} GeV",
+                        "The model's f_a is an estimate set by the G2 volume: " + _t.volume_open()
                     ],
                     "method": "axion_exclusion_criterion",
                     "parentFormulas": []
@@ -1921,7 +1584,7 @@ class PredictionsAggregatorV16(SimulationBase):
                 ),
                 terms={
                     r"g_{a\gamma\gamma}": "Axion-photon coupling constant (GeV^{-1})",
-                    r"m_a": "Axion mass (~6 microeV from G2 moduli)",
+                    r"m_a": "Axion mass (5-7 microeV is the ADMX window, not a value of this model)",
                     r"f_a": "Axion decay constant (GeV)",
                     r"10^{-12}": "ADMX Phase III/IV sensitivity threshold",
                 }, 
@@ -1939,13 +1602,8 @@ class PredictionsAggregatorV16(SimulationBase):
                 category="PREDICTED",
                 references=['planck2018'],
                 description=(
-                    "CMB-S4 sensitivity to sterile neutrino sector. The PM mirror "
-                    "sector predicts Delta N_eff ~ 0.08-0.16 from mirror neutrinos "
-                    "contributing as dark radiation. CMB-S4 will measure N_eff to "
-                    "sigma(N_eff) ~ 0.03, providing a critical test. If "
-                    "Delta N_eff < 0.06 is confirmed at >2 sigma, the mirror neutrino "
-                    "contribution is constrained, requiring either suppressed Z2 coupling "
-                    "or revised mirror sector temperature."
+                    "CMB-S4 sensitivity to the sterile neutrino sector, sigma(N_eff) ~ 0.03. "
+                    + _t.neff_note() + "."
                 ),
                 inputParams=["geometry.alpha_leak", "topology.mephorash_chi"],
                 outputParams=[],
@@ -1953,11 +1611,11 @@ class PredictionsAggregatorV16(SimulationBase):
                 output_params=[],
                 derivation={
                     "steps": [
-                        "PM mirror sector predicts mirror neutrinos with T'/T ~ 0.57 (calibrated to the Planck dark-matter abundance)",
-                        "Mirror neutrino contribution: Delta N_eff = 3 * (T'/T)^4 ~ 0.08-0.16",
+                        "Mirror neutrinos at T'/T = 0.57 (calibrated to the Planck dark-matter abundance)",
+                        "Mirror neutrino contribution: Delta N_eff = 3 * (T'/T)^4 = %.2f" % _t.delta_neff(),
                         "CMB-S4 target sensitivity: sigma(N_eff) ~ 0.03",
                         "If Delta N_eff < 0.06 at >2 sigma, mirror sector is constrained",
-                        "Falsification pathway: either Z2 coupling suppressed or T'/T < 0.5"
+                        "That bound requires T'/T < %.2f, or mirror neutrinos that are not thermalised" % _t.ratio_for(0.06)
                     ],
                     "method": "cmb_s4_neff_exclusion",
                     "parentFormulas": []
@@ -1979,37 +1637,26 @@ class PredictionsAggregatorV16(SimulationBase):
                 label="(8.8)",
                 latex=(
                     r"w_0 = -\frac{23}{24} \approx -0.958"
-                    r" \text{ (PM prediction)}"
+                    r" \text{ (registered value, fixed at } b_3 = 24)"
                 ),
                 plain_text=(
-                    "w₀ = -23/24 ≈ -0.958 (calibrated at the off-path seed b₃ = 24)"
+                    "w₀ = -23/24 ≈ -0.958 (registered value, fixed at "
+                    + _t.seed_note() + ")"
                 ),
                 category="PREDICTED",
                 references=['desi-2024', 'planck2018'],
                 description=(
-                    "CALIBRATED at the off-path seed b_3 = 24 (w_0 frozen at -23/24; "
-                    "dark_energy_betti = b3_24): DESI dark energy equation of state test. "
-                    "The value w_0 = -1 + 1/b_3 = -23/24 was proposed via the Maximum "
-                    "Entropy Principle; that formula has no derivation, and on the adopted "
-                    "seed it would give -42/43. The DESI DR2 w0waCDM headline "
-                    "(BAO+CMB+DESY5) is w_0 = -0.752 +/- 0.057; both -23/24 and -42/43 lie "
-                    "more than 3 sigma from it, so the comparison is a TENSION. Dark energy "
-                    "is OPEN (CG.11). Exclusion of w_0 in [-0.99, -0.92] at 3 sigma was "
-                    "registered as falsifying the MEP value."
+                    "Registered dark-energy value, fixed at " + _t.seed_note() + ". The formula "
+                    "w_0 = -1 + 1/b_3 was proposed via the Maximum Entropy Principle and has no "
+                    "derivation. " + _t.w0_note() + " Dark energy is OPEN (CG.11). Exclusion of w_0 in "
+                    "[-0.99, -0.92] at 3 sigma was registered as falsifying the value."
                 ),
                 inputParams=["topology.elder_kads"],
                 outputParams=["cosmology.w0_derived"],
                 input_params=["topology.elder_kads"],
                 output_params=["cosmology.w0_derived"],
                 derivation={
-                    "steps": [
-                        "OFF-PATH: the value was fixed at the retired seed b_3 = 24 (the adopted seed has b_3 = 43)",
-                        "Proposed Maximum Entropy reading: w_0 = -1 + 1/b_3 = -23/24 ~ -0.9583 (no derivation)",
-                        "DESI 2025 BAO-only thawing fit: w_0 = -0.957 ± 0.067 contains it; the DESI DR2 w0waCDM headline w_0 = -0.752 ± 0.057 does not (more than 3 sigma)",
-                        "DESI DR3 target: sigma(w_0) ~ 0.02",
-                        "A DR3 result near -0.958 would revive the value, but dark energy stays OPEN: the leading-order flux potential cannot accelerate (CG.11)",
-                        "Exclusion of [-0.99, -0.92] at 3 sigma falsifies the MEP value (registered criterion)"
-                    ],
+                    "steps": _t.registered_w0_steps(),
                     "method": "desi_bao_w0_validation",
                     "parentFormulas": ["predictions-summary-count"]
                 },
@@ -2017,12 +1664,12 @@ class PredictionsAggregatorV16(SimulationBase):
                     "ops.add(ops.neg(eml_scalar(1.0)), ops.div(eml_scalar(1.0), b3_leaf()))"
                 ),
                 eml_description=(
-                    "DESI w0 prediction: -1 + 1/b3 = -1 + 1/24 = -23/24 from MEP and G2 topology."
+                    "Registered DESI w0 value: -1 + 1/24 = -23/24; the formula has no derivation."
                 ),
                 terms={
                     r"w_0": "Dark energy equation of state parameter at z=0",
-                    r"-\frac{23}{24}": "Value frozen at the off-path seed b_3 = 24 (calibrated)",
-                    r"b_3": "Third Betti number (43 on the adopted seed; the value here is frozen at the off-path 24)",
+                    r"-\frac{23}{24}": "Value fixed at " + _t.seed_note(),
+                    r"b_3": "Third Betti number (%d on the live seed; the value here is fixed at 24)" % _t.live_b3(),
                 }, 
             arithma=_arithma_add(_arithma_num(-1.0), _arithma_div(_arithma_num(1.0), _arithma_num(24.0))), eml=_eml_add(_eml_neg(_eml_scalar(1.0)), _eml_inv(_b3_leaf())), value=-23.0 / 24.0),
         ]
@@ -2065,10 +1712,9 @@ class PredictionsAggregatorV16(SimulationBase):
                 units="dimensionless",
                 status="PREDICTED",
                 description=(
-                    "Leakage coupling strength α_leak = 1/√6 ≈ 0.408 from two-layer OR "
-                    "bridge cross-shadow interference. The predicted phase shift is "
-                    "δφ = α_leak × L / λ_dB. Testable in atom interferometry "
-                    "and neutron interferometry experiments."
+                    "Leakage coupling strength α_leak = 1/√6 ≈ 0.408 of the two-layer OR bridge, a "
+                    "model input. The phase shift is δφ = α_leak × L / λ_dB; the model gives no "
+                    "difference between interferometer arms, so it is not yet testable."
                 ),
                 derivation_formula="cross-shadow-phase-shift",
                 no_experimental_value=True,
@@ -2087,7 +1733,7 @@ class PredictionsAggregatorV16(SimulationBase):
                 ),
                 derivation_formula="vacuum-noise-excess",
                 no_experimental_value=True,
-                eml_description="EML: ops.mul(ops.div(eml_scalar(1.0), eml_scalar(144.0)), ops.exp(ops.neg(eml_scalar(12.0)))) — vacuum noise fraction = (1/chi_eff) * exp(-12) = (1/144)*exp(-12) ≈ 4.27e-8",
+                eml_description="EML: ops.mul(ops.div(eml_scalar(1.0), eml_scalar(144.0)), ops.exp(ops.neg(eml_scalar(12.0)))) — vacuum noise fraction = (1/144)*exp(-12) ≈ 4.27e-8",
             ),
             Parameter(
                 path="predictions.gw_torsion_anomaly",
@@ -2109,50 +1755,32 @@ class PredictionsAggregatorV16(SimulationBase):
     # ── SSOT Protocol Methods ──────────────────────────────────────────
 
     def get_certificates(self) -> list:
-        """Return verification certificates for the predictions aggregator."""
-        return [
-            {
-                "id": "cert-predictions-falsifiable",
-                "assertion": "All aggregated predictions are experimentally falsifiable",
-                "condition": "all(p.has_experimental_observable for p in predictions)",
-                "tolerance": 0,
-                "status": "PASS",
-                "wolfram_query": "N/A",
-                "wolfram_result": "N/A",
-            },
-            {
-                "id": "cert-predictions-self-consistent",
-                "assertion": "No two predictions contradict each other",
-                "condition": "contradiction_count == 0",
-                "tolerance": 0,
-                "status": "PASS",
-                "wolfram_query": "N/A",
-                "wolfram_result": "N/A",
-            },
-            {
-                "id": "cert-predictions-sourced",
-                "assertion": "Each prediction traces to a specific simulation source",
-                "condition": "all(p.source_simulation is not None for p in predictions)",
-                "tolerance": 0,
-                "status": "PASS",
-                "wolfram_query": "N/A",
-                "wolfram_result": "N/A",
-            },
-            # ── Topic 12: Experimental Detection & Falsifiability ─────────
-            {
-                "id": "CERT_PREDICTIONS_FALSIFIABLE",
-                "assertion": (
-                    "At least 5 predictions are testable by 2030: "
-                    "ADMX axion (Phase III/IV), CMB-S4 N_eff, DESI w0, "
-                    "Hyper-K proton decay, JUNO neutrino hierarchy"
-                ),
-                "condition": "testable_by_2030_count >= 5",
-                "tolerance": 0,
-                "status": "PASS",
-                "wolfram_query": "N/A",
-                "wolfram_result": "N/A",
-            },
+        """Certificates computed from the last run; FAIL where not evaluated."""
+        values = [v for sector in (self._summary or {}).values()
+                  for v in sector.values()]
+        by_2030 = _t.tests_by(2030)
+        rows = [
+            ("cert-predictions-falsifiable",
+             "Every entry names a quantity an experiment can measure. Missing: "
+             + "; ".join(_t.NOT_YET_TESTABLE),
+             "len(NOT_YET_TESTABLE) == 0", not _t.NOT_YET_TESTABLE),
+            ("cert-predictions-self-consistent",
+             "The modules give one neutrino mass ordering (found: %s)"
+             % (", ".join(map(str, self._orderings())) or "not evaluated"),
+             "orderings_agree", _t.orderings_agree(self._orderings())),
+            ("cert-predictions-sourced",
+             "Every summary entry was read from its source simulation "
+             "(%d of %d)" % (sum(v is not None for v in values), len(values)),
+             "all(v is not None)", bool(values) and None not in values),
+            ("CERT_PREDICTIONS_FALSIFIABLE",
+             "At least 5 predictions are testable by 2030: "
+             + ", ".join(by_2030),
+             "testable_by_2030_count >= 5", len(by_2030) >= 5),
         ]
+        return [{"id": id_, "assertion": text, "condition": condition,
+                 "tolerance": 0, "status": "PASS" if passed else "FAIL",
+                 "wolfram_query": "N/A", "wolfram_result": "N/A"}
+                for id_, text, condition, passed in rows]
 
     def get_references(self) -> list:
         """Return bibliographic references for the predictions aggregation."""
@@ -2227,19 +1855,19 @@ class PredictionsAggregatorV16(SimulationBase):
             {
                 "topic": "Proton Decay Experiments",
                 "url": "https://en.wikipedia.org/wiki/Proton_decay",
-                "relevance": "Key PM prediction: proton lifetime ≈ 3.9 × 10³⁴ years (testable at Hyper-K)",
+                "relevance": "The proton lifetime is a model estimate (proton_decay.tau_p_years), testable at Hyper-K",
                 "validation_hint": "Current bound: τ_p > 2.4 × 10³⁴ years (Super-Kamiokande)",
             },
             {
                 "topic": "Dark Energy Equation of State",
                 "url": "https://en.wikipedia.org/wiki/Equation_of_state_(cosmology)",
-                "relevance": "PM's dark-energy value w_0 = -23/24 is frozen at the off-path seed and in tension with DESI DR2; dark energy is OPEN",
+                "relevance": "The dark-energy value has no derivation. " + _t.w0_note() + " Dark energy is OPEN",
                 "validation_hint": "DESI BAO measurements constrain w_0 and w_a",
             },
             {
                 "topic": "Neutrino Mixing Angles",
                 "url": "https://en.wikipedia.org/wiki/Neutrino_oscillation",
-                "relevance": "PM's mixing angles are model constructs on G2 triality; flavour is OPEN until a chiral sector exists",
+                "relevance": "The mixing angles are fitted; flavour is OPEN until a chiral sector exists",
                 "validation_hint": "Compare theta_12 prediction against solar neutrino data",
             },
         ]
@@ -2248,25 +1876,22 @@ class PredictionsAggregatorV16(SimulationBase):
         """Run internal consistency checks on predictions aggregator."""
         checks = []
 
-        # Check 1: Has experimental status method
-        has_status = callable(getattr(self, 'get_experimental_status', None))
-        checks.append({
-            "name": "experimental_status_method",
-            "passed": has_status,
-            "confidence_interval": {"lower": 1.0, "upper": 1.0, "sigma": 0.0},
-            "log_level": "INFO",
-            "message": "get_experimental_status method is callable",
-        })
-
-        # Check 2: Has testable predictions method
-        has_testable = callable(getattr(self, 'get_testable_predictions_list', None))
-        checks.append({
-            "name": "testable_predictions_method",
-            "passed": has_testable,
-            "confidence_interval": {"lower": 1.0, "upper": 1.0, "sigma": 0.0},
-            "log_level": "INFO",
-            "message": "get_testable_predictions_list method is callable",
-        })
+        # Checks 1-2: the typed leakage normalisation and phase, recomputed
+        for name, passed, message in (
+            ("leakage_probability",
+             _math.isclose(_t.leak_probability(), 4.27e-8, rel_tol=1e-2),
+             "P_leak = exp(-12)/144 = %.3e" % _t.leak_probability()),
+            ("generation_count", _t.generation_route()["n_gen"] == 3,
+             "n_gen = %s on this path; observed 3"
+             % _t.generation_route()["n_gen"]),
+        ):
+            checks.append({
+                "name": name,
+                "passed": passed,
+                "confidence_interval": {"lower": 1.0, "upper": 1.0, "sigma": 0.0},
+                "log_level": "INFO" if passed else "WARNING",
+                "message": message,
+            })
 
         # Check 3: Aggregator has summary formula
         formulas = self.get_formulas()
@@ -2292,32 +1917,23 @@ class PredictionsAggregatorV16(SimulationBase):
         return {"passed": all_passed, "checks": checks}
 
     def get_gate_checks(self) -> list:
-        """Return gate-level verification results for predictions aggregator."""
+        """Gate results computed from the live path and the last run."""
         import datetime
         ts = datetime.datetime.now(datetime.timezone.utc).isoformat()
-        return [
-            {
-                "gate_id": "G23",
-                "simulation_id": self.metadata.id,
-                "assertion": "Proton stability floor: tau_p prediction within experimental bounds",
-                "result": True,
-                "timestamp": ts,
-            },
-            {
-                "gate_id": "G48",
-                "simulation_id": self.metadata.id,
-                "assertion": "w0 equation of state: comparison with DESI recorded (the frozen w0 = -23/24 is more than 3 sigma from the DESI DR2 headline)",
-                "result": True,
-                "timestamp": ts,
-            },
-            {
-                "gate_id": "G17",
-                "simulation_id": self.metadata.id,
-                "assertion": "Generation count: 3 fermion generations, n_gen = b2/4 = the number of singular involutions",
-                "result": True,
-                "timestamp": ts,
-            },
-        ]
+        tau = (self._summary or {}).get("proton_decay", {}).get("tau_p_years")
+        found = "not evaluated" if tau is None else "%.2e yr" % tau
+        rows = (
+            ("G23", "Proton stability floor: tau_p (%s) above the Super-K "
+             "bound %.1e yr" % (found, _t.SUPER_K_BOUND),
+             tau is not None and tau > _t.SUPER_K_BOUND),
+            ("G48", "w0 equation of state: comparison with DESI recorded. "
+             + _t.w0_against_desi(), bool(_t.w0_against_desi())),
+            ("G17", "Generation count: " + _render("{n_gen_route}", "plain")
+             + "; observed 3", _t.generation_route()["n_gen"] == 3),
+        )
+        return [{"gate_id": gate, "simulation_id": self.metadata.id,
+                 "assertion": text, "result": result, "timestamp": ts}
+                for gate, text, result in rows]
 
 
 def main():
@@ -2338,7 +1954,7 @@ def main():
     registry.set_param("gauge.ALPHA_GUT_INV", 42.7, "gauge_unification_v24_2", "DERIVED")
     registry.set_param("proton_decay.tau_p_years", 3.9e34, "proton_decay_v24_2", "PREDICTED")
     registry.set_param("neutrino.theta_12_pred", 33.34, "neutrino_mixing_v24_2", "PREDICTED")
-    registry.set_param("cosmology.w_eff", -_reg.tzimtzum_pressure, "multi_sector_v24_2", "PREDICTED")
+    registry.set_param("cosmology.w_eff", _t.w0_published(), "multi_sector_v24_2", "PREDICTED")
     registry.set_param("topology.n_gen", 3, "g2_geometry_v24_2", "GEOMETRIC")
 
     # Create and run simulation
