@@ -3,33 +3,17 @@
 PRINCIPIA METAPHYSICA - Appendix Q: Index Theorem Applications
 ==============================================================
 
-This appendix reviews the Atiyah-Singer index theorem and what it can and
-cannot yet say about the internal space Y_7: Joyce's resolution of
-T^7/(Z/2)^3, a compact 7-manifold with a torsion-free G2-structure and
-(b_2, b_3) = (12, 43).
+This appendix reviews the Atiyah-Singer index theorem and what it says about
+the internal space Y_7: Joyce's resolution of T^7/(Z/2)^3, a compact
+7-manifold with a torsion-free G2-structure and (b_2, b_3) = (12, 43).
 
-The index theorem is the standard bridge between:
-- Topology of the internal manifold (chi_eff, b3, flux)
-- Particle physics observables (fermion generations, chiral anomalies)
+- The index of an elliptic differential operator on a smooth closed
+  7-manifold is 0, for every bundle. A four-dimensional chiral spectrum needs
+  codimension-7 singularities, and chirality is OPEN (D-011).
+- chi_eff / 48 restates the generation count; it is not an index.
+- index.family_index is published as b_3/8 and is not a family index.
 
-PEDAGOGY NOTE (eigenchris style):
-We build up the index theorem step-by-step, starting with intuition and
-progressing to the full machinery. Each step is motivated physically.
-
-STATUS ON THE ADOPTED PATH:
-- Generations: n_gen = b_2/4 = 3, the number of singular involutions (the
-  ruled route). The index theorem does not supply this count.
-- chi_eff = 2 x sum of chi(K3) = 48 n (the K3 reading, adopted D-015): the
-  Kummer K3 surfaces transverse to the n singular involutions, counted once
-  per shadow; 144 at n = 3. It is not the Euler characteristic of Y_7, which
-  is 0. n_gen = chi_eff/48 = n restates n_gen = b_2/4; it is not a second
-  derivation and not an index theorem for chirality.
-- Chirality is OPEN (D-011): the singular loci of Y_7 are disjoint, so Y_7
-  has no codimension-7 points, and no chiral zero modes are derived here.
-- chi_eff = 6 b_3 (Q.11) and N_gen = b_3/8 (Q.12) hold only at the off-path
-  seed b_3 = 24 and are labelled OFF-PATH; index.family_index is still
-  evaluated as b_3/8 and is labelled OFF-PATH (n_gen_source =
-  b3_over_dim_O).
+The wording and counts for the seed in force are in appendix_q_text.
 
 References:
 - Atiyah, M.F. & Singer, I.M. (1963) "The Index of Elliptic Operators" I-V
@@ -62,6 +46,7 @@ from metaphysica.simulations.base import (
     ReferenceEntry,
     FoundationEntry,
 )
+from metaphysica.simulations.PM.paper.appendices import appendix_q_text as text
 try:  # pragma: no cover - optional during early migration
     # Probed, not merely imported: a stub arithma imports cleanly and
     # binds Expression to None, which `except ImportError` cannot see.
@@ -76,34 +61,670 @@ except Exception:  # pragma: no cover
         return None
 from metaphysica.simulations.core.eml_integration import (
     eml_scalar as _eml_scalar,
-    eml_add as _eml_add,
-    eml_sub as _eml_sub,
-    eml_mul as _eml_mul,
-    eml_div as _eml_div,
 )
-def _arithma_add(a, b):
-    return None if a is None or b is None else a + b
-def _arithma_sub(a, b):
-    return None if a is None or b is None else a - b
-def _arithma_mul(a, b):
-    return None if a is None or b is None else a * b
-def _arithma_div(a, b):
-    return None if a is None or b is None else a / b
 
 
-def _geo(template: str, register: str = "plain") -> str:
-    """Fill a geometry phrase from the live seed (geometry_narration.render)."""
-    from metaphysica.simulations.PM.geometry.geometry_narration import render
-    return render(template, register)
+#: In the order the section and the simulation list them.
+FORMULA_IDS = (
+    "as-index-theorem-v19",
+    "dirac-index-definition-v19",
+    "a-roof-genus-v19",
+    "chern-character-v19",
+    "fermion-zero-modes-v19",
+    "chiral-anomaly-index-v19",
+    "family-index-v19",
+    "g2-index-specialization-v19",
+    "generation-counting-index-v19",
+    "principia-3-generations-v19",
+    "euler-index-relation-v19",
+    "topological-constraint-v19",
+)
 
-# Import FormulasRegistry as Single Source of Truth
-try:
-    from metaphysica.simulations.core.FormulasRegistry import get_registry
-    _REG = get_registry()
-    _REGISTRY_AVAILABLE = True
-except ImportError:
-    _REG = None
-    _REGISTRY_AVAILABLE = False
+ZERO_MODE_LATEX = r"n_+ - n_- = \int_M \text{ch}(E) \wedge \hat{A}(TM)"
+ANOMALY_LATEX = r"\int_{M_4} d{*}j_5 = \pm 2\,\text{ind}(D_{M_4})"
+FAMILY_LATEX = (r"\text{ch}(\text{Ind}\,D) = \pi_*\big(\hat{A}(T_{\rm fib})\,"
+                r"\text{ch}(E)\big) \in H^*(B)")
+DIRAC_LATEX = r"\text{ind}(D) = n_+ - n_-"
+THEOREM_LATEX = r"\text{ind}(D) = \int_M \hat{A}(M) \cdot \text{ch}(E)"
+A_ROOF_LATEX = (r"\hat{A}(M) = 1 - \frac{p_1}{24} + "
+                r"\frac{7p_1^2 - 4p_2}{5760} + \ldots")
+CHERN_LATEX = (r"\text{ch}(E) = \text{rank}(E) + c_1(E) + "
+               r"\frac{1}{2}(c_1^2 - 2c_2) + \ldots")
+
+
+def _factor_latex(c: text.Case) -> str:
+    return (r"\text{ind}(D_{Y_7}) = 0, \qquad "
+            r"\frac{\chi_{\text{eff}}}{48} = %g" % c.quotient)
+
+
+def _counting_latex(c: text.Case) -> str:
+    return (r"N_{\text{gen}} = \left|\frac{\chi_{\text{eff}}}{48}\right| = %g"
+            % abs(c.quotient))
+
+
+def _count_latex(c: text.Case) -> str:
+    return (r"N_{\text{gen}} = \left|\frac{%d}{48}\right| = %g"
+            % (c.chi, abs(c.quotient)))
+
+
+def _euler_latex(c: text.Case) -> str:
+    sign = "=" if c.six_b3_holds else r"\neq"
+    return (r"\chi_{\text{eff}} = %d %s 6\,b_3 = 6 \times %d = %d"
+            % (c.chi, sign, c.b3, 6 * c.b3))
+
+
+def _spinor_latex(c: text.Case) -> str:
+    sign = "=" if c.b3_over_8_holds else r"\neq"
+    return (r"N_{\text{gen}} = %g %s \frac{b_3}{8} = \frac{%d}{8} = %g"
+            % (c.n_gen, sign, c.b3, c.b3 / 8))
+
+
+# -------------------------------------------------------------- parameters
+_OBSERVED_BOUND = {"experimental_bound": text.OBSERVED_GENERATIONS,
+                   "bound_type": "measured"}
+
+
+def _param(path: str, name: str, description: str, formula_id: str,
+           **bound: Any) -> Parameter:
+    bound = bound or {"no_experimental_value": True}
+    return Parameter(path=path, name=name, units="dimensionless",
+                     status="ANSATZ", description=description,
+                     derivation_formula=formula_id, **bound)
+
+
+def _param_dirac(c: text.Case) -> Parameter:
+    return _param(
+        "index.dirac_index", "Dirac Operator Index",
+        "Published as chi_eff / 48 = %g. It is not the index of Y_7: the index "
+        "of a smooth closed 7-manifold is 0. It restates the generation count "
+        "and is not an index theorem for chirality, which is OPEN (D-011)."
+        % c.quotient,
+        "g2-index-specialization-v19")
+
+
+def _param_n_plus(c: text.Case) -> Parameter:
+    return _param(
+        "index.n_plus", "Left-Handed Zero Modes",
+        "Number of positive chirality (left-handed) fermion zero modes, "
+        "ASSIGNED by hand as |chi_eff / 48| = %g rather than computed from a "
+        "Dirac operator: chirality is OPEN (D-011)." % abs(c.quotient),
+        "dirac-index-definition-v19",
+        bound_source="PDG2024 (3 observed generations)", **_OBSERVED_BOUND)
+
+
+def _param_n_minus() -> Parameter:
+    return _param(
+        "index.n_minus", "Right-Handed Zero Modes",
+        "Number of negative chirality (right-handed) fermion zero modes, set "
+        "to 0 by hand (the Pneuma chiral filter), not computed: chirality is "
+        "OPEN (D-011).",
+        "dirac-index-definition-v19")
+
+
+def _param_generations(c: text.Case) -> Parameter:
+    return _param(
+        "index.n_generations", "Number of Fermion Generations",
+        "Number of fermion generations, evaluated here as |chi_eff / 48| = %g "
+        "(chi_eff = %d). The count in force is %s; this restates it rather "
+        "than deriving it, and it carries no chirality (OPEN, D-011)."
+        % (abs(c.quotient), c.chi, text.geo("{n_gen_route}", "plain")),
+        "principia-3-generations-v19",
+        bound_source="PDG2024", **_OBSERVED_BOUND)
+
+
+def _param_anomaly() -> Parameter:
+    return _param(
+        "index.chiral_anomaly_coefficient", "Chiral Anomaly Coefficient",
+        "C = chi_eff / (24 * pi^2), a normalisation the model chose. It is not "
+        "derived from the anomaly formula.",
+        "chiral-anomaly-index-v19")
+
+
+def _param_family(c: text.Case) -> Parameter:
+    return _param(
+        "index.family_index", "Family Index",
+        "Published as b_3 / 8 = %d / 8 = %g. It is not a family index, and no "
+        "family index of Y_7 is computed. 8 divides no reachable b_3 (all are "
+        "odd)." % (c.b3, c.b3 / 8),
+        "family-index-v19")
+
+
+# ----------------------------------------------- certificates, checks, gates
+def _certificate(cert_id: str, status: str, assertion: str, condition: str,
+                 query: str, result: str) -> Dict[str, Any]:
+    return {"id": cert_id, "assertion": assertion, "condition": condition,
+            "tolerance": 0, "status": status, "wolfram_query": query,
+            "wolfram_result": result}
+
+
+def _certificates(c: text.Case) -> List[Dict[str, Any]]:
+    holds = c.n_gen == text.OBSERVED_GENERATIONS
+    return [
+        _certificate(
+            "cert-index-fermion-generations", "PASS" if holds else "FAIL",
+            "At b_3 = %d the generation count in force is %g, compared with 3 "
+            "observed. It is a ratio of the seed, not an index" % (c.b3, c.n_gen),
+            "%g == 3" % c.n_gen,
+            "Third Betti number of Joyce G2 manifold", "%g" % c.n_gen),
+        _certificate(
+            "cert-index-anomaly-cancellation", "OFFLINE",
+            "Anomaly cancellation: not evaluated. No gauge or gravitational "
+            "anomaly is computed here",
+            "not evaluated", "Fujikawa method anomaly", "not evaluated"),
+        _certificate(
+            "cert-family-index", "OFFLINE",
+            "Family index of Y_7: not evaluated. b_3 / 8 is not a family index",
+            "not evaluated", "Family index theorem", "not evaluated"),
+    ]
+
+
+def _check(name: str, passed: bool, bounds: tuple,
+           message: str) -> Dict[str, Any]:
+    lower, upper = bounds
+    return {
+        "name": name, "passed": bool(passed),
+        "confidence_interval": {"lower": lower, "upper": upper, "sigma": 0.0},
+        "log_level": "INFO" if passed else "ERROR", "message": message,
+    }
+
+
+def _number_checks(c: text.Case) -> List[Dict[str, Any]]:
+    expected = 7 + 3 * c.b2
+    return [
+        _check("betti_3_value", c.b3 == expected, (expected, expected),
+               "Live b_3 = %d, compared with 7 + 3 b_2 = %d" % (c.b3, expected)),
+        _check("fermion_generation_count",
+               c.n_gen == text.OBSERVED_GENERATIONS, (3, 3),
+               "Live n_gen = %g, compared with 3 observed" % c.n_gen),
+    ]
+
+
+def _count_check(name: str, count: int, noun: str) -> Dict[str, Any]:
+    return _check(name, count >= 3, (3, 10), "%d %s available" % (count, noun))
+
+
+def _gates(c: text.Case) -> List[tuple]:
+    """(gate id, assertion, result)."""
+    return [
+        ("G17", "Generation triality at b_3 = %d: n_gen = %g, compared with 3"
+         % (c.b3, c.n_gen), c.n_gen == text.OBSERVED_GENERATIONS),
+        ("G16", "Fermionic Dirac mapping: not evaluated. No Dirac zero modes "
+         "are computed", False),
+        ("G66", "Chiral orthogonality lock: not evaluated. No chiral zero "
+         "modes are derived", False),
+    ]
+
+
+# ----------------------------------------------------------------- learning
+def _material(topic: str, url: str, relevance: str,
+              hint: str) -> Dict[str, str]:
+    return {"topic": topic, "url": url, "relevance": relevance,
+            "validation_hint": hint}
+
+
+def _learning_materials() -> List[Dict[str, str]]:
+    return [
+        _material(
+            "Atiyah-Singer Index Theorem",
+            "https://en.wikipedia.org/wiki/Atiyah%E2%80%93Singer_index_theorem",
+            "Central theorem connecting analytical index to topological "
+            "invariants",
+            "ind(D) = integral of characteristic class (A-hat genus)"),
+        _material(
+            "Dirac Operator on Curved Manifolds",
+            "https://ncatlab.org/nlab/show/Dirac+operator",
+            "The index counts the net chirality of Dirac zero modes",
+            "On a closed odd-dimensional manifold the index is 0"),
+        _material(
+            "G2 Manifolds and M-Theory Compactification",
+            "https://ncatlab.org/nlab/show/G2+manifold",
+            "A compact 7-manifold with a torsion-free G2-structure provides "
+            "the compact space for dimensional reduction",
+            text.geo("On Y_7, {betti_pair}; the generation count is "
+                     "{n_gen_route}", "plain")),
+        _material(
+            "Chiral Anomaly and Path Integrals",
+            "https://en.wikipedia.org/wiki/Chiral_anomaly",
+            "Fujikawa method derives anomaly from path integral measure",
+            "Anomaly = Jacobian of chiral transformation in path integral"),
+    ]
+
+
+# ---------------------------------------------------------------- formulas
+def _formula(fid: str, label: str, latex: str, plain: str, category: str,
+             description: str, derivation: Dict[str, Any],
+             terms: Dict[str, str], inputs: tuple = (), outputs: tuple = (),
+             value: float = 0.0, tree: Optional[str] = None) -> Formula:
+    extra = {} if tree is None else {"eml_tree_str": tree}
+    return Formula(
+        id=fid, label=label, latex=latex, plain_text=plain,
+        category=category, description=description,
+        input_params=list(inputs), output_params=list(outputs),
+        derivation=derivation, terms=terms, arithma=_arithma_num(value),
+        eml=_eml_scalar(value), value=float(value), **extra)
+
+
+def _formula_dirac() -> Formula:
+    return _formula(
+        "dirac-index-definition-v19", "(Q.1)", DIRAC_LATEX,
+        "ind(D) = n+ - n-", "ESTABLISHED",
+        "Definition of the Dirac operator index as the difference between the "
+        "number of positive (left-handed) and negative (right-handed) "
+        "chirality zero modes.",
+        {"method": "Definition from spectral theory of elliptic operators",
+         "steps": [
+             "Consider Dirac operator D acting on spinor fields",
+             "Zero modes satisfy D psi = 0",
+             "Decompose by chirality: n+ = dim ker(D) on left-handed",
+             "n- = dim ker(D^dagger) on right-handed",
+             "Index is the difference: ind(D) = n+ - n-"]},
+        {"ind(D)": "Index of the Dirac operator",
+         "n+": "Number of positive chirality (left-handed) zero modes",
+         "n-": "Number of negative chirality (right-handed) zero modes"},
+        outputs=("index.dirac_index", "index.n_plus", "index.n_minus"),
+        tree="ops.sub(eml_vec('n_plus'), eml_vec('n_minus'))")
+
+
+def _formula_theorem() -> Formula:
+    return _formula(
+        "as-index-theorem-v19", "(Q.2)", THEOREM_LATEX,
+        "ind(D) = integral of A-roof genus times Chern character",
+        "ESTABLISHED",
+        "The Atiyah-Singer index theorem expressing the index as an integral "
+        "of characteristic classes over the manifold. This is the fundamental "
+        "bridge between analysis and topology.",
+        {"method": "Atiyah-Singer index theorem (1963)",
+         "steps": [
+             "Start with Dirac operator D on manifold M with bundle E",
+             "Compute A-roof genus from Pontryagin classes of TM",
+             "Compute Chern character from Chern classes of E",
+             "Integrate product over M to get topological invariant",
+             "Result equals analytical index ind(D)"],
+         "references": [
+             "Atiyah & Singer (1963): The Index of Elliptic Operators I",
+             "Atiyah & Singer (1968): The Index of Elliptic Operators III"]},
+        {"A-hat(M)": "A-roof genus of manifold M",
+         "ch(E)": "Chern character of gauge bundle E",
+         "M": "Compact manifold"},
+        inputs=("topology.mephorash_chi",), outputs=("index.dirac_index",),
+        tree="ops.mul(eml_vec('A_hat_M'), eml_vec('ch_E'))")
+
+
+def _formula_a_roof() -> Formula:
+    return _formula(
+        "a-roof-genus-v19", "(Q.3)", A_ROOF_LATEX,
+        "A-hat(M) = 1 - p1/24 + (7*p1^2 - 4*p2)/5760 + ...", "ESTABLISHED",
+        "The A-roof (A-hat) genus as a polynomial in Pontryagin classes. "
+        "Encodes the intrinsic differential geometry of the manifold.",
+        {"method": "Formal power series in Pontryagin classes",
+         "steps": [
+             "Define generating function: A-hat = product over roots x_i",
+             "A-hat = product_i (x_i/2) / sinh(x_i/2)",
+             "Expand in power series of elementary symmetric functions",
+             "Identify coefficients as Pontryagin classes p_i"]},
+        {"p_1": "First Pontryagin class", "p_2": "Second Pontryagin class"},
+        tree="ops.sub(eml_scalar(1.0), ops.div(eml_vec('p1'), "
+             "eml_scalar(24.0)))")
+
+
+def _formula_chern() -> Formula:
+    return _formula(
+        "chern-character-v19", "(Q.4)", CHERN_LATEX,
+        "ch(E) = rank(E) + c1(E) + (1/2)(c1^2 - 2*c2) + ...", "ESTABLISHED",
+        "The Chern character of a vector bundle E, encoding how the gauge "
+        "bundle twists over the base manifold.",
+        {"method": "Splitting principle",
+         "steps": [
+             "Split E formally into line bundles with first Chern classes x_i",
+             "ch(E) = sum over i of exp(x_i)",
+             "Rewrite the symmetric functions of x_i as Chern classes c_i"]},
+        {"rank(E)": "Rank of the vector bundle",
+         "c_1(E)": "First Chern class", "c_2": "Second Chern class"},
+        tree="ops.add(eml_vec('rank_E'), eml_vec('c1_E'))")
+
+
+def _formula_zero_modes() -> Formula:
+    return _formula(
+        "fermion-zero-modes-v19", "(Q.5)", ZERO_MODE_LATEX,
+        "n+ - n- = integral(ch(E) wedge A-hat(TM))", "ESTABLISHED",
+        "Fermion zero mode counting from the index theorem on an "
+        "even-dimensional closed manifold. On a smooth closed 7-manifold the "
+        "integrand has no degree-7 part and the index is 0.",
+        {"parentFormulas": ["as-index-theorem-v19"],
+         "method": "Application of Atiyah-Singer to fermions",
+         "steps": [
+             "Apply AS theorem to Dirac operator on spinors",
+             "Include gauge bundle E (Standard Model gauge group)",
+             "Take the top-degree part of ch(E) wedge A-hat(TM)",
+             "Result = difference in chiral zero modes"]},
+        {"n": "Dimension of manifold M", "TM": "Tangent bundle of M"},
+        inputs=("topology.mephorash_chi",),
+        outputs=("index.n_plus", "index.n_minus"),
+        tree="ops.mul(eml_vec('ch_E'), eml_vec('A_hat_TM'))")
+
+
+def _formula_anomaly() -> Formula:
+    return _formula(
+        "chiral-anomaly-index-v19", "(Q.6)", ANOMALY_LATEX,
+        "integral over M_4 of d*j_5 = +/- 2 ind(D_M4)", "ESTABLISHED",
+        "The integrated chiral anomaly of one Dirac fermion on a closed "
+        "4-manifold, up to sign convention. It is not a statement about Y_7. "
+        "The published index.chiral_anomaly_coefficient = chi_eff / (24 pi^2) "
+        "is a normalisation the model chose and is not derived from it.",
+        {"parentFormulas": ["as-index-theorem-v19"],
+         "method": "Fujikawa path integral derivation",
+         "steps": [
+             "Consider chiral transformation in path integral",
+             "Jacobian is non-trivial due to regulator",
+             "The regulated Jacobian gives the local anomaly density",
+             "Its integral over M_4 is 2 ind(D_M4), up to sign"],
+         "references": [
+             "Fujikawa (1979): Path integral for gauge theories with fermions",
+             "Alvarez-Gaume (1983): Supersymmetry and the Atiyah-Singer "
+             "theorem"]},
+        {"j_5": "Axial current 1-form", "M_4": "Closed 4-manifold"},
+        inputs=("topology.mephorash_chi",),
+        outputs=("index.chiral_anomaly_coefficient",))
+
+
+def _formula_family(c: text.Case) -> Formula:
+    return _formula(
+        "family-index-v19", "(Q.7)", FAMILY_LATEX,
+        "ch(Ind D) = pi_*(A-hat(T_fib) ch(E)) in H^*(B)", "ESTABLISHED",
+        "The families index theorem: the Chern character of the index class "
+        "is a cohomology class on the parameter space B. No family index of "
+        "Y_7 is computed; index.family_index is b_3 / 8 = %g, which is not a "
+        "family index." % (c.b3 / 8),
+        {"parentFormulas": ["as-index-theorem-v19"],
+         "method": "Families index theorem",
+         "steps": [
+             "Consider Dirac operators D_t parameterized by t in B",
+             "They define an index class Ind D in the K-theory of B",
+             "Its Chern character is the fibre integral of A-hat ch",
+             "The numerical index is constant on a connected B"]},
+        {"B": "Parameter space", "T_fib": "Tangent bundle along the fibres",
+         "pi_*": "Integration over the fibres"},
+        inputs=("topology.elder_kads",), outputs=("index.family_index",))
+
+
+def _formula_factor(c: text.Case) -> Formula:
+    return _formula(
+        "g2-index-specialization-v19", "(Q.8)", _factor_latex(c),
+        "ind(D_Y7) = 0; chi_eff / 48 = %g" % c.quotient, "ANSATZ",
+        "The index of a smooth Y_7 is 0. chi_eff / 48 = %g is a separate "
+        "number: no index theorem on Y_7 produces the factor 1/48, it is not "
+        "an index theorem for chirality (OPEN, D-011), and chi_eff is not the "
+        "Euler characteristic of Y_7 (which is 0)." % c.quotient,
+        {"parentFormulas": ["as-index-theorem-v19"],
+         "method": "Odd-dimensional index, and the K3 reading of chi_eff",
+         "steps": [
+             "Y_7 is 7-dimensional: an elliptic differential operator on it "
+             "has index 0",
+             "Earlier text set ind(D) = chi_eff / 48 (no derivation)",
+             "The K3 reading (D-015) writes chi_eff = 48 n" if c.k3_reads
+             else "chi_eff = 48 n_gen by definition on this path",
+             "chi_eff / 48 = %g" % c.quotient],
+         "references": [
+             "Acharya (2001): M-theory compactification on G2 manifolds"]},
+        {"chi_eff": "%d here; not the Euler characteristic of Y_7" % c.chi},
+        inputs=("topology.mephorash_chi",), outputs=("index.dirac_index",))
+
+
+def _formula_counting(c: text.Case) -> Formula:
+    reading = ("Restates the ruled route n_gen = b_2/4 through the K3 reading "
+               "(D-015): |chi_eff / 48| = n, the number of singular "
+               "involutions." if c.k3_reads else
+               "chi_eff = 48 n_gen by definition on this path, so |chi_eff / "
+               "48| returns n_gen.")
+    return _formula(
+        "generation-counting-index-v19", "(Q.9)", _counting_latex(c),
+        "N_gen = |chi_eff / 48| = %g" % abs(c.quotient), "ANSATZ",
+        reading + " A restatement, not a derivation, and not an index theorem "
+        "for chirality, which is OPEN (D-011).",
+        {"parentFormulas": ["g2-index-specialization-v19"],
+         "method": "Generation counting through chi_eff",
+         "steps": [
+             "Assumption: N_gen is |chi_eff / 48|",
+             "Take absolute value (generations are positive)",
+             "N_gen = |%d / 48| = %g" % (c.chi, abs(c.quotient))]},
+        {"N_gen": "Number of fermion generations"},
+        inputs=("topology.mephorash_chi",), outputs=("index.n_generations",),
+        value=abs(c.quotient))
+
+
+def _formula_count(c: text.Case) -> Formula:
+    n = abs(c.quotient)
+    observed = text.OBSERVED_GENERATIONS
+    return _formula(
+        "principia-3-generations-v19", "(Q.10)", _count_latex(c),
+        "N_gen = |%d / 48| = %g" % (c.chi, n), "ANSATZ",
+        "Restates the generation count in force, %g, as chi_eff / 48 with "
+        "chi_eff = %d. It is not a prediction of an index theorem. The "
+        "observed number is %d. The earlier attribution to a 'TCS G2 manifold "
+        "#187' was false and is retired." % (c.n_gen, c.chi, observed),
+        {"parentFormulas": ["generation-counting-index-v19"],
+         "method": "Evaluation of chi_eff / 48 on the seed in force",
+         "steps": [
+             "n = %d singular involutions; the K3 reading gives chi_eff = 48 n "
+             "= %d" % (c.n_sing, c.chi) if c.k3_reads
+             else "chi_eff = 48 n_gen = %d by definition" % c.chi,
+             "Divide by 48: N_gen = |%d / 48|" % c.chi,
+             "Result: %g, the count it restates" % n,
+             ("Equals" if n == observed else "Differs from")
+             + " the observed %d generations" % observed]},
+        {"%d" % c.chi: "chi_eff (not the Euler characteristic of Y_7, which "
+                       "is 0)",
+         "48": "48 = 2 x chi(K3): two shadows times chi(K3) = 24 (the K3 "
+               "reading, D-015)",
+         "TCS #187": "RETIRED: an earlier, false attribution of the internal "
+                     "space"},
+        inputs=("topology.mephorash_chi",), outputs=("index.n_generations",),
+        value=n)
+
+
+def _formula_euler(c: text.Case) -> Formula:
+    six = 6 * c.b3
+    verdict = ("It holds on this seed, whose b_3 = 24 is an input Joyce's "
+               "construction from Gamma does not reach."
+               if c.six_b3_holds else
+               "OFF-PATH (b3_seed = seed_24): it holds only at b_3 = 24; on "
+               "this path 6 b_3 = %d and chi_eff = %d." % (six, c.chi))
+    return _formula(
+        "euler-index-relation-v19", "(Q.11)", _euler_latex(c),
+        "chi_eff = %d, 6 * b_3 = %d" % (c.chi, six),
+        "ANSATZ" if c.six_b3_holds else "FALSIFIED",
+        "The relation chi_eff = 6 b_3. " + verdict,
+        {"method": "Comparison of chi_eff with 6 b_3",
+         "steps": [
+             "b_3 counts independent 3-cycles (homology classes)",
+             "Assumed flux quantization factor: 6 (no derivation)",
+             "6 * b_3 = 6 * %d = %d; chi_eff = %d" % (c.b3, six, c.chi)]},
+        {"b_3": "Third Betti number, %d on the seed in force" % c.b3},
+        inputs=("topology.elder_kads",), outputs=("topology.mephorash_chi",),
+        value=six)
+
+
+def _formula_spinor(c: text.Case) -> Formula:
+    ratio = c.b3 / 8
+    verdict = ("It agrees with n_gen = %g on this seed." % c.n_gen
+               if c.b3_over_8_holds else
+               "OFF-PATH (n_gen_source = b3_over_dim_O): it gives %g here, not "
+               "n_gen = %g." % (ratio, c.n_gen))
+    return _formula(
+        "topological-constraint-v19", "(Q.12)", _spinor_latex(c),
+        "b_3 / 8 = %d / 8 = %g; n_gen = %g" % (c.b3, ratio, c.n_gen),
+        "ANSATZ" if c.b3_over_8_holds else "FALSIFIED",
+        "The spinor saturation route N_gen = b_3 / 8. " + verdict + " 8 "
+        "divides no reachable b_3 (all are odd).",
+        {"parentFormulas": ["generation-counting-index-v19",
+                            "euler-index-relation-v19"],
+         "method": "Spinor saturation counting",
+         "steps": [
+             "Premise: b_3 3-cycles support flux (no derivation)",
+             "Premise: each generation needs 8 spinor components",
+             "b_3 / 8 = %d / 8 = %g" % (c.b3, ratio)]},
+        {"8": "Spinor DOF in 7D (Spin(7) representation)",
+         "b_3": "Third Betti number, %d on the seed in force" % c.b3},
+        inputs=("topology.elder_kads",), outputs=("index.n_generations",),
+        value=ratio)
+
+
+# ---------------------------------------------------------- section blocks
+def _head(title: str) -> ContentBlock:
+    return ContentBlock(type="heading", content=title, level=2)
+
+
+def _para(content: str) -> ContentBlock:
+    return ContentBlock(type="paragraph", content=content)
+
+
+def _eq(latex: str, formula_id: str, label: str) -> ContentBlock:
+    return ContentBlock(type="formula", content=latex,
+                        formula_id=formula_id, label=label)
+
+
+def _blocks_intro(c: text.Case) -> List[ContentBlock]:
+    """Q.1 and Q.2."""
+    return [
+        _head("Q.1 Why the Index Theorem Matters for Physics"),
+        _para(
+            "The Atiyah-Singer index theorem is one of the deepest results in "
+            "mathematics, connecting analysis (differential operators) to "
+            "topology (characteristic classes). For physics, it provides the "
+            "rigorous foundation for understanding why "
+            "<strong>topology constrains particle physics</strong>."),
+        _para(text.generation_paragraph(c)),
+        ContentBlock(type="note", content=text.insight_note(),
+                     label="index-insight"),
+        _head("Q.2 The Dirac Operator Index: Building Intuition"),
+        _para(
+            "Let's build up the index theorem step by step, following the "
+            "eigenchris pedagogy of starting with intuition before diving into "
+            "formalism."),
+        _para(
+            "<strong>Step 1: What is the Dirac operator?</strong><br/>"
+            "The Dirac operator D acts on spinor fields (fermions). Its zero "
+            "modes are solutions to the equation D&psi; = 0. These zero modes "
+            "correspond to massless fermions before symmetry breaking."),
+        _para(
+            "<strong>Step 2: Chirality and the index</strong><br/>"
+            "Fermions come in two chiralities: left-handed (+) and "
+            "right-handed (-). The index of D counts the <em>difference</em> "
+            "between left and right zero modes:"),
+        _eq(DIRAC_LATEX, "dirac-index-definition-v19", "(Q.1)"),
+        _para(text.topological_note()),
+    ]
+
+
+def _blocks_theorem() -> List[ContentBlock]:
+    """Q.3."""
+    return [
+        _head("Q.3 The Atiyah-Singer Index Theorem"),
+        _para(
+            "The Atiyah-Singer theorem (1963) is a landmark result that "
+            "expresses the index as an integral of characteristic classes over "
+            "the manifold M:"),
+        _eq(THEOREM_LATEX, "as-index-theorem-v19", "(Q.2)"),
+        _para("This formula has two key ingredients:"),
+        ContentBlock(type="list", content=[
+            "<strong>A-roof genus</strong> (A-hat, A-dach): Encodes the "
+            "intrinsic geometry of M",
+            "<strong>Chern character</strong> ch(E): Encodes how the gauge "
+            "bundle E twists over M",
+        ]),
+    ]
+
+
+def _blocks_classes() -> List[ContentBlock]:
+    """Q.4 and Q.5."""
+    return [
+        _head("Q.4 The A-Roof Genus (A-hat)"),
+        _para(
+            "The A-roof genus is a characteristic class built from the "
+            "curvature of M. Its terms sit in degrees divisible by 4:"),
+        _eq(A_ROOF_LATEX, "a-roof-genus-v19", "(Q.3)"),
+        _para(text.A_HAT_NOTE),
+        _head("Q.5 The Chern Character"),
+        _para(
+            "The Chern character encodes how the gauge bundle E twists over M. "
+            "It is built from the curvature 2-form F of the gauge connection:"),
+        _eq(CHERN_LATEX, "chern-character-v19", "(Q.4)"),
+        _para(text.CHERN_NOTE),
+    ]
+
+
+def _blocks_zero_modes() -> List[ContentBlock]:
+    """Q.6 and Q.7."""
+    return [
+        _head("Q.6 Fermion Zero Modes from the Index"),
+        _para(
+            "The index theorem tells us that fermion zero modes are counted by "
+            "topology. For a Dirac operator coupled to a gauge field on an "
+            "even-dimensional closed manifold M:"),
+        _eq(ZERO_MODE_LATEX, "fermion-zero-modes-v19", "(Q.5)"),
+        _para(text.ZERO_MODE_NOTE),
+        _head("Q.7 Chiral Anomaly from the Index Theorem"),
+        _para(text.ANOMALY_LEAD),
+        _eq(ANOMALY_LATEX, "chiral-anomaly-index-v19", "(Q.6)"),
+        _para(text.ANOMALY_NOTE),
+    ]
+
+
+def _blocks_family(c: text.Case) -> List[ContentBlock]:
+    """Q.8."""
+    return [
+        _head("Q.8 Family Index for Varying Moduli"),
+        _para(text.FAMILY_LEAD),
+        _eq(FAMILY_LATEX, "family-index-v19", "(Q.7)"),
+        _para(text.family_note(c)),
+    ]
+
+
+def _blocks_factor(c: text.Case) -> List[ContentBlock]:
+    """Q.9."""
+    return [
+        _head("Q.9 The Factor 1/48: the K3 Reading"),
+        _para(text.factor_lead()),
+        _eq(_factor_latex(c), "g2-index-specialization-v19", "(Q.8)"),
+        _para(text.factor_note(c)),
+    ]
+
+
+def _blocks_counting(c: text.Case) -> List[ContentBlock]:
+    """Q.10 and Q.11."""
+    return [
+        _head("Q.10 Fermion Generation Counting"),
+        _para(text.counting_lead(c)),
+        _eq(_counting_latex(c), "generation-counting-index-v19", "(Q.9)"),
+        _para(text.counting_note(c)),
+        _head(text.count_title(c)),
+        _para(text.count_lead(c)),
+        _eq(_count_latex(c), "principia-3-generations-v19", "(Q.10)"),
+        ContentBlock(type="note", content=text.derived_note(c),
+                     label="exact-3-gen"),
+    ]
+
+
+def _blocks_relations(c: text.Case) -> List[ContentBlock]:
+    """Q.12."""
+    return [
+        _head(text.relations_title(c)),
+        _para(text.relations_lead(c)),
+        _eq(_euler_latex(c), "euler-index-relation-v19", "(Q.11)"),
+        _para(text.spinor_lead(c)),
+        _eq(_spinor_latex(c), "topological-constraint-v19", "(Q.12)"),
+        _para(text.relations_note(c)),
+    ]
+
+
+def _blocks_summary(c: text.Case) -> List[ContentBlock]:
+    """Q.13."""
+    return [
+        _head("Q.13 Summary: What the Index Theorem Does and Does Not Give"),
+        _para(text.summary_lead(c)),
+        ContentBlock(type="list", content=text.summary_bullets(c)),
+        _para(text.summary_note(c)),
+    ]
 
 
 class AppendixQIndexTheorem(SimulationBase):
@@ -126,11 +747,7 @@ class AppendixQIndexTheorem(SimulationBase):
     - Connect abstract math to physical observables
     """
 
-    # Key topological constants (via FormulasRegistry SSoT)
-    CHI_EFF = _REG.qedem_chi_sum if _REGISTRY_AVAILABLE else 144  # chi_eff = 48 n, the K3 reading (chi(Y_7) itself is 0)
-    B3 = _REG.elder_kads if _REGISTRY_AVAILABLE else 24           # Third Betti number (live seed; the literal is the off-path fallback)
-    SPINOR_DOF = 8          # Spinor DOF in 7D (Spin(7) representation)
-    N_GEN_OBSERVED = 3      # Observed number of generations
+    N_GEN_OBSERVED = text.OBSERVED_GENERATIONS
 
     @property
     def metadata(self) -> SimulationMetadata:
@@ -140,14 +757,7 @@ class AppendixQIndexTheorem(SimulationBase):
             version="24.2",
             domain="appendices",
             title="Appendix Q: Index Theorem Applications",
-            description=_geo(
-                "Reviews the Atiyah-Singer index theorem on the internal space "
-                "{manifold}, {construction}. The generation count is "
-                "{n_gen_route}. With chi_eff = 2 x sum chi(K3) = 48 n (the K3 "
-                "reading, D-015), N_gen = |chi_eff / 48| = n restates that count "
-                "rather than deriving it; it is not an index theorem for "
-                "chirality, which is OPEN (D-011)."
-            ),
+            description=text.description(text.live()),
             section_id="Q",
             subsection_id=None,
             appendix=True
@@ -174,20 +784,7 @@ class AppendixQIndexTheorem(SimulationBase):
     @property
     def output_formulas(self) -> List[str]:
         """Return list of formula IDs this simulation provides."""
-        return [
-            "as-index-theorem-v19",
-            "dirac-index-definition-v19",
-            "a-roof-genus-v19",
-            "chern-character-v19",
-            "fermion-zero-modes-v19",
-            "chiral-anomaly-index-v19",
-            "family-index-v19",
-            "g2-index-specialization-v19",
-            "generation-counting-index-v19",
-            "principia-3-generations-v19",
-            "euler-index-relation-v19",
-            "topological-constraint-v19",
-        ]
+        return list(FORMULA_IDS)
 
     def run(self, registry: 'PMRegistry') -> Dict[str, Any]:
         """
@@ -199,72 +796,25 @@ class AppendixQIndexTheorem(SimulationBase):
         Returns:
             Dictionary of computed index theorem results
         """
-        # Get topological inputs
         chi_eff = registry.get_param("topology.mephorash_chi")
         b3 = registry.get_param("topology.elder_kads")
 
-        # =========================================================
-        # STEP 1: chi_eff / 48 = n restates b_2/4 (the K3 reading, D-015)
-        # =========================================================
-        # In general the index theorem gives
-        # ind(D) = integral of characteristic classes over M.
-        #
-        # No index theorem on Y_7 produces a factor 1/48. chi_eff is the
-        # K3 reading, chi_eff = 2 * sum over singular involutions of
-        # chi(K3) = 48 n (144 at n = 3), not the Euler characteristic of
-        # Y_7 (which is 0). So chi_eff / 48 returns n, the number of
-        # singular involutions: it restates n_gen = b_2/4 rather than
-        # deriving it, and it is not an index theorem for chirality. The
-        # value is computed as before.
+        # chi_eff / 48 restates the generation count (n = b_2/4 through the K3
+        # reading, D-015). It is not the index of Y_7, which is 0.
+        dirac_index = chi_eff / 48.0
 
-        dirac_index = chi_eff / 48.0  # = 144/48 = 3 = n under the K3 reading
-
-        # =========================================================
-        # STEP 2: Chiral zero modes (chirality is OPEN, D-011)
-        # =========================================================
-        # ind(D) = n+ - n- (difference of positive/negative chirality zero modes)
-        # Y_7's singular loci are disjoint, so Y_7 has no codimension-7
-        # points and no chiral zero modes are derived on it. The split below
-        # is ASSIGNED, not computed:
-        # - n+ = |chi_eff / 48| = n (the K3 reading, restating b_2/4)
-        # - n- = 0 (set by hand: the Pneuma filter assumption)
-
-        n_plus = int(abs(dirac_index))  # Assigned from the K3 reading (3)
-        n_minus = 0                      # Assigned by hand (Pneuma filter)
-
-        # =========================================================
-        # STEP 3: Number of generations
-        # =========================================================
-        # The ruled route is n_gen = b_2/4 = 3 (singular involutions). This
-        # line evaluates |chi_eff / 48| = n under the K3 reading, which
-        # restates it.
+        # The split is assigned by hand, not computed: chirality is OPEN (D-011).
+        n_plus = int(abs(dirac_index))
+        n_minus = 0
         n_generations = int(abs(chi_eff / 48.0))
-
-        # Verify against observation
         matches_observed = (n_generations == self.N_GEN_OBSERVED)
 
-        # =========================================================
-        # STEP 4: Compute chiral anomaly coefficient
-        # =========================================================
-        # The chiral anomaly from the index theorem:
-        # A = (1/32 pi^2) * Tr(F wedge F)
-        # Coefficient from topology: C_anom = chi_eff / (24 * pi^2)
-
+        # A normalisation the model chose, not derived from the anomaly formula.
         chiral_anomaly_coeff = chi_eff / (24.0 * np.pi**2)
 
-        # =========================================================
-        # STEP 5: Family index for moduli variations
-        # =========================================================
-        # OFF-PATH (n_gen_source = b3_over_dim_O): this evaluates b3 / 8,
-        # the retired generation route (24 / 8 = 3 at the off-path seed).
-        # 8 divides no reachable b_3 (all are odd), so at the adopted
-        # b_3 = 43 the value is 43 / 8 = 5.375, not a generation count. The
-        # computation is unchanged; the output is listed for the off-path
-        # register (D-013).
-
+        # b_3 / 8 is a ratio of the seed, not a family index.
         family_index = b3 / 8.0
 
-        # Package results
         return {
             "index.dirac_index": float(dirac_index),
             "index.n_plus": n_plus,
@@ -279,7 +829,6 @@ class AppendixQIndexTheorem(SimulationBase):
             "_matches_observed": matches_observed,
             "_is_exact_integer": (dirac_index == int(dirac_index)),
         }
-
 
     def run_eml(self, registry: 'PMRegistry') -> Dict[str, Any]:
         """
@@ -301,517 +850,24 @@ class AppendixQIndexTheorem(SimulationBase):
         Returns:
             SectionContent with index theorem development
         """
+        c = text.live()
         return SectionContent(
             section_id="Q",
             subsection_id=None,
             appendix=True,
             title="Appendix Q: Index Theorem Applications",
-            abstract=_geo(
-                "This appendix reviews the Atiyah-Singer index theorem and what it can and "
-                "cannot yet say about the internal space {manifold}, {construction}. On the "
-                "adopted path the generation count is {n_gen_route}. With "
-                "&chi;<sub>eff</sub> = 2 &times; &Sigma; &chi;(K3) = 48n (the K3 "
-                "reading, D-015), the index formula &chi;<sub>eff</sub>/48 = n restates that "
-                "count rather than deriving it, and it is not an index theorem for chirality. "
-                "Chirality is OPEN (D-011): the singular loci of {manifold} are disjoint, so "
-                "it has no codimension-7 points.",
-                "html",
+            abstract=text.abstract(c),
+            content_blocks=(
+                _blocks_intro(c) + _blocks_theorem() + _blocks_classes()
+                + _blocks_zero_modes() + _blocks_family(c)
+                + _blocks_factor(c) + _blocks_counting(c)
+                + _blocks_relations(c) + _blocks_summary(c)
             ),
-            content_blocks=[
-                # =========================================================
-                # Q.1 INTRODUCTION AND MOTIVATION
-                # =========================================================
-                ContentBlock(
-                    type="heading",
-                    content="Q.1 Why the Index Theorem Matters for Physics",
-                    level=2
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The Atiyah-Singer index theorem is one of the deepest results in mathematics, "
-                        "connecting analysis (differential operators) to topology (characteristic classes). "
-                        "For physics, it provides the rigorous foundation for understanding why "
-                        "<strong>topology constrains particle physics</strong>."
-                    )
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=_geo(
-                        "In Principia Metaphysica the generation count is fixed by the topology of "
-                        "the internal space {manifold}: {n_gen_route}. The index theorem does not "
-                        "supply that count. &chi;<sub>eff</sub> = 2 &times; &Sigma; &chi;(K3) "
-                        "= 48n (the K3 reading, D-015) counts the Kummer K3 surfaces transverse to "
-                        "the n singular involutions, once per shadow: 144 at n = {n_gen}. So "
-                        "&chi;<sub>eff</sub>/48 = n restates the same count. &chi;<sub>eff</sub> is "
-                        "not the Euler characteristic of {manifold}, which is 0.",
-                        "html",
-                    )
-                ),
-                ContentBlock(
-                    type="note",
-                    content=_geo(
-                        "<strong>Key Insight:</strong> The index theorem counts the difference between "
-                        "left-handed and right-handed fermion zero modes. On {manifold} that difference "
-                        "is not yet computed: chirality is OPEN (D-011), because the singular loci are "
-                        "disjoint and leave no codimension-7 points.",
-                        "html",
-                    ),
-                    label="index-insight"
-                ),
-
-                # =========================================================
-                # Q.2 DIRAC OPERATOR INDEX - BUILDING INTUITION
-                # =========================================================
-                ContentBlock(
-                    type="heading",
-                    content="Q.2 The Dirac Operator Index: Building Intuition",
-                    level=2
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "Let's build up the index theorem step by step, following the eigenchris pedagogy "
-                        "of starting with intuition before diving into formalism."
-                    )
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "<strong>Step 1: What is the Dirac operator?</strong><br/>"
-                        "The Dirac operator D acts on spinor fields (fermions). Its zero modes are "
-                        "solutions to the equation D&psi; = 0. These zero modes correspond to massless "
-                        "fermions before symmetry breaking."
-                    )
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "<strong>Step 2: Chirality and the index</strong><br/>"
-                        "Fermions come in two chiralities: left-handed (+) and right-handed (-). "
-                        "The index of D counts the <em>difference</em> between left and right zero modes:"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"\text{ind}(D) = n_+ - n_-",
-                    formula_id="dirac-index-definition-v19",
-                    label="(Q.1)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "This difference is topological: it does not change under smooth deformations "
-                        "of the manifold, so a net number of chiral zero modes, once computed, is "
-                        "<em>protected by topology</em>. On the internal space no chiral zero modes "
-                        "are derived yet (chirality is OPEN, D-011)."
-                    )
-                ),
-
-                # =========================================================
-                # Q.3 THE ATIYAH-SINGER INDEX THEOREM
-                # =========================================================
-                ContentBlock(
-                    type="heading",
-                    content="Q.3 The Atiyah-Singer Index Theorem",
-                    level=2
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The Atiyah-Singer theorem (1963) is a landmark result that expresses the "
-                        "index as an integral of characteristic classes over the manifold M:"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"\text{ind}(D) = \int_M \hat{A}(M) \cdot \text{ch}(E)",
-                    formula_id="as-index-theorem-v19",
-                    label="(Q.2)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "This formula has two key ingredients:"
-                    )
-                ),
-                ContentBlock(
-                    type="list",
-                    content=[
-                        "<strong>A-roof genus</strong> (A-hat, A-dach): Encodes the intrinsic geometry of M",
-                        "<strong>Chern character</strong> ch(E): Encodes how the gauge bundle E twists over M",
-                    ]
-                ),
-
-                # =========================================================
-                # Q.4 THE A-ROOF GENUS
-                # =========================================================
-                ContentBlock(
-                    type="heading",
-                    content="Q.4 The A-Roof Genus (A-hat)",
-                    level=2
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The A-roof genus is a characteristic class built from the curvature of M. "
-                        "For a manifold of dimension 4k, it is given by:"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"\hat{A}(M) = 1 - \frac{p_1}{24} + \frac{7p_1^2 - 4p_2}{5760} + \ldots",
-                    formula_id="a-roof-genus-v19",
-                    label="(Q.3)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "where p<sub>i</sub> are the Pontryagin classes of M. For G2 manifolds (7-dimensional), "
-                        "the A-roof genus simplifies significantly because many terms vanish by "
-                        "dimension counting."
-                    )
-                ),
-
-                # =========================================================
-                # Q.5 THE CHERN CHARACTER
-                # =========================================================
-                ContentBlock(
-                    type="heading",
-                    content="Q.5 The Chern Character",
-                    level=2
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The Chern character encodes how the gauge bundle E twists over M. It is "
-                        "built from the curvature 2-form F of the gauge connection:"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"\text{ch}(E) = \text{rank}(E) + c_1(E) + \frac{1}{2}(c_1^2 - 2c_2) + \ldots",
-                    formula_id="chern-character-v19",
-                    label="(Q.4)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "where c<sub>i</sub> are the Chern classes. For G2 compactification with 3-form flux, "
-                        "the Chern character couples to the associative 3-form &#966;, selecting which "
-                        "cycles support fermion zero modes."
-                    )
-                ),
-
-                # =========================================================
-                # Q.6 FERMION ZERO MODES
-                # =========================================================
-                ContentBlock(
-                    type="heading",
-                    content="Q.6 Fermion Zero Modes from the Index",
-                    level=2
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The index theorem tells us that fermion zero modes are counted by topology. "
-                        "For a Dirac operator coupled to a gauge field on manifold M:"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"n_+ - n_- = \frac{1}{(2\pi)^{n/2}} \int_M \text{ch}(E) \wedge \hat{A}(TM)",
-                    formula_id="fermion-zero-modes-v19",
-                    label="(Q.5)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "Each zero mode corresponds to a massless fermion before symmetry breaking. "
-                        "Counting generations this way needs a chiral sector, which the internal space "
-                        "does not yet supply (chirality is OPEN, D-011), so the generation count is "
-                        "not read from this formula."
-                    )
-                ),
-
-                # =========================================================
-                # Q.7 CHIRAL ANOMALY FROM INDEX THEOREM
-                # =========================================================
-                ContentBlock(
-                    type="heading",
-                    content="Q.7 Chiral Anomaly from the Index Theorem",
-                    level=2
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The chiral anomaly - the quantum breakdown of classical chiral symmetry - "
-                        "is intimately connected to the index theorem. The anomaly coefficient is:"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"\partial_\mu j^\mu_5 = \frac{1}{16\pi^2} \text{Tr}(F \wedge F) = \frac{1}{16\pi^2} \text{ind}(D)",
-                    formula_id="chiral-anomaly-index-v19",
-                    label="(Q.6)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "This connection between anomalies and topology ensures that anomaly "
-                        "cancellation conditions (essential for a consistent quantum field theory) "
-                        "are topological constraints on the manifold."
-                    )
-                ),
-
-                # =========================================================
-                # Q.8 FAMILY INDEX FOR VARYING MODULI
-                # =========================================================
-                ContentBlock(
-                    type="heading",
-                    content="Q.8 Family Index for Varying Moduli",
-                    level=2
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "When the internal manifold has moduli (continuous deformations), the index "
-                        "can vary over moduli space. The <em>family index</em> tracks this variation:"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"\text{ind}_{\text{family}}(D) = \int_{\mathcal{M}} \text{ch}(\text{ker } D - \text{coker } D)",
-                    formula_id="family-index-v19",
-                    label="(Q.7)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=_geo(
-                        "On {manifold}, {betti_pair}, with {b3_split}: b<sub>3</sub> counts the "
-                        "independent 3-cycles, 7 flat and the rest from the resolved singular loci. "
-                        "OFF-PATH (n_gen_source = b3_over_dim_O): this appendix still evaluates a "
-                        "&ldquo;family index&rdquo; as b<sub>3</sub>/8, the retired generation route. "
-                        "8 divides no reachable b<sub>3</sub> (all are odd), so the value is not a "
-                        "generation count. The earlier attribution of b<sub>3</sub> = 24 to a "
-                        "&ldquo;TCS manifold #187&rdquo; was false; 24 is {off_path_seed}.",
-                        "html",
-                    )
-                ),
-
-                # =========================================================
-                # Q.9 G2 SPECIALIZATION
-                # =========================================================
-                ContentBlock(
-                    type="heading",
-                    content="Q.9 The Factor 1/48: the K3 Reading",
-                    level=2
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "Earlier text presented the formula below as a G2 specialization of the index "
-                        "theorem obtained from 3-form flux quantization on associative cycles. No index "
-                        "theorem on the internal space produces the factor 1/48. The K3 reading "
-                        "(adopted, D-015) supplies it instead, so the formula is a restatement of the "
-                        "generation count, not a derivation of it:"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"\text{ind}(D)_{G_2} = \frac{1}{48}\chi_{\text{eff}} = \frac{1}{48} \int_M \phi \wedge * \phi",
-                    formula_id="g2-index-specialization-v19",
-                    label="(Q.8)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "where &#966; is the G2 3-form. &#967;<sub>eff</sub> is not an Euler "
-                        "characteristic of the internal space, which is 0. The old account of 48 as "
-                        "8 spinor degrees of freedom times 6 from flux quantization has no derivation. "
-                        "The K3 reading counts 48 = 2 &times; 24: one Kummer K3 surface (&#967; = 24) "
-                        "transverse to each singular involution, taken once per shadow, so "
-                        "&#967;<sub>eff</sub> = 48n (144 at n = 3) and &#967;<sub>eff</sub>/48 = n."
-                    )
-                ),
-
-                # =========================================================
-                # Q.10 FERMION GENERATION COUNTING
-                # =========================================================
-                ContentBlock(
-                    type="heading",
-                    content="Q.10 Fermion Generation Counting",
-                    level=2
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "Under the K3 reading the index formula returns the number of singular "
-                        "involutions n:"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"N_{\text{gen}} = |\text{ind}(D)| = \left|\frac{\chi_{\text{eff}}}{48}\right|",
-                    formula_id="generation-counting-index-v19",
-                    label="(Q.9)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "This restates the ruled count, n<sub>gen</sub> = b<sub>2</sub>/4, the number "
-                        "of singular involutions; it is not a second derivation. Nor is it an index "
-                        "theorem for chirality: the formula carries no chirality, which is OPEN (D-011)."
-                    )
-                ),
-
-                # =========================================================
-                # Q.11 THE PRINCIPIA RESULT: 3 GENERATIONS
-                # =========================================================
-                ContentBlock(
-                    type="heading",
-                    content="Q.11 Three Generations on the Adopted Path",
-                    level=2
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=_geo(
-                        "The internal space is {construction}, not a twisted connected sum: the "
-                        "earlier attribution to a &ldquo;TCS G2 manifold #187&rdquo; was false. It "
-                        "has n = {n_gen} singular involutions, and the K3 reading gives "
-                        "&#967;<sub>eff</sub> = 48n = 144. Dividing by 48 returns n:",
-                        "html",
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"N_{\text{gen}} = \left|\frac{144}{48}\right| = 3",
-                    formula_id="principia-3-generations-v19",
-                    label="(Q.10)"
-                ),
-                ContentBlock(
-                    type="note",
-                    content=_geo(
-                        "<strong>What is derived, and what is not.</strong> Derived: {n_gen_route}, "
-                        "the rank of the diagonal stabiliser &Gamma; = (&#8484;/2)<sup>3</sup>. "
-                        "&#967;<sub>eff</sub>/48 = 3 restates it through the K3 reading (D-015). Not "
-                        "derived: the chirality of the three generations (OPEN, D-011). "
-                        "&#967;<sub>eff</sub> is not the Euler characteristic: {chi_y7}.",
-                        "html",
-                    ),
-                    label="exact-3-gen"
-                ),
-
-                # =========================================================
-                # Q.12 CONSISTENCY CHECK: EULER AND BETTI
-                # =========================================================
-                ContentBlock(
-                    type="heading",
-                    content="Q.12 Off-Path Relations: &#967;<sub>eff</sub> = 6b₃ and b₃/8",
-                    level=2
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=_geo(
-                        "OFF-PATH (b3_seed = seed_24): the two relations below were once offered as a "
-                        "consistency check. Both hold only at {off_path_seed}, which Joyce's "
-                        "construction from &Gamma; does not reach. On {manifold}, {betti_pair}, and "
-                        "6b<sub>3</sub> is not 144. The relation between &#967;<sub>eff</sub> and "
-                        "b<sub>3</sub> was:",
-                        "html",
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"\chi_{\text{eff}} = 6 \cdot N_{\text{flux}} = 6 \cdot (b_3) = 6 \times 24 = 144",
-                    formula_id="euler-index-relation-v19",
-                    label="(Q.11)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "And the retired generation route via spinor saturation, OFF-PATH "
-                        "(n_gen_source = b3_over_dim_O):"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"N_{\text{gen}} = \frac{b_3}{8} = \frac{24}{8} = 3",
-                    formula_id="topological-constraint-v19",
-                    label="(Q.12)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The agreement was a property of the retired seed, not a consistency check: "
-                        "8 divides no reachable b₃ (every reachable b₃ is odd), so b₃/8 yields an "
-                        "integer nowhere on Joyce's family. Both relations are kept, labelled, for "
-                        "the off-path register; the adopted count is n<sub>gen</sub> = b₂/4."
-                    )
-                ),
-
-                # =========================================================
-                # Q.13 SUMMARY AND PHYSICAL IMPLICATIONS
-                # =========================================================
-                ContentBlock(
-                    type="heading",
-                    content="Q.13 Summary: What the Index Theorem Does and Does Not Give",
-                    level=2
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The Atiyah-Singer index theorem is the standard tool for counting chiral "
-                        "zero modes. On the adopted path its status is:"
-                    )
-                ),
-                ContentBlock(
-                    type="list",
-                    content=[
-                        "The index ind(D) = n+ - n- counts chiral fermion zero modes",
-                        "The index is topological - protected against smooth deformations",
-                        "chi_eff / 48 = n is the K3 reading (chi_eff = 2 x sum chi(K3) = 48 n, "
-                        "D-015), not an index theorem on the internal space",
-                        _geo("Generations: {n_gen_route}; chi_eff / 48 = 3 restates it rather than "
-                             "deriving it (the earlier TCS #187 attribution was false and is retired)"),
-                        "Chirality is OPEN (D-011): the singular loci are disjoint, so there are "
-                        "no codimension-7 points",
-                    ]
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The generation count is topological on the adopted path, but it comes from "
-                        "the singular involutions of the internal space, not from an index "
-                        "computation. Turning the index theorem into a derivation needs a chiral "
-                        "sector, which is open."
-                    )
-                ),
-            ],
-            formula_refs=[
-                "as-index-theorem-v19",
-                "dirac-index-definition-v19",
-                "a-roof-genus-v19",
-                "chern-character-v19",
-                "fermion-zero-modes-v19",
-                "chiral-anomaly-index-v19",
-                "family-index-v19",
-                "g2-index-specialization-v19",
-                "generation-counting-index-v19",
-                "principia-3-generations-v19",
-                "euler-index-relation-v19",
-                "topological-constraint-v19",
-            ],
+            formula_refs=list(FORMULA_IDS),
             param_refs=[
                 "topology.mephorash_chi",
                 "topology.elder_kads",
-                "index.dirac_index",
-                "index.n_plus",
-                "index.n_minus",
-                "index.n_generations",
-                "index.chiral_anomaly_coefficient",
-                "index.family_index",
-            ]
+            ] + self.output_params,
         )
 
     def get_formulas(self) -> List[Formula]:
@@ -821,399 +877,12 @@ class AppendixQIndexTheorem(SimulationBase):
         Returns:
             List of Formula instances for index theorem applications
         """
+        c = text.live()
         return [
-            # (Q.1) Dirac index definition
-            Formula(
-                id="dirac-index-definition-v19",
-                label="(Q.1)",
-                latex=r"\text{ind}(D) = n_+ - n_-",
-                plain_text="ind(D) = n+ - n-",
-                eml_tree_str="ops.sub(eml_vec('n_plus'), eml_vec('n_minus'))",
-                category="ESTABLISHED",
-                description=(
-                    "Definition of the Dirac operator index as the difference between "
-                    "the number of positive (left-handed) and negative (right-handed) "
-                    "chirality zero modes."
-                ),
-                input_params=[],
-                output_params=["index.dirac_index", "index.n_plus", "index.n_minus"],
-                derivation={
-                    "method": "Definition from spectral theory of elliptic operators",
-                    "steps": [
-                        "Consider Dirac operator D acting on spinor fields",
-                        "Zero modes satisfy D psi = 0",
-                        "Decompose by chirality: n+ = dim ker(D) on left-handed",
-                        "n- = dim ker(D^dagger) on right-handed",
-                        "Index is the difference: ind(D) = n+ - n-",
-                    ]
-                },
-                terms={
-                    "ind(D)": "Index of the Dirac operator",
-                    "n+": "Number of positive chirality (left-handed) zero modes",
-                    "n-": "Number of negative chirality (right-handed) zero modes",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-
-            # (Q.2) Atiyah-Singer index theorem
-            Formula(
-                id="as-index-theorem-v19",
-                label="(Q.2)",
-                latex=r"\text{ind}(D) = \int_M \hat{A}(M) \cdot \text{ch}(E)",
-                plain_text="ind(D) = integral of A-roof genus times Chern character",
-                eml_tree_str="ops.mul(eml_vec('A_hat_M'), eml_vec('ch_E'))",
-                category="ESTABLISHED",
-                description=(
-                    "The Atiyah-Singer index theorem expressing the index as an "
-                    "integral of characteristic classes over the manifold. This is "
-                    "the fundamental bridge between analysis and topology."
-                ),
-                input_params=["topology.mephorash_chi"],
-                output_params=["index.dirac_index"],
-                derivation={
-                    "method": "Atiyah-Singer index theorem (1963)",
-                    "steps": [
-                        "Start with Dirac operator D on manifold M with bundle E",
-                        "Compute A-roof genus from Pontryagin classes of TM",
-                        "Compute Chern character from Chern classes of E",
-                        "Integrate product over M to get topological invariant",
-                        "Result equals analytical index ind(D)",
-                    ],
-                    "references": [
-                        "Atiyah & Singer (1963): The Index of Elliptic Operators I",
-                        "Atiyah & Singer (1968): The Index of Elliptic Operators III",
-                    ]
-                },
-                terms={
-                    "A-hat(M)": "A-roof genus of manifold M",
-                    "ch(E)": "Chern character of gauge bundle E",
-                    "M": "Compact manifold (G2 in our case)",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-
-            # (Q.3) A-roof genus
-            Formula(
-                id="a-roof-genus-v19",
-                label="(Q.3)",
-                latex=r"\hat{A}(M) = 1 - \frac{p_1}{24} + \frac{7p_1^2 - 4p_2}{5760} + \ldots",
-                plain_text="A-hat(M) = 1 - p1/24 + (7*p1^2 - 4*p2)/5760 + ...",
-                eml_tree_str="ops.sub(eml_scalar(1.0), ops.div(eml_vec('p1'), eml_scalar(24.0)))",
-                category="ESTABLISHED",
-                description=(
-                    "The A-roof (A-hat) genus as a polynomial in Pontryagin classes. "
-                    "Encodes the intrinsic differential geometry of the manifold."
-                ),
-                input_params=[],
-                output_params=[],
-                derivation={
-                    "method": "Formal power series in Pontryagin classes",
-                    "steps": [
-                        "Define generating function: A-hat = product over roots x_i",
-                        "A-hat = product_i (x_i/2) / sinh(x_i/2)",
-                        "Expand in power series of elementary symmetric functions",
-                        "Identify coefficients as Pontryagin classes p_i",
-                    ]
-                },
-                terms={
-                    "p_1": "First Pontryagin class",
-                    "p_2": "Second Pontryagin class",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-
-            # (Q.4) Chern character
-            Formula(
-                id="chern-character-v19",
-                label="(Q.4)",
-                latex=r"\text{ch}(E) = \text{rank}(E) + c_1(E) + \frac{1}{2}(c_1^2 - 2c_2) + \ldots",
-                plain_text="ch(E) = rank(E) + c1(E) + (1/2)(c1^2 - 2*c2) + ...",
-                eml_tree_str="ops.add(eml_vec('rank_E'), eml_vec('c1_E'))",
-                category="ESTABLISHED",
-                description=(
-                    "The Chern character of a vector bundle E, encoding how the "
-                    "gauge bundle twists over the base manifold."
-                ),
-                input_params=[],
-                output_params=[],
-                derivation={
-                    "method": "Ring homomorphism from K-theory to cohomology",
-                    "steps": [
-                        "Split E formally into line bundles: E = L_1 + ... + L_n",
-                        "Define ch(L_i) = exp(c_1(L_i))",
-                        "ch(E) = sum of ch(L_i) = sum of exp(x_i)",
-                        "Expand in elementary symmetric functions = Chern classes",
-                    ]
-                },
-                terms={
-                    "rank(E)": "Rank of the vector bundle",
-                    "c_1(E)": "First Chern class",
-                    "c_2": "Second Chern class",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-
-            # (Q.5) Fermion zero modes
-            Formula(
-                id="fermion-zero-modes-v19",
-                label="(Q.5)",
-                latex=r"n_+ - n_- = \frac{1}{(2\pi)^{n/2}} \int_M \text{ch}(E) \wedge \hat{A}(TM)",
-                plain_text="n+ - n- = (1/(2*pi)^(n/2)) integral(ch(E) wedge A-hat(TM))",
-                eml_tree_str="ops.mul(ops.inv(ops.pow(ops.mul(eml_scalar(2.0), eml_pi()), eml_vec('n_half'))), ops.mul(eml_vec('ch_E'), eml_vec('A_hat_TM')))",
-                category="DERIVED",
-                description=(
-                    "Fermion zero mode counting from the index theorem. The integral "
-                    "over characteristic classes gives the net chiral fermion count."
-                ),
-                input_params=["topology.mephorash_chi"],
-                output_params=["index.n_plus", "index.n_minus"],
-                derivation={
-                    "parentFormulas": ["as-index-theorem-v19"],
-                    "method": "Application of Atiyah-Singer to fermions",
-                    "steps": [
-                        "Apply AS theorem to Dirac operator on spinors",
-                        "Include gauge bundle E (Standard Model gauge group)",
-                        "Normalize by (2*pi)^(n/2) for correct dimensions",
-                        "Result = difference in chiral zero modes",
-                    ]
-                },
-                terms={
-                    "n": "Dimension of manifold M",
-                    "TM": "Tangent bundle of M",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-
-            # (Q.6) Chiral anomaly
-            Formula(
-                id="chiral-anomaly-index-v19",
-                label="(Q.6)",
-                latex=r"\partial_\mu j^\mu_5 = \frac{1}{16\pi^2} \text{Tr}(F \wedge F)",
-                plain_text="d_mu j^mu_5 = (1/16*pi^2) Tr(F wedge F)",
-                category="DERIVED",
-                description=(
-                    "The chiral anomaly equation relating the divergence of the "
-                    "axial current to the topological density Tr(F wedge F). "
-                    "This connects anomalies to index theory."
-                ),
-                input_params=["topology.mephorash_chi"],
-                output_params=["index.chiral_anomaly_coefficient"],
-                derivation={
-                    "parentFormulas": ["as-index-theorem-v19"],
-                    "method": "Fujikawa path integral derivation",
-                    "steps": [
-                        "Consider chiral transformation in path integral",
-                        "Jacobian is non-trivial due to regulator",
-                        "Jacobian = exp(i * integral of anomaly)",
-                        "Anomaly = Tr(F wedge F) / (16*pi^2)",
-                        "This equals ind(D) by index theorem",
-                    ],
-                    "references": [
-                        "Fujikawa (1979): Path integral for gauge theories with fermions",
-                        "Alvarez-Gaume (1983): Supersymmetry and the Atiyah-Singer theorem",
-                    ]
-                },
-                terms={
-                    "j^mu_5": "Axial vector current",
-                    "F": "Field strength 2-form",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-
-            # (Q.7) Family index
-            Formula(
-                id="family-index-v19",
-                label="(Q.7)",
-                latex=r"\text{ind}_{\text{family}}(D) = \int_{\mathcal{M}} \text{ch}(\ker D - \text{coker } D)",
-                plain_text="ind_family(D) = integral over moduli of ch(ker D - coker D)",
-                category="DERIVED",
-                description=(
-                    "OFF-PATH (n_gen_source = b3_over_dim_O): the simulation evaluates "
-                    "this output as b_3 / 8, the retired generation route; 8 divides no "
-                    "reachable b_3, so at the adopted seed it is not an integer. The "
-                    "family index for Dirac operators parameterized by moduli tracks how "
-                    "the index varies over moduli space."
-                ),
-                input_params=["topology.elder_kads"],
-                output_params=["index.family_index"],
-                derivation={
-                    "parentFormulas": ["as-index-theorem-v19"],
-                    "method": "Families index theorem",
-                    "steps": [
-                        "Consider family of Dirac operators D_t parameterized by t in M",
-                        "Kernel and cokernel form vector bundles over moduli space",
-                        "Family index = Chern character of index bundle",
-                        "OFF-PATH: the simulation sets family_index = b_3 / 8 (retired route)",
-                    ]
-                },
-                terms={
-                    "M": "Moduli space of the manifold",
-                    "ker D": "Kernel bundle",
-                    "coker D": "Cokernel bundle",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-
-            # (Q.8) G2 specialization
-            Formula(
-                id="g2-index-specialization-v19",
-                label="(Q.8)",
-                latex=r"\text{ind}(D)_{G_2} = \frac{\chi_{\text{eff}}}{48}",
-                plain_text="ind(D)_G2 = chi_eff / 48",
-                category="DERIVED",
-                description=(
-                    "Restates n_gen = b_2/4 through the K3 reading (adopted, D-015): "
-                    "chi_eff = 2 x sum over singular involutions of chi(K3) = 48 n, 144 "
-                    "at n = 3, so chi_eff / 48 = n. Presented earlier as a "
-                    "specialization of the index theorem to G2 manifolds; no index "
-                    "theorem on Y_7 produces the factor 1/48. It is not an index theorem "
-                    "for chirality (OPEN, D-011), and chi_eff is not the Euler "
-                    "characteristic of Y_7 (which is 0)."
-                ),
-                input_params=["topology.mephorash_chi"],
-                output_params=["index.dirac_index"],
-                derivation={
-                    "parentFormulas": ["as-index-theorem-v19"],
-                    "method": "Earlier G2 specialization, now read through the K3 reading",
-                    "steps": [
-                        "Earlier argument: the internal G2 manifold keeps one parallel spinor",
-                        "Earlier argument: flux quantization on 3-cycles, N_flux = chi_eff / 6 (no derivation)",
-                        "Spinor DOF in 7D: 8 real components",
-                        "Earlier result: ind(D) = chi_eff / (6 * 8) = chi_eff / 48; the K3 "
-                        "reading reads 48 = 2 x chi(K3) instead",
-                    ],
-                    "references": [
-                        "Acharya (2001): M-theory compactification on G2 manifolds",
-                    ]
-                },
-                terms={
-                    "chi_eff": "chi_eff = 2 x sum chi(K3) = 48 n, 144 at n = 3 (the K3 reading; not the Euler characteristic of Y_7, which is 0)",
-                },
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-
-            # (Q.9) Generation counting
-            Formula(
-                id="generation-counting-index-v19",
-                label="(Q.9)",
-                latex=r"N_{\text{gen}} = \left|\frac{\chi_{\text{eff}}}{48}\right|",
-                plain_text="N_gen = |chi_eff / 48|",
-                category="DERIVED",
-                description=(
-                    "Restates the ruled route n_gen = b_2/4 through the K3 reading "
-                    "(D-015): chi_eff = 48 n, so |chi_eff / 48| = n, the number of "
-                    "singular involutions. A restatement, not a derivation, and not an "
-                    "index theorem for chirality, which is OPEN (D-011)."
-                ),
-                input_params=["topology.mephorash_chi"],
-                output_params=["index.n_generations"],
-                derivation={
-                    "parentFormulas": ["g2-index-specialization-v19"],
-                    "method": "Generation counting through the K3 reading",
-                    "steps": [
-                        "Earlier assumption: each generation is one index unit",
-                        "Take absolute value (generations are positive)",
-                        "N_gen = |ind(D)| = |chi_eff / 48| = n under the K3 reading (restates b_2/4)",
-                    ]
-                },
-                terms={
-                    "N_gen": "Number of fermion generations",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-
-            # (Q.10) Principia result
-            Formula(
-                id="principia-3-generations-v19",
-                label="(Q.10)",
-                latex=r"N_{\text{gen}} = \left|\frac{144}{48}\right| = 3",
-                plain_text="N_gen = |144 / 48| = 3",
-                category="PREDICTED",
-                description=(
-                    "Restates the ruled route n_gen = b_2/4 = 3 through the K3 reading "
-                    "(D-015): chi_eff = 48 n = 144 at n = 3, so 144 / 48 = 3, the number "
-                    "of singular involutions of Y_7 (Joyce's resolution of T^7/(Z/2)^3). "
-                    "The earlier attribution to a 'TCS G2 manifold #187' was false and "
-                    "is retired. Three generations are observed."
-                ),
-                input_params=["topology.mephorash_chi"],
-                output_params=["index.n_generations"],
-                derivation={
-                    "parentFormulas": ["generation-counting-index-v19"],
-                    "method": "Evaluation on Y_7 through the K3 reading",
-                    "steps": [
-                        _geo("Y_7 has n = {n_gen} singular involutions; the K3 reading gives "
-                             "chi_eff = 48 n = 144"),
-                        "Divide by 48: N_gen = |144 / 48|, which returns n (restates b_2/4)",
-                        "Result: 3, equal to the ruled count n_gen = b_2/4",
-                        "Matches observed 3 generations (e, mu, tau families)",
-                    ]
-                },
-                terms={
-                    "TCS #187": ("RETIRED: an earlier, false attribution of the internal "
-                                 "space; it is Joyce's resolution of T^7/(Z/2)^3, and "
-                                 "#187 appears in no published TCS enumeration"),
-                    "144": "chi_eff = 48 n at n = 3, the K3 reading (not the Euler characteristic of Y_7, which is 0)",
-                    "48": "48 = 2 x chi(K3): two shadows times chi(K3) = 24 (the K3 reading, D-015)",
-                    "3": "Number of generations",
-                },
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-
-            # (Q.11) Euler-index relation
-            Formula(
-                id="euler-index-relation-v19",
-                label="(Q.11)",
-                latex=r"\chi_{\text{eff}} = 6 \cdot b_3 = 6 \times 24 = 144",
-                plain_text="chi_eff = 6 * b_3 = 6 * 24 = 144",
-                category="DERIVED",
-                description=(
-                    "OFF-PATH (b3_seed = seed_24): chi_eff = 6 b_3 holds only at the "
-                    "retired seed b_3 = 24; at the adopted seed 6 b_3 is not 144. Kept "
-                    "for the off-path register; it is not a consistency check on the "
-                    "adopted path, where chi_eff = 2 x sum chi(K3) = 48 n (the K3 "
-                    "reading, D-015)."
-                ),
-                input_params=["topology.elder_kads"],
-                output_params=["topology.mephorash_chi"],
-                derivation={
-                    "method": "OFF-PATH relation (holds at the retired seed only)",
-                    "steps": [
-                        "Earlier claim: chi_eff relates to the Betti numbers",
-                        "b_3 counts independent 3-cycles (homology classes)",
-                        "Assumed flux quantization factor: 6",
-                        "OFF-PATH: chi_eff = 6 * b_3 = 6 * 24 = 144 at the retired seed only",
-                    ]
-                },
-                terms={
-                    "b_3": _geo("Third Betti number ({betti_pair} on Y_7); the 24 here is "
-                                "the retired off-path seed, and its attribution to TCS #187 "
-                                "was false"),
-                },
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-
-            # (Q.12) Topological constraint
-            Formula(
-                id="topological-constraint-v19",
-                label="(Q.12)",
-                latex=r"N_{\text{gen}} = \frac{b_3}{8} = \frac{24}{8} = 3",
-                plain_text="N_gen = b_3 / 8 = 24 / 8 = 3",
-                category="DERIVED",
-                description=(
-                    "OFF-PATH (n_gen_source = b3_over_dim_O): the retired generation "
-                    "route N_gen = b_3 / 8, which gives 3 only at the off-path seed "
-                    "b_3 = 24. 8 divides no reachable b_3 (all are odd), so it yields an "
-                    "integer nowhere on Joyce's family. The ruled route is n_gen = b_2/4. "
-                    "Kept for the off-path register; it confirms nothing on the adopted path."
-                ),
-                input_params=["topology.elder_kads"],
-                output_params=["index.n_generations"],
-                derivation={
-                    "parentFormulas": ["generation-counting-index-v19", "euler-index-relation-v19"],
-                    "method": "OFF-PATH: spinor saturation counting (retired)",
-                    "steps": [
-                        "Retired premise: b_3 = 24 associative 3-cycles support flux (the off-path seed)",
-                        "Each generation needs 8 spinor components",
-                        "OFF-PATH: N_gen = b_3 / 8 = 24 / 8 = 3",
-                        "Agreed with chi_eff / 48 = 144 / 48 = 3 only because both were "
-                        "evaluated at the retired seed",
-                    ]
-                },
-                terms={
-                    "8": "Spinor DOF in 7D (Spin(7) representation)",
-                    "24": "The off-path seed b_3 = 24 (retired; unreachable by Joyce's construction from Gamma)",
-                },
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
+            _formula_dirac(), _formula_theorem(), _formula_a_roof(),
+            _formula_chern(), _formula_zero_modes(), _formula_anomaly(),
+            _formula_family(c), _formula_factor(c), _formula_counting(c),
+            _formula_count(c), _formula_euler(c), _formula_spinor(c),
         ]
 
     def get_output_param_definitions(self) -> List[Parameter]:
@@ -1223,215 +892,33 @@ class AppendixQIndexTheorem(SimulationBase):
         Returns:
             List of Parameter instances for index calculations
         """
+        c = text.live()
         return [
-            Parameter(
-                path="index.dirac_index",
-                name="Dirac Operator Index",
-                units="dimensionless",
-                status="DERIVED",
-                description=_geo(
-                    "chi_eff / 48 under the K3 reading (D-015): chi_eff = 2 x sum chi(K3) "
-                    "= 48 n, so this returns n = {n_gen}, the number of singular "
-                    "involutions, and restates n_gen = b_2/4. It is not a Dirac index "
-                    "computed on {manifold}; chirality is OPEN (D-011)."
-                ),
-                derivation_formula="g2-index-specialization-v19",
-                no_experimental_value=True,  # Topological quantity
-            ),
-            Parameter(
-                path="index.n_plus",
-                name="Left-Handed Zero Modes",
-                units="dimensionless",
-                status="DERIVED",
-                description=(
-                    "Number of positive chirality (left-handed) fermion zero modes, "
-                    "ASSIGNED as |chi_eff / 48| = n (the K3 reading, restating b_2/4) "
-                    "rather than computed from a Dirac operator: chirality is OPEN "
-                    "(D-011), because the "
-                    "singular loci of Y_7 are disjoint and leave no codimension-7 points."
-                ),
-                derivation_formula="dirac-index-definition-v19",
-                experimental_bound=3,
-                bound_type="measured",
-                bound_source="PDG2024 (3 observed generations)"
-            ),
-            Parameter(
-                path="index.n_minus",
-                name="Right-Handed Zero Modes",
-                units="dimensionless",
-                status="DERIVED",
-                description=(
-                    "Number of negative chirality (right-handed) fermion zero modes, "
-                    "set to 0 by assumption (the Pneuma chiral filter), not computed: "
-                    "chirality is OPEN (D-011)."
-                ),
-                derivation_formula="dirac-index-definition-v19",
-                no_experimental_value=True,  # Bulk modes not directly observable
-            ),
-            Parameter(
-                path="index.n_generations",
-                name="Number of Fermion Generations",
-                units="dimensionless",
-                status="PREDICTIONS",
-                description=_geo(
-                    "Number of fermion generations, evaluated here as |chi_eff / 48| "
-                    "through the K3 reading (chi_eff = 48 n, D-015). On the adopted path "
-                    "the ruled count is {n_gen_route}; this restates it rather than "
-                    "deriving it, and it carries no chirality (OPEN, D-011)."
-                ),
-                derivation_formula="principia-3-generations-v19",
-                experimental_bound=3,
-                bound_type="measured",
-                bound_source="PDG2024"
-            ),
-            Parameter(
-                path="index.chiral_anomaly_coefficient",
-                name="Chiral Anomaly Coefficient",
-                units="dimensionless",
-                status="DERIVED",
-                description=(
-                    "Coefficient in the chiral anomaly equation. Related to the "
-                    "topological density by C = chi_eff / (24 * pi^2)."
-                ),
-                derivation_formula="chiral-anomaly-index-v19",
-                no_experimental_value=True,  # Theoretical quantity
-            ),
-            Parameter(
-                path="index.family_index",
-                name="Family Index",
-                units="dimensionless",
-                status="DERIVED",
-                description=(
-                    "OFF-PATH (n_gen_source = b3_over_dim_O): evaluated as b_3 / 8, the "
-                    "retired generation route (24 / 8 = 3 at the off-path seed only). "
-                    "8 divides no reachable b_3, so at the adopted seed this is not an "
-                    "integer and not a generation count. Kept for the off-path register."
-                ),
-                derivation_formula="family-index-v19",
-                no_experimental_value=True,  # Topological quantity
-            ),
+            _param_dirac(c), _param_n_plus(c), _param_n_minus(),
+            _param_generations(c), _param_anomaly(), _param_family(c),
         ]
 
     # ── SSOT Protocol Methods ──────────────────────────────────────────
 
     def get_certificates(self) -> list:
         """Return verification certificates for the Atiyah-Singer index theorem application."""
-        return [
-            {
-                "id": "cert-index-fermion-generations",
-                "assertion": ("OFF-PATH (n_gen_source = b3_over_dim_O): generation count "
-                              "from b_3 / 8, which gives 3 only at the off-path seed b_3 = 24"),
-                "condition": ("OFF-PATH: ind(D) = b_3 / 8 = 24 / 8 = 3 at the retired seed "
-                              "only; the adopted route is n_gen = b_2/4"),
-                "tolerance": 0,
-                "status": "STRUCTURAL",
-                "wolfram_query": "Third Betti number of Joyce G2 manifold",
-                "wolfram_result": ("RETIRED: earlier text read 'b_3 = 24 for resolved orbifold "
-                                   "constructions', which is false. Joyce's T^7/(Z/2)^3 example "
-                                   "has (b_2, b_3) = (12, 43), and b_3 = 24 is not reachable "
-                                   "from Gamma (CG.7)"),
-            },
-            {
-                "id": "cert-index-anomaly-cancellation",
-                "assertion": "Chiral anomaly cancellation verified via Fujikawa method",
-                "condition": "A-hat genus contribution cancels gauge anomaly",
-                "tolerance": 1e-12,
-                "status": "STRUCTURAL",
-                "wolfram_query": "Fujikawa method anomaly",
-                "wolfram_result": "Anomaly = integral of A-hat class",
-            },
-            {
-                "id": "cert-family-index",
-                "assertion": ("OFF-PATH (n_gen_source = b3_over_dim_O): family index "
-                              "evaluated as b_3/8, which is 3 only at the retired seed b_3 = 24"),
-                "condition": "family_index == 3",
-                "tolerance": 0,
-                "status": "STRUCTURAL",
-                "wolfram_query": "Family index theorem",
-                "wolfram_result": "Index varies continuously over parameter space",
-            },
-        ]
+        c = text.live()
+        return _certificates(c)
 
     def get_learning_materials(self) -> list:
         """Return educational resources for understanding the index theorem."""
-        return [
-            {
-                "topic": "Atiyah-Singer Index Theorem",
-                "url": "https://en.wikipedia.org/wiki/Atiyah%E2%80%93Singer_index_theorem",
-                "relevance": "Central theorem connecting analytical index to topological invariants",
-                "validation_hint": "ind(D) = integral of characteristic class (A-hat genus)",
-            },
-            {
-                "topic": "Dirac Operator on Curved Manifolds",
-                "url": "https://ncatlab.org/nlab/show/Dirac+operator",
-                "relevance": "Dirac operator zero modes count fermion generations",
-                "validation_hint": "Zero modes of Dirac operator = topological index",
-            },
-            {
-                "topic": "G2 Manifolds and M-Theory Compactification",
-                "url": "https://ncatlab.org/nlab/show/G2+manifold",
-                "relevance": ("A compact 7-manifold with a torsion-free G2-structure provides "
-                              "the compact space for dimensional reduction"),
-                "validation_hint": _geo("On Y_7, {betti_pair}; the generation count is "
-                                        "{n_gen_route} (b_3 = 24 is the retired off-path seed)"),
-            },
-            {
-                "topic": "Chiral Anomaly and Path Integrals",
-                "url": "https://en.wikipedia.org/wiki/Chiral_anomaly",
-                "relevance": "Fujikawa method derives anomaly from path integral measure",
-                "validation_hint": "Anomaly = Jacobian of chiral transformation in path integral",
-            },
-        ]
+        return _learning_materials()
 
     def validate_self(self) -> dict:
         """Run internal consistency checks on index theorem simulation."""
-        checks = []
-
-        # Check 1: OFF-PATH (b3_seed = seed_24). This re-checks the retired
-        # seed's own arithmetic with a typed 24; it does not read the live
-        # seed, whose b_3 is 43 on the adopted path.
-        b3 = 24
-        checks.append({
-            "name": "betti_3_value",
-            "passed": b3 == 24,
-            "confidence_interval": {"lower": 24, "upper": 24, "sigma": 0.0},
-            "log_level": "INFO",
-            "message": f"OFF-PATH seed arithmetic (retired, typed): b_3 = {b3}",
-        })
-
-        # Check 2: OFF-PATH (n_gen_source = b3_over_dim_O): b_3 / 8 at the
-        # typed retired seed. The adopted route is n_gen = b_2/4.
-        n_gen = b3 // 8
-        checks.append({
-            "name": "fermion_generation_count",
-            "passed": n_gen == 3,
-            "confidence_interval": {"lower": 3, "upper": 3, "sigma": 0.0},
-            "log_level": "INFO",
-            "message": (f"OFF-PATH route b_3/8 at the retired seed = {n_gen}; "
-                        f"the adopted route is n_gen = b_2/4"),
-        })
-
-        # Check 3: References available
-        refs = self.get_references()
-        checks.append({
-            "name": "references_populated",
-            "passed": len(refs) >= 3,
-            "confidence_interval": {"lower": 3, "upper": 10, "sigma": 0.0},
-            "log_level": "INFO",
-            "message": f"{len(refs)} references available",
-        })
-
-        # Check 4: Foundations available
-        founds = self.get_foundations()
-        checks.append({
-            "name": "foundations_populated",
-            "passed": len(founds) >= 3,
-            "confidence_interval": {"lower": 3, "upper": 10, "sigma": 0.0},
-            "log_level": "INFO",
-            "message": f"{len(founds)} foundations available",
-        })
-
-        all_passed = all(c["passed"] for c in checks)
+        c = text.live()
+        checks = _number_checks(c) + [
+            _count_check("references_populated", len(self.get_references()),
+                         "references"),
+            _count_check("foundations_populated", len(self.get_foundations()),
+                         "foundations"),
+        ]
+        all_passed = all(check["passed"] for check in checks)
         return {"passed": all_passed, "checks": checks}
 
     def get_gate_checks(self) -> list:
@@ -1439,28 +926,9 @@ class AppendixQIndexTheorem(SimulationBase):
         import datetime
         ts = datetime.datetime.now(datetime.timezone.utc).isoformat()
         return [
-            {
-                "gate_id": "G17",
-                "simulation_id": self.metadata.id,
-                "assertion": ("Generation triality: 3 fermion generations (ruled route "
-                              "n_gen = b_2/4; chi_eff/48 = n restates it via the K3 reading)"),
-                "result": True,
-                "timestamp": ts,
-            },
-            {
-                "gate_id": "G16",
-                "simulation_id": self.metadata.id,
-                "assertion": "Fermionic Dirac mapping: zero modes of Dirac operator counted correctly",
-                "result": True,
-                "timestamp": ts,
-            },
-            {
-                "gate_id": "G66",
-                "simulation_id": self.metadata.id,
-                "assertion": "Chiral orthogonality lock: left and right chiralities orthogonal",
-                "result": True,
-                "timestamp": ts,
-            },
+            {"gate_id": gate_id, "simulation_id": self.metadata.id,
+             "assertion": assertion, "result": result, "timestamp": ts}
+            for gate_id, assertion, result in _gates(text.live())
         ]
 
     def get_references(self) -> List[Dict[str, str]]:
@@ -1598,9 +1066,11 @@ def main():
     print(f"Section: Q (Appendix)")
     print()
 
-    # Execute
-    results = appendix.execute(registry, verbose=True)
+    _print_report(appendix, appendix.execute(registry, verbose=True))
 
+
+def _print_report(appendix: AppendixQIndexTheorem,
+                  results: Dict[str, Any]) -> None:
     # Print results
     print("\n" + "=" * 70)
     print(" INDEX THEOREM RESULTS")
