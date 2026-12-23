@@ -22,6 +22,11 @@ do not add new claims about the framework.
   `seed_24`, `seed_7_joyce`, `seed_19_joyce`, plus one test per false claim removed, plus `run()` unchanged.
 - "Before" dumps: `D:\ClaudeScratch\metaphysica\p3app\<module>\before`. Make "after" with the same script
   (`D:\ClaudeScratch\metaphysica\sec_dump.py`) into `...\after` and explain every difference.
+- Certificate status is one of PASS, FAIL, OFFLINE, STRUCTURAL, WITHDRAWN; not evaluated is OFFLINE. A gate that
+  is not evaluated has result False and says so. Every formula has 3 or more `derivation.steps`. A chosen
+  number has parameter status ANSATZ, not DERIVED. Check with `test_ssot_full_compliance.py` (over 5 minutes);
+  `D:\ClaudeScratch\metaphysica\p3app\rules.py` runs its nine rules on the named modules only.
+- Progress: P, Q and S are done. D and `foundations` are not started; their "before" dumps exist.
 - A bare 144, 288, 125, 163 or 137.036 in a text module fails `tests/test_value_context_audit.py`.
 
 ## S, spectral residue
