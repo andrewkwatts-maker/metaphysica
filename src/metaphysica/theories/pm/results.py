@@ -23,7 +23,10 @@ import json
 import math
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Mapping, Optional
+
+from metaphysica.testground.constraints import (constraints_from_options,
+                                                violations)
 
 N_GEN_TARGET = 3
 # Build steps (ids from metaphysica.build) whose failure means the path did not
@@ -82,6 +85,11 @@ def _get(doc: Any, *keys: Any) -> Any:
         except (KeyError, IndexError, TypeError):
             return None
     return doc
+
+
+def run_dof(root: Path) -> Optional[int]:
+    """Scored degrees of freedom of a build, or None."""
+    return (_chi2(root) or {}).get("dof")
 
 
 def _scoreboard(root: Path) -> Optional[dict]:
@@ -215,7 +223,7 @@ def main_entry() -> dict:
             "selection": dict(_variants().active_selection()),
             "deviation": None,
             "why": "The active path: every fork at its adopted option.",
-            "decision_refs": []}
+            "decision_refs": [], "nogo": nogo_of({})[0]}
 
 
 def deviation_entry(fork: str, option: str) -> dict:
@@ -235,3 +243,63 @@ def deviation_entry(fork: str, option: str) -> dict:
             "summary": opt.summary, "consequence": opt.consequence,
             "decision_refs": _decision_refs(spec.notes, opt.summary,
                                             opt.consequence)}
+
+
+def _option(fork: str, option: str) -> Any:
+    spec = _variants().FORKS.get(fork)
+    opt = next((o for o in spec.options if o.id == option), None) if spec else None
+    if opt is None:
+        raise ValueError("unknown fork option %s--%s" % (fork, option))
+    return opt
+
+
+def nogo_of(departures: Mapping[str, str]) -> tuple:
+    """``(nogo block, decision refs)``: a refuted option or a broken constraint."""
+    var = _variants()
+    selection = dict(var.active_selection(), **departures)
+    refuted = [o for o in (_option(f, v) for f, v in sorted(departures.items()))
+               if o.status == var.DISABLED]
+    broken = violations(selection, constraints_from_options(var.FORKS))
+    reasons = [o.kill_condition or o.consequence for o in refuted]
+    reasons += ["%s (%s)" % pair for pair in broken]
+    certainty = None
+    if refuted:
+        sure = [o.certainty for o in refuted]
+        certainty = "certain" if "certain" in sure else "reassessable"
+    kind = "disabled" if refuted else "constraint" if broken else None
+    refs = sorted({d for o in refuted for d in o.decision_refs})
+    return ({"is": kind is not None, "kind": kind, "reasons": reasons,
+             "certainty": certainty}, refs)
+
+
+def _combo_entry(path_id: str, departures: Mapping[str, str]) -> dict:
+    """A named or unnamed combination: the options' own texts, joined."""
+    pairs = sorted(departures.items())
+    options = [_option(f, v) for f, v in pairs]
+    listed = ", ".join("%s = %s" % p for p in pairs)
+    refs = {d for o in options
+            for d in _decision_refs(o.summary, o.consequence)}
+    disabled = any(o.status == _variants().DISABLED for o in options)
+    return {"label": path_id[2:].replace("_", " ")
+                     if path_id.startswith("c_") else listed,
+            "status": "disabled" if disabled else "considered",
+            "deviation": None,
+            "summary": " ".join(o.summary for o in options),
+            "consequence": " ".join(o.consequence for o in options),
+            "decision_refs": sorted(refs)}
+
+
+def path_entry(rec: Mapping[str, Any]) -> dict:
+    """Manifest fields of one run record (see ``publish.enumerate_runs``)."""
+    departures = rec["departures"]
+    if rec["fork"]:
+        entry = deviation_entry(rec["fork"], rec["option"])
+        if rec["repair"]:
+            entry["label"] += " (repaired with %s)" % ", ".join(
+                "%s = %s" % p for p in sorted(rec["repair"].items()))
+    else:
+        entry = _combo_entry(rec["path"], departures)
+    entry["selection"] = dict(_variants().active_selection(), **departures)
+    entry["nogo"], refs = nogo_of(departures)
+    entry["decision_refs"] = sorted(set(entry["decision_refs"]) | set(refs))
+    return entry

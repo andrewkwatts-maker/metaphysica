@@ -10,7 +10,8 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Union
+from typing import (Any, Callable, Dict, List, Mapping, Optional, Sequence,
+                    Union)
 
 RANKING_SCHEMA = "path_ranking/1"
 REASONABLE_CLASS = "reasonable"
@@ -91,3 +92,24 @@ def summary(ranking: Mapping[str, Any],
                        "delta_chi2": r.get("delta_chi2"),
                        "selection": dict(r.get("selection") or {})}
                       for r in rows]}
+
+
+def published_fields(ranking: Optional[Mapping[str, Any]],
+                     previous: Sequence[Mapping[str, Any]]
+                     ) -> Callable[[str], Dict[str, Any]]:
+    """What the path index copies from a ranking document (None: nothing) and
+    from the index it replaces, per path id."""
+    if ranking is not None and ranking.get("schema") != RANKING_SCHEMA:
+        raise ValueError("ranking schema is not %s" % RANKING_SCHEMA)
+    doc = ranking or {"rows": [], "unranked": []}
+    rows = {r["path_id"]: r for r in list(doc["unranked"]) + list(doc["rows"])}
+    before = {p["id"]: p.get("rank") for p in previous}
+
+    def fields(path_id: str) -> Dict[str, Any]:
+        row = rows.get(path_id, {})
+        out = {k: row.get(k) for k in ("rank", "rows_scored", "rows_total")}
+        out.update(rank_prev=before.get(path_id),
+                   candidate=bool(row.get("reasonable")))
+        return out
+
+    return fields
