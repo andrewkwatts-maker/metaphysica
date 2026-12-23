@@ -28,6 +28,9 @@ def claims(text):
 
 @pytest.fixture(scope="module")
 def ran():
+    # A registry of its own: an ESTABLISHED b_3 left in the shared one stops
+    # every later module from setting its own.
+    saved, PMRegistry._instance = PMRegistry._instance, None
     reg = PMRegistry()
     for path, value in (("topology.elder_kads", det.path_b3()),
                         ("topology.mephorash_chi", 144),
@@ -39,7 +42,8 @@ def ran():
     out = sim.run(reg)
     params = {p.path: p for p in sim.get_output_param_definitions()}
     certs = {c["id"]: c for c in sim.get_certificates()}
-    return sim, out, params, certs
+    yield sim, out, params, certs
+    PMRegistry._instance = saved
 
 
 def test_statuses(ran):

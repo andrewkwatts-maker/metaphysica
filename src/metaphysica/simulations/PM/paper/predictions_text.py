@@ -38,8 +38,11 @@ from metaphysica.simulations.PM.paper.results_text import (
 )
 
 #: Model inputs of the section. None is derived from the internal space.
+#: 144 is typed; it equals chi_eff on some paths only (see the note below).
 NORMALISATION = 144
 N_BRIDGES = 12
+#: Measured inverse fine-structure constant, rounded (CODATA 2022).
+ALPHA_INV_CODATA = 137.036
 ALPHA_LEAK = 1.0 / math.sqrt(6.0)
 ALPHA_T = 2.6
 #: Mirror temperature ratio, calibrated to the Planck dark-matter abundance.
@@ -276,7 +279,7 @@ def axion_values() -> str:
 
 def axion_fa_floor(coupling: float = 1e-12) -> float:
     """f_a in GeV at which alpha/(2 pi f_a), times an O(1) factor C, is it."""
-    return 1.0 / (137.036 * 2.0 * math.pi * coupling)
+    return 1.0 / (ALPHA_INV_CODATA * 2.0 * math.pi * coupling)
 
 
 def axion_note() -> str:

@@ -204,7 +204,7 @@ class PredictionsAggregatorV16(SimulationBase):
         # alpha_leak = 1/sqrt(6) ~ 0.408: cross-shadow coupling strength
         alpha_leak = 1.0 / math.sqrt(6)
         # P_leak = (1/144) * e^{-12} ~ 4.27e-8: bridge leakage probability
-        vacuum_noise_fraction = (1.0 / 144.0) * math.exp(-12)
+        vacuum_noise_fraction = (1.0 / _t.NORMALISATION) * math.exp(-12)
         # T_omega^2 = 1/6 ~ 0.167: torsion polarization anomaly
         gw_torsion_anomaly = 1.0 / 6.0
 
@@ -1265,7 +1265,7 @@ class PredictionsAggregatorV16(SimulationBase):
                 content=(
                     "Additional observables from the two-layer OR bridge include: "
                     "CMB polarization excess ΔP ~ P<sub>leak</sub> · ℏω<sub>CMB</sub>/(kT<sub>CMB</sub>) ≈ 10⁻⁷ (CMB-S4), "
-                    "QED vacuum correction δ<sub>QED</sub> ~ P<sub>leak</sub> · α ≈ " + _t.sci(_t.leak_probability() / 137.036, 1) + " (next-gen g-2), "
+                    "QED vacuum correction δ<sub>QED</sub> ~ P<sub>leak</sub> · α ≈ " + _t.sci(_t.leak_probability() / _t.ALPHA_INV_CODATA, 1) + " (next-gen g-2), "
                     "and chirality reversal probability P<sub>reverse</sub> ≈ 3×10⁻⁶ (cross-shadow chirality flip). "
                     "All predictions trace to base probability P<sub>leak</sub> = (1/144) · e⁻¹² ≈ " + _t.leak_value() + "."
                 )
