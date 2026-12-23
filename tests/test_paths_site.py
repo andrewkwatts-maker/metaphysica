@@ -12,7 +12,8 @@ REPO = Path(__file__).resolve().parent.parent
 SITE = REPO / "src" / "metaphysica" / "website"
 PAGES = sorted((SITE / "Pages").glob("*.html")) + [SITE / "index.html"]
 NODE = shutil.which("node")
-PATH_JS = [SITE / "js" / "pm-path-context.js", SITE / "js" / "pm-paths-page.js"]
+PATH_JS = [SITE / "js" / "pm-path-context.js", SITE / "js" / "pm-paths-page.js",
+           SITE / "js" / "pm-path-switcher.js"]
 JS_FILES = PATH_JS + [SITE / "js" / "pm-constants-loader.js"]
 JS_TESTS = sorted((REPO / "tests" / "js").glob("*.test.mjs"))
 

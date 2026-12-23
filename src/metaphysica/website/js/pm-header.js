@@ -142,6 +142,7 @@ function createHeaderHTML(activePageId = '') {
       <div class="header-top-row">
         <a href="${homeHref}" class="site-title">Principia Metaphysica</a>
         <div class="header-controls">
+          <div class="pm-path-slot"></div>
           <!-- The global Normal/EML pill switcher and the Speculation toggle
                were removed 2026-08-25. Math notation is chosen per formula
                card (js/pm-math-toggle.js, defaulting to normal), and
@@ -275,6 +276,9 @@ export function injectHeader(activePageId = '', options = {}) {
         bcTarget.insertAdjacentHTML('afterbegin', breadcrumbHTML);
       }
     }
+
+    // pm-path-context.js mounts the path switcher in the header's slot.
+    document.dispatchEvent(new CustomEvent('pm-header-ready'));
   }
 
   // Setup mobile menu toggle
