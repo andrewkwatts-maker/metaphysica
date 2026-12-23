@@ -1,4 +1,4 @@
-Next step: Phase 4 W4 of `docs/plan/programme/design/P9_PATH_BUILDS.md` (section 7). W2 and W7 are finished; the published formats are in `docs/plan/paths/contracts.md`.
+Next step: Phase 4 W5 of `docs/plan/programme/design/P9_PATH_BUILDS.md` (sections 5 and 7: the six formatters and `{{param:key}}` use one `PMPath.display`, and each loader shows its error state on status 424). Split it into two agent jobs, formatters and loaders; W4 in one job reached 124k tokens. W2, W4 and W7 are finished; the published formats are in `docs/plan/paths/contracts.md`.
 
 In parallel (a second session, by agreement): Phase 3 item 2 of `docs/plan/programme/PLAN_2026-12-23.md`. Appendices p, q and s are done. Next: fix the Rule 1 regressions (listed under "Open" below), then `appendix_d_alignment.py`, then `foundations.py`. Brief and acceptance rules: `docs/plan/programme/design/P3_APPENDICES_SQPD.md`. That session does not touch `testground/results/*`, `theories/pm/{results,path_compare}.py`, `tests/testground/*` or `docs/plan/paths/contracts.md`.
 
@@ -21,7 +21,7 @@ End goal and route (the owner asked on 2026-12-23 for end goals, status updates 
 | Step | What | Rough estimate |
 |---|---|---|
 | 1 | Phase 3 items 2 to 5: cosmology sections, about 30 section and appendix files, lint, old-path sections | 3 to 5 h |
-| 2 | Phase 4 W4 to W9 | 4 to 7 h |
+| 2 | Phase 4 W5 to W9 | 4 to 7 h |
 | 3 | W10: build and publish every option | 3.6 to 7.9 h if serial |
 | 4 | Phase 5: clean build, five shards, CI, release | 1 to 2 h if green first time |
 
@@ -60,6 +60,10 @@ State on 2026-12-23
 - **Owner rules, 2026-12-23:** reason from the geometry and do not fit; use switches to explore, and leave a note at each end point saying why it fails and why the current path is best. The first lead and its terms are in `design/P8_GENERALIZED_DESCENTS.md`, "Reasons before numbers". The work item is Phase 3 item 6 in the plan.
 - **Owner request, 2026-12-23, not started:** a range of seeds, descents and scales as switches, and generalized formulas and simulations with an A/B guard. Proposal and three owner decisions: `design/P8_GENERALIZED_DESCENTS.md`.
 - **Phase 4, W2b is done** (`8668480`).
+- **Phase 4, W4 is done.** Brief: `design/P9_W4_SWITCHER_BRIEF.md`. Code: `website/js/pm-path-switcher.js` (groups, "change one fork") and `pm-path-context.js` (bar, no-go label, unknown-path notice). Tests T5 (js), T8 and T17 are in `tests/js/`, with a shared fake page in `fake_dom.mjs`.
+  - Checked in headless Chromium at 375 and 1280 px on a fixture index: no sideways scroll, no script errors. Not checked: other browsers, a real `/2` index (none is published yet), measured contrast.
+  - `python -E -P D:/ClaudeScratch/metaphysica/w4/shot.py` takes the screenshots again. It serves the copy in `w4/site`, so copy changed JS there first.
+  - It must not reach the live site before W10 republishes the paths.
 - **Phase 4, W7 is done.** `fork_reads.json` has `by_step`, and a failing or tolerated step shows its real time. A partial build (`--only`, `--skip-sims`) keeps the other steps' reads and failures. The code is `src/metaphysica/build_records.py`. `tests/test_fork_read_discipline.py` refuses a look at the selection that `resolve` does not count, unless its ALLOWED list gives a reason.
   - Acceptance: a clean `--fast` build of `020ed8e` plus W7 finished with no failed step, in 703 s on a busy machine. Slowest steps: Run all simulations 180 s (exit 72, not sterile, as before), action ladder 87 s, racetrack pairs 84 s, theory overview 51 s, paper conclusions 49 s. 24 forks are read; 17 of 64 steps read none. Log: `D:\ClaudeScratch\metaphysica\w7\build.log`.
   - Limit of the read audit: the introduction renders its pinned text under `forced(default_geometry())`, so `b3_seed`, `n_gen_source` and `chi_eff_route` count as read on every path.
@@ -77,7 +81,7 @@ Making a section follow the path (used for the abstract and the introduction)
 - Reuse `w0_comparison`, `generations_status`, `moduli_status` and `flavour_gap` from `introduction_text.py`.
 
 Remaining phases
-1. Phase 4, `design/P9_PATH_BUILDS.md`: W4, W5, W6, W12, W9, W8, W10. Notes: `D:\ClaudeScratch\metaphysica\w2\handoff.md`. W2 is done (`d6feeff` and the contract commit after it); it has published only synthetic test trees, never a real sweep. A real publish is refused until the build writes `fingerprint` to `build_status.json`. Values can still be borrowed at `website/index.html:503-532`, `Pages/geometry-to-physics.html:31` and `Pages/paths.html:63-64`.
+1. Phase 4, `design/P9_PATH_BUILDS.md`: W5, W6, W12, W9, W8, W10. Notes: `D:\ClaudeScratch\metaphysica\w2\handoff.md`. W2 is done (`d6feeff` and the contract commit after it); it has published only synthetic test trees, never a real sweep. A real publish is refused until the build writes `fingerprint` to `build_status.json`. Values can still be borrowed at `website/index.html:503-532`, `Pages/geometry-to-physics.html:31` and `Pages/paths.html:63-64`.
 2. Phase 3, items 2 to 5: the rest of the text that follows the path, the lint, and the facts in `docs/claude-context.md`. In `master_action.py` the 13D paragraph still says chi_eff/48 fixes three generations, and certificates, gate checks and `validate_self` still type PASS. `formula-registry.js` (`effective-action-4d`) and diagram 7 of `theory-diagrams.html` now carry fixed notes that hold on every path; they do not follow the path.
 3. Phase 5: clean build, five shards, a manual CI start (CI no longer starts by itself), then release R1. Check that the wheel contains `modelspace/data/layout_scores_1.json`: `maturin` is not installed here, so this is unchecked.
 
@@ -118,6 +122,8 @@ Waiting for the owner
 - Torsion pins: 24 or the live b3 (SP14). Section 10 of `design/P8_MODEL_SEARCH.md`.
 
 Defects found, not fixed
+- In print, the "Research status" disclaimer (`pm-header.js`, `injectHeader`) is near-white text on a pale box, so it cannot be read. Its colour is an inline `var(--text-primary)`. Fix it with W6, which owns the printed statements.
+- With `METAPHYSICA_OUT` unset, `test_export_active_path_only.py` fails on `geometry.k_gimel`, because it reads an older build. It passes with `METAPHYSICA_OUT` set to this repo.
 - The design table calls `R` and `psi_kin` in the 4D action reductions; the engine labels them DECLARED, and no 4D term is derived from 26D or 13D.
 - The gamma check uses a coupling of sigma to matter that the 4D action does not contain.
 - `paper/discussion.py:227` types eta = 0.113, the b3 = 24 value; the live one is `predictions_text.dispersion_coupling()`, 0.035.
