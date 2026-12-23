@@ -1,12 +1,12 @@
-Next step: finish round 3 of the closure search: write `docs/plan/programme/search/CODIM7_SCORES_3.md` from `D:\ClaudeScratch\metaphysica\r3\codim7.jsonl` (details under "Round 3"). Then Phase 4 W2c, which is no longer blocked.
+Next step: Phase 4 W2c (`changes.json`, summary additions) of `docs/plan/programme/design/P9_PATH_BUILDS.md`; notes in `D:\ClaudeScratch\metaphysica\w2\handoff.md`. It is no longer blocked.
 
 After that: Phase 3 item 2 of `docs/plan/programme/PLAN_2026-12-23.md`, appendices s, q, p and d_alignment, then `foundations`.
 
 Closure search (owner's direction, 2026-12-23: widen the searches, improve and check the geometric solutions, check the master actions, find closed paths)
 - **Round 2 is done and no path closes.** Rules `search/CLOSURE_GATES_2.md` (never edit), result `search/CLOSURE_SCORES_2.md`, table in `modelspace/closure_table.py`. The hyperbolic 7-manifold goes furthest without a failure (to K5), on one paper we have not recomputed; it has no SU(3) or SU(2).
-- **Round 3 (codimension-7 points) is in progress.** Rules `search/CODIM7_GATES_3.md` (never edit), code `modelspace/codim7_points.py`, scan `scripts/scan_codim7_points.py`, tests `tests/test_codim7_points.py`.
+- **Round 3 (codimension-7 points) is done: all 35 target classes fail, at all 944 points.** Result `search/CODIM7_SCORES_3.md`. Rules `search/CODIM7_GATES_3.md` (never edit), code `modelspace/codim7_points.py`, scan `scripts/scan_codim7_points.py`, tests `tests/test_codim7_points.py`.
   - Reason: x -> -x commutes with every stabiliser H, so with C -> -C it conjugates the gauge group at the point and keeps 4D chirality. Matter at a flat point is therefore not chiral. The curved cones of the literature escape, because their map inverts Z_k.
-  - At the time of writing 23 of the 35 target classes were scanned, and every point is FAIL. The scan can be resumed: `python -E -P D:/ClaudeScratch/metaphysica/r3/here.py scripts/scan_codim7_points.py <classes.pkl> <records.jsonl> <out.jsonl> --workers 8` (inputs in `D:\ClaudeScratch\metaphysica\d028`). It prints the counts for the scores file.
+  - The scan can be resumed or widened: `python -E -P D:/ClaudeScratch/metaphysica/r3/here.py scripts/scan_codim7_points.py <classes.pkl> <records.jsonl> <out.jsonl> --workers 8` (inputs in `D:\ClaudeScratch\metaphysica\d028`, results in `r3\codim7.jsonl`). The 35 classes take several minutes on a busy machine.
   - The other 185 classes with such points are not scanned (`--all`). The reason does not depend on the class.
   - Open: a discrete C field at the point that differs from its negative, and curved deformations of T^7/Gamma.
 - Code: `modelspace/volume_sources.py`, `flux_relaxation.py`, `condensing_loci.py`; `tests/actions_independent/` derives the actions again.
