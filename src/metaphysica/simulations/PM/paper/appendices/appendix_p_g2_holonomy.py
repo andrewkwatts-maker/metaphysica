@@ -488,10 +488,12 @@ def _brane_formulas(g: text.Geometry) -> List[Formula]:
 
 
 # ----------------------------------------------- certificates, checks, gates
-def _certificate(cert_id: str, holds: bool, assertion: str, condition: str,
-                 query: Optional[str] = None) -> Dict[str, Any]:
+def _certificate(cert_id: str, holds: Optional[bool], assertion: str,
+                 condition: str, query: Optional[str] = None) -> Dict[str, Any]:
+    """holds is None where nothing was evaluated: OFFLINE, not FAIL."""
+    status = "OFFLINE" if holds is None else "PASS" if holds else "FAIL"
     return {"id": cert_id, "assertion": assertion, "condition": condition,
-            "tolerance": 0.0, "status": "PASS" if holds else "FAIL",
+            "tolerance": 0.0, "status": status,
             "wolfram_query": query, "wolfram_result": "OFFLINE"}
 
 
@@ -511,14 +513,14 @@ def _certificates(g: text.Geometry) -> List[Dict[str, Any]]:
             "On flat R^7 the stabiliser of the standard 3-form in gl(7) has "
             "dimension %d (computed). Nothing on Y_7 is tested" % dim,
             "g2_dim == 7", "Dimensions[G2] == 14"),
-        _certificate("CERT_APPENDIX_P_RICCI_FLAT", g.established,
+        _certificate("CERT_APPENDIX_P_RICCI_FLAT", g.established or None,
                      _ricci_statement(g), "ricci_flat == True"),
         _certificate(
             "CERT_APPENDIX_P_BETTI", g.b3 == 24,
             "Third Betti number on this path is b3 = %d, compared with 24, the "
             "retired seed" % g.b3, "b3 == 24"),
         _certificate(
-            "CERT_APPENDIX_P_CHIRAL_SPECTRUM", False,
+            "CERT_APPENDIX_P_CHIRAL_SPECTRUM", None,
             "Anomaly freedom of a chiral spectrum: not evaluated. No chiral "
             "spectrum is derived (OPEN, D-011)", "anomaly_coefficient == 0"),
     ]

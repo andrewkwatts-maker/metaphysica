@@ -100,8 +100,9 @@ def test_certificates_checks_and_gates_are_evaluated(case):
     compact = name != "all_plus_one"
     certs = parts["get_certificates"]
     assert [c["id"] for c in certs] == CERT_IDS
-    assert [c["status"] == "PASS" for c in certs] == [
-        True, established, b3 == 24, False]
+    assert [c["status"] for c in certs] == [
+        "PASS", "PASS" if established else "OFFLINE",
+        "PASS" if b3 == 24 else "FAIL", "OFFLINE"]
     assert "not evaluated" in certs[3]["assertion"]
     report = parts["validate_self"]
     assert [c["passed"] for c in report["checks"]] == [

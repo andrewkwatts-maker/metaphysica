@@ -94,7 +94,7 @@ def _count_defaulted_call_sites() -> int:
 
 #: Measured 2026-09-14. A ratchet: call sites that declare their status are
 #: the goal, so this number may fall but must not rise.
-DEFAULTED_CALL_SITES_BASELINE = 45
+DEFAULTED_CALL_SITES_BASELINE = 30
 
 
 def test_defaulted_call_sites_do_not_increase():
