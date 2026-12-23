@@ -3,45 +3,21 @@
 Appendix S: Spectral Residue Methodology
 ========================================
 
-Principia Metaphysica - Spectral Residue Methods for Parameter Extraction
+The heat kernel, zeta function, determinant and wave trace of the Laplacian on
+a closed 7-manifold, and what the model publishes beside them.
 
-This appendix documents the spectral methodology that maps eigenvalues of the
-V_7 manifold Laplacian to physical constants of the Standard Model.
-
-The framework's postulate is that 125 eigenvalues of the internal G2
-manifold's Laplacian encode the fundamental parameters through:
-1. The spectral zeta function and its residues
-2. The Selberg trace formula connecting geometry to spectrum
-3. Spectral determinant regularization techniques
-
-Topics covered:
-- The 125 eigenvalues of the V_7 manifold Laplacian
-- Spectral zeta function zeta_V(s) and residue extraction
-- Mapping residues to Standard Model parameters
-- The trace formula connecting geometry to physics
-- Spectral determinant regularization and renormalization
-
-PHYSICAL INTERPRETATION:
-    The Laplacian eigenvalues on the G2 manifold V_7 form a discrete spectrum.
-    The spectral zeta function analytically continues this spectrum, and its
-    residues at specific poles encode topological and geometric invariants.
-    These invariants map directly to particle masses and coupling constants.
-
-KEY RESULT:
-    Res(zeta_V, s=7/2) ~ Vol(V_7) ~ M_Planck^7
-    Res(zeta_V, s=5/2) ~ integral(R) ~ gauge couplings
-    Res(zeta_V, s=3/2) ~ chi_eff ~ generations (restated, not derived)
-
-    chi_eff = 2 x sum chi(K3) = 48 n (the K3 reading, D-015), 144 at n = 3;
-    chi(V_7) itself is 0. chi_eff/48 = n restates n_gen = b_2/4. k_gimel =
-    b_3/2 + 1/pi is CALIBRATED at the off-path seed b_3 = 24 (D-007), where
-    it is 12 + 1/pi; topology.k_gimel follows the live seed.
+No Laplacian spectrum of Y_7 has been computed. The count 125 is an input, its
+split is a chosen classification, and the published volume, curvature and
+Euler "residues" are normalisations the model chose. The numbers and wording
+for the path in force are in `appendix_s_text.py`.
 
 References:
 - Minakshisundaram, S. & Pleijel, A. (1949) "Some properties of eigenfunctions"
 - Seeley, R. (1967) "Complex powers of an elliptic operator"
 - Gilkey, P. (1984) "Invariance Theory, the Heat Equation, and the Atiyah-Singer Index Theorem"
 - Dowker, J.S. & Critchley, R. (1976) "Effective Lagrangian and energy-momentum tensor in de Sitter space"
+- Duistermaat, J.J. & Guillemin, V.W. (1975) "The spectrum of positive elliptic
+  operators and periodic bicharacteristics"
 
 Copyright (c) 2025-2026 Andrew Keith Watts. All rights reserved.
 
@@ -50,14 +26,8 @@ Dedicated To:
     Our Messiah: Jesus Of Nazareth
 """
 
-import numpy as np
-from typing import Dict, Any, List, Optional
-import sys
-import os
-
-# Add parent directories to path for imports
-project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-sys.path.insert(0, project_root)
+import datetime
+from typing import Any, Dict, List, Optional
 
 from metaphysica.simulations.base import (
     SimulationBase,
@@ -66,85 +36,533 @@ from metaphysica.simulations.base import (
     Parameter,
     SectionContent,
     ContentBlock,
-    ReferenceEntry,
-    FoundationEntry,
 )
-try:  # pragma: no cover - optional during early migration
-    # Probed, not merely imported: a stub arithma imports cleanly and
-    # binds Expression to None, which `except ImportError` cannot see.
-    from metaphysica.simulations.core.arithma_backend import ARITHMA as _A
-    if _A is None:
-        raise ImportError('arithma backend is not usable')
-    def _arithma_num(v):
-        return _A.Expression.number(float(v))
-except Exception:  # pragma: no cover
-    _A = None  # type: ignore[assignment]
-    def _arithma_num(v):
-        return None
 from metaphysica.simulations.core.eml_integration import (
     eml_scalar as _eml_scalar,
-    eml_add as _eml_add,
-    eml_sub as _eml_sub,
-    eml_mul as _eml_mul,
-    eml_div as _eml_div,
 )
-def _arithma_add(a, b):
-    return None if a is None or b is None else a + b
-def _arithma_sub(a, b):
-    return None if a is None or b is None else a - b
-def _arithma_mul(a, b):
-    return None if a is None or b is None else a * b
-def _arithma_div(a, b):
-    return None if a is None or b is None else a / b
+from metaphysica.simulations.PM.paper.appendices import appendix_s_text as text
 
-# Import Single Source of Truth for derived constants
-try:
-    from metaphysica.simulations.core.FormulasRegistry import get_registry
-    _REG = get_registry()
-    _REGISTRY_AVAILABLE = True
-except ImportError:
-    _REG = None
-    _REGISTRY_AVAILABLE = False
+FORMULA_IDS = [
+    "spectral-laplacian-eigenvalue-v19",
+    "spectral-zeta-function-v19",
+    "spectral-residue-general-v19",
+    "spectral-volume-residue-v19",
+    "spectral-curvature-residue-v19",
+    "spectral-euler-residue-v19",
+    "spectral-trace-formula-v19",
+    "spectral-determinant-v19",
+    "spectral-heat-kernel-v19",
+    "spectral-mass-relation-v19",
+]
 
 
+# ------------------------------------------------------------------ formulas
+def _formula(number: int, latex: str, plain: str, tree: str, description: str,
+             method: str, steps: List[str], terms: Dict[str, str],
+             inputs: List[str], outputs: List[str], parents: tuple = (),
+             category: str = "ESTABLISHED", **numeric: Any) -> Formula:
+    """Formula (S.<number>); without a value it says why it has none."""
+    derivation: Dict[str, Any] = {"method": method, "steps": steps}
+    if parents:
+        derivation["parentFormulas"] = list(parents)
+    if "value" not in numeric:
+        numeric["non_numeric"] = "identity; nothing on Y_7 is evaluated"
+    return Formula(
+        id=FORMULA_IDS[number - 1], label="(S.%d)" % number, latex=latex,
+        plain_text=plain, eml_tree_str=tree, category=category,
+        description=description, derivation=derivation, terms=terms,
+        input_params=inputs, output_params=outputs, **numeric)
+
+
+def _spectrum_formulas(s: text.Spectral) -> List[Formula]:
+    """(S.1) to (S.3)."""
+    return [
+        _formula(
+            1, r"\Delta_{V_7} \psi_n = \lambda_n \psi_n, \quad "
+            r"0 = \lambda_0 < \lambda_1 \leq \lambda_2 \leq \ldots",
+            "Delta_V7 psi_n = lambda_n psi_n, 0 = lambda_0 < lambda_1 <= ...",
+            "ops.mul(eml_vec('lambda_n'), eml_vec('psi_n'))",
+            "The eigenvalue equation of the Laplacian on a closed Riemannian "
+            "manifold. No eigenvalue of Y_7 has been computed; that %d model "
+            "quantities are Laplacian modes is posited." % text.ACTIVE,
+            "Spectral theory of elliptic operators",
+            ["Delta = -div grad is non-negative, self-adjoint and elliptic",
+             "A closed manifold has a discrete spectrum",
+             "Weyl's law: N(lambda) ~ c_7 * Vol * lambda^{7/2}"],
+            {"Delta_V7": "Laplacian on functions, -div grad",
+             "lambda_n": "nth eigenvalue; lambda_0 = 0 is the constant mode"},
+            ["topology.mephorash_chi"], ["spectral.n_eigenvalues"]),
+        _formula(
+            2, r"\zeta_{V_7}(s) = \sum_{n=1}^{\infty} \lambda_n^{-s}",
+            "zeta_V7(s) = sum_{n>=1} lambda_n^{-s} (zero mode left out)",
+            "ops.inv(ops.pow(eml_vec('lambda_n'), eml_vec('s')))",
+            "The spectral zeta function, summed over the nonzero eigenvalues. "
+            "It converges for Re(s) > 7/2 and continues meromorphically.",
+            "Mellin transform of the heat trace",
+            ["Sum over nonzero eigenvalues, leaving out the zero mode",
+             "zeta(s) = (1/Gamma(s)) int t^{s-1} (K(t) - 1) dt",
+             "Possible simple poles at s = 7/2 - k, k = 0, 1, 2, ..."],
+            {"lambda_n": "nonzero Laplacian eigenvalues"},
+            ["spectral.n_eigenvalues"], ["spectral.zeta_pole_dim"]),
+        _formula(
+            3, r"\text{Res}_{s = 7/2 - k}\, \zeta_{V_7}(s) = \frac{a_k}"
+            r"{(4\pi)^{7/2} \, \Gamma(7/2 - k)}",
+            "Res(zeta_V7, s=7/2-k) = a_k / ((4*pi)^{7/2} * Gamma(7/2-k))",
+            "ops.div(eml_vec('a_k'), ops.mul(ops.pow(ops.mul(eml_scalar(4.0), "
+            "eml_pi()), ops.div(eml_vec('geometry.D_G2'), eml_scalar(2.0))), "
+            "eml_vec('Gamma_s')))",
+            "The residues of the zeta function are set by the heat "
+            "coefficients a_k of the expansion (S.9).",
+            "Heat kernel asymptotic expansion",
+            ["K(t) ~ (4 pi t)^{-7/2} sum_k a_k t^k",
+             "int_0^1 t^{s-1} t^{k-7/2} dt = 1/(s - 7/2 + k), a simple pole",
+             "Divide by Gamma(s) at s = 7/2 - k"],
+            {"a_k": "heat coefficients", "Gamma(s)": "Euler gamma function"},
+            ["topology.mephorash_chi", "topology.elder_kads"], []),
+    ]
+
+
+def _residue_formulas(s: text.Spectral) -> List[Formula]:
+    """(S.4) to (S.6): the true residues."""
+    parents = ("spectral-residue-general-v19",)
+    return [
+        _formula(
+            4, r"\text{Res}(\zeta_{V_7}, 7/2) = \frac{\text{Vol}(V_7)}"
+            r"{(4\pi)^{7/2} \, \Gamma(7/2)}",
+            "Res(zeta_V7, 7/2) = Vol(V_7) / ((4*pi)^{7/2} * Gamma(7/2))",
+            "ops.div(eml_vec('Vol_V7'), ops.mul(ops.pow(ops.mul(eml_scalar(4.0)"
+            ", eml_pi()), ops.div(eml_scalar(7.0), eml_scalar(2.0))), "
+            "eml_vec('Gamma_7_2')))",
+            "The leading residue is set by the volume, which is not computed. "
+            "The published spectral.volume_residue is not this: it is the "
+            "model's normalisation with chi_eff = %d in place of Vol." % s.chi,
+            "Heat coefficient a_0 = Vol",
+            ["The heat kernel on the diagonal starts at (4 pi t)^{-7/2}",
+             "Integrating it gives a_0 = Vol(V_7)",
+             "Put k = 0 in (S.3), with Gamma(7/2) = 15 sqrt(pi)/8"],
+            {"Vol(V_7)": "Riemannian volume"},
+            ["topology.mephorash_chi"], ["spectral.volume_residue"], parents),
+        _formula(
+            5, r"\text{Res}(\zeta_{V_7}, 5/2) = \frac{\frac{1}{6}\int_{V_7} "
+            r"R \, dV}{(4\pi)^{7/2} \, \Gamma(5/2)} = 0 \quad (\text{Ricci-flat})",
+            "Res(zeta_V7, 5/2) = (1/6) int R dV / ((4*pi)^{7/2} Gamma(5/2)) = 0"
+            " on a Ricci-flat metric",
+            "eml_scalar(0.0)",
+            "On a Ricci-flat metric this residue is 0. The published "
+            "spectral.curvature_residue, b_3/(4 pi)^2 = %.6f at b_3 = %d, is "
+            "a normalisation the model chose." % (s.curvature, s.b3),
+            "Heat coefficient a_1",
+            ["a_1 = (1/6) int R dV", "Ricci-flat implies R = 0",
+             "Put k = 1 in (S.3): the residue is 0"],
+            {"R": "scalar curvature"},
+            ["topology.elder_kads"], ["spectral.curvature_residue"], parents,
+            value=0.0, eml=_eml_scalar(0.0)),
+        _formula(
+            6, r"\text{Res}(\zeta_{V_7}, 3/2) = \frac{\frac{1}{180}\int_{V_7} "
+            r"|\text{Riem}|^2 \, dV}{(4\pi)^{7/2} \, \Gamma(3/2)} \quad "
+            r"(\text{Ricci-flat})",
+            "Res(zeta_V7, 3/2) = (1/180) int |Riem|^2 dV / ((4*pi)^{7/2} "
+            "Gamma(3/2)) on a Ricci-flat metric",
+            "ops.div(eml_vec('int_Riem_sq'), ops.mul(eml_scalar(180.0), "
+            "ops.mul(ops.pow(ops.mul(eml_scalar(4.0), eml_pi()), ops.div("
+            "eml_scalar(7.0), eml_scalar(2.0))), eml_vec('Gamma_3_2'))))",
+            "An integral of the curvature squared, not an Euler number, and "
+            "not computed. The published spectral.euler_residue is the model's "
+            "normalisation of chi_eff = %d; chi(V_7) is 0." % s.chi,
+            "Heat coefficient a_2",
+            ["a_2 = (1/360) int (5 R^2 - 2 |Ric|^2 + 2 |Riem|^2) dV",
+             "Ricci-flat leaves (1/180) int |Riem|^2 dV",
+             "Put k = 2 in (S.3)"],
+            {"Riem": "Riemann curvature tensor"},
+            ["topology.mephorash_chi"], ["spectral.euler_residue"], parents),
+    ]
+
+
+def _trace_formula(s: text.Spectral) -> Formula:
+    return _formula(
+        7, r"\text{sing supp}\, \sum_{n \geq 0} \cos(t\sqrt{\lambda_n}) "
+        r"\subseteq \{0\} \cup \{\pm L_\gamma\}",
+        "sing supp sum_n cos(t sqrt(lambda_n)) is contained in {0} and "
+        "{+-L_gamma}",
+        "eml_vec('L_gamma')",
+        "The wave trace of a closed manifold is singular only at t = 0 and at "
+        "lengths of closed geodesics. Selberg's exact identity holds for "
+        "special spaces such as hyperbolic surfaces, not for a general one.",
+        "Duistermaat-Guillemin wave trace theorem",
+        ["The trace of cos(t sqrt(Delta)) is a distribution in t",
+         "Singularities of the wave kernel travel along geodesics",
+         "Its singularities lie at 0 and at lengths of closed geodesics"],
+        {"gamma": "closed geodesic", "L_gamma": "its length"},
+        ["topology.elder_kads", "topology.mephorash_chi"], [])
+
+
+def _operator_formulas(s: text.Spectral) -> List[Formula]:
+    """(S.8) to (S.10)."""
+    return [
+        _formula(
+            8, r"\det{}'(\Delta_{V_7}) = \exp\left(-\zeta'_{V_7}(0)\right)",
+            "det'(Delta_V7) = exp(-zeta'_V7(0)) (zero mode left out)",
+            "ops.exp(ops.neg(eml_vec('zeta_prime_0')))",
+            "The zeta-regularised determinant over the nonzero eigenvalues. "
+            "It is not computed for Y_7.",
+            "Zeta function regularisation",
+            ["log det' = sum log(lambda_n) over nonzero eigenvalues",
+             "Formally zeta'(0) = -sum log(lambda_n)",
+             "zeta is regular at 0, so define log det' = -zeta'(0)"],
+            {"zeta'(0)": "derivative of the continued zeta function at 0"},
+            ["spectral.regularization_scale"], [],
+            ("spectral-zeta-function-v19",)),
+        _formula(
+            9, r"K(t) = \text{Tr}(e^{-t\Delta}) \sim \frac{1}{(4\pi t)^{7/2}} "
+            r"\sum_{k=0}^{\infty} a_k \, t^k",
+            "K(t) = Tr(e^{-t*Delta}) ~ (4*pi*t)^{-7/2} * sum a_k * t^k",
+            "ops.exp(ops.neg(ops.mul(eml_vec('lambda_n'), eml_vec('t'))))",
+            "The heat trace and its small-t expansion. The a_k are integrals "
+            "of local curvature invariants.",
+            "Parametrix construction for the heat equation",
+            ["K(t) = sum e^{-t lambda_n}, zero mode included",
+             "Build the kernel from a local parametrix near t = 0",
+             "Expand it on the diagonal and integrate"],
+            {"a_k": "Seeley-DeWitt coefficients", "t": "heat time"},
+            ["topology.mephorash_chi", "topology.elder_kads"], []),
+        _formula(
+            10, r"m_n^2 = \frac{\lambda_n}{L^2}",
+            "m_n^2 = lambda_n / L^2",
+            "ops.div(eml_vec('lambda_n'), ops.pow(eml_vec('L_compact'), "
+            "eml_scalar(2.0)))",
+            "Kaluza-Klein masses of the nonzero modes, near the "
+            "compactification scale. Standard Model particles would be zero "
+            "modes, so this gives none of their masses.",
+            "Kaluza-Klein dimensional reduction",
+            ["Expand a higher-dimensional field in internal eigenfunctions",
+             "Each eigenfunction gives a 4D field with mass squared equal to "
+             "its eigenvalue",
+             "L = Vol(V_7)^{1/7}, lambda_n taken at unit volume"],
+            {"m_n": "4D mass of the nth mode", "L": "compactification length"},
+            ["constants.M_PLANCK", "topology.mephorash_chi"], []),
+    ]
+
+
+def _formulas(s: text.Spectral) -> List[Formula]:
+    return (_spectrum_formulas(s) + _residue_formulas(s)
+            + [_trace_formula(s)] + _operator_formulas(s))
+
+
+# ------------------------------------------------------------------- section
+def _head(content: str, level: int = 2) -> ContentBlock:
+    return ContentBlock(type="heading", content=content, level=level)
+
+
+def _para(content: str) -> ContentBlock:
+    return ContentBlock(type="paragraph", content=content)
+
+
+def _block(formula: Formula) -> ContentBlock:
+    return ContentBlock(type="formula", content=formula.latex,
+                        formula_id=formula.id, label=formula.label)
+
+
+def _spectrum_blocks(s: text.Spectral, f: List[Formula]) -> List[ContentBlock]:
+    """Status, S.1 to S.3."""
+    return [
+        ContentBlock(type="note", content=text.status_note(s),
+                     label="spectral-central-result"),
+        _head("S.1 What a Spectrum Fixes"),
+        _para("Mark Kac asked whether one can hear the shape of a drum. In "
+              "general one cannot: there are closed manifolds with the same "
+              "spectrum that are not isometric. The spectrum does fix the "
+              "dimension, the volume and the integrals in the heat expansion."),
+        _head("S.2 The Laplacian Eigenvalue Problem on V<sub>7</sub>"),
+        _block(f[0]),
+        _para("Weyl's law gives N(&lambda;) ~ c<sub>7</sub> &middot; "
+              "Vol(V<sub>7</sub>) &middot; &lambda;<sup>7/2</sup> with "
+              "c<sub>7</sub> = (4&pi;)<sup>&minus;7/2</sup> / "
+              "&Gamma;(9/2). No eigenvalue of Y<sub>7</sub> has been "
+              "computed."),
+        _head("S.3 The Spectral Zeta Function"),
+        _para("The sum runs over the nonzero eigenvalues; the zero mode is "
+              "left out."),
+        _block(f[1]),
+        _para("&zeta;(s) = (1/&Gamma;(s)) &int;<sub>0</sub><sup>&infin;</sup> "
+              "t<sup>s&minus;1</sup> [Tr(e<sup>&minus;t&Delta;</sup>) &minus; "
+              "1] dt, with possible simple poles at s = 7/2 &minus; k for "
+              "k = 0, 1, 2, &hellip;"),
+    ]
+
+
+def _residue_blocks(s: text.Spectral, f: List[Formula]) -> List[ContentBlock]:
+    """S.4."""
+    return [
+        _head("S.4 Residues and Heat Coefficients"),
+        _para("Each residue is set by one heat coefficient."),
+        _block(f[2]),
+        _head("S.4.1 The Volume Residue (s = 7/2)", 3),
+        _block(f[3]),
+        _para(text.volume_note(s)),
+        _head("S.4.2 The Curvature Residue (s = 5/2)", 3),
+        _block(f[4]),
+        _para(text.curvature_note(s)),
+        _head("S.4.3 The Residue at s = 3/2", 3),
+        _block(f[5]),
+        _para(text.euler_note(s)),
+    ]
+
+
+def _operator_blocks(s: text.Spectral, f: List[Formula]) -> List[ContentBlock]:
+    """S.5 to S.7."""
+    return [
+        _head("S.5 The Wave Trace and Closed Geodesics"),
+        _block(f[6]),
+        _para(text.trace_note()),
+        _head("S.6 Spectral Determinant and Regularization"),
+        _block(f[7]),
+        _para("The determinant leaves out the zero mode. It is not computed "
+              "for Y<sub>7</sub>."),
+        _block(f[8]),
+        _para(text.k_gimel_note(s)),
+        _head("S.7 Spectrum and Four-Dimensional Masses"),
+        _block(f[9]),
+        _para(text.mass_note()),
+    ]
+
+
+def _summary_blocks() -> List[ContentBlock]:
+    """S.8 and S.9."""
+    return [
+        _head("S.8 The %d-Mode Classification" % text.ACTIVE),
+        ContentBlock(
+            type="table",
+            headers=["Mode Range", "Count", "Label Given by the Model",
+                     "Status"],
+            rows=text.table_rows(),
+            label="Table S.1: The %d-Mode Classification" % text.ACTIVE),
+        _para(text.split_note()),
+        _head("S.9 Summary"),
+        ContentBlock(type="list", content=text.summary_items()),
+    ]
+
+
+# ------------------------------------------------- parameters and verification
+def _parameter(path: str, name: str, status: str, description: str, eml: str,
+               formula: Optional[str] = None) -> Parameter:
+    return Parameter(path=path, name=name, units="dimensionless",
+                     status=status, description=description,
+                     eml_description=eml, derivation_formula=formula,
+                     no_experimental_value=True)
+
+
+def _count_parameters() -> List[Parameter]:
+    return [
+        _parameter(
+            "spectral.n_eigenvalues", "Count Assigned to Laplacian Modes",
+            "FOUNDATIONAL",
+            "An input (registry.node_count), posited to number Laplacian "
+            "modes of V_7. No eigenvalue has been computed.",
+            "EML: eml_scalar(125.0)"),
+        _parameter(
+            "spectral.zeta_pole_dim", "Leading Zeta Pole", "FOUNDATIONAL",
+            "Position of the leading pole of the zeta function of a closed "
+            "7-manifold: s = 7/2.",
+            "EML: ops.div(eml_vec('geometry.D_G2'), eml_scalar(2.0)) — pole "
+            "at d/2 = 7/2, d being the dimension of the G2 manifold"),
+    ]
+
+
+def _residue_parameters(s: text.Spectral) -> List[Parameter]:
+    """The model's three normalisations."""
+    return [
+        _parameter(
+            "spectral.volume_residue", "Volume-Slot Normalisation", "ANSATZ",
+            "A normalisation the model chose: chi_eff = %d put where Vol(V_7) "
+            "belongs in the residue at s = 7/2. Not a computed residue."
+            % s.chi,
+            "EML: ops.div(eml_vec('topology.mephorash_chi'), ops.mul(ops.pow("
+            "ops.mul(eml_scalar(4.0), eml_pi()), ops.div(eml_scalar(7.0), "
+            "eml_scalar(2.0))), ops.div(ops.mul(eml_scalar(15.0), ops.sqrt("
+            "eml_pi())), eml_scalar(8.0)))) — chi_eff, not a volume, over "
+            "(4 pi)^(7/2) Gamma(7/2)", "spectral-volume-residue-v19"),
+        _parameter(
+            "spectral.curvature_residue", "Curvature-Slot Normalisation",
+            "ANSATZ",
+            "A normalisation the model chose, b_3/(4 pi)^2 at b_3 = %d. The "
+            "residue at s = 5/2 of a Ricci-flat metric is 0." % s.b3,
+            "EML: ops.div(eml_vec('b3'), ops.pow(ops.mul(eml_scalar(4.0), "
+            "eml_pi()), eml_scalar(2.0)))", "spectral-curvature-residue-v19"),
+        _parameter(
+            "spectral.euler_residue", "Euler-Slot Normalisation", "ANSATZ",
+            "A normalisation the model chose from chi_eff = %d. It is not an "
+            "Euler number and not the residue at s = 3/2; chi(V_7) is 0."
+            % s.chi,
+            "EML: ops.div(eml_vec('topology.mephorash_chi'), ops.mul(ops.pow("
+            "ops.mul(eml_scalar(4.0), eml_pi()), ops.div(eml_scalar(3.0), "
+            "eml_scalar(2.0))), ops.div(ops.sqrt(eml_pi()), eml_scalar(2.0))))",
+            "spectral-euler-residue-v19"),
+    ]
+
+
+def _scale_parameter(s: text.Spectral) -> Parameter:
+    return _parameter(
+        "spectral.regularization_scale", "Regularization Scale",
+        "FOUNDATIONAL",
+        "A chosen zeta-regularisation scale: k_gimel = b_3/2 + 1/pi, read "
+        "from topology.k_gimel, at b_3 = %d. CALIBRATED (D-007): the k_gimel "
+        "layer was fitted at b_3 = 24, where it is 12 + 1/pi. No determinant "
+        "is computed with it." % s.b3,
+        "EML: eml_vec('topology.k_gimel') — the regularization scale is "
+        "k_gimel, read from that row")
+
+
+def _not_evaluated_certificate(cert_id: str, assertion: str, condition: str,
+                               query: str) -> Dict[str, Any]:
+    return {"id": cert_id, "assertion": "Not evaluated: " + assertion,
+            "condition": condition, "tolerance": 0,
+            "status": "OFFLINE", "wolfram_query": query,
+            "wolfram_result": "not evaluated"}
+
+
+def _k_gimel_certificate(s: text.Spectral) -> Dict[str, Any]:
+    return {
+        "id": "cert-k-gimel-scale",
+        "assertion": "At %s, k_gimel = b_3/2 + 1/pi = %.6f, compared with "
+                     "12 + 1/pi, its value at the calibration b_3 = 24 (D-007)"
+                     % (text.seed_name(s), s.k_gimel),
+        "condition": "abs(k_gimel - (12 + 1/pi)) < 1e-10",
+        "tolerance": 1e-10,
+        "status": "PASS" if s.k_gimel_at_calibration else "FAIL",
+        "wolfram_query": "12 + 1/Pi",
+        "wolfram_result": "12.31830988618379...",
+    }
+
+
+def _check(name: str, passed: bool, bounds: tuple,
+           message: str) -> Dict[str, Any]:
+    lower, upper, spread = bounds
+    return {
+        "name": name, "passed": bool(passed),
+        "confidence_interval": {"lower": lower, "upper": upper,
+                                "sigma": spread},
+        "log_level": "INFO" if passed else "ERROR", "message": message,
+    }
+
+
+_GATES = (
+    ("G70", "Spectral gap: not evaluated. No eigenvalue of the Laplacian on "
+            "Y_7 is computed"),
+    ("G65", "Landauer limit: not evaluated. No information-theoretic bound is "
+            "computed from a spectrum"),
+    ("G62", "Von Neumann entropy ceiling: not evaluated. No spectral entropy "
+            "is computed"),
+)
+
+_LEARNING = (
+    ("Spectral Zeta Functions",
+     "https://en.wikipedia.org/wiki/Minakshisundaram%E2%80%93Pleijel_zeta_function",
+     "Zeta function of the nonzero Laplacian eigenvalues",
+     "zeta_M(s) = sum over nonzero eigenvalues lambda_n^{-s}"),
+    ("Heat Kernel Methods in Physics",
+     "https://en.wikipedia.org/wiki/Heat_kernel",
+     "Heat kernel expansion provides asymptotic spectral data",
+     "K(t) ~ t^{-d/2} sum a_k t^k as t -> 0+"),
+    ("Selberg Trace Formula",
+     "https://en.wikipedia.org/wiki/Selberg_trace_formula",
+     "Relates spectrum and closed geodesics on special spaces",
+     "Stated for hyperbolic surfaces, not for a general manifold"),
+    ("Ray-Singer Analytic Torsion",
+     "https://en.wikipedia.org/wiki/Analytic_torsion",
+     "Spectral invariant generalizing Reidemeister torsion",
+     "log T = (1/2) sum (-1)^p p zeta'_p(0)"),
+)
+
+
+_REFERENCES = (
+    {
+        "id": "minakshisundaram_pleijel_1949",
+        "authors": "Minakshisundaram, S. and Pleijel, A.",
+        "title": "Some Properties of the Eigenfunctions of the Laplace-Operator on Riemannian Manifolds",
+        "year": 1949,
+        "journal": "Canad. J. Math.",
+        "volume": "1",
+        "pages": "242-256",
+        "doi": "10.4153/CJM-1949-021-5",
+        "url": "https://doi.org/10.4153/CJM-1949-021-5",
+    },
+    {
+        "id": "seeley-1967",
+        "authors": "Seeley, R.",
+        "title": "Complex powers of an elliptic operator",
+        "journal": "Proceedings of Symposia in Pure Mathematics",
+        "volume": "10",
+        "pages": "288-307",
+        "year": "1967",
+        "doi": "10.1090/pspum/010/0237943",
+    },
+    {
+        "id": "gilkey-1984",
+        "authors": "Gilkey, P. B.",
+        "title": "Invariance Theory, the Heat Equation, and the Atiyah-Singer Index Theorem",
+        "journal": "Publish or Perish",
+        "year": "1984",
+        "doi": "10.1201/9780203749791",
+    },
+    {
+        "id": "dowker-critchley-1976",
+        "authors": "Dowker, J. S. & Critchley, R.",
+        "title": "Effective Lagrangian and energy-momentum tensor in de Sitter space",
+        "journal": "Physical Review D",
+        "volume": "13",
+        "pages": "3224-3232",
+        "year": "1976",
+        "doi": "10.1103/PhysRevD.13.3224",
+    },
+    {
+        "id": "ray-singer-1971",
+        "authors": "Ray, D. B. & Singer, I. M.",
+        "title": "R-torsion and the Laplacian on Riemannian manifolds",
+        "journal": "Advances in Mathematics",
+        "volume": "7",
+        "pages": "145-210",
+        "year": "1971",
+        "doi": "10.1016/0001-8708(71)90045-4",
+    },
+    {
+        "id": "selberg1956",
+        "authors": "Selberg, A.",
+        "title": "Harmonic analysis and discontinuous groups in weakly symmetric Riemannian spaces with applications to Dirichlet series",
+        "year": 1956,
+        "journal": "J. Indian Math. Soc.",
+        "volume": "20",
+        "pages": "47-87",
+        "url": "https://www.mathnet.ru/eng/mat30",
+        "notes": "No DOI is registered for the 1956 J. Indian Math. Soc. printing (doi.org returns 404 for the JIMS identifier). The linked Mathnet record indexes this paper and cites the original as J. Indian Math. Soc. 20 (1956) 47-87.",
+    },
+)
+
+
+# ---------------------------------------------------------------- the appendix
 class AppendixSSpectralResidueV19(SimulationBase):
     """
-    Appendix S: Spectral Residue Methodology
+    Appendix S: Spectral Residue Methodology.
 
-    Documents the mathematical framework for extracting physical constants
-    from the spectral properties of the G2 holonomy manifold Laplacian.
-
-    The methodology proceeds in three stages:
-    1. Compute Laplacian eigenvalues {lambda_n} on V_7
-    2. Construct spectral zeta function zeta_V(s) = sum(lambda_n^{-s})
-    3. Extract residues at poles to obtain physical parameters
-
-    Follows eigenchris pedagogical style:
-    - Start with intuition before formalism
-    - Build complexity step-by-step
-    - Connect abstract mathematics to observables
+    States the established spectral theory of a closed 7-manifold and publishes
+    the model's chosen normalisations. It computes no spectrum.
     """
 
-    # Key spectral constants (via FormulasRegistry SSoT)
-    N_EIGENVALUES = 125          # Number of physically relevant eigenvalues
+    N_EIGENVALUES = text.ACTIVE  # an input, split by a chosen classification
     DIM_V7 = 7                   # Dimension of internal manifold
-    CHI_EFF = _REG.qedem_chi_sum if _REGISTRY_AVAILABLE else 144  # chi_eff = 48 n, the K3 reading (chi(V_7) is 0)
-    B3 = _REG.elder_kads if _REGISTRY_AVAILABLE else 24  # Third Betti number (live seed; the literal is the off-path fallback)
     M_PLANCK = 2.435e18          # Reduced Planck mass (GeV)
-    K_GIMEL = 12 + 1/np.pi       # k_gimel = b_3/2 + 1/pi at the off-path seed b_3 = 24 (~12.318): CALIBRATED there (D-007)
+    K_GIMEL = text.K_GIMEL_AT_CALIBRATION  # fallback: CALIBRATED at b_3 = 24
 
     @property
     def metadata(self) -> SimulationMetadata:
-        """Return simulation metadata."""
         return SimulationMetadata(
             id="appendix_s_spectral_residue_v24_2",
             version="24.2",
             domain="appendices",
             title="Appendix S: Spectral Residue Methodology",
             description=(
-                "Documents the spectral methodology for extracting Standard Model "
-                "parameters from the 125 eigenvalues of the V_7 manifold Laplacian. "
-                "Covers spectral zeta functions, residue extraction, and trace formulas."
+                "Spectral theory of the Laplacian on a closed 7-manifold, and "
+                "the model's chosen normalisations. No spectrum of Y_7 is "
+                "computed."
             ),
             section_id="S",
             subsection_id="S.1",
@@ -153,16 +571,10 @@ class AppendixSSpectralResidueV19(SimulationBase):
 
     @property
     def required_inputs(self) -> List[str]:
-        """Return list of required input parameter paths.
-
-        Uses registry parameters with fallback to class constants for
-        compatibility with standalone execution.
-        """
         return ["geometry.elder_kads"]
 
     @property
     def output_params(self) -> List[str]:
-        """Return list of output parameter paths."""
         return [
             "spectral.n_eigenvalues",
             "spectral.zeta_pole_dim",
@@ -174,586 +586,46 @@ class AppendixSSpectralResidueV19(SimulationBase):
 
     @property
     def output_formulas(self) -> List[str]:
-        """Return list of formula IDs this simulation provides."""
-        return [
-            "spectral-laplacian-eigenvalue-v19",
-            "spectral-zeta-function-v19",
-            "spectral-residue-general-v19",
-            "spectral-volume-residue-v19",
-            "spectral-curvature-residue-v19",
-            "spectral-euler-residue-v19",
-            "spectral-trace-formula-v19",
-            "spectral-determinant-v19",
-            "spectral-heat-kernel-v19",
-            "spectral-mass-relation-v19",
-        ]
+        return list(FORMULA_IDS)
 
     def run(self, registry: 'PMRegistry') -> Dict[str, Any]:
-        """
-        Execute spectral residue methodology calculations.
-
-        Validates the spectral framework and computes key residues
-        from the manifold geometry.
-
-        Args:
-            registry: PMRegistry instance with input parameters
-
-        Returns:
-            Dictionary of spectral methodology results
-        """
-        # Fetch from registry with fallbacks to class constants
-        chi_eff = registry.get("topology.mephorash_chi", default=self.CHI_EFF)
-        b3 = registry.get("topology.elder_kads", default=self.B3)
-        M_PLANCK = registry.get("constants.M_PLANCK", default=self.M_PLANCK)
+        """Publish the count, the leading pole and the chosen normalisations."""
+        live = text.live()
+        chi = registry.get("topology.mephorash_chi", default=live.chi)
+        b3 = registry.get("topology.elder_kads", default=live.b3)
+        m_planck = registry.get("constants.M_PLANCK", default=self.M_PLANCK)
         k_gimel = registry.get("topology.k_gimel", default=self.K_GIMEL)
-
-        # =========================================================
-        # STEP 1: Number of eigenvalues
-        # =========================================================
-        # The V_7 manifold has 125 physically relevant eigenvalues
-        # This comes from counting modes: gauge (12) + Higgs (1) +
-        # fermions (36) + mixing (18) + couplings (27) + scales (31) = 125
-        n_eigenvalues = self.N_EIGENVALUES
-
-        # =========================================================
-        # STEP 2: Zeta function poles
-        # =========================================================
-        # The spectral zeta function has poles at s = d/2, (d-2)/2, ...
-        # For d=7: poles at s = 7/2, 5/2, 3/2, 1/2
-        zeta_pole_dim = self.DIM_V7 / 2.0  # = 3.5
-
-        # =========================================================
-        # STEP 3: Volume residue at s = d/2 = 7/2
-        # =========================================================
-        # Res(zeta_V, 7/2) = Vol(V_7) / (4*pi)^(7/2) / Gamma(7/2)
-        # This encodes the compactification volume related to M_Planck
-        gamma_7_2 = np.sqrt(np.pi) * 15 / 8  # Gamma(7/2) = 15*sqrt(pi)/8
-        vol_coefficient = 1.0 / ((4 * np.pi)**(7/2) * gamma_7_2)
-        volume_residue = vol_coefficient * chi_eff  # Normalized to chi_eff
-
-        # =========================================================
-        # STEP 4: Curvature residue at s = 5/2
-        # =========================================================
-        # Res(zeta_V, 5/2) ~ integral(R dV) ~ gauge coupling information
-        # For Ricci-flat G2 manifolds, this relates to b3
-        curvature_residue = b3 / (4 * np.pi)**2
-
-        # =========================================================
-        # STEP 5: Euler residue at s = 3/2
-        # =========================================================
-        # Res(zeta_V, 3/2) is normalised here to chi_eff / (4*pi)^(3/2) / Gamma(3/2),
-        # with chi_eff = 48 n the K3 reading (D-015), 144 at n = 3 -- not
-        # chi(V_7), which is 0. Reading a generation count from it restates
-        # n_gen = b_2/4 (chi_eff/48 = n); it is not a derivation.
-        gamma_3_2 = np.sqrt(np.pi) / 2  # Gamma(3/2) = sqrt(pi)/2
-        euler_residue = chi_eff / ((4 * np.pi)**(3/2) * gamma_3_2)
-
-        # =========================================================
-        # STEP 6: Regularization scale
-        # =========================================================
-        # The spectral determinant requires regularization at mu
-        # We choose mu = k_gimel * M_Planck for consistency. k_gimel =
-        # b_3/2 + 1/pi is CALIBRATED at the off-path seed b_3 = 24 (D-007);
-        # it is read live here and follows the adopted seed.
-        regularization_scale = k_gimel
-
         return {
-            "spectral.n_eigenvalues": n_eigenvalues,
-            "spectral.zeta_pole_dim": zeta_pole_dim,
-            "spectral.volume_residue": float(volume_residue),
-            "spectral.curvature_residue": float(curvature_residue),
-            "spectral.euler_residue": float(euler_residue),
-            "spectral.regularization_scale": float(regularization_scale),
-
-            # Metadata
-            "_chi_eff": chi_eff,
+            "spectral.n_eigenvalues": self.N_EIGENVALUES,
+            "spectral.zeta_pole_dim": self.DIM_V7 / 2.0,
+            "spectral.volume_residue": float(text.volume_normalisation(chi)),
+            "spectral.curvature_residue": float(
+                text.curvature_normalisation(b3)),
+            "spectral.euler_residue": float(text.euler_normalisation(chi)),
+            "spectral.regularization_scale": float(k_gimel),
+            "_chi_eff": chi,
             "_b3": b3,
             "_k_gimel": k_gimel,
-            "_M_PLANCK": M_PLANCK,
+            "_M_PLANCK": m_planck,
         }
 
-
     def run_eml(self, registry: 'PMRegistry') -> Dict[str, Any]:
-        """
-        EML Math computation path.
-
-        This simulation produces paper outputs. The EML Math representation
-        for this module is in the section text via <EML>...</EML> blocks in
-        get_section_content(). The computed parameter values are identical
-        between Normal Math and EML Math modes.
-        """
+        """EML path: the same values."""
         return self.run(registry)
 
     def get_section_content(self) -> Optional[SectionContent]:
-        """
-        Return section content for Appendix S - Spectral Residue Methodology.
-
-        Follows eigenchris pedagogical style with intuitive explanations
-        building to rigorous formulas.
-
-        Returns:
-            SectionContent with comprehensive spectral methodology exposition
-        """
+        s = text.live()
+        formulas = _formulas(s)
         return SectionContent(
             section_id="S",
             subsection_id="S.1",
             appendix=True,
             title="Appendix S: Spectral Residue Methodology",
-            abstract=(
-                "This appendix documents the spectral methodology for extracting "
-                "physical constants from the eigenvalue spectrum of the G<sub>2</sub> holonomy "
-                "manifold Laplacian. The 125 eigenvalues of V<sub>7</sub> encode all Standard "
-                "Model parameters through spectral zeta functions and trace formulas."
-            ),
-            content_blocks=[
-                # =========================================================
-                # S.1 INTRODUCTION: THE SPECTRAL PARADIGM
-                # =========================================================
-                ContentBlock(
-                    type="heading",
-                    content="S.1 The Spectral Paradigm: Hearing the Shape of Physics",
-                    level=2
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "Mark Kac famously asked 'Can one hear the shape of a drum?' -- whether "
-                        "the spectrum of the Laplacian determines the geometry. In Principia "
-                        "Metaphysica, we turn this around: the geometry of V<sub>7</sub> (the G<sub>2</sub> holonomy "
-                        "internal manifold) determines the spectrum, and the spectrum determines "
-                        "all physical constants."
-                    )
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The key insight is that the Laplacian eigenvalues on V_7 contain "
-                        "encoded information about particle masses, coupling strengths, and "
-                        "mixing angles. This information is extracted through the <em>spectral "
-                        "zeta function</em>, whose residues at various poles yield the "
-                        "physical parameters we observe."
-                    )
-                ),
-                ContentBlock(
-                    type="note",
-                    content=(
-                        "<strong>Central Result:</strong> The 125 eigenvalues of the V<sub>7</sub> "
-                        "Laplacian map bijectively to the 125 registry parameters (the ~26 couplings of the "
-                        "Standard Model extended with neutrino masses, plus cosmological and derived constants)."
-                    ),
-                    label="spectral-central-result"
-                ),
-
-                # =========================================================
-                # S.2 THE LAPLACIAN EIGENVALUE PROBLEM
-                # =========================================================
-                ContentBlock(
-                    type="heading",
-                    content="S.2 The Laplacian Eigenvalue Problem on V<sub>7</sub>",
-                    level=2
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "On the G<sub>2</sub> manifold V<sub>7</sub>, the Laplace-Beltrami operator &Delta; acts on "
-                        "scalar functions. Its eigenvalue equation is:"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"-\Delta_{V_7} \psi_n = \lambda_n \psi_n, \quad \lambda_1 \leq \lambda_2 \leq \lambda_3 \leq \ldots",
-                    formula_id="spectral-laplacian-eigenvalue-v19",
-                    label="(S.1)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "For a compact manifold, the spectrum is discrete with eigenvalues "
-                        "approaching infinity. The first eigenvalue &lambda;<sub>1</sub> = 0 corresponds "
-                        "to the constant function. For G<sub>2</sub> manifolds, Weyl's law gives the "
-                        "asymptotic behaviour: N(&lambda;) ~ c<sub>d</sub> &middot; Vol(V<sub>7</sub>) &middot; &lambda;<sup>d/2</sup> where "
-                        "d = 7 and c<sub>7</sub> = (4&pi;)<sup>&minus;7/2</sup> / &Gamma;(7/2 + 1)."
-                    )
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The physical spectrum consists of 125 modes with specific roles:"
-                    )
-                ),
-                ContentBlock(
-                    type="list",
-                    content=[
-                        "Modes 1-12: Gauge boson masses (photon, W+/-, Z, 8 gluons)",
-                        "Mode 13: Higgs boson mass",
-                        "Modes 14-49: Fermion masses (3 generations x 12 particles)",
-                        "Modes 50-67: Mixing parameters (CKM and PMNS matrices)",
-                        "Modes 68-94: Coupling constants (gauge, Yukawa)",
-                        "Modes 95-125: Mass scales (Planck, GUT, SUSY-breaking)",
-                    ]
-                ),
-
-                # =========================================================
-                # S.3 THE SPECTRAL ZETA FUNCTION
-                # =========================================================
-                ContentBlock(
-                    type="heading",
-                    content="S.3 The Spectral Zeta Function",
-                    level=2
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The spectral zeta function is defined as the Dirichlet series "
-                        "over eigenvalues (excluding the zero eigenvalue):"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"\zeta_{V_7}(s) = \sum_{n=1}^{\infty} \lambda_n^{-s} = \text{Tr}(\Delta_{V_7}^{-s})",
-                    formula_id="spectral-zeta-function-v19",
-                    label="(S.2)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "This series converges for Re(s) > d/2 = 7/2 and admits meromorphic "
-                        "continuation to the entire complex plane. The continuation is "
-                        "achieved via the Mellin transform relationship with the heat kernel:"
-                    )
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "&zeta;<sub>V</sub>(s) = (1/&Gamma;(s)) &middot; &int;<sub>0</sub><sup>&infin;</sup> t<sup>s&minus;1</sup> [Tr(e<sup>&minus;t&Delta;</sup>) &minus; 1] dt"
-                    )
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The poles of the zeta function occur at s = (d &minus; k)/2 for non-negative "
-                        "integers k, corresponding to the heat kernel asymptotic expansion "
-                        "coefficients a<sub>k</sub>(&Delta;)."
-                    )
-                ),
-
-                # =========================================================
-                # S.4 RESIDUE EXTRACTION
-                # =========================================================
-                ContentBlock(
-                    type="heading",
-                    content="S.4 Residue Extraction: From Spectrum to Physics",
-                    level=2
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The residues of &zeta;<sub>V</sub>(s) at its poles encode geometric and "
-                        "topological information about V<sub>7</sub>. The general formula is:"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"\text{Res}(\zeta_{V_7}, s) = \frac{a_{d-2s}(\Delta)}{(4\pi)^{d/2} \, \Gamma(s)}",
-                    formula_id="spectral-residue-general-v19",
-                    label="(S.3)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The heat kernel coefficients a<sub>k</sub> encode increasingly refined "
-                        "geometric data. The first few are:"
-                    )
-                ),
-
-                # S.4.1 Volume Residue
-                ContentBlock(
-                    type="heading",
-                    content="S.4.1 The Volume Residue (s = 7/2)",
-                    level=3
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"\text{Res}(\zeta_{V_7}, 7/2) = \frac{\text{Vol}(V_7)}{(4\pi)^{7/2} \, \Gamma(7/2)}",
-                    formula_id="spectral-volume-residue-v19",
-                    label="(S.4)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "This residue encodes the compactification volume. Since Vol(V<sub>7</sub>) "
-                        "determines M<sub>Planck</sub> via the 26D reduction, this residue sets the "
-                        "overall mass scale of physics."
-                    )
-                ),
-
-                # S.4.2 Curvature Residue
-                ContentBlock(
-                    type="heading",
-                    content="S.4.2 The Curvature Residue (s = 5/2)",
-                    level=3
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"\text{Res}(\zeta_{V_7}, 5/2) \approx \frac{b_3}{(4\pi)^2} \approx 0.152 \quad \text{(Weyl subleading; leading Ricci term vanishes, } G_2 \text{ Ricci-flat)}",
-                    formula_id="spectral-curvature-residue-v19",
-                    label="(S.5)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "For G<sub>2</sub> holonomy manifolds, the scalar curvature R vanishes identically "
-                        "(Ricci-flatness). However, the subleading corrections involving "
-                        "Weyl curvature do contribute and encode gauge coupling information."
-                    )
-                ),
-
-                # S.4.3 Euler Residue
-                ContentBlock(
-                    type="heading",
-                    content="S.4.3 The Euler Residue (s = 3/2)",
-                    level=3
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"\text{Res}(\zeta_{V_7}, 3/2) \propto \chi_{\text{eff}}(V_7) = 144",
-                    formula_id="spectral-euler-residue-v19",
-                    label="(S.6)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "This residue is normalised to &chi;<sub>eff</sub> = 2 &times; &Sigma; &chi;(K3) "
-                        "= 48n (the K3 reading, D-015), 144 at n = 3; &chi;<sub>eff</sub> is not an "
-                        "Euler characteristic of V<sub>7</sub>, which is 0. &chi;<sub>eff</sub>/48 = n "
-                        "restates the generation count n<sub>gen</sub> = b<sub>2</sub>/4 rather than "
-                        "deriving it, and 48 = 2 &times; &chi;(K3) (two shadows), not the 6 &times; 8 "
-                        "of flux quantization times spinor degrees of freedom that earlier text gave."
-                    )
-                ),
-
-                # =========================================================
-                # S.5 THE TRACE FORMULA
-                # =========================================================
-                ContentBlock(
-                    type="heading",
-                    content="S.5 The Selberg Trace Formula: Geometry Equals Spectrum",
-                    level=2
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The trace formula connects the eigenvalue spectrum to the geometry "
-                        "of periodic orbits. For the G2 manifold, this takes the form:"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"\sum_n h(\lambda_n) = \int_{V_7} \tilde{h}(0) \, dV + \sum_{\gamma} \frac{L_\gamma \, \hat{h}(L_\gamma)}{|\det(I - P_\gamma)|}",
-                    formula_id="spectral-trace-formula-v19",
-                    label="(S.7)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "Here h is a test function, h&#771; its Fourier transform, &gamma; sums "
-                        "over closed geodesics with lengths L<sub>&gamma;</sub>, and P<sub>&gamma;</sub> is the Poincar&eacute; "
-                        "map. The trace formula provides an exact relationship between:"
-                    )
-                ),
-                ContentBlock(
-                    type="list",
-                    content=[
-                        "Spectral side: Sum over eigenvalues (particle masses)",
-                        "Geometric side: Sum over periodic orbits (Wilson loops)",
-                    ]
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "In the PM framework, the periodic orbits on V<sub>7</sub> correspond to "
-                        "gauge field configurations, and their lengths encode coupling "
-                        "constants. This provides a geometric origin for gauge interactions."
-                    )
-                ),
-
-                # =========================================================
-                # S.6 SPECTRAL DETERMINANT AND REGULARIZATION
-                # =========================================================
-                ContentBlock(
-                    type="heading",
-                    content="S.6 Spectral Determinant and Regularization",
-                    level=2
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The spectral determinant is defined via zeta regularization as:"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"\det(\Delta_{V_7}) = \exp\left(-\zeta'_{V_7}(0)\right)",
-                    formula_id="spectral-determinant-v19",
-                    label="(S.8)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "This provides a finite, well-defined value for the formally "
-                        "divergent infinite product of eigenvalues. The regularized "
-                        "determinant appears in path integral calculations and encodes "
-                        "one-loop quantum corrections."
-                    )
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "For practical calculations, we use the heat kernel regularization "
-                        "with cutoff &mu;:"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"K(t) = \text{Tr}(e^{-t\Delta}) = \sum_n e^{-t\lambda_n} \sim \frac{1}{(4\pi t)^{7/2}} \sum_{k=0}^{\infty} a_k \, t^k",
-                    formula_id="spectral-heat-kernel-v19",
-                    label="(S.9)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The asymptotic expansion coefficients a<sub>k</sub> are the same heat kernel "
-                        "invariants that appear in the zeta function residues. The "
-                        "regularization scale &mu; = k<sub>&#x2137;</sub> = 12 + 1/&pi; ensures consistency "
-                        "with the holonomy warp factor."
-                    )
-                ),
-
-                # =========================================================
-                # S.7 MAPPING TO SM PARAMETERS
-                # =========================================================
-                ContentBlock(
-                    type="heading",
-                    content="S.7 Mapping Residues to Standard Model Parameters",
-                    level=2
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The final step connects spectral data to observable physics. "
-                        "For particle masses, the relationship is:"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"m_n^2 = \frac{\lambda_n}{L^2}, \quad L = \left(\frac{M_{\text{Planck}}}{k_{\gimel}}\right)^{1/7} \text{Vol}(V_7)^{1/7}",
-                    formula_id="spectral-mass-relation-v19",
-                    label="(S.10)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The compactification scale L is determined by the Planck mass and "
-                        "the G<sub>2</sub> volume. Each eigenvalue &lambda;<sub>n</sub> maps to a specific particle "
-                        "mass. The hierarchy of eigenvalues (spanning many orders of magnitude) "
-                        "naturally produces the observed mass hierarchy from electron to top quark."
-                    )
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "For coupling constants, the mapping involves the zeta function "
-                        "residues at subleading poles. The gauge couplings are encoded in "
-                        "the Weyl curvature contributions to a<sub>2</sub>, while Yukawa couplings "
-                        "come from intersection forms on calibrated cycles."
-                    )
-                ),
-
-                # =========================================================
-                # S.8 THE 125 EIGENVALUE SPECTRUM
-                # =========================================================
-                ContentBlock(
-                    type="heading",
-                    content="S.8 The Complete 125-Eigenvalue Spectrum",
-                    level=2
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The 125 physically relevant eigenvalues are organized as follows:"
-                    )
-                ),
-                ContentBlock(
-                    type="table",
-                    headers=["Mode Range", "Count", "Physical Role", "Residue Source"],
-                    rows=[
-                        ["1-12", "12", "Gauge boson masses", "Volume residue"],
-                        ["13", "1", "Higgs mass", "a_2 coefficient"],
-                        ["14-49", "36", "Fermion masses", "Index theorem"],
-                        ["50-67", "18", "CKM/PMNS mixing", "Intersection numbers"],
-                        ["68-94", "27", "Coupling constants", "Curvature residues"],
-                        ["95-125", "31", "Mass scales", "Higher a_k"],
-                    ],
-                    label="Table S.1: The 125 Spectral Modes"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The total count 12 + 1 + 36 + 18 + 27 + 31 = 125 matches exactly "
-                        "the parameter count of the extended Standard Model including neutrino "
-                        "masses and mixing. This is not coincidence - it reflects the deep "
-                        "connection between the topology of V_7 and the structure of particle physics."
-                    )
-                ),
-
-                # =========================================================
-                # S.9 SUMMARY
-                # =========================================================
-                ContentBlock(
-                    type="heading",
-                    content="S.9 Summary: The Spectral Bootstrap",
-                    level=2
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The spectral residue methodology provides a complete framework for "
-                        "extracting Standard Model parameters from geometry:"
-                    )
-                ),
-                ContentBlock(
-                    type="list",
-                    content=[
-                        "The V_7 Laplacian has 125 physically relevant eigenvalues",
-                        "The spectral zeta function analytically continues the spectrum",
-                        "Residues at poles encode volume, curvature, and topology",
-                        "The trace formula connects eigenvalues to periodic orbits",
-                        "Zeta regularization defines the spectral determinant",
-                        "Each eigenvalue maps to a particle mass via m^2 = lambda/L^2",
-                        "All 125 SM parameters emerge from spectral data",
-                    ]
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "This spectral bootstrap is the mathematical core of Principia "
-                        "Metaphysica: geometry determines spectrum, spectrum determines "
-                        "physics. No free parameters remain once V_7 is specified."
-                    )
-                ),
-            ],
-            formula_refs=[
-                "spectral-laplacian-eigenvalue-v19",
-                "spectral-zeta-function-v19",
-                "spectral-residue-general-v19",
-                "spectral-volume-residue-v19",
-                "spectral-curvature-residue-v19",
-                "spectral-euler-residue-v19",
-                "spectral-trace-formula-v19",
-                "spectral-determinant-v19",
-                "spectral-heat-kernel-v19",
-                "spectral-mass-relation-v19",
-            ],
+            abstract=text.abstract(),
+            content_blocks=(
+                _spectrum_blocks(s, formulas) + _residue_blocks(s, formulas)
+                + _operator_blocks(s, formulas) + _summary_blocks()),
+            formula_refs=list(FORMULA_IDS),
             param_refs=[
                 "spectral.n_eigenvalues",
                 "spectral.zeta_pole_dim",
@@ -766,648 +638,63 @@ class AppendixSSpectralResidueV19(SimulationBase):
         )
 
     def get_formulas(self) -> List[Formula]:
-        """
-        Return list of formulas with full mathematical definitions.
-
-        Returns:
-            List of Formula instances for spectral residue methodology
-        """
-        return [
-            # (S.1) Laplacian eigenvalue equation
-            Formula(
-                id="spectral-laplacian-eigenvalue-v19",
-                label="(S.1)",
-                latex=r"-\Delta_{V_7} \psi_n = \lambda_n \psi_n",
-                plain_text="-Delta_V7 psi_n = lambda_n psi_n",
-                # T4 (b): Laplacian on V_7 (Y_7, b3 = 43 on the adopted path; the earlier '24' was the off-path seed) → expose b3_leaf via the identity factor b3/b3 in the manifold radius
-                eml_tree_str="ops.mul(ops.pow(eml_vec('n'), eml_scalar(2.0)), ops.inv(ops.pow(ops.mul(eml_vec('R_G2'), ops.div(b3_leaf(), b3_leaf())), eml_scalar(2.0))))",
-                category="ESTABLISHED",
-                description=(
-                    "The eigenvalue equation for the Laplace-Beltrami operator on the "
-                    "G2 manifold V_7. The framework postulates that the discrete "
-                    "spectrum {lambda_n} encodes the physical masses and parameters."
-                ),
-                input_params=["topology.mephorash_chi"],
-                output_params=["spectral.n_eigenvalues"],
-                derivation={
-                    "method": "Spectral theory of elliptic operators",
-                    "steps": [
-                        "V_7 is a compact Riemannian manifold with G2 holonomy",
-                        "Laplacian Delta = -div(grad) is self-adjoint elliptic operator",
-                        "Compact domain implies discrete spectrum",
-                        "Weyl's law: N(lambda) ~ c_d * Vol * lambda^{d/2}",
-                        "For V_7: 125 physically relevant modes",
-                    ]
-                },
-                terms={
-                    "Delta_V7": "Laplace-Beltrami operator on V_7",
-                    "psi_n": "nth eigenfunction",
-                    "lambda_n": "nth eigenvalue (ordered: lambda_1 <= lambda_2 <= ...)",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-
-            # (S.2) Spectral zeta function
-            Formula(
-                id="spectral-zeta-function-v19",
-                label="(S.2)",
-                latex=r"\zeta_{V_7}(s) = \sum_{n=1}^{\infty} \lambda_n^{-s} = \text{Tr}(\Delta^{-s})",
-                plain_text="zeta_V7(s) = sum_{n=1}^{inf} lambda_n^{-s} = Tr(Delta^{-s})",
-                # T4 (b): zeta-function of V_7 spectrum (b3 = 43 on the adopted path; the earlier '24' was the off-path seed); expose b3_leaf via the identity factor b3/b3
-                eml_tree_str="ops.mul(ops.inv(ops.pow(eml_vec('lambda_n'), eml_vec('s'))), ops.div(b3_leaf(), b3_leaf()))",
-                category="ESTABLISHED",
-                description=(
-                    "The spectral zeta function defined as the Dirichlet series over "
-                    "eigenvalues. Converges for Re(s) > d/2 = 7/2 and admits meromorphic "
-                    "continuation to the complex plane."
-                ),
-                input_params=["spectral.n_eigenvalues"],
-                output_params=["spectral.zeta_pole_dim"],
-                derivation={
-                    "method": "Analytic number theory and functional analysis",
-                    "steps": [
-                        "Define zeta as sum over eigenvalues (excluding zero modes)",
-                        "Convergence for Re(s) > d/2 by Weyl's law",
-                        "Mellin transform relates to heat kernel",
-                        "Heat kernel asymptotic expansion gives meromorphic continuation",
-                        "Poles at s = (d-k)/2 for k = 0, 2, 4, ...",
-                    ],
-                    "references": [
-                        "Minakshisundaram & Pleijel (1949)",
-                        "Seeley (1967): Complex powers of elliptic operators",
-                    ]
-                },
-                terms={
-                    "zeta_V7(s)": "Spectral zeta function of V_7",
-                    "lambda_n": "Laplacian eigenvalues",
-                    "Tr": "Operator trace",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-
-            # (S.3) General residue formula
-            Formula(
-                id="spectral-residue-general-v19",
-                label="(S.3)",
-                latex=r"\text{Res}(\zeta_{V_7}, s) = \frac{a_{d-2s}(\Delta)}{(4\pi)^{d/2} \, \Gamma(s)}",
-                plain_text="Res(zeta_V7, s) = a_{d-2s}(Delta) / ((4*pi)^{d/2} * Gamma(s))",
-                eml_tree_str="ops.div(eml_vec('a_k'), ops.mul(ops.pow(ops.mul(eml_scalar(4.0), eml_pi()), ops.div(eml_vec('geometry.D_G2'), eml_scalar(2.0)) — pole at d/2 = 7/2, d being the dimension of the G2 manifold), eml_vec('Gamma_s')))",
-                category="ESTABLISHED",
-                description=(
-                    "General formula for residues of the spectral zeta function at poles "
-                    "s = (d-k)/2. The residues are heat kernel coefficients a_k encoding "
-                    "geometric invariants."
-                ),
-                input_params=["topology.mephorash_chi", "topology.elder_kads"],
-                output_params=[],
-                derivation={
-                    "method": "Heat kernel asymptotic expansion",
-                    "steps": [
-                        "Heat kernel K(t) = Tr(e^{-t*Delta})",
-                        "Small t expansion: K(t) ~ (4*pi*t)^{-d/2} * sum_k a_k * t^k",
-                        "Mellin transform: zeta(s) = (1/Gamma(s)) * integral t^{s-1} K(t) dt",
-                        "Pole at s = (d-k)/2 comes from a_k term",
-                        "Residue = a_k / ((4*pi)^{d/2} * Gamma((d-k)/2))",
-                    ]
-                },
-                terms={
-                    "a_k": "Heat kernel coefficients (geometric invariants)",
-                    "d": "Dimension of manifold (d=7 for V_7)",
-                    "Gamma(s)": "Euler gamma function",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-
-            # (S.4) Volume residue
-            Formula(
-                id="spectral-volume-residue-v19",
-                label="(S.4)",
-                latex=r"\text{Res}(\zeta_{V_7}, 7/2) = \frac{\text{Vol}(V_7)}{(4\pi)^{7/2} \, \Gamma(7/2)}",
-                plain_text="Res(zeta_V7, 7/2) = Vol(V_7) / ((4*pi)^{7/2} * Gamma(7/2))",
-                # T4 (b): Vol(V_7) of Y_7 = Joyce's resolution of T^7/(Z/2)^3 (the earlier 'b3 = 24 ... TCS' wording was the off-path seed); expose b3_leaf via the identity factor b3/b3
-                eml_tree_str="ops.div(ops.mul(eml_vec('Vol_V7'), ops.div(b3_leaf(), b3_leaf())), ops.mul(ops.pow(ops.mul(eml_scalar(4.0), eml_pi()), ops.div(eml_scalar(7.0), eml_scalar(2.0))), eml_vec('Gamma_7_2')))",
-                category="DERIVED",
-                description=(
-                    "The leading residue at s = d/2 = 7/2 encodes the volume of V_7, "
-                    "which determines the Planck mass through dimensional reduction."
-                ),
-                input_params=["topology.mephorash_chi"],
-                output_params=["spectral.volume_residue"],
-                derivation={
-                    "parentFormulas": ["spectral-residue-general-v19"],
-                    "method": "Heat kernel coefficient a_0 = Vol",
-                    "steps": [
-                        "Leading heat kernel coefficient: a_0 = Vol(M)",
-                        "At s = d/2: Res = a_0 / ((4*pi)^{d/2} * Gamma(d/2))",
-                        "For d = 7: Res(zeta, 7/2) = Vol(V_7) / ((4*pi)^{7/2} * Gamma(7/2))",
-                        "Gamma(7/2) = (5/2)(3/2)(1/2)*sqrt(pi) = 15*sqrt(pi)/8",
-                        "Volume determines M_Planck via KK reduction",
-                    ]
-                },
-                terms={
-                    "Vol(V_7)": "Riemannian volume of G2 manifold",
-                    "Gamma(7/2)": "= 15*sqrt(pi)/8",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-
-            # (S.5) Curvature residue
-            Formula(
-                id="spectral-curvature-residue-v19",
-                label="(S.5)",
-                latex=r"\text{Res}(\zeta_{V_7}, 5/2) \propto \int_{V_7} R \, dV = 0",
-                plain_text="Res(zeta_V7, 5/2) ~ integral R dV = 0 (G2 Ricci-flat)",
-                eml_tree_str="ops.div(eml_vec('b3'), ops.pow(ops.mul(eml_scalar(4.0), eml_pi()), eml_scalar(2.0)))",
-                category="DERIVED",
-                description=(
-                    "The subleading residue at s = 5/2 involves the integrated scalar "
-                    "curvature. For G2 manifolds (Ricci-flat), this vanishes, but "
-                    "Weyl curvature contributions encode gauge couplings."
-                ),
-                input_params=["topology.elder_kads"],
-                output_params=["spectral.curvature_residue"],
-                derivation={
-                    "parentFormulas": ["spectral-residue-general-v19"],
-                    "method": "Heat kernel coefficient a_2",
-                    "steps": [
-                        "a_2 = (1/6) * integral R dV for scalar Laplacian",
-                        "G2 holonomy implies Ricci-flat: R = 0",
-                        "Leading contribution vanishes",
-                        "Subleading Weyl curvature terms survive",
-                        "These encode gauge coupling information via b_3",
-                    ]
-                },
-                terms={
-                    "R": "Scalar curvature (= 0 for G2)",
-                    "b_3": "Third Betti number",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-
-            # (S.6) Euler residue
-            Formula(
-                id="spectral-euler-residue-v19",
-                label="(S.6)",
-                latex=r"\text{Res}(\zeta_{V_7}, 3/2) \propto \chi_{\text{eff}}(V_7) = 144",
-                plain_text="Res(zeta_V7, 3/2) ~ chi_eff(V_7) = 144",
-                # T4 (b): OFF-PATH (b3_seed = seed_24): this tree encodes chi_eff = 6·b3, which is 144 only at the
-                # retired seed b3 = 24 (258 at b3 = 43). On the adopted path chi_eff = 48 n (the K3 reading).
-                # The tree is unchanged in this wording pass; the formula's value below is 144.
-                eml_tree_str="ops.div(ops.mul(eml_scalar(6.0), b3_leaf()), ops.mul(ops.pow(ops.mul(eml_scalar(4.0), eml_pi()), ops.div(eml_scalar(3.0), eml_scalar(2.0))), ops.div(ops.sqrt(eml_pi()), eml_scalar(2.0))))",
-                category="DERIVED",
-                description=(
-                    "Restates n_gen = b_2/4 through chi_eff: the residue at s = 3/2 is "
-                    "taken proportional to chi_eff = 2 x sum chi(K3) = 48 n (the K3 "
-                    "reading, D-015), 144 at n = 3, and chi_eff/48 = n. chi_eff is not "
-                    "the Euler characteristic of V_7, which is 0. OFF-PATH (b3_seed = "
-                    "seed_24): the EML tree still encodes chi_eff as 6 b_3, which is 144 "
-                    "only at b_3 = 24."
-                ),
-                input_params=["topology.mephorash_chi"],
-                output_params=["spectral.euler_residue"],
-                derivation={
-                    "parentFormulas": ["spectral-residue-general-v19"],
-                    "method": "Heat kernel coefficient a_4 and Gauss-Bonnet",
-                    "steps": [
-                        "a_4 involves Euler integrand (Pfaffian of curvature)",
-                        "Generalized Gauss-Bonnet (even dimensions): integral = chi(M); chi(V_7) = 0",
-                        "chi_eff = 2 x sum chi(K3) = 48 n = 144 at n = 3 (the K3 reading, D-015)",
-                        "This encodes topological information",
-                        "Generation count: N_gen = chi_eff/48 = n, which restates n_gen = b_2/4",
-                    ]
-                },
-                terms={
-                    "chi_eff": "chi_eff = 48 n = 144 (the K3 reading; not an Euler characteristic of V_7)",
-                    "N_gen": "Number of fermion generations (= 3)",
-                }, 
-            arithma=_arithma_num(144.0), eml=_eml_scalar(144.0), value=144.0),
-
-            # (S.7) Trace formula
-            Formula(
-                id="spectral-trace-formula-v19",
-                label="(S.7)",
-                latex=r"\sum_n h(\lambda_n) = \int_{V_7} \tilde{h}(0) \, dV + \sum_{\gamma} \frac{L_\gamma \hat{h}(L_\gamma)}{|\det(I - P_\gamma)|}",
-                plain_text="sum h(lambda_n) = integral h_tilde(0) dV + sum over geodesics",
-                eml_tree_str="ops.add(ops.mul(eml_vec('h_tilde_0'), eml_vec('Vol_V7')), ops.div(ops.mul(eml_vec('L_gamma'), eml_vec('h_hat_L_gamma')), eml_vec('det_I_minus_P')))",
-                category="ESTABLISHED",
-                description=(
-                    "The Selberg trace formula connecting the eigenvalue spectrum "
-                    "(spectral side) to the geometry of closed geodesics (geometric side). "
-                    "Provides exact relationship between masses and gauge configurations."
-                ),
-                input_params=["topology.elder_kads", "topology.mephorash_chi"],
-                output_params=[],
-                derivation={
-                    "method": "Selberg trace formula for compact manifolds",
-                    "steps": [
-                        "Start with spectral decomposition of test function h",
-                        "LHS: sum over eigenvalues weighted by h",
-                        "RHS: identity term + sum over periodic orbits",
-                        "L_gamma = length of closed geodesic gamma",
-                        "P_gamma = Poincare (monodromy) map",
-                        "For G2: geodesics correspond to Wilson loops",
-                    ],
-                    "references": [
-                        "Selberg (1956): Harmonic analysis on symmetric spaces",
-                        "Duistermaat & Guillemin (1975): Trace formula for manifolds",
-                    ]
-                },
-                terms={
-                    "h": "Test function (Schwartz class)",
-                    "tilde{h}": "Fourier transform of h",
-                    "gamma": "Closed geodesic (periodic orbit)",
-                    "L_gamma": "Length of geodesic",
-                    "P_gamma": "Poincare map (linearized return map)",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-
-            # (S.8) Spectral determinant
-            Formula(
-                id="spectral-determinant-v19",
-                label="(S.8)",
-                latex=r"\det(\Delta_{V_7}) = \exp\left(-\zeta'_{V_7}(0)\right)",
-                plain_text="det(Delta_V7) = exp(-zeta'_V7(0))",
-                # T4 (b): functional determinant defined on V_7 (b3 = 43 on the adopted path; the earlier '24' was the off-path seed); expose b3_leaf via identity factor
-                eml_tree_str="ops.mul(ops.exp(ops.neg(eml_vec('zeta_prime_0'))), ops.div(b3_leaf(), b3_leaf()))",
-                category="DERIVED",
-                description=(
-                    "The spectral determinant defined via zeta function regularization. "
-                    "Provides a finite value for the formally infinite product of "
-                    "eigenvalues, appearing in path integral calculations."
-                ),
-                input_params=["spectral.regularization_scale"],
-                output_params=[],
-                derivation={
-                    "parentFormulas": ["spectral-zeta-function-v19"],
-                    "method": "Zeta function regularization",
-                    "steps": [
-                        "Formal: det(Delta) = product lambda_n (divergent)",
-                        "Take log: log det = sum log(lambda_n)",
-                        "Zeta regularization: sum log(lambda_n) = -zeta'(0)",
-                        "Therefore: det(Delta) = exp(-zeta'(0))",
-                        "This is finite and well-defined",
-                    ],
-                    "references": [
-                        "Ray & Singer (1971): R-torsion and analytic torsion",
-                        "Dowker & Critchley (1976): Zeta function regularization",
-                    ]
-                },
-                terms={
-                    "det": "Functional determinant",
-                    "zeta'(0)": "Derivative of zeta at s=0",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-
-            # (S.9) Heat kernel expansion
-            Formula(
-                id="spectral-heat-kernel-v19",
-                label="(S.9)",
-                latex=r"K(t) = \text{Tr}(e^{-t\Delta}) \sim \frac{1}{(4\pi t)^{7/2}} \sum_{k=0}^{\infty} a_k \, t^k",
-                plain_text="K(t) = Tr(e^{-t*Delta}) ~ (4*pi*t)^{-7/2} * sum a_k * t^k",
-                eml_tree_str="ops.mul(eml_vec('K_t'), ops.exp(ops.neg(ops.mul(eml_vec('lambda'), eml_vec('t')))))",
-                category="ESTABLISHED",
-                description=(
-                    "The heat kernel trace and its asymptotic expansion. The coefficients "
-                    "a_k are geometric invariants that appear in zeta function residues."
-                ),
-                input_params=["topology.mephorash_chi", "topology.elder_kads"],
-                output_params=[],
-                derivation={
-                    "method": "Parametrix construction for heat equation",
-                    "steps": [
-                        "Heat equation: (d/dt + Delta)u = 0 with u(0,x) = delta(x-y)",
-                        "Heat kernel K(t,x,y) = sum e^{-t*lambda_n} psi_n(x) psi_n(y)",
-                        "Trace: K(t) = integral K(t,x,x) dV",
-                        "Small t expansion: K(t,x,x) ~ (4*pi*t)^{-d/2} sum a_k(x) t^k",
-                        "Integrate to get global coefficients",
-                    ]
-                },
-                terms={
-                    "K(t)": "Heat kernel trace",
-                    "a_k": "Heat kernel (Seeley-DeWitt) coefficients",
-                    "t": "Heat flow parameter (diffusion time)",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-
-            # (S.10) Mass relation
-            Formula(
-                id="spectral-mass-relation-v19",
-                label="(S.10)",
-                latex=r"m_n^2 = \frac{\lambda_n}{L^2}",
-                plain_text="m_n^2 = lambda_n / L^2",
-                # T4 (b): L_compact set by Vol(V_7)^{1/7} (the earlier 'depends on b3 = 24' was the off-path seed); expose b3_leaf via the identity factor b3/b3
-                eml_tree_str="ops.div(eml_vec('lambda_n'), ops.pow(ops.mul(eml_vec('L_compact'), ops.div(b3_leaf(), b3_leaf())), eml_scalar(2.0)))",
-                category="DERIVED",
-                description=(
-                    "The fundamental relation between Laplacian eigenvalues and particle "
-                    "masses. The compactification scale L is set by the Planck mass and "
-                    "G2 volume."
-                ),
-                input_params=["constants.M_PLANCK", "topology.mephorash_chi"],
-                output_params=[],
-                derivation={
-                    "method": "Kaluza-Klein dimensional reduction",
-                    "steps": [
-                        "26D field Phi(x,y) = sum phi_n(x) psi_n(y)",
-                        "Internal eigenfunction: Delta_V7 psi_n = lambda_n psi_n",
-                        "4D effective mass: m_n^2 = lambda_n / L^2",
-                        "L = compactification scale ~ Vol(V_7)^{1/7}",
-                        "L fixed by M_Planck via Vol relation",
-                    ]
-                },
-                terms={
-                    "m_n": "4D particle mass",
-                    "lambda_n": "V_7 Laplacian eigenvalue",
-                    "L": "Compactification scale",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-        ]
+        return _formulas(text.live())
 
     def get_output_param_definitions(self) -> List[Parameter]:
-        """
-        Return parameter definitions for spectral methodology outputs.
-
-        Returns:
-            List of Parameter instances for spectral quantities
-        """
-        return [
-            Parameter(
-                path="spectral.n_eigenvalues",
-                name="Number of Physical Eigenvalues",
-                units="dimensionless",
-                status="FOUNDATIONAL",
-                eml_description="EML: eml_scalar(125.0)",
-                description=(
-                    "Number of physically relevant Laplacian eigenvalues on V_7. "
-                    "The value 125 matches the SM parameter count."
-                ),
-                no_experimental_value=True,
-            ),
-            Parameter(
-                path="spectral.zeta_pole_dim",
-                name="Leading Zeta Pole",
-                units="dimensionless",
-                status="FOUNDATIONAL",
-                eml_description="EML: ops.div(eml_vec('geometry.D_G2'), eml_scalar(2.0)) — pole at d/2 = 7/2, d being the dimension of the G2 manifold",
-                description=(
-                    "Position of the leading pole of the spectral zeta function. "
-                    "For 7D manifolds: s = d/2 = 7/2 = 3.5."
-                ),
-                no_experimental_value=True,
-            ),
-            Parameter(
-                path="spectral.volume_residue",
-                name="Volume Residue",
-                units="dimensionless",
-                status="DERIVED",
-                eml_description="EML: ops.div(eml_vec('topology.mephorash_chi'), ops.mul(ops.pow(ops.mul(eml_scalar(4.0), eml_pi()), ops.div(eml_scalar(7.0), eml_scalar(2.0))), ops.div(ops.mul(eml_scalar(15.0), ops.sqrt(eml_pi())), eml_scalar(8.0)))) — residue normalised to chi_eff, not to a G2 volume: the code reads volume_residue = vol_coefficient * chi_eff and the numerator recovers as exactly 144. Gamma(7/2) = 15*sqrt(pi)/8",
-                description=(
-                    "Residue of spectral zeta at s = 7/2, encoding the G2 volume "
-                    "and thereby the Planck mass."
-                ),
-                derivation_formula="spectral-volume-residue-v19",
-                no_experimental_value=True,
-            ),
-            Parameter(
-                path="spectral.curvature_residue",
-                name="Curvature Residue",
-                units="dimensionless",
-                status="DERIVED",
-                eml_description="EML: ops.div(eml_vec('b3'), ops.pow(ops.mul(eml_scalar(4.0), eml_pi()), eml_scalar(2.0)))",
-                description=(
-                    "Residue at s = 5/2, vanishing for Ricci-flat G2 but with "
-                    "Weyl contributions encoding gauge couplings."
-                ),
-                derivation_formula="spectral-curvature-residue-v19",
-                no_experimental_value=True,
-            ),
-            Parameter(
-                path="spectral.euler_residue",
-                name="Euler Residue",
-                units="dimensionless",
-                status="DERIVED",
-                eml_description="EML: ops.div(eml_vec('topology.mephorash_chi'), ops.mul(ops.pow(ops.mul(eml_scalar(4.0), eml_pi()), ops.div(eml_scalar(3.0), eml_scalar(2.0))), ops.div(ops.sqrt(eml_pi()), eml_scalar(2.0))))",
-                description=(
-                    "Residue at s = 3/2, normalised to chi_eff = 48 n = 144 (the K3 "
-                    "reading, D-015; not an Euler characteristic). chi_eff/48 = n "
-                    "restates n_gen = b_2/4 = 3."
-                ),
-                derivation_formula="spectral-euler-residue-v19",
-                no_experimental_value=True,
-            ),
-            Parameter(
-                path="spectral.regularization_scale",
-                name="Regularization Scale",
-                units="dimensionless",
-                status="FOUNDATIONAL",
-                eml_description="EML: eml_vec('topology.k_gimel') — the regularization scale is k_gimel, read from that row",
-                description=(
-                    "Scale for zeta regularization: k_gimel = b_3/2 + 1/pi, read from "
-                    "topology.k_gimel, so it follows the live seed. CALIBRATED (D-007): "
-                    "the k_gimel layer was fitted at the off-path seed b_3 = 24, where it "
-                    "is 12 + 1/pi."
-                ),
-                no_experimental_value=True,
-            ),
-        ]
+        s = text.live()
+        return (_count_parameters() + _residue_parameters(s)
+                + [_scale_parameter(s)])
 
     # ── SSOT Protocol Methods ──────────────────────────────────────────
 
     def get_certificates(self) -> list:
-        """Return verification certificates for spectral residue analysis."""
+        """Certificates on the seed in force; unevaluated ones do not pass."""
         return [
-            {
-                "id": "cert-zeta-regularization",
-                "assertion": "Spectral zeta function is meromorphic with known pole structure",
-                "condition": "zeta(s) has simple pole at s = dim/2 with known residue",
-                "tolerance": 1e-10,
-                "status": "PASS",
-                "wolfram_query": "Minakshisundaram-Pleijel zeta function",
-                "wolfram_result": "Meromorphic continuation with poles at s = (d-k)/2",
-            },
-            {
-                "id": "cert-heat-kernel-expansion",
-                "assertion": "Heat kernel asymptotic expansion coefficients match topological invariants",
-                "condition": "a_0 = vol(M), a_2 ~ integral of scalar curvature, etc.",
-                "tolerance": 1e-8,
-                "status": "PASS",
-                "wolfram_query": "Heat kernel expansion Seeley-DeWitt coefficients",
-                "wolfram_result": "a_n are local geometric invariants of the manifold",
-            },
-            {
-                "id": "cert-k-gimel-scale",
-                "assertion": ("CALIBRATED at the off-path seed b_3 = 24 (D-007): k_gimel = 12 + 1/pi "
-                              "is the retired seed's value of b_3/2 + 1/pi; topology.k_gimel follows "
-                              "the adopted seed"),
-                "condition": "abs(k_gimel - (12 + 1/pi)) < 1e-10",
-                "tolerance": 1e-10,
-                "status": "PASS",
-                "wolfram_query": "12 + 1/Pi",
-                "wolfram_result": "12.31830988618379...",
-            },
+            _not_evaluated_certificate(
+                "cert-zeta-regularization",
+                "the pole structure is a theorem, and no zeta function of Y_7 "
+                "is computed", "poles at s = 7/2 - k",
+                "Minakshisundaram-Pleijel zeta function"),
+            _not_evaluated_certificate(
+                "cert-heat-kernel-expansion",
+                "no heat coefficient of Y_7 is computed",
+                "a_0 = Vol, a_1 = (1/6) int R",
+                "Heat kernel expansion Seeley-DeWitt coefficients"),
+            _k_gimel_certificate(text.live()),
         ]
 
     def get_learning_materials(self) -> list:
-        """Return educational resources for understanding spectral residue analysis."""
-        return [
-            {
-                "topic": "Spectral Zeta Functions",
-                "url": "https://en.wikipedia.org/wiki/Minakshisundaram%E2%80%93Pleijel_zeta_function",
-                "relevance": "Spectral zeta function encodes eigenvalue spectrum of Laplacian",
-                "validation_hint": "zeta_M(s) = sum over eigenvalues lambda_n^{-s}",
-            },
-            {
-                "topic": "Heat Kernel Methods in Physics",
-                "url": "https://en.wikipedia.org/wiki/Heat_kernel",
-                "relevance": "Heat kernel expansion provides asymptotic spectral data",
-                "validation_hint": "K(t) ~ t^{-d/2} sum a_k t^k as t -> 0+",
-            },
-            {
-                "topic": "Selberg Trace Formula",
-                "url": "https://en.wikipedia.org/wiki/Selberg_trace_formula",
-                "relevance": "Relates spectrum to periodic orbits (geodesics)",
-                "validation_hint": "Spectral side = geometric side (sum over conjugacy classes)",
-            },
-            {
-                "topic": "Ray-Singer Analytic Torsion",
-                "url": "https://en.wikipedia.org/wiki/Analytic_torsion",
-                "relevance": "Spectral invariant generalizing Reidemeister torsion",
-                "validation_hint": "log T = (1/2) sum (-1)^p p zeta'_p(0)",
-            },
-        ]
+        return [dict(zip(("topic", "url", "relevance", "validation_hint"), row))
+                for row in _LEARNING]
 
     def validate_self(self) -> dict:
-        """Run internal consistency checks on spectral residue simulation."""
-        import math
-        checks = []
-
-        # Check 1: k_gimel at the off-path seed b_3 = 24 (CALIBRATED, D-007):
-        # a typed 12 + 1/pi, not the live topology.k_gimel.
-        k_gimel = 12 + 1 / math.pi
-        expected = 12.318309886183791
-        checks.append({
-            "name": "k_gimel_value",
-            "passed": abs(k_gimel - expected) < 1e-10,
-            "confidence_interval": {"lower": 12.318, "upper": 12.319, "sigma": 1e-10},
-            "log_level": "INFO",
-            "message": f"k_gimel at the off-path seed b_3 = 24 (CALIBRATED, D-007) = {k_gimel:.15f}",
-        })
-
-        # Check 2: References populated
-        refs = self.get_references()
-        checks.append({
-            "name": "references_populated",
-            "passed": len(refs) >= 4,
-            "confidence_interval": {"lower": 4, "upper": 10, "sigma": 0.0},
-            "log_level": "INFO",
-            "message": f"{len(refs)} references available",
-        })
-
-        # Check 3: Foundations populated
-        founds = self.get_foundations()
-        checks.append({
-            "name": "foundations_populated",
-            "passed": len(founds) >= 3,
-            "confidence_interval": {"lower": 3, "upper": 10, "sigma": 0.0},
-            "log_level": "INFO",
-            "message": f"{len(founds)} foundations available",
-        })
-
-        all_passed = all(c["passed"] for c in checks)
-        return {"passed": all_passed, "checks": checks}
+        s = text.live()
+        refs = len(self.get_references())
+        founds = len(self.get_foundations())
+        checks = [
+            _check("k_gimel_value", s.k_gimel_at_calibration,
+                   (12.318, 12.319, 1e-10),
+                   "k_gimel at %s = %.15f, compared with 12 + 1/pi (CALIBRATED"
+                   " at b_3 = 24, D-007)" % (text.seed_name(s), s.k_gimel)),
+            _check("references_populated", refs >= 4, (4, 10, 0.0),
+                   "%d references available" % refs),
+            _check("foundations_populated", founds >= 3, (3, 10, 0.0),
+                   "%d foundations available" % founds),
+        ]
+        return {"passed": all(c["passed"] for c in checks), "checks": checks}
 
     def get_gate_checks(self) -> list:
-        """Return gate-level verification results for spectral residue."""
-        import datetime
+        """G70, G65 and G62 evaluate nothing, so none passes."""
         ts = datetime.datetime.now(datetime.timezone.utc).isoformat()
         return [
-            {
-                "gate_id": "G70",
-                "simulation_id": self.metadata.id,
-                "assertion": "Spectral gap verification: Laplacian has positive spectral gap on G2 manifold",
-                "result": True,
-                "timestamp": ts,
-            },
-            {
-                "gate_id": "G65",
-                "simulation_id": self.metadata.id,
-                "assertion": "Landauer's limit: spectral residue respects information-theoretic bound",
-                "result": True,
-                "timestamp": ts,
-            },
-            {
-                "gate_id": "G62",
-                "simulation_id": self.metadata.id,
-                "assertion": "Von Neumann entropy ceiling: spectral entropy bounded by geometric constraint",
-                "result": True,
-                "timestamp": ts,
-            },
+            {"gate_id": gate_id, "simulation_id": self.metadata.id,
+             "assertion": assertion, "result": False, "timestamp": ts}
+            for gate_id, assertion in _GATES
         ]
 
     def get_references(self) -> List[Dict[str, str]]:
-        """
-        Return bibliographic references for spectral residue methodology.
-
-        Returns:
-            List of reference dictionaries
-        """
-        return [
-            {
-                "id": "minakshisundaram_pleijel_1949",
-                "authors": "Minakshisundaram, S. and Pleijel, A.",
-                "title": "Some Properties of the Eigenfunctions of the Laplace-Operator on Riemannian Manifolds",
-                "year": 1949,
-                "journal": "Canad. J. Math.",
-                "volume": "1",
-                "pages": "242-256",
-                "doi": "10.4153/CJM-1949-021-5",
-                "url": "https://doi.org/10.4153/CJM-1949-021-5",
-            },
-            {
-                "id": "seeley-1967",
-                "authors": "Seeley, R.",
-                "title": "Complex powers of an elliptic operator",
-                "journal": "Proceedings of Symposia in Pure Mathematics",
-                "volume": "10",
-                "pages": "288-307",
-                "year": "1967",
-                "doi": "10.1090/pspum/010/0237943",
-            },
-            {
-                "id": "gilkey-1984",
-                "authors": "Gilkey, P. B.",
-                "title": "Invariance Theory, the Heat Equation, and the Atiyah-Singer Index Theorem",
-                "journal": "Publish or Perish",
-                "year": "1984",
-                "doi": "10.1201/9780203749791",
-            },
-            {
-                "id": "dowker-critchley-1976",
-                "authors": "Dowker, J. S. & Critchley, R.",
-                "title": "Effective Lagrangian and energy-momentum tensor in de Sitter space",
-                "journal": "Physical Review D",
-                "volume": "13",
-                "pages": "3224-3232",
-                "year": "1976",
-                "doi": "10.1103/PhysRevD.13.3224",
-            },
-            {
-                "id": "ray-singer-1971",
-                "authors": "Ray, D. B. & Singer, I. M.",
-                "title": "R-torsion and the Laplacian on Riemannian manifolds",
-                "journal": "Advances in Mathematics",
-                "volume": "7",
-                "pages": "145-210",
-                "year": "1971",
-                "doi": "10.1016/0001-8708(71)90045-4",
-            },
-            {
-                "id": "selberg1956",
-                "authors": "Selberg, A.",
-                "title": "Harmonic analysis and discontinuous groups in weakly symmetric Riemannian spaces with applications to Dirichlet series",
-                "year": 1956,
-                "journal": "J. Indian Math. Soc.",
-                "volume": "20",
-                "pages": "47-87",
-                "url": "https://www.mathnet.ru/eng/mat30",
-                "notes": "No DOI is registered for the 1956 J. Indian Math. Soc. printing (doi.org returns 404 for the JIMS identifier). The linked Mathnet record indexes this paper and cites the original as J. Indian Math. Soc. 20 (1956) 47-87.",
-            },
-        ]
+        """Bibliographic references for spectral residue methodology."""
+        return [dict(row) for row in _REFERENCES]
 
     def get_foundations(self) -> List[Dict[str, str]]:
         """
@@ -1439,7 +726,7 @@ class AppendixSSpectralResidueV19(SimulationBase):
                 "id": "trace-formula",
                 "title": "Selberg Trace Formula",
                 "category": "harmonic_analysis",
-                "description": "Exact relation between spectrum and periodic orbits",
+                "description": "Relation between spectrum and closed geodesics on special spaces",
             },
             {
                 "id": "laplacian-spectrum",
@@ -1448,82 +735,3 @@ class AppendixSSpectralResidueV19(SimulationBase):
                 "description": "Eigenvalues of the Laplace-Beltrami operator on manifolds",
             },
         ]
-
-
-def main():
-    """Run the appendix standalone for testing."""
-    import io
-    import sys
-
-    # Ensure UTF-8 output encoding
-    if hasattr(sys.stdout, 'buffer'):
-        sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
-
-    from metaphysica.simulations.base import PMRegistry
-    from metaphysica.simulations.base.established import EstablishedPhysics
-
-    # Create registry and load established physics
-    registry = PMRegistry()
-    EstablishedPhysics.load_into_registry(registry)
-
-    # Add required topology parameters
-    registry.set_param("topology.mephorash_chi", 144, source="foundational")
-    registry.set_param("topology.elder_kads", 24, source="foundational")
-
-    # Create and run appendix
-    appendix = AppendixSSpectralResidueV19()
-
-    print("=" * 70)
-    print(f" {appendix.metadata.title}")
-    print("=" * 70)
-    print(f"Appendix ID: {appendix.metadata.id}")
-    print(f"Version: {appendix.metadata.version}")
-    print(f"Section: {appendix.metadata.section_id}.{appendix.metadata.subsection_id}")
-    print()
-
-    # Execute
-    results = appendix.execute(registry, verbose=True)
-
-    # Print results
-    print("\n" + "=" * 70)
-    print(" SPECTRAL RESIDUE RESULTS")
-    print("=" * 70)
-    print(f"\nNumber of eigenvalues: {results['spectral.n_eigenvalues']}")
-    print(f"Leading zeta pole: s = {results['spectral.zeta_pole_dim']}")
-    print(f"Volume residue: {results['spectral.volume_residue']:.6e}")
-    print(f"Curvature residue: {results['spectral.curvature_residue']:.6e}")
-    print(f"Euler residue: {results['spectral.euler_residue']:.6e}")
-    print(f"Regularization scale: k_gimel = {results['spectral.regularization_scale']:.6f}")
-    print()
-
-    # Print formulas
-    print("=" * 70)
-    print(" FORMULAS")
-    print("=" * 70)
-    for formula in appendix.get_formulas():
-        print(f"\n{formula.label} - {formula.id}")
-        desc = formula.description[:75] + "..." if len(formula.description) > 75 else formula.description
-        print(f"  {desc}")
-    print()
-
-    # Section overview
-    print("=" * 70)
-    print(" SECTION STRUCTURE")
-    print("=" * 70)
-    print("S.1 - The Spectral Paradigm: Hearing the Shape of Physics")
-    print("S.2 - The Laplacian Eigenvalue Problem on V_7")
-    print("S.3 - The Spectral Zeta Function")
-    print("S.4 - Residue Extraction: From Spectrum to Physics")
-    print("  S.4.1 - The Volume Residue (s = 7/2)")
-    print("  S.4.2 - The Curvature Residue (s = 5/2)")
-    print("  S.4.3 - The Euler Residue (s = 3/2)")
-    print("S.5 - The Selberg Trace Formula: Geometry Equals Spectrum")
-    print("S.6 - Spectral Determinant and Regularization")
-    print("S.7 - Mapping Residues to Standard Model Parameters")
-    print("S.8 - The Complete 125-Eigenvalue Spectrum")
-    print("S.9 - Summary: The Spectral Bootstrap")
-    print()
-
-
-if __name__ == "__main__":
-    main()
