@@ -146,10 +146,24 @@ FORKS: Dict[str, Fork] = {
                 id="thawing_quintessence",
                 summary="w0 = -1 + 1/b3 (thawing quintessence from the b3 3-cycles)",
                 consequence=(
-                    "ADOPTED (dark_energy.py v22; FormulasRegistry.calculate_w0 "
-                    "breathing form -sigma_T). Catalogue: replaced mep_11_13 on "
-                    "2025-12-31, 0.02 sigma vs DESI 2025 (commit text); the form was "
-                    "chosen after the data (dark_energy.py assessment)."
+                    "BUYS: a w0 written with one integer n, so the choice "
+                    "is visible and testable.\n"
+                    "COSTS: nothing on Y_7 derives it. The leading-order "
+                    "flux potential cannot accelerate (CG.11), a "
+                    "holonomy-G2 metric is already a fixed point of Ricci "
+                    "flow, and the 1/n is an ansatz whose form was chosen "
+                    "after the data. The companion wa = -4/sqrt(b3) is "
+                    "fitted, and with it the CPL line falls below w = -1 "
+                    "in the past, which a thawing field cannot do.\n"
+                    "WHY CURRENT: no mechanism with a derivation exists to "
+                    "replace it, so the equation of state is stated as an "
+                    "assumption. Agreement with a DESI row is not a "
+                    "reason: the form was chosen after the data."
+                ),
+                kill_condition=(
+                    "A potential that Y_7 does have gives a different w0, "
+                    "or w < -1 in the past is established, which excludes "
+                    "any canonical thawing field."
                 ),
                 adopted=True,
             ),
@@ -157,10 +171,23 @@ FORKS: Dict[str, Fork] = {
                 id="mep_11_13",
                 summary="w0 = -(D-1)/(D+1) = -11/13 at D = 12 (maximum entropy production)",
                 consequence=(
-                    "WIRED D-022. Catalogue: w0 = -0.846, 1.76 sigma vs DESI 2025; "
-                    "replaced 2025-12-31 by thawing quintessence. restored_from: "
-                    "5755a1e0:config.py (not in any local repository; the formula is "
-                    "the D_eff form quoted in dark_energy.py), source a40b0bfa."
+                    "WIRED D-022. w0 = -11/13 = -0.846, 1.65 sigma from "
+                    "DESI DR2; the catalogue quotes 1.76 sigma. Replaced "
+                    "2025-12-31 by thawing quintessence. restored_from: "
+                    "5755a1e0:config.py (not in any local repository; the "
+                    "formula is the D_eff form quoted in dark_energy.py), "
+                    "source a40b0bfa.\n"
+                    "WHAT HAPPENS NOW (2026-12-23): it runs and gives the "
+                    "same w0 on every b3_seed option, because D = 12 is "
+                    "typed and nothing in the formula reads Y_7. No "
+                    "entropy functional is written down whose maximum "
+                    "gives (D-1)/(D+1), so it moves the assumption from n "
+                    "to D rather than removing it. It fits DR2 better than "
+                    "the current option, which is not a reason to adopt "
+                    "it.\n"
+                    "REOPENS IF: an entropy-production principle is stated "
+                    "for the compactification and its maximum yields D "
+                    "from the geometry."
                 ),
                 status="disabled",
             ),
@@ -269,15 +296,29 @@ FORKS: Dict[str, Fork] = {
                     "See the b3_live option for the live-seed reading, and "
                     "the fork notes for what else the ruling moved here."
                 ),
-                consequence="The framework's headline: pure b3 topology, zero "
-                            "free parameters, and a stated derivation (static "
-                            "pressure of the 24-cycle with 12-pair "
-                            "aggregation). It is also the WORST fit of the "
-                            "options: 3.62 sigma on w0 alone and 3.21-3.52 "
-                            "sigma in the 2D (w0,wa) plane across the whole "
-                            "rho scan. Its Caldwell-Linder thawing band, "
-                            "wa in [-1/8, -1/24], excludes the DR2 central wa "
-                            "= -0.86 by 3.20 sigma.",
+                consequence=(
+                    "BUYS: no published number moves while the author's "
+                    "ruling on n is open.\n"
+                    "COSTS: 24 was b_3 of the retired seed. On the adopted "
+                    "seed it is a frozen input, so this is neither pure "
+                    "topology nor parameter-free, and the static-pressure "
+                    "argument it came with (a 24-cycle with 12-pair "
+                    "aggregation) describes a manifold that is no longer "
+                    "used. It is 3.62 sigma from DR2 on w0 alone. The 2D "
+                    "figure of 3.21-3.52 sigma was computed at b_3 = 24, "
+                    "and its Caldwell-Linder band, wa in [-1/8, -1/24], "
+                    "excludes the DR2 central wa = -0.86.\n"
+                    "WHY CURRENT: no derivation of n exists on the adopted "
+                    "seed, so replacing one assumed integer by another "
+                    "would change published numbers without a reason. Fit "
+                    "is not the reason: this is among the worst-fitting "
+                    "options."
+                ),
+                kill_condition=(
+                    "A derivation on Y_7 gives n other than 24, or the "
+                    "author rules that n is read from the live seed "
+                    "(b3_live)."
+                ),
                 adopted=True,
             ),
             VariantOption(
@@ -287,135 +328,141 @@ FORKS: Dict[str, Fork] = {
                     "path, giving w0 = -42/43 = -0.976744"
                 ),
                 consequence=(
-                    "NOT ADOPTED, and the gap it names is the point. This is "
-                    "the reading `b3_path.downstream()` already publishes as "
-                    "the adopted path's consequence: w0 moves from -0.958333 "
-                    "to -0.976744, i.e. from 0.017 sigma to 0.94 sigma "
-                    "against the registry's DESI anchor -- worse agreement, "
-                    "derived rather than frozen, and recorded there as an "
-                    "accepted cost of the b3_seed ruling.\n"
-                    "The fork did not carry this option until 2026-09-26, so "
-                    "there was no way to select the reading the geometry "
-                    "module says is in force, and no way for the drift "
-                    "detector to report that the sector had NOT moved with "
-                    "the seed. Which of b3_24 and b3_live is correct is the "
-                    "AUTHOR'S ruling; declaring the option decides nothing "
-                    "and changes no published number."
+                    "NOT ADOPTED, and the gap it names is the point. This "
+                    "is the reading that b3_path.downstream() publishes as "
+                    "the adopted path's consequence. b_3 counts the chiral "
+                    "multiplets of M-theory on Y_7 (a metric modulus with "
+                    "a C_3 axion each), so it is the only option that "
+                    "counts scalars which could roll.\n"
+                    "WHAT HAPPENS NOW (2026-12-23): it runs. w0 = -42/43 = "
+                    "-0.976744, which is 3.94 sigma from DR2 and 0.29 "
+                    "sigma from the thawing row (3.62 and 0.02 for the "
+                    "current option). It fits worse, and the count is "
+                    "topological, but the form 1/n is still assumed.\n"
+                    "REOPENS IF: the author rules for it, or the 1/b_3 "
+                    "step is derived from the moduli kinetic terms. The "
+                    "option was added 2026-09-26; declaring it changes no "
+                    "published number."
                 ),
             ),
             VariantOption(
                 id="b2_4",
                 summary="n = b2 = h11 = 4, w0 = -3/4 = -0.75",
-                consequence="RULED OUT 2026-09-06, on physics, despite being "
-                            "the BEST FIT BY A LARGE MARGIN -- 0.04 sigma on "
-                            "w0 and 0.25-0.74 sigma in the 2D plane against "
-                            "the adopted option's 3.2-3.5. "
-                            "b2 counts KAHLER moduli, and the framework's own "
-                            "racetrack fixes their mass without any new "
-                            "input: a_i = i*pi/b3 with T_i = b3*k_gimel/(i*pi) "
-                            "gives a_i T_i = k_gimel for every face (the 1/i "
-                            "hierarchy cancels exactly), and that combination "
-                            "is what sets the KKLT modulus mass, m_T = "
-                            "2 (a T) m_3/2 = 2 k_gimel m_3/2 (Choi et al, "
-                            "hep-th/0503216). With this framework's own "
-                            "gravitino mass of 1 TeV that is 24.6 TeV, while "
-                            "a rolling dark-energy field needs m_phi = b3 H0 "
-                            "= 3.5e-32 eV. The gap is 7.1e44 -- about "
-                            "forty-five orders of magnitude, published as "
-                            "geometry.kahler_over_quintessence_mass. "
-                            "A field stabilised at 24.6 TeV cannot be rolling "
-                            "today, so b2 = 4 cannot be the origin of w0 no "
-                            "matter how well it fits. Two further objections "
-                            "stand independently: it has no derivation, and "
-                            "its wa would have to sit exactly at the EDGE of "
-                            "the thawing wedge, an edge chosen because it "
-                            "fits.",
+                consequence=(
+                    "RULED OUT 2026-09-06, despite being the best fit by a "
+                    "large margin (0.04 sigma on w0).\n"
+                    "WHAT HAPPENS NOW (2026-12-23): it runs, but 4 is no "
+                    "longer b_2: the adopted seed has b_2 = 12, so the "
+                    "option is a typed constant there. The reason it stays "
+                    "out is the counting: in M-theory on a G2 manifold b_2 "
+                    "counts abelian vector multiplets, which contain no "
+                    "scalar, so it cannot count a rolling field.\n"
+                    "THE EARLIER REASON NO LONGER STANDS: the ruling "
+                    "called b_2 a count of Kahler moduli and gave them a "
+                    "racetrack mass of 24.6 TeV against the b3 H0 = "
+                    "3.5e-32 eV a rolling field needs "
+                    "(geometry.kahler_over_quintessence_mass). Y_7 has no "
+                    "Kahler moduli in that sense and no gaugino racetrack "
+                    "(CG.5, CG.10), and the figures were computed at b_3 = "
+                    "24.\n"
+                    "REOPENS IF: a light scalar is shown to come from the "
+                    "b_2 classes, and there are four of them on the seed "
+                    "in use."
+                ),
             ),
             VariantOption(
                 id="ngen_3",
                 summary="n = 3 (E8 blocks = generations), w0 = -2/3 = -0.6667",
-                consequence="The only option whose thawing band, "
-                            "wa in [-1, -1/3], CONTAINS the DR2 central "
-                            "wa = -0.86 rather than merely approaching it. "
-                            "w0 sits at 1.50 sigma and the 2D distance is "
-                            "1.01-1.69 sigma -- worse than b2 = 4 on w0, "
-                            "better on wa, and it needs no band-edge "
-                            "fine-tuning. Like b2 = 4 it has no derivation.",
+                consequence=(
+                    "WHAT HAPPENS NOW (2026-12-23): it runs. w0 is 1.50 "
+                    "sigma from DR2, and it is the only option whose "
+                    "thawing band, wa in [-1, -1/3], contains the DR2 "
+                    "central wa = -0.86. That is a statement about fit. "
+                    "The 3 counts generations of chiral matter, which are "
+                    "fermion families and not scalars that roll, so it has "
+                    "no geometric route to w0.\n"
+                    "REOPENS IF: a derivation ties the dark-energy field "
+                    "to the three families, stated before its w0 is "
+                    "compared with data."
+                ),
             ),
             VariantOption(
                 id="chi_over_b3_6",
-                summary="n = chi_eff/b3 = 6, w0 = -5/6 = -0.8333",
-                consequence="1.43 sigma on w0, 1.17-1.24 sigma in 2D. The 6 "
-                            "already carries independent geometric meaning as "
-                            "the aligned bridge pair count behind "
-                            "alpha_leak = 1/sqrt(6), so it is the option with "
-                            "the most existing structural support -- but it "
-                            "is a middling fit rather than a good one.",
+                summary=(
+                    "n = 6 aligned bridge pairs (chi_eff/b3 on seed_24 "
+                    "only), w0 = -5/6 = -0.8333"
+                ),
+                consequence=(
+                    "WHAT HAPPENS NOW (2026-12-23): it runs, but its name "
+                    "is true only on seed_24. chi_eff/b_3 = 144/43 on the "
+                    "adopted seed, which is not an integer. The 6 survives "
+                    "only as the number of aligned bridge pairs behind "
+                    "alpha_leak = 1/sqrt(6), and those pairs are not "
+                    "scalar fields. w0 is 1.43 sigma from DR2, a middling "
+                    "fit.\n"
+                    "REOPENS IF: the bridge pairs are shown to carry a "
+                    "light scalar each."
+                ),
             ),
             VariantOption(
                 id="bridges_12",
                 summary="n = 12 bridges, w0 = -11/12 = -0.9167",
-                consequence="2.89 sigma on w0, 2.48-2.75 sigma in 2D. "
-                            "Recorded for completeness; no better than the "
-                            "adopted option in any respect.",
+                consequence=(
+                    "WHAT HAPPENS NOW (2026-12-23): it runs. On the "
+                    "adopted seed b_2 is also 12, so this is the live b_2 "
+                    "reading as well, and it fails for the same reason as "
+                    "b2_4: b_2 counts vector multiplets, which contain no "
+                    "scalar, and the bridges are not shown to carry one. "
+                    "w0 is 2.89 sigma from DR2.\n"
+                    "REOPENS IF: twelve light scalars are derived from the "
+                    "bridges or the b_2 classes."
+                ),
             ),
             VariantOption(
                 id="octonion_8",
                 summary="n = dim(O) = 8, w0 = -7/8 = -0.875",
-                consequence="2.16 sigma on w0, 1.78-1.98 sigma in 2D. As "
-                            "above: recorded, not advocated.",
+                consequence=(
+                    "WHAT HAPPENS NOW (2026-12-23): it runs. dim(O) = 8 is "
+                    "a property of the algebra behind G2 and is the same "
+                    "for every G2 manifold, so it says nothing about this "
+                    "Y_7 and no field is counted by it. w0 is 2.16 sigma "
+                    "from DR2.\n"
+                    "REOPENS IF: an argument shows that w0 depends on the "
+                    "holonomy group alone and not on the manifold."
+                ),
             ),
         ],
-        notes="RULED 2026-09-06 in favour of the option that fits WORSE, "
-              "which is the point. "
-              "The fork was opened because scanning the framework's own "
-              "structural integers through the SAME form w0 = -(n-1)/n, "
-              "scored the same way, spans 0.25 sigma to 3.5 sigma in the 2D "
-              "plane -- the dark-energy result is more sensitive to which "
-              "integer is chosen than to any of the physics around it, and "
-              "that is worth recording whether or not the adopted option "
-              "changes. It does not change. "
-              "WHAT SETTLED IT: not a smaller sigma but a mass. b2 counts "
-              "Kahler moduli and b3 counts C3 moduli (axions). The "
-              "framework's own racetrack stabilises the four Kahler moduli "
-              "at 2 k_gimel m_3/2 = 24.6 TeV, forty-five orders of magnitude "
-              "above the b3 H0 = 3.5e-32 eV a rolling field needs, so the "
-              "quintessence direction cannot be one of them. It must be "
-              "shift-symmetry protected, which is what an axion is and what "
-              "a saxion is not. b3 = 24 survives on structure. "
-              "This also independently settles the S8 friction onset by the "
-              "same argument, and it is COMPUTED "
-              "(geometry.kahler_over_quintessence_mass) rather than asserted "
-              "-- if the gravitino mass or the racetrack changes, the ruling "
-              "moves with them. "
-              "WHAT IT COSTS: the surviving option is the one at 3.2-3.5 "
-              "sigma from DESI DR2. Ruling on physics rather than on fit "
-              "means accepting the worse number, and the tension is now "
-              "structural rather than a matter of choosing differently. "
-              "AND A CAUTION THAT SURVIVES THE RULING: the DR2 central "
-              "wa = -0.86 lies OUTSIDE the Caldwell-Linder thawing wedge for "
-              "every n >= 4. If DR2 holds, thawing quintessence is "
-              "disfavoured on its own terms whichever integer is adopted, so "
-              "the remaining work is not re-tuning n but asking whether the "
-              "dark energy sector is thawing at all. "
-              "WHAT THE b3_seed RULING MOVED HERE, recorded 2026-09-26 and "
-              "NOT resolved. This fork and every sigma figure in its options "
-              "were computed at b_3 = 24. The 2026-09-22 ruling adopted "
-              "(b_2, b_3) = (12, 43), and three things follow that the option "
-              "set does not yet reflect. (1) The adopted option's 24 is now a "
-              "FROZEN integer, not b_3; its summary said 'n = b3 = 24' and "
-              "was false. (2) The live-seed reading was not an option at all, "
-              "so the divergence between this sector and "
-              "b3_path.downstream() -- which publishes w0 = -0.976744 at 0.94 "
-              "sigma as the ruling's accepted cost -- could be neither "
-              "selected nor detected; it is now the b3_live option. (3) On "
-              "the adopted seed, n = b_2 is 12, so the b2_4 option's integer "
-              "and the bridges_12 option's integer COINCIDE, and the "
-              "mass-scale argument that settled the 2026-09-06 ruling was "
-              "computed against b_2 = 4 and b_3 = 24 throughout. Whether "
-              "that argument survives the reseeding is the AUTHOR'S ruling. "
-              "Nothing here adopts anything or changes a published number; "
-              "the sigma figures stay as measured at b_3 = 24 and are "
-              "labelled as such rather than silently reinterpreted.",
+        notes=(
+            "RULED 2026-09-06 in favour of an option that fits worse. The "
+            "fork was opened because putting the framework's own integers "
+            "through the same form w0 = -(n-1)/n spans 0.04 to 3.94 sigma "
+            "on w0 against DR2: the result depends more on which integer "
+            "is chosen than on any physics around it.\n"
+            "WHAT SETTLED IT THEN, AND WHY THAT NO LONGER HOLDS: the "
+            "ruling said b_2 counts Kahler moduli, which the racetrack "
+            "fixes at 2 k_gimel m_3/2 = 24.6 TeV, far above what a rolling "
+            "field needs. It was computed at (b_2, b_3) = (4, 24). Y_7 "
+            "carries no gaugino racetrack (CG.5, CG.10), so that mass is "
+            "not one this geometry gives.\n"
+            "WHAT HOLDS WITHOUT IT (2026-12-23): in M-theory on a G2 "
+            "manifold b_2 counts vector multiplets and b_3 counts chiral "
+            "multiplets, so of the topological counts only b_3 counts "
+            "scalars. A C_3 axion can stay light because of its shift "
+            "symmetry. This selects b_3 as the thing to count; it does not "
+            "derive the form 1/n, and it favours the live b_3 rather than "
+            "a frozen 24.\n"
+            "WHAT THE b3_seed RULING MOVED: since 2026-09-22 the adopted "
+            "seed is (12, 43). The adopted option's 24 is a frozen "
+            "integer, b3_live gives the live reading, and b2_4 and "
+            "chi_over_b3_6 are named after values the adopted seed does "
+            "not have. 2D sigma figures quoted for the fork were computed "
+            "at b_3 = 24. Whether n should follow the seed is the AUTHOR'S "
+            "ruling; nothing here changes a published number.\n"
+            "A CAUTION THAT SURVIVES: the DR2 central wa = -0.86 lies "
+            "outside the Caldwell-Linder thawing wedge for every n >= 4. "
+            "If DR2 holds, thawing is disfavoured whichever integer is "
+            "used, so the open question is whether the dark energy thaws "
+            "at all."
+        ),
     ),
 }

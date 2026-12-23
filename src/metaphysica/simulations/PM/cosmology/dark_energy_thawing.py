@@ -8,38 +8,25 @@ States w_0 and w_a (CPL parametrization) for the DESI 2025 "thawing dark
 energy" comparison. w_0 is assumed. w_a is FITTED: the factor 4 = dim(Psi)
 in it was chosen after the fact to match at the retired b3 = 24.
 
-v22 KEY CHANGE - 12-Pair Breathing Aggregation:
------------------------------------------------
-The breathing dark energy mechanism now uses 12 paired (2,0) bridges:
-- Dimensional structure: T¹ ×_fiber (⊕_{i=1}^{12} B_i^{2,0})
-- Metric: ds² = -dt² + ∑_{i=1}^{12} (dy_{1i}² + dy_{2i}²)
+v22 BREATHING AGGREGATION (an assumption):
+------------------------------------------
+The b₃ associative 3-cycles are paired off, b₃//2 pairs:
 - Per-pair: ρ_i = |T_normal_i - R_⊥_i T_mirror_i|
 - Aggregated: ρ_breath = (1/(b₃//2)) ∑_{i=1}^{b₃//2} ρ_i
-- w = -1 + (1/φ²) × ⟨ρ_breath⟩ / max(ρ_breath)
-
-WHY b₃//2 PAIRS:
-- the b₃ associative 3-cycles of the G₂ manifold pair off
-- Each pair couples one normal-sector 3-cycle to one mirror-sector
-- Aggregation reduces variance: σ_eff = σ_single/√(b₃//2)
+- If the pairs fluctuate independently, σ_eff = σ_single/√(b₃//2)
+The aggregation does not change w₀.
 
 WITHDRAWN, KEPT ON THE BOOKS -- "12 pairs, from b₃ = 24/2 = 12": that count
-was an artefact of the retired seed_24 branch. On the ADOPTED seed
-(b_2, b_3) = (12, 43) -- a Joyce orbifold T^7/(Z/2)^3 with Eguchi-Hanson
-resolutions, b_3 = 7 + 3 b_2 -- b₃ is ODD, so b₃/2 is not an integer, the
-code takes the floor b₃//2, and one 3-cycle is left UNPAIRED and unaccounted.
-Recorded, not repaired.
+was an artefact of the retired seed_24 branch. Where b₃ is odd, as on the
+adopted seed, b₃//2 is a floor and one 3-cycle is left UNPAIRED.
 
 CONNECTION TO CONSCIOUSNESS I/O:
 - Each pair represents one consciousness I/O channel
 - b₃//2 channels provide redundancy for robust experience
 
-GEOMETRIC DERIVATION
---------------------
-    w₀ = -1 + 1/b₃ = -(b₃-1)/b₃, with b₃ READ from the adopted seed
-
-    The factor 1/b₃ represents the "thawing pressure" from the b₃
-    associative 3-cycles of the G₂ manifold. As the universe expands,
-    this pressure is released, driving w above the cosmological constant.
+THE TWO FORMULAS
+----------------
+    w₀ = -1 + 1/b₃ = -(b₃-1)/b₃, with b₃ READ from the path in force (ANSATZ)
 
     wₐ = -(1/√b₃) × dim(Ψ),  dim(Ψ) = 4     (FITTED)
 
@@ -57,8 +44,10 @@ EXPERIMENTAL COMPARISON (DESI 2025 Thawing)
     Agreement of wₐ with DESI is the agreement of a fitted number. It is not a
     prediction.
 
-The key insight: What DESI calls "thawing" is actually the torsional
-leakage from the G₂ 3-form as the manifold relaxes under Ricci flow.
+WITHDRAWN: "the thawing is torsional leakage as the manifold relaxes under
+Ricci flow". A metric of holonomy G₂ is Ricci-flat, so Ricci flow leaves it
+unchanged, and its 3-form is torsion-free. The path-dependent wording is in
+`dark_energy_thawing_text.py`.
 
 Copyright (c) 2025-2026 Andrew Keith Watts. All rights reserved.
 
@@ -86,10 +75,9 @@ from metaphysica.simulations.base import (
     PMRegistry,
 )
 from metaphysica.simulations.core.triple_helpers import closed_form
-from metaphysica.simulations.core.FormulasRegistry import get_registry
-
-# Get registry SSoT
-_REG = get_registry()
+from metaphysica.simulations.PM.cosmology import (
+    dark_energy_thawing_text as det_text,
+)
 
 
 # Chosen after the fact to match w_a at the retired b3 = 24. No derivation.
@@ -132,6 +120,25 @@ def retired_seed_w0() -> Tuple[float, str]:
     return thawing_w0(n), "-%d/%d" % (n - 1, n)
 
 
+def nonlinear_wa(wa: float, b3: int) -> float:
+    """wa (1 + eps_NL/(4 pi)), eps_NL = C(4,2)/b3; the coupling is assumed."""
+    return wa * (1.0 + 6.0 / b3 / (4.0 * float(np.pi)))
+
+
+def _heading(content: str, level: int = 3) -> ContentBlock:
+    return ContentBlock(type="heading", content=content, level=level)
+
+
+def _paragraph(content: str) -> ContentBlock:
+    return ContentBlock(type="paragraph", content=content)
+
+
+def _formula(formula_id: str, label: str,
+             content: Optional[str] = None) -> ContentBlock:
+    return ContentBlock(type="formula", content=content,
+                        formula_id=formula_id, label=label)
+
+
 @dataclass
 class ThawingSignature:
     """Data class for thawing dark energy signature."""
@@ -148,12 +155,10 @@ class DarkEnergyEvolution(SimulationBase):
 
     CPL parametrization w(z) = w0 + wa * z/(1+z). w0 is assumed and wa is
     FITTED (dim(Psi) = 4 was chosen after the fact). The picture uses:
-    1. G2 topology (b3 associative 3-cycles, read from the adopted seed)
-    2. Torsional leakage from the G2 3-form
-    3. Ricci flow relaxation dynamics
+    1. G2 topology (b3 associative 3-cycles, read from the path in force)
+    2. An assumed torsional leakage coefficient
 
-    The "thawing" signature observed by DESI 2025 is the manifestation
-    of the G2 manifold's relaxation under cosmic expansion.
+    No relaxation of the G2 manifold is established (see the module text).
     """
 
     def __init__(self, z_max: float = 10.0, n_points: int = 200):
@@ -189,12 +194,10 @@ class DarkEnergyEvolution(SimulationBase):
             domain="cosmology",
             title="Dark Energy Thawing from G2 Geometry with Breathing Aggregation",
             description=(
-                f"CPL parameters w0 (assumed) and wa (FITTED) with breathing "
-                f"aggregation over b₃//2 = {int(_REG.elder_kads) // 2} pairs, against the "
-                f"DESI 2025 thawing dark energy signature. The 'thawing' is Ricci flow "
-                f"relaxation of the G2 3-form. b₃ = {int(_REG.elder_kads)} is read from "
-                f"the adopted Joyce seed. Aggregation: "
-                f"ρ_breath = (1/{int(_REG.elder_kads) // 2})∑ρ_i."
+                f"CPL parameters w0 (assumed) and wa (FITTED) against the DESI "
+                f"2025 dark energy fits, with breathing aggregation over "
+                f"b₃//2 = {path_b3() // 2} pairs. b₃ = {path_b3()} is read from "
+                f"the path in force. No Ricci flow relaxation is established."
             ),
             section_id="5",
             subsection_id="5.6"
@@ -204,7 +207,7 @@ class DarkEnergyEvolution(SimulationBase):
     def required_inputs(self) -> List[str]:
         """Return required input parameter paths."""
         return [
-            "topology.elder_kads",       # Number of associative 3-cycles (24)
+            "topology.elder_kads",       # Number of associative 3-cycles
             "topology.mephorash_chi",  # Effective Euler characteristic (144)
             "desi.w0",           # DESI measurement for validation
             "desi.wa",           # DESI evolution parameter for validation
@@ -263,7 +266,7 @@ class DarkEnergyEvolution(SimulationBase):
         w0_desi = registry.get_param("desi.w0")
         wa_desi = registry.get_param("desi.wa")
 
-        # Step 1: assumed w0 from static 24-cycle pressure
+        # Step 1: assumed w0 = -1 + 1/b3
         self.w0_derived = self.calculate_w_params_w0(b3)
 
         # Step 2: fitted wa
@@ -486,10 +489,8 @@ class DarkEnergyEvolution(SimulationBase):
         """
         Calculate torsional leakage coefficient from G2 3-form.
 
-        The torsional leakage represents how the G2 associative 3-form
-        "leaks" energy as the manifold relaxes under Ricci flow. This
-        mechanism was first identified in v15.2 as the coupling between
-        the G2 torsion class and cosmic expansion.
+        An assumed coupling between G2 torsion and cosmic expansion,
+        proposed in v15.2. A holonomy-G2 metric has no torsion to leak.
 
         The leakage coefficient is:
 
@@ -505,9 +506,6 @@ class DarkEnergyEvolution(SimulationBase):
         is not a derivation of this ratio. This module consumes whatever
         the registry holds.
 
-        This coefficient determines the rate at which the G2 manifold
-        transfers "frozen" dark energy into the "thawing" component.
-
         Args:
             b3: Number of associative 3-cycles
             chi_eff: Effective Euler characteristic
@@ -515,16 +513,10 @@ class DarkEnergyEvolution(SimulationBase):
         Returns:
             Torsional leakage coefficient epsilon_T
         """
-        # Base ratio from topology
-        topology_ratio = b3 / chi_eff
-
-        # Thawing factor from sqrt(b3) scaling
-        thawing_factor = 1.0 - 1.0 / np.sqrt(b3)
-
-        # Combined leakage coefficient
-        epsilon_T = topology_ratio * thawing_factor
-
-        return epsilon_T
+        value = det_text.leakage(b3, chi_eff)
+        if value is None:
+            raise ValueError("chi_eff = 0: the leakage ratio is undefined")
+        return value
 
     def _calculate_thawing_redshift(self, b3: int) -> float:
         """
@@ -634,7 +626,7 @@ class DarkEnergyEvolution(SimulationBase):
             raise ValueError("Must call run() first")
 
         # Compare against the SAME anchor run() scored. This used to hardcode
-        # the desi.w0_thawing row (-0.957 +/- 0.067, -0.99 +/- 0.32), so the
+        # the desi.w0_thawing row (-0.957 +/- 0.067, -0.99 +/- 0.33), so the
         # signature reported a different sigma than the published parameter.
         # established.py records that the thawing anchor's attribution is
         # UNVERIFIED and that "the primary scoring anchor is desi.w0".
@@ -661,283 +653,26 @@ class DarkEnergyEvolution(SimulationBase):
     def get_section_content(self) -> Optional[SectionContent]:
         """Return section content for the paper.
 
-        Every topological number below is READ from the adopted seed rather
-        than typed, so a seed ruling rewrites the prose instead of leaving it
-        contradicting the code.
+        Every number is read from the path in force, and the wording that
+        depends on the path comes from `dark_energy_thawing_text`.
         """
-        from metaphysica.simulations.PM.geometry.b3_path import (
-            resolve_path as _resolve_seed,
-            seed_values as _seed_values,
-        )
-
-        b3 = int(_REG.elder_kads)
-        b2 = int(_seed_values(_resolve_seed())[1])
-        w0 = thawing_w0(b3)
-        wa = self._current_wa()
-        dev_wa = abs(wa - (-0.99)) / 0.32
-        chi_eff_total = int(_REG.chi_eff_total)
-        n_pairs = b3 // 2
-        w0_frac = "-%d/%d" % (b3 - 1, b3)
-        w0_val = -1.0 + 1.0 / b3
+        w0, wa = self._current_w0(), self._current_wa()
         return SectionContent(
             section_id="5",
             subsection_id="5.6",
-            title="Dark Energy Thawing from G₂ Ricci Flow Relaxation",
+            title="Dark Energy Thawing: an Assumed w₀ and a Fitted w\u2090",
             abstract=(
-                "We state CPL dark energy parameters (w₀, w\u2090) and compare them with "
-                "DESI 2025's 'thawing' signature, read here as a possible "
-                "Ricci flow relaxation of the G₂ 3-form. The "
-                f"equation of state w₀ = -1 + 1/b₃ = {thawing_w0():.3f} is assumed from the b₃ "
-                f"cycle count. w\u2090 = (-1/\u221ab₃) \u00d7 dim(\u03a8) = {self._current_wa():.3f} is "
-                "FITTED: the factor dim(\u03a8) = 4 was chosen after the fact. It is not "
-                "a prediction."
+                "We state CPL dark energy parameters (w₀, w\u2090) and compare them "
+                "with DESI 2025. The equation of state w₀ = -1 + 1/b₃ = "
+                f"{w0:.3f} is assumed from the b₃ cycle count. w\u2090 = "
+                f"(-1/\u221ab₃) \u00d7 dim(\u03a8) = {wa:.3f} is FITTED: the factor "
+                "dim(\u03a8) = 4 was chosen after the fact. It is not a prediction, "
+                "and it fails the published definition of thawing. "
+                + det_text.published_note()
             ),
-            content_blocks=[
-                ContentBlock(
-                    type="heading",
-                    content="The Thawing Mechanism",
-                    level=3
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "DESI 2025 observations reveal that dark energy is not constant "
-                        "but evolving - specifically, in a 'thawing' pattern where the "
-                        "equation of state approaches w = -1 at early times and becomes "
-                        "less negative (w > -1) today. In our framework, this behavior "
-                        "has a precise geometric origin: the Ricci flow relaxation of "
-                        "the G₂ manifold."
-                    )
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The G₂ manifold's associative 3-form \u03a6 encodes both the "
-                        "metric structure and the torsion class. As the manifold "
-                        "evolves under Ricci flow during cosmic expansion, the 3-form "
-                        "'relaxes,' releasing torsional energy. This torsional leakage "
-                        "is the physical mechanism behind the thawing signature."
-                    )
-                ),
-                ContentBlock(
-                    type="heading",
-                    content="Derivation of w₀",
-                    level=3
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        f"The present-day equation of state w₀ is determined by the "
-                        f"static topological pressure from the b₃ = {b3} associative 3-cycles "
-                        f"(derived geometrically in Section 5.2 from dimensional reduction; "
-                        f"here we show how Ricci flow dynamics produce the thawing signature):"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=rf"w_0 = -1 + \frac{{1}}{{b_3}} = -1 + \frac{{1}}{{{b3}}} \approx {w0_val:.4f}",
-                    formula_id="thawing-w0-derivation",
-                    label="(5.12)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        f"The 1/b₃ correction represents the inverse volume scaling of "
-                        f"the 3-form contribution to the stress-energy tensor. With "
-                        f"exactly {b3} associative cycles in the adopted Joyce orbifold "
-                        f"T^7/(Z/2)^3 (Eguchi-Hanson resolutions, b_3 = 7 + 3 b_2), this "
-                        f"gives a small but non-zero deviation from the cosmological "
-                        f"constant limit w = -1. CORRECTION ON THE RECORD: this paragraph "
-                        f"previously attributed the cycle count to a Twisted Connected Sum "
-                        f"G₂ geometry. TCS is OFF-PATH here -- the exhibited TCS range is "
-                        f"71 <= b_3 <= 155, which excludes b_3 = {b3} -- and the "
-                        f"construction in force is the Joyce orbifold."
-                    )
-                ),
-                ContentBlock(
-                    type="heading",
-                    content="The fitted w\u2090",
-                    level=3
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "w\u2090 is FITTED. A linear rate -1/\u221ab₃ is multiplied by "
-                        "dim(\u03a8) = 4. That factor was chosen after the fact to match "
-                        "at the retired b₃ = 24; it has no derivation:"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=rf"w_a = -\frac{{1}}{{\sqrt{{b_3}}}} \times \dim(\Psi) = -\frac{{1}}{{\sqrt{{{b3}}}}} \times 4 \approx {-4.0 / b3 ** 0.5:.3f}",
-                    formula_id="thawing-wa-derivation",
-                    label="(5.13)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "A negative w\u2090 with w₀ > -1 has the 'thawing' sign. The "
-                        "sign is not enough: thawing requires w\u2090 in [-3/b₃, -1/b₃] = "
-                        f"[{thawing_band(w0)[0]:.4f}, {thawing_band(w0)[1]:.4f}], and "
-                        f"the fitted {wa:.4f} lies outside it. This check fails."
-                    )
-                ),
-                ContentBlock(
-                    type="heading",
-                    content="CPL Evolution and DESI Comparison",
-                    level=3
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The full redshift evolution follows the CPL parametrization:"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"w(z) = w_0 + w_a \frac{z}{1+z}",
-                    formula_id="cpl-parametrization",
-                    label="(5.14)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "DESI 2025 thawing constraint measures w₀ = -0.957 \u00b1 0.067 and "
-                        f"w\u2090 = -0.99 \u00b1 0.32. The assumed w₀ = {w0:.3f} "
-                        f"and the fitted w\u2090 = {wa:.3f} (4-form projected, "
-                        f"{dev_wa:.2f}\u03c3 from that row) have the thawing sign. "
-                        "The remaining tension in w\u2090 is left open; non-linear corrections "
-                        "from moduli-quintessence coupling have not been shown to close it."
-                    )
-                ),
-                ContentBlock(
-                    type="callout",
-                    callout_type="info",
-                    title="Physical Interpretation: Ricci Flow as Thawing",
-                    content=(
-                        "The 'thawing' observed by DESI is the direct signature of "
-                        "G₂ Ricci flow relaxation. As the universe expands, the "
-                        "Ricci flow smooths the internal manifold curvature, and "
-                        "the torsional energy stored in the G₂ 3-form is gradually "
-                        "released. This connects cosmic acceleration to the "
-                        "fundamental geometry of compactification."
-                    )
-                ),
-                ContentBlock(
-                    type="heading",
-                    content="Torsional Leakage from v15.2 Heritage",
-                    level=3
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The torsional leakage mechanism was first identified in "
-                        "PM v15.2 as the coupling between G₂ torsion and cosmic "
-                        "expansion. The leakage coefficient quantifies this transfer:"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"\epsilon_T = \frac{b_3}{\chi_{eff}} \left(1 - \frac{1}{\sqrt{b_3}}\right) \approx 0.133",
-                    formula_id="torsional-leakage-formula",
-                    label="(5.15)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        f"This coefficient determines the rate at which frozen dark "
-                        f"energy (w = -1) converts to the dynamic thawing component. "
-                        f"With b₃ = {b3} and \u03c7_eff = {chi_eff_total}, the leakage rate "
-                        f"is {100.0 * (b3 / float(chi_eff_total)) * (1.0 - 1.0 / (b3 ** 0.5)):.1f}% "
-                        f"per Hubble time. Two provenance corrections are on the record: "
-                        f"the geometry is the Joyce orbifold, not a Twisted Connected Sum "
-                        f"(TCS exhibits 71 <= b_3 <= 155 and so excludes b_3 = {b3}); and "
-                        f"\u03c7_eff = {chi_eff_total} follows the ruled K3 reading "
-                        f"\u03c7_eff = 48 n (D-015); the ruling does not derive "
-                        f"this ratio, so it is reported, not certified."
-                    )
-                ),
-                ContentBlock(
-                    type="heading",
-                    content="Four-Face Interpretation of Breathing Dark Energy",
-                    level=2
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        f"FALSIFIED, KEPT ON THE BOOKS. This paragraph used to read: "
-                        f"'The 12 bridge pairs arise rigorously from the 4-face \u00d7 "
-                        f"3-generation structure: each of the h(1,1) = 4 K\u00e4hler faces "
-                        f"supports 3 independent bridge oscillations, giving "
-                        f"12 = 4 \u00d7 3 = b₃/2 pairs.' That identity required b₃ = 24 and "
-                        f"b₂ = 4 on the retired seed_24 branch. On the adopted Joyce seed "
-                        f"b₂ = {b2} and b₃ = {b3}: 4 \u00d7 3 = 12 is "
-                        f"no longer b₃/2 = {b3}/2, which is not even an integer. The "
-                        f"'4 \u00d7 3 = b₃/2' coincidence is FALSIFIED and is not replaced "
-                        f"by a new one. What survives is the weaker statement the code "
-                        f"actually uses: the pairing runs over b₃//2 = {n_pairs} pairs, "
-                        f"the variance reduces by \u221a{n_pairs}, and w₀ is {w0_frac}."
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    formula_id="breathing-variance-reduction-pairs-faces",
-                    label="(DE.4F1)"
-                ),
-                ContentBlock(
-                    type="heading",
-                    content="Non-Linear Correction to wₐ",
-                    level=3
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        f"The leading-order w\u2090 = {wa:.3f} from the fitted 4-form projection is "
-                        f"{dev_wa:.2f}\u03c3 from the DESI thawing row. Face-face interactions "
-                        "in the 4-face architecture introduce a perturbative non-linear "
-                        "correction. The C(4,2) = 6 pairwise K\u00e4hler face couplings, normalized "
-                        f"by the b₃ = {b3} cycle count, give a correction parameter "
-                        f"\u03b5_NL = 6/{b3} = {6.0 / b3:.4f}. Combined with the \u03b1_leak coupling "
-                        "\u03b1_leak = 1/(4\u03c0), the corrected w\u2090,NL shifts modestly toward "
-                        "the DESI central value. This correction is documented for completeness "
-                        "and future cross-validation with DESI Year 3+ data releases."
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    formula_id="wa-nonlinear-correction",
-                    label="(DE.4F3)"
-                ),
-                ContentBlock(
-                    type="heading",
-                    content="4-Face Interpretation of Breathing Dark Energy",
-                    level=2
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "**4-Face Interpretation of Breathing Dark Energy**\n\n"
-                        "The breathing mechanism \u03c3_eff = \u03c3_single/\u221a12 now has a geometric interpretation:\n"
-                        "- 12 = 4 faces \u00d7 3 generations (from \u03c7_eff/48 = 3)\n"
-                        "- Each bridge pair connects to all 4 faces in both shadows\n"
-                        "- The \u221a12 variance reduction emerges from 12 independent bridge-face channels\n\n"
-                        "The face warping potential V_face^(f) modulates the breathing amplitude:\n"
-                        "- Visible face (f=1): full breathing amplitude\n"
-                        "- Hidden faces (f=2,3,4): suppressed by \u03b1_sample \u2248 0.57\n"
-                        "- Total breathing: weighted average across 4 faces with sampling weights"
-                    )
-                ),
-            ],
-            formula_refs=[
-                "thawing-w0-derivation",
-                "thawing-wa-derivation",
-                "cpl-parametrization",
-                "torsional-leakage-formula",
-                "ricci-thawing-mechanism",
-                "breathing-variance-reduction-pairs-faces",
-                "4face-w0-prediction",
-                "wa-nonlinear-correction",
-            ],
+            content_blocks=(self._w0_blocks(w0) + self._wa_blocks(w0, wa)
+                            + self._leakage_blocks() + self._face_blocks(wa)),
+            formula_refs=list(self.output_formulas),
             param_refs=[
                 "cosmology.w0_thawing",
                 "cosmology.wa_thawing",
@@ -945,6 +680,102 @@ class DarkEnergyEvolution(SimulationBase):
                 "cosmology.torsional_leakage",
             ]
         )
+
+    @staticmethod
+    def _w0_blocks(w0: float) -> List[ContentBlock]:
+        b3 = path_b3()
+        return [
+            _heading("The Thawing Mechanism"),
+            _paragraph(
+                "DESI 2025 fits prefer a dark energy that changes with time, "
+                "with w₀ > -1 and w\u2090 < 0. In a thawing model the field is held "
+                "at w = -1 early, by Hubble friction, and w rises above -1 "
+                "late. This section states two numbers for that picture and "
+                "tests them against its definition."),
+            _paragraph(det_text.no_relaxation()),
+            _heading("The assumed w₀"),
+            _paragraph(
+                "The present-day equation of state is set by assumption from "
+                f"the b₃ = {b3} associative 3-cycles:"),
+            _formula(
+                "thawing-w0-derivation", "(5.12)",
+                rf"w_0 = -1 + \frac{{1}}{{b_3}} = -1 + \frac{{1}}{{{b3}}} \approx {w0:.4f}"),
+            _paragraph(det_text.cycles_note()),
+            _paragraph(det_text.published_note()),
+        ]
+
+    @staticmethod
+    def _wa_blocks(w0: float, wa: float) -> List[ContentBlock]:
+        b3 = path_b3()
+        low, high = thawing_band(w0)
+        return [
+            _heading("The fitted w\u2090"),
+            _paragraph(
+                "w\u2090 is FITTED. A linear rate -1/\u221ab₃ is multiplied by "
+                "dim(\u03a8) = 4. That factor was chosen after the fact to match "
+                "at the retired b₃ = 24; it has no derivation:"),
+            _formula(
+                "thawing-wa-derivation", "(5.13)",
+                rf"w_a = -\frac{{1}}{{\sqrt{{b_3}}}} \times \dim(\Psi) = -\frac{{1}}{{\sqrt{{{b3}}}}} \times 4 \approx {wa:.3f}"),
+            _paragraph(
+                "A negative w\u2090 with w₀ > -1 has the 'thawing' sign. The "
+                "sign is not enough: thawing requires w\u2090 in [-3/b₃, -1/b₃] = "
+                f"[{low:.4f}, {high:.4f}], and the fitted {wa:.4f} lies "
+                "outside it. This check fails."),
+            _heading("CPL Evolution and DESI Comparison"),
+            _paragraph(
+                "The full redshift evolution follows the CPL parametrization:"),
+            _formula("cpl-parametrization", "(5.14)",
+                     r"w(z) = w_0 + w_a \frac{z}{1+z}"),
+            _paragraph(
+                f"With these values {det_text.early_limit(w0, wa)}. A thawing "
+                "field stays above -1 at all times, so the pair does not "
+                "describe one."),
+            _paragraph(det_text.comparison(w0, wa)),
+        ]
+
+    @staticmethod
+    def _leakage_blocks() -> List[ContentBlock]:
+        return [
+            _heading("Torsional Leakage from v15.2 Heritage"),
+            _paragraph(
+                "PM v15.2 proposed a coupling between G₂ torsion and cosmic "
+                "expansion, with this coefficient:"),
+            _formula(
+                "torsional-leakage-formula", "(5.15)",
+                r"\epsilon_T = \frac{b_3}{\chi_{eff}} \left(1 - \frac{1}{\sqrt{b_3}}\right) "
+                + det_text.leakage_tex()),
+            _paragraph(det_text.leakage_note()),
+        ]
+
+    @staticmethod
+    def _face_blocks(wa: float) -> List[ContentBlock]:
+        b3 = path_b3()
+        pairs = b3 // 2
+        return [
+            _heading("Four-Face Interpretation of Breathing Dark Energy", 2),
+            _paragraph(det_text.identity_status()),
+            _paragraph(
+                f"The code pairs the cycles off: {det_text.halving()}. If each "
+                "pair had 4 face channels and all channels fluctuated "
+                "independently, averaging would reduce the spread by "
+                f"\u221a({pairs} \u00d7 4) = {(4 * pairs) ** 0.5:.1f}. The pairing and "
+                "the independence are assumptions, and neither changes w₀."),
+            _formula("breathing-variance-reduction-pairs-faces", "(DE.4F1)"),
+            _paragraph(
+                "The face warping potential was given a full amplitude on the "
+                "visible face and a suppression \u03b1_sample \u2248 0.57 on the other "
+                "three. That 0.57 is an ANSATZ and is not the model's "
+                "\u03b1_leak = 1/\u221a6."),
+            _heading("Non-Linear Correction to w\u2090"),
+            _paragraph(
+                "The C(4,2) = 6 pairwise face couplings, divided by the b₃ = "
+                f"{b3} cycle count, give \u03b5_NL = 6/{b3} = {6.0 / b3:.4f}. With "
+                "an assumed coupling 1/(4\u03c0) this changes w\u2090 from "
+                f"{wa:.4f} to {nonlinear_wa(wa, b3):.4f}. It starts from a fitted "
+                "number, so it is not evidence for anything."),
+            _formula("wa-nonlinear-correction", "(DE.4F3)"),
+        ]
 
     # -------------------------------------------------------------------------
     # Formulas
@@ -955,8 +786,9 @@ class DarkEnergyEvolution(SimulationBase):
 
         Topological numbers are READ from the adopted seed, never typed.
         """
-        b3 = int(_REG.elder_kads)
-        chi_eff_total = int(_REG.chi_eff_total)
+        b3 = path_b3()
+        chi_eff_total = det_text.chi_eff()
+        epsilon_t = det_text.live_leakage()
         n_pairs = b3 // 2
         w0_val = -1.0 + 1.0 / b3
         w0_frac = "-%d/%d" % (b3 - 1, b3)
@@ -964,7 +796,7 @@ class DarkEnergyEvolution(SimulationBase):
         w1_val = w0_val + wa_val / 2
         winf_val = w0_val + wa_val
         eps_nl = 6.0 / b3
-        wa_nl = wa_val * (1.0 + eps_nl / (4.0 * np.pi))
+        wa_nl = nonlinear_wa(wa_val, b3)
         return [
             Formula(
                 id="thawing-w0-derivation",
@@ -975,8 +807,8 @@ class DarkEnergyEvolution(SimulationBase):
                 plain_text=f"w0 = -1 + 1/b3 = -1 + 1/{b3} ~ {w0_val:.4f}",
                 category="ANSATZ",
                 description=(
-                    f"Static dark energy equation of state from G2 {b3}-cycle "
-                    f"pressure. ASSUMPTION: the 1/b3 correction is posited, not derived."
+                    f"Dark energy equation of state from the cycle count b3 = {b3}. "
+                    f"ASSUMPTION: the 1/b3 correction is posited, not derived."
                 ),
                 inputParams=["topology.elder_kads"],
                 outputParams=["cosmology.w0_thawing"],
@@ -985,11 +817,11 @@ class DarkEnergyEvolution(SimulationBase):
                 derivation={
                     "steps": [
                         {
-                            "description": "Start with G2 3-form stress-energy contribution",
+                            "description": "Assumed form of the G2 3-form stress-energy contribution",
                             "formula": r"T_{\mu\nu}^{(3)} \propto \Phi_{\mu\alpha\beta}\Phi_\nu^{\;\alpha\beta}"
                         },
                         {
-                            "description": "Volume scaling from b3 associative 3-cycles",
+                            "description": "Assumed scaling with the b3 associative 3-cycles",
                             "formula": r"\rho_{3\text{-form}} \propto b_3 / V_{G_2}"
                         },
                         {
@@ -997,7 +829,7 @@ class DarkEnergyEvolution(SimulationBase):
                             "formula": r"p / \rho = -1 + \Delta w"
                         },
                         {
-                            "description": "Correction term from inverse cycle count",
+                            "description": "Correction term, posited as the inverse cycle count",
                             "formula": rf"\Delta w = 1/b_3 = 1/{b3}"
                         },
                         {
@@ -1012,7 +844,7 @@ class DarkEnergyEvolution(SimulationBase):
                 },
                 terms={
                     "w0": "Present-day equation of state",
-                    "b3": f"Third Betti number ({b3} on the adopted Joyce seed; the TCS attribution is off-path, TCS exhibiting 71 <= b_3 <= 155)",
+                    "b3": f"Third Betti number ({b3} on this path; {det_text.construction_in_force()})",
                     "Phi": "G2 associative 3-form"
                 },
                 eml_latex=r"\mathrm{ops.add}(\mathrm{ops.neg}(\mathrm{eml\_scalar}(1)),\, \mathrm{ops.inv}(b_3))",
@@ -1063,7 +895,7 @@ class DarkEnergyEvolution(SimulationBase):
                 terms={
                     "wa": "CPL evolution parameter (FITTED)",
                     "wa_linear": f"Assumed linear rate ({-1.0 / (b3 ** 0.5):.3f})",
-                    "b3": f"Third Betti number ({b3}, read from the adopted seed)",
+                    "b3": f"Third Betti number ({b3}, read from the path in force)",
                     "Φ": "Associative 3-form on G2",
                     "Ψ": "Co-associative 4-form, Ψ = *Φ"
                 },
@@ -1097,7 +929,7 @@ class DarkEnergyEvolution(SimulationBase):
                             "formula": rf"w(\infty) = w_0 + w_a = {winf_val:.3f}"
                         },
                         {
-                            "description": "Thawing signature: w approaches -1 at high z",
+                            "description": f"Not a thawing history: {det_text.early_limit(w0_val, wa_val)}",
                             "formula": rf"\text{{Past: }} w \approx {winf_val:.2f}, \text{{ Today: }} w \approx {w0_val:.2f}"
                         }
                     ],
@@ -1118,43 +950,31 @@ class DarkEnergyEvolution(SimulationBase):
             ),
             Formula(
                 id="torsional-leakage-formula",
-                value=float((b3 / float(chi_eff_total)) * (1.0 - 1.0 / (b3 ** 0.5))),
-                **closed_form(
-                    ('mul', ('div', 'b3', 'chi_eff'), ('sub', 1, ('div', 1, ('sqrt', 'b3')))),
-                    {'chi_eff': float(chi_eff_total)},
-                ),
+                **({} if epsilon_t is None else dict(
+                    value=epsilon_t,
+                    **closed_form(
+                        ('mul', ('div', 'b3', 'chi_eff'),
+                         ('sub', 1, ('div', 1, ('sqrt', 'b3')))),
+                        {'chi_eff': float(chi_eff_total)}))),
                 label="(5.15)",
                 latex=r"\epsilon_T = \frac{b_3}{\chi_{eff}} \left(1 - \frac{1}{\sqrt{b_3}}\right)",
                 plain_text="epsilon_T = (b3/chi_eff) * (1 - 1/sqrt(b3))",
                 category="DERIVED",
-                description="Torsional leakage coefficient from G2 3-form relaxation",
+                description="Torsional leakage coefficient: an assumed ratio, not a rate",
                 inputParams=["topology.elder_kads", "topology.mephorash_chi"],
                 outputParams=["cosmology.torsional_leakage"],
                 input_params=["topology.elder_kads", "topology.mephorash_chi"],
                 output_params=["cosmology.torsional_leakage"],
                 derivation={
-                    "steps": [
-                        {
-                            "description": "Topology ratio from G2 invariants",
-                            "formula": rf"b_3 / \chi_{{eff}} = {b3}/{chi_eff_total} = {b3 / chi_eff_total:.3f}"
-                        },
-                        {
-                            "description": "Thawing factor",
-                            "formula": rf"1 - 1/\sqrt{{{b3}}} = {1.0 - 1.0 / b3 ** 0.5:.3f}"
-                        },
-                        {
-                            "description": "Combined leakage coefficient",
-                            "formula": rf"\epsilon_T = {b3 / chi_eff_total:.3f} \times {1.0 - 1.0 / b3 ** 0.5:.3f} = {(b3 / chi_eff_total) * (1.0 - 1.0 / b3 ** 0.5):.3f}"
-                        }
-                    ],
+                    "steps": det_text.leakage_steps(),
                     "references": [
                         "PM v15.2 - Torsional coupling identification",
-                        "PM Section 3 - Ricci flow dynamics"
+                        "PM Section 5.6 - the coefficient is assumed"
                     ]
                 },
                 terms={
-                    "epsilon_T": f"Torsional leakage coefficient ({(b3 / float(chi_eff_total)) * (1.0 - 1.0 / (b3 ** 0.5)):.3f})",
-                    "b3": f"Third Betti number ({b3}, read from the adopted seed)",
+                    "epsilon_T": f"Torsional leakage coefficient ({det_text.leakage_value(epsilon_t)})",
+                    "b3": f"Third Betti number ({b3}, read from the path in force)",
                     "chi_eff": f"Effective index ({chi_eff_total}; ruled K3 reading chi_eff = 48 n, D-015)"
                 },
                 eml_latex=r"\mathrm{ops.mul}(\mathrm{ops.div}(\mathrm{eml\_scalar}(b_3), \chi_{\mathrm{eff}}),\, \mathrm{ops.sub}(\mathrm{eml\_scalar}(1),\, \mathrm{ops.inv}(\mathrm{ops.sqrt}(b_3))))",
@@ -1164,10 +984,14 @@ class DarkEnergyEvolution(SimulationBase):
             Formula(
                 id="ricci-thawing-mechanism",
                 label="(5.16)",
-                latex=r"\frac{dg}{dt} = -2\text{Ric}(g) \implies \frac{d\Phi}{dt} = -\tau_\Phi \Phi",
-                plain_text="dg/dt = -2 Ric(g) => dPhi/dt = -tau_Phi * Phi",
-                category="DERIVED",
-                description="Ricci flow driving G2 3-form relaxation (thawing mechanism)",
+                latex=r"\frac{d\Phi}{dt} = -\tau_\Phi \Phi \quad (\text{assumed})",
+                plain_text="dPhi/dt = -tau_Phi * Phi (assumed)",
+                category="ANSATZ",
+                description=(
+                    "ASSUMPTION: a decay law for the G2 3-form. It does not "
+                    "follow from Ricci flow. A holonomy-G2 metric has Ric = 0, "
+                    "so dg/dt = -2 Ric(g) = 0 and the 3-form does not change."
+                ),
                 inputParams=["topology.elder_kads"],
                 outputParams=[],
                 input_params=["topology.elder_kads"],
@@ -1175,20 +999,20 @@ class DarkEnergyEvolution(SimulationBase):
                 derivation={
                     "steps": [
                         {
-                            "description": "Hamilton Ricci flow on G2 manifold",
+                            "description": "Hamilton's Ricci flow",
                             "formula": r"\frac{\partial g_{mn}}{\partial t} = -2 R_{mn}"
                         },
                         {
-                            "description": "3-form evolves with metric",
-                            "formula": r"\Phi_{abc} = \Phi(g_{mn})"
+                            "description": "A metric of holonomy G2 is Ricci-flat, so it is a fixed point",
+                            "formula": r"R_{mn} = 0 \implies \frac{\partial g_{mn}}{\partial t} = 0"
                         },
                         {
-                            "description": "Effective relaxation timescale",
-                            "formula": r"\tau_\Phi = k_\gimel / b_3 \approx 0.51"
+                            "description": "The decay law is therefore assumed, with an assumed coefficient",
+                            "formula": rf"\tau_\Phi = k_\gimel / b_3 \approx {det_text.relaxation_time():.2f}"
                         },
                         {
-                            "description": "This relaxation IS the thawing",
-                            "formula": r"\text{Thawing} = \text{Ricci flow relaxation}"
+                            "description": "No relaxation of the manifold is established",
+                            "formula": r"\text{Thawing} \neq \text{Ricci flow relaxation}"
                         }
                     ],
                     "references": [
@@ -1201,11 +1025,11 @@ class DarkEnergyEvolution(SimulationBase):
                     "g": "G2 metric",
                     "Ric": "Ricci curvature",
                     "Phi": "Associative 3-form",
-                    "tau_Phi": "Relaxation timescale"
+                    "tau_Phi": "Assumed relaxation coefficient"
                 },
-                eml_latex=r"\mathrm{ops.mul}(\mathrm{ops.neg}(\mathrm{eml\_scalar}(2)),\, \mathrm{Ric}(g)) \implies \mathrm{ops.mul}(\mathrm{ops.neg}(\tau_\Phi),\, \Phi)",
-                eml_tree_str="ops.mul(ops.neg(eml_scalar(2.0)), Ric_g)  # dg/dt = -2*Ric(g) drives dPhi/dt = -tau_Phi*Phi",
-                eml_description="EML: Ricci flow dg/dt = ops.mul(ops.neg(2), Ric_g) implies 3-form relaxation dPhi/dt = ops.mul(ops.neg(tau_Phi), Phi)",
+                eml_latex=r"\mathrm{ops.mul}(\mathrm{ops.neg}(\tau_\Phi),\, \Phi)",
+                eml_tree_str="ops.mul(ops.neg(tau_Phi), Phi)",
+                eml_description="EML: assumed decay law dPhi/dt = ops.mul(ops.neg(tau_Phi), Phi)",
             ),
             Formula(
                 id="breathing-variance-reduction-pairs-faces",
@@ -1218,18 +1042,11 @@ class DarkEnergyEvolution(SimulationBase):
                 plain_text=f"sigma_eff = sigma_single / sqrt(n_pairs x n_faces) = sigma_single / sqrt({n_pairs} x 4) = sigma_single / sqrt({4 * n_pairs})",
                 category="DERIVED",
                 description=(
-                    f"Variance reduction in the breathing dark energy mechanism from "
-                    f"{4 * n_pairs} independent flux channels: {n_pairs} bridge pairs x 4 "
-                    f"Kahler faces, where {n_pairs} = b3//2 = {b3}//2 is read from the "
-                    f"adopted seed. By the central limit theorem over the {n_pairs} "
-                    f"independent pair averages, variance reduces by sqrt({n_pairs}) ~ "
-                    f"{n_pairs ** 0.5:.1f}x, stabilizing w0 near {w0_frac}. "
-                    f"WITHDRAWN SUB-CLAIM, on the books: the earlier text also asserted "
-                    f"'the 12 pairs arise from b3/2 = 24/2 = 12, equivalently 4 faces x 3 "
-                    f"generations', and '{4 * 12} = chi_eff/3'. Both required b3 = 24 on "
-                    f"the retired seed_24 branch; at b3 = {b3}, b3/2 is not an integer and "
-                    f"4 x 3 = 12 is not b3//2 = {n_pairs}. The coincidence is FALSIFIED "
-                    f"and no replacement identity is offered."
+                    f"Variance reduction in the breathing dark energy picture. "
+                    f"The estimate uses {4 * n_pairs} flux channels, ASSUMED independent: {n_pairs} "
+                    f"cycle pairs x 4 faces. {det_text.halving()}. The spread "
+                    f"falls by sqrt({4 * n_pairs}) ~ {(4 * n_pairs) ** 0.5:.1f}x; "
+                    f"w0 = {w0_frac} does not change. {det_text.identity_status()}"
                 ),
                 inputParams=["topology.elder_kads", "topology.mephorash_chi"],
                 outputParams=[],
@@ -1237,26 +1054,26 @@ class DarkEnergyEvolution(SimulationBase):
                 output_params=[],
                 derivation={
                     "steps": [
-                        {"description": f"The b3 = {b3} associative 3-cycles pair into n_pairs = b3//2 = {n_pairs} normal/mirror bridge pairs (FLOOR: b3 is odd on the adopted seed, so one cycle is left unpaired)",
+                        {"description": f"Pair the associative 3-cycles (assumed): {det_text.halving()}",
                          "formula": rf"n_{{\text{{pairs}}}} = \left\lfloor \frac{{b_3}}{{2}} \right\rfloor = \left\lfloor \frac{{{b3}}}{{2}} \right\rfloor = {n_pairs}"},
-                        {"description": "WITHDRAWN STEP, kept on the books: 'the pairs decompose as 4 Kahler faces x 3 fermion generations'. That gave 12, which equalled b3/2 only at b3 = 24 on the retired seed_24 branch.",
-                         "formula": r"h^{1,1} \times n_{\text{gen}} = 4 \times 3 = 12 \neq n_{\text{pairs}}"},
-                        {"description": "Each bridge pair has 4 independent face channels (the faces, derived as the moved coordinates of an involution)",
+                        {"description": det_text.identity_status(),
+                         "formula": rf"n_{{\text{{faces}}}} \times 3 = 12 {'=' if b3 == 24 else chr(92) + 'neq'} b_3/2"},
+                        {"description": "Each pair is given 4 face channels, assumed independent",
                          "formula": r"n_{\text{faces}} = 4"},
                         {"description": f"Total independent channels = pairs x faces = {4 * n_pairs}",
                          "formula": rf"N_{{\text{{channels}}}} = n_{{\text{{pairs}}}} \times n_{{\text{{faces}}}} = {n_pairs} \times 4 = {4 * n_pairs}"},
                         {"description": f"By the central limit theorem applied to {4 * n_pairs} independent oscillations",
                          "formula": rf"\sigma_{{\text{{eff}}}} = \frac{{\sigma_{{\text{{single}}}}}}{{\sqrt{{{4 * n_pairs}}}}} \approx {1.0 / ((4 * n_pairs) ** 0.5):.3f} \, \sigma_{{\text{{single}}}}"}
                     ],
-                    "method": f"Central limit theorem applied to {4 * n_pairs} independent bridge flux channels ({n_pairs} pairs x 4 faces)",
+                    "method": f"Central limit theorem applied to {4 * n_pairs} flux channels assumed independent ({n_pairs} pairs x 4 faces)",
                     "parentFormulas": ["4face-bridge-flux", "v22-distributed-or-reduction"]
                 },
                 terms={
                     r"\sigma_{\text{eff}}": {"description": f"Effective spread of dark energy breathing after averaging over {4 * n_pairs} channels. The registered value is sigma_eff / sigma_single."},
                     r"\sigma_{\text{single}}": {"description": "Single-channel variance of bridge oscillation"},
                     r"n_{\text{pairs}}": {"description": f"Number of bridge pairs = b3//2 = {n_pairs}"},
-                    r"n_{\text{faces}}": {"description": "Number of faces per shadow = 4, derived as the moved coordinates of an involution"},
-                    r"n_{\text{gen}}": {"description": f"Number of fermion generations = b_2/4 = rank(Gamma) = {int(_REG.n_gen)} (the RULED route). Under the ruled K3 reading (D-015) n_gen = chi_eff/48 = n restates b_2/4; it is not a second derivation."},
+                    r"n_{\text{faces}}": {"description": "Number of faces per shadow = 4"},
+                    r"n_{\text{gen}}": {"description": f"Number of fermion generations: {det_text.n_gen_note()}. Under the ruled K3 reading (D-015) chi_eff = 48 n restates it; it is not a second derivation."},
                     r"\chi_{\text{eff}}": {"description": f"Effective index = {chi_eff_total} (ruled K3 reading chi_eff = 48 n, D-015; not the Euler characteristic of Y_7, which is 0)"}
                 },
                 eml_latex=rf"\mathrm{{ops.div}}(\sigma_{{\mathrm{{single}}}},\, \mathrm{{ops.sqrt}}(\mathrm{{ops.mul}}(\mathrm{{eml\_scalar}}({n_pairs}),\, \mathrm{{eml\_scalar}}(4))))",
@@ -1273,22 +1090,17 @@ class DarkEnergyEvolution(SimulationBase):
                 category="ANSATZ",
                 description=(
                     f"ASSUMPTION (w0 = -1 + 1/b3 is posited). "
-                    f"Dark energy equation of state from the Tzimtzum fraction: the "
-                    f"deviation from w = -1 arises because one Tzimtzum cycle out of "
-                    f"b3 = {b3} leaks vacuum energy from the bulk, the leak coming from "
-                    f"the lightest face modulus. FALSIFIED SUB-CLAIM, kept on the books: "
-                    f"the 4-face reading '6 cycles per face x 4 faces = 24' required "
-                    f"b3 = 24 on the retired seed_24 branch; {b3} is not divisible by 4, "
-                    f"so there is no even per-face distribution on the adopted seed and "
-                    f"none is substituted."
+                    f"Dark energy equation of state from the Tzimtzum fraction: one "
+                    f"cycle out of b3 = {b3} is taken to leak vacuum energy "
+                    f"through the lightest face modulus. {det_text.per_face()}"
                 ),
                 input_params=["topology.elder_kads", "geometry.alpha_leak"],
                 output_params=["cosmology.w0_derived"],
                 derivation={
                     "steps": [
-                        f"FALSIFIED STEP, kept on the books: 'the 24 associative 3-cycles distribute as 6 per face across 4 Kahler faces'. At b3 = {b3} there is no even per-face distribution.",
-                        "The lightest face modulus T_4 has the smallest stabilization energy",
-                        "One cycle on the lightest face tunnels vacuum energy to the 4D sector",
+                        det_text.per_face(),
+                        "Assume the lightest face modulus T_4 has the smallest stabilization energy",
+                        "Assume one cycle on the lightest face tunnels vacuum energy to the 4D sector",
                         f"The fractional leakage 1/b3 = 1/{b3} shifts w from -1 to {w0_frac} = {w0_val:.6f}"
                     ],
                     "method": "Tzimtzum vacuum energy leakage from lightest face modulus in 4-face G2 geometry",
@@ -1296,7 +1108,7 @@ class DarkEnergyEvolution(SimulationBase):
                 },
                 terms={
                     r"w_0": {"description": "Dark energy equation of state at z=0; w=-1 is pure cosmological constant"},
-                    r"b_3": {"description": f"Third Betti number = {b3} (total associative 3-cycles, read from the adopted Joyce seed)"}
+                    r"b_3": {"description": f"Third Betti number = {b3} (total associative 3-cycles, read from the path in force)"}
                 },
                 eml_latex=rf"\mathrm{{ops.div}}(\mathrm{{ops.neg}}(\mathrm{{eml\_scalar}}({b3 - 1})),\, \mathrm{{eml\_scalar}}({b3}))",
                 eml_tree_str=f"ops.div(ops.neg(eml_scalar({float(b3 - 1)})), b3_leaf())",
@@ -1313,11 +1125,11 @@ class DarkEnergyEvolution(SimulationBase):
                     "than its weakest input. "
                     "Non-linear correction to w_a from face-face interactions in the 4-face "
                     f"bridge architecture. The leading-order w_a = -1/sqrt(b3) x dim(Psi) = {wa_val:.3f} "
-                    "receives a correction from pairwise interactions between the h^{1,1} = 4 "
-                    f"Kahler faces. The non-linear coupling epsilon_NL = C(4,2)/b3 = 6/{b3} = {eps_nl:.4f} "
+                    "receives a correction from pairwise interactions between the 4 "
+                    f"bridge faces (an assumed count; it equals b_2 only where b_2 = 4). The non-linear coupling epsilon_NL = C(4,2)/b3 = 6/{b3} = {eps_nl:.4f} "
                     "captures the combinatorial count of face-face interaction pairs relative to "
-                    "the total cycle count. With alpha_leak ~ 1/(4*pi), the corrected w_a,NL "
-                    "moves toward the DESI 2024/2025 central value. This is not evidence."
+                    "the total cycle count. The coupling 1/(4*pi) is assumed; it is not the "
+                    "model's alpha_leak = 1/sqrt(6). This is not evidence."
                 ),
                 inputParams=["topology.elder_kads", "topology.mephorash_chi", "cosmology.wa_thawing"],
                 outputParams=[],
@@ -1327,16 +1139,16 @@ class DarkEnergyEvolution(SimulationBase):
                     "steps": [
                         {"description": "Leading-order w_a (FITTED; dim(Psi) = 4 was chosen)",
                          "formula": rf"w_a = -\frac{{\dim(\Psi)}}{{\sqrt{{b_3}}}} = -\frac{{4}}{{\sqrt{{{b3}}}}} \approx {wa_val:.3f}"},
-                        {"description": "Face-face interactions: C(h^{1,1}, 2) = C(4,2) = 6 pairwise couplings",
+                        {"description": "Face-face interactions: C(4,2) = 6 pairwise couplings",
                          "formula": r"\binom{n_{\text{faces}}}{2} = \binom{4}{2} = 6"},
                         {"description": "Non-linear coupling parameter from face interactions relative to total cycles",
                          "formula": rf"\varepsilon_{{\text{{NL}}}} = \frac{{\binom{{n_{{\text{{faces}}}}}}{{2}}}}{{b_3}} = \frac{{6}}{{{b3}}} \approx {eps_nl:.4f}"},
-                        {"description": "Alpha-leak coupling from Kahler moduli mixing",
+                        {"description": "Assumed coupling (not the model's alpha_leak = 1/sqrt(6))",
                          "formula": r"\alpha_{\text{leak}} = \frac{1}{4\pi} \approx 0.0796"},
                         {"description": "Corrected w_a with non-linear face-face interactions",
                          "formula": rf"w_{{a,\text{{NL}}}} = w_a \left(1 + \alpha_{{\text{{leak}}}} \, \varepsilon_{{\text{{NL}}}}\right) = {wa_nl:.3f}"}
                     ],
-                    "method": "Perturbative non-linear correction from face-face Kahler interactions in 4-face G2 architecture",
+                    "method": "Assumed non-linear correction from face-face Kahler interactions in 4-face G2 architecture",
                     "parentFormulas": ["thawing-wa-derivation", "4face-bridge-flux"],
                     "references": [
                         "DESI Collaboration (2024), arXiv:2404.03002",
@@ -1346,9 +1158,9 @@ class DarkEnergyEvolution(SimulationBase):
                 terms={
                     r"w_{a,\text{NL}}": {"description": "Non-linearly corrected dark energy evolution parameter"},
                     r"w_a": {"description": f"Leading-order evolution parameter = {wa_val:.3f} (FITTED)"},
-                    r"\alpha_{\text{leak}}": {"description": "Kahler moduli mixing coupling = 1/(4*pi)"},
+                    r"\alpha_{\text{leak}}": {"description": "Assumed coupling 1/(4*pi), not the model's alpha_leak = 1/sqrt(6)"},
                     r"\varepsilon_{\text{NL}}": {"description": f"Non-linear face-face interaction parameter = 6/{b3}"},
-                    r"n_{\text{faces}}": {"description": "Number of Kahler faces = h^{1,1} = 4"},
+                    r"n_{\text{faces}}": {"description": "Number of bridge faces = 4 (assumed)"},
                     r"b_3": {"description": f"Third Betti number = {b3}"}
                 },
                 eml_latex=r"\mathrm{ops.mul}(w_a,\, \mathrm{ops.add}(\mathrm{eml\_scalar}(1),\, \mathrm{ops.mul}(\alpha_{\mathrm{leak}}, \varepsilon_{NL})))",
@@ -1374,10 +1186,10 @@ class DarkEnergyEvolution(SimulationBase):
             return float(self._calculate_thawing_redshift(path_b3()))
         return self.z_thaw
 
-    def _current_epsilon_t(self) -> float:
+    def _current_epsilon_t(self) -> Optional[float]:
+        """The leakage run() found, else the path's; None where undefined."""
         if self.torsional_leakage is None:
-            return self.calculate_torsional_leakage(
-                path_b3(), int(_REG.mephorash_chi))
+            return det_text.live_leakage()
         return self.torsional_leakage
 
     def _band_check_description(
@@ -1436,7 +1248,7 @@ class DarkEnergyEvolution(SimulationBase):
 
         # DESI anchors: the ones run() actually scored against, not a second
         # private copy. This block used to hardcode the desi.w0_thawing row
-        # (-0.957 +/- 0.067, -0.99 +/- 0.32) while run() scored against
+        # (-0.957 +/- 0.067, -0.99 +/- 0.33) while run() scored against
         # desi.w0 / desi.wa, so the published description string and the
         # published experimental_bound described a comparison that had not
         # been made. established.py records the thawing anchor's attribution
@@ -1484,6 +1296,7 @@ class DarkEnergyEvolution(SimulationBase):
                 description=(
                     f"ASSUMPTION of the model: w0 = -1 + 1/b3 = {w0:.6f} is "
                     f"posited from the b3-cycle count, not derived. "
+                    f"{det_text.published_note()} "
                     f"DESI 2025: w0 = {w0_desi} +/- {w0_desi_unc}. "
                     f"Deviation: {sigma_w0:.2f} sigma."
                 ),
@@ -1492,7 +1305,7 @@ class DarkEnergyEvolution(SimulationBase):
                 bound_type="central_value",
                 bound_source="DESI2025",
                 uncertainty=w0_desi_unc,
-                eml_description=f"EML: ops.add(ops.neg(eml_scalar(1)), ops.inv(b_3)) = {-(int(_REG.elder_kads) - 1)}/{int(_REG.elder_kads)} ≈ {-1.0 + 1.0 / int(_REG.elder_kads):.4f}"
+                eml_description=f"EML: ops.add(ops.neg(eml_scalar(1)), ops.inv(b_3)) = {1 - path_b3()}/{path_b3()} ≈ {thawing_w0():.4f}"
             ),
             Parameter(
                 path="cosmology.wa_thawing",
@@ -1520,9 +1333,9 @@ class DarkEnergyEvolution(SimulationBase):
                 units="dimensionless",
                 status="DERIVED",
                 description=(
-                    f"Redshift where thawing dynamics are significant: "
-                    f"z_thaw = sqrt(b3) = {z_thaw:.2f}. "
-                    "Beyond this redshift, w(z) approaches w0 + wa."
+                    f"Redshift assigned to the start of the evolution: "
+                    f"z_thaw = sqrt(b3) = {z_thaw:.2f}, an assumed scaling. "
+                    "Beyond it, w(z) approaches w0 + wa, not -1."
                 ),
                 derivation_formula="cpl-parametrization",
                 no_experimental_value=True,
@@ -1534,10 +1347,10 @@ class DarkEnergyEvolution(SimulationBase):
                 units="dimensionless",
                 status="DERIVED",
                 description=(
-                    f"Leakage rate from G2 3-form relaxation: "
-                    f"epsilon_T = {epsilon_T:.4f}. "
-                    "This determines the frozen-to-thawing conversion rate "
-                    "(~13.3% per Hubble time). Connects to v15.2 torsional coupling."
+                    f"Assumed coefficient (b3/chi_eff)(1 - 1/sqrt(b3)): "
+                    f"epsilon_T = {det_text.leakage_value(epsilon_T)}. It is a "
+                    "ratio; nothing sets a time scale for it, and a holonomy-G2 "
+                    "3-form has no torsion to leak."
                 ),
                 derivation_formula="torsional-leakage-formula",
                 no_experimental_value=True,
@@ -1549,7 +1362,7 @@ class DarkEnergyEvolution(SimulationBase):
                     "name `chi_eff` is not used because it binds to the FormulasRegistry seed = 72 "
                     "(per-shadow). UNRESOLVED: the FormulasRegistry chi_eff usage guide lists "
                     "\"Torsional leakage (b₃/χ_eff in epsilon_T formula)\" under chi_eff_sector = 72, "
-                    "which would double ε_T to 0.265. Needs an author ruling"
+                    "which would double ε_T. Needs an author ruling"
                 )
             ),
             Parameter(
@@ -1558,14 +1371,14 @@ class DarkEnergyEvolution(SimulationBase):
                 units="sigma",
                 status="VALIDATION",
                 description=(
-                    f"Deviation of predicted w0 = {w0:.6f} from DESI 2025 "
+                    f"Deviation of the assumed w0 = {w0:.6f} from DESI 2025 "
                     f"(w0 = {w0_desi} +/- {w0_desi_unc}): {abs(sigma_w0):.2f} sigma. "
-                    f"The prediction lies {abs(sigma_w0):.1f} sigma from this row."
+                    f"The assumed value lies {abs(sigma_w0):.1f} sigma from this row."
                 ),
                 no_experimental_value=True,
                 eml_description=(
                     "EML: ops.div(ops.sub(eml_vec('cosmology.w0_thawing'), eml_vec('desi.w0')), "
-                    "eml_scalar(0.057)) — σ-deviation of predicted w₀ from the DESI DR2 "
+                    "eml_scalar(0.057)) — σ-deviation of the assumed w₀ from the DESI DR2 "
                     "w0waCDM headline (desi.w0). The previous text scored against eml_scalar(-0.957)/"
                     "eml_scalar(0.067), i.e. the desi.w0_thawing row, whose attribution established.py "
                     "records as UNVERIFIED and which run() has never used. 0.057 is the 1-sigma on the "
@@ -1578,7 +1391,7 @@ class DarkEnergyEvolution(SimulationBase):
                 units="sigma",
                 status="VALIDATION",
                 description=(
-                    f"Deviation of predicted wa = {wa:.6f} from DESI 2025 "
+                    f"Deviation of the fitted wa = {wa:.6f} from DESI 2025 "
                     f"(wa = {wa_desi} +/- {wa_desi_unc}): {abs(sigma_wa):.2f} sigma. "
                     f"wa is FITTED, so this measures a fit, not a prediction. "
                     f"Values within 3 sigma indicate consistency with current "
@@ -1588,7 +1401,7 @@ class DarkEnergyEvolution(SimulationBase):
                 no_experimental_value=True,
                 eml_description=(
                     "EML: ops.div(ops.sub(eml_vec('cosmology.wa_thawing'), eml_vec('desi.wa')), "
-                    "eml_scalar(0.23)) — σ-deviation of predicted wₐ from the DESI DR2 "
+                    "eml_scalar(0.23)) — σ-deviation of the fitted wₐ from the DESI DR2 "
                     "w0waCDM headline (desi.wa). The previous text scored against eml_scalar(-0.99)/"
                     "eml_scalar(0.32) — the desi.wa_thawing row, attribution UNVERIFIED, and an "
                     "uncertainty (0.32) that matches no datasource row at all. 0.23 is the 1-sigma on the "
@@ -1675,23 +1488,23 @@ class DarkEnergyEvolution(SimulationBase):
         w0 = self._current_w0()
         wa = self._current_wa()
 
-        # DESI 2025 thawing reference values
-        w0_desi = -0.957
-        w0_unc = 0.067
-        wa_desi = -0.99
-        wa_unc = 0.32
-
-        sigma_w0 = abs(w0 - w0_desi) / w0_unc
-        sigma_wa = abs(wa - wa_desi) / wa_unc
+        # The thawing row; established.py records its attribution as UNVERIFIED
+        w0_desi, w0_unc = det_text.THAWING_ROW["w0"]
+        wa_desi, wa_unc = det_text.THAWING_ROW["wa"]
+        sigma_w0 = det_text.thawing_sigma("w0", w0)
+        sigma_wa = det_text.thawing_sigma("wa", wa)
+        dr2_w0 = det_text.dr2("w0", w0)
+        dr2_wa = det_text.dr2("wa", wa)
         retired_w0, retired_frac = retired_seed_w0()
 
         return [
             {
                 "id": "CERT_THAWING_W0_DESI",
                 "assertion": (
-                    f"Derived w0 = {w0:.6f} from G2 24-cycle pressure is within "
-                    f"3sigma of DESI 2025 w0 = {w0_desi} +/- {w0_unc} "
-                    f"(deviation: {sigma_w0:.2f}sigma)"
+                    f"ASSUMED w0 = -1 + 1/b3 = {w0:.6f} is compared at 3sigma with "
+                    f"the thawing row w0 = {w0_desi} +/- {w0_unc}, attribution "
+                    f"UNVERIFIED (deviation: {sigma_w0:.2f}sigma). From DESI DR2 "
+                    f"w0 = {dr2_w0[0]} it is {dr2_w0[2]:.2f}sigma"
                 ),
                 "condition": f"abs(({w0:.6f}) - ({w0_desi})) / {w0_unc} < 3.0",
                 "tolerance": 3.0,
@@ -1704,8 +1517,10 @@ class DarkEnergyEvolution(SimulationBase):
                 "id": "CERT_THAWING_WA_DESI",
                 "assertion": (
                     f"FITTED wa = {wa:.6f} (dim(Psi) = 4 chosen after the fact; "
-                    f"not a prediction) is within 3sigma of DESI 2025 wa = {wa_desi} +/- {wa_unc} "
-                    f"(deviation: {sigma_wa:.2f}sigma)"
+                    f"not a prediction) is compared at 3sigma with the thawing row "
+                    f"wa = {wa_desi} +/- {wa_unc}, attribution UNVERIFIED "
+                    f"(deviation: {sigma_wa:.2f}sigma). From DESI DR2 wa = "
+                    f"{dr2_wa[0]} it is {dr2_wa[2]:.2f}sigma"
                 ),
                 "condition": f"abs(({wa:.6f}) - ({wa_desi})) / {wa_unc} < 3.0",
                 "tolerance": 3.0,
@@ -1717,12 +1532,11 @@ class DarkEnergyEvolution(SimulationBase):
             {
                 "id": "CERT_THAWING_W0_EXACT_TOPOLOGY",
                 "assertion": (
-                    f"w0 = -1 + 1/b3 = {w0:.10f} on the adopted seed is compared "
+                    f"w0 = -1 + 1/b3 = {w0:.10f} on this path is compared "
                     f"against the RETIRED seed_24 value {retired_frac} = "
                     f"{retired_w0:.10f}. This certificate is kept, unmodified "
                     f"and unsoftened, as the recorded cost of the seed move: it "
-                    f"FAILS whenever b3 is not 24, which on the adopted Joyce "
-                    f"seed it is not."
+                    f"FAILS whenever b3 is not 24. Here b3 = {path_b3()}."
                 ),
                 "condition": f"abs({w0:.10f} - ({retired_frac})) < 1e-10",
                 "tolerance": 1e-10,
@@ -1734,15 +1548,15 @@ class DarkEnergyEvolution(SimulationBase):
             {
                 "id": "CERT_THAWING_WA_NL_CORRECTION",
                 "assertion": (
-                    f"Non-linear correction epsilon_NL = C(4,2)/b3 = 6/{int(_REG.elder_kads)} "
-                    f"= {6.0 / int(_REG.elder_kads):.6f} is positive and bounded: "
+                    f"Non-linear correction epsilon_NL = C(4,2)/b3 = 6/{path_b3()} "
+                    f"= {6.0 / path_b3():.6f} is positive and bounded: "
                     f"0 < epsilon_NL < 1"
                 ),
-                "condition": f"0 < 6/{int(_REG.elder_kads)} < 1",
+                "condition": f"0 < 6/{path_b3()} < 1",
                 "tolerance": 1e-10,
                 "status": "PASS",
-                "wolfram_query": "Binomial[4,2]/24",
-                "wolfram_result": "0.25",
+                "wolfram_query": f"Binomial[4,2]/{path_b3()}",
+                "wolfram_result": f"{6.0 / path_b3():.6f}",
                 "sector": "cosmology"
             },
         ]
@@ -1765,7 +1579,8 @@ class DarkEnergyEvolution(SimulationBase):
                 ),
                 "validation_hint": (
                     "Verify that the cosmological constant corresponds to w = -1 exactly. "
-                    "Check DESI 2025 values: w0 = -0.957 +/- 0.067, wa = -0.99 +/- 0.32."
+                    f"Compare with the DESI DR2 central values w0 = {det_text.dr2('w0', -1.0)[0]}, "
+                    f"wa = {det_text.dr2('wa', 0.0)[0]}."
                 )
             },
             {
@@ -1778,7 +1593,8 @@ class DarkEnergyEvolution(SimulationBase):
                 ),
                 "validation_hint": (
                     "Confirm that w(z=0) = w0 and w(z -> inf) = w0 + wa. "
-                    "Check that negative wa with w0 > -1 represents thawing behavior."
+                    "Check that negative wa with w0 > -1 is not enough for thawing: "
+                    "wa must also lie in [-3(1 + w0), -(1 + w0)]."
                 )
             },
             {
@@ -1810,12 +1626,10 @@ class DarkEnergyEvolution(SimulationBase):
         epsilon_T = self._current_epsilon_t()
 
         # DESI comparison
-        w0_desi = -0.957
-        w0_sigma = 0.067
-        wa_desi = -0.99
-        wa_sigma = 0.32
-        dev_w0 = abs(w0 - w0_desi) / w0_sigma
-        dev_wa = abs(wa - wa_desi) / wa_sigma
+        w0_desi, w0_sigma = det_text.THAWING_ROW["w0"]
+        wa_desi, wa_sigma = det_text.THAWING_ROW["wa"]
+        dev_w0 = det_text.thawing_sigma("w0", w0)
+        dev_wa = det_text.thawing_sigma("wa", wa)
 
         checks = []
 
@@ -1843,7 +1657,7 @@ class DarkEnergyEvolution(SimulationBase):
         # Check 3: w0 within 3sigma of DESI
         w0_desi_ok = dev_w0 < 3.0
         checks.append({
-            "name": "w0 within 3sigma of DESI 2025",
+            "name": "w0 within 3sigma of the thawing row (attribution unverified)",
             "passed": w0_desi_ok,
             "confidence_interval": {
                 "lower": w0_desi - 3 * w0_sigma,
@@ -1857,7 +1671,7 @@ class DarkEnergyEvolution(SimulationBase):
         # Check 4: wa within 3sigma of DESI
         wa_desi_ok = dev_wa < 3.0
         checks.append({
-            "name": "wa within 3sigma of DESI 2025",
+            "name": "wa within 3sigma of the thawing row (attribution unverified)",
             "passed": wa_desi_ok,
             "confidence_interval": {
                 "lower": wa_desi - 3 * wa_sigma,
@@ -1869,13 +1683,13 @@ class DarkEnergyEvolution(SimulationBase):
         })
 
         # Check 5: Torsional leakage in expected range
-        eps_ok = 0.05 < epsilon_T < 0.3
+        eps_ok = epsilon_T is not None and 0.05 < epsilon_T < 0.3
         checks.append({
             "name": "Torsional leakage coefficient in range (0.05, 0.3)",
             "passed": eps_ok,
             "confidence_interval": {"lower": 0.05, "upper": 0.3, "sigma": 0.0},
             "log_level": "INFO" if eps_ok else "WARNING",
-            "message": f"epsilon_T = {epsilon_T:.4f}"
+            "message": f"epsilon_T = {det_text.leakage_value(epsilon_T)}"
         })
 
         all_passed = all(c["passed"] for c in checks)
@@ -1892,18 +1706,18 @@ class DarkEnergyEvolution(SimulationBase):
         w0 = self._current_w0()
         wa = self._current_wa()
 
-        w0_desi = -0.957
-        wa_desi = -0.99
-        sigma_w0 = abs(w0 - w0_desi) / 0.067
-        sigma_wa = abs(wa - wa_desi) / 0.32
+        w0_desi, w0_unc = det_text.THAWING_ROW["w0"]
+        wa_desi, wa_unc = det_text.THAWING_ROW["wa"]
+        sigma_w0 = det_text.thawing_sigma("w0", w0)
+        sigma_wa = det_text.thawing_sigma("wa", wa)
 
         return [
             {
                 "gate_id": "G48_w0_equation_of_state",
                 "simulation_id": self.metadata.id,
                 "assertion": (
-                    f"PM w0 = {w0:.6f} (from -1 + 1/b3) is within 3sigma "
-                    f"of DESI 2025 w0 = {w0_desi} +/- 0.067 "
+                    f"ASSUMED w0 = {w0:.6f} (from -1 + 1/b3) is compared at 3sigma "
+                    f"with the thawing row w0 = {w0_desi} +/- {w0_unc}, attribution UNVERIFIED "
                     f"(deviation: {sigma_w0:.2f}sigma)"
                 ),
                 "result": "PASS" if sigma_w0 < 3.0 else "FAIL",
@@ -1911,17 +1725,17 @@ class DarkEnergyEvolution(SimulationBase):
                 "details": {
                     "w0_pm": w0,
                     "w0_desi": w0_desi,
-                    "w0_uncertainty": 0.067,
+                    "w0_uncertainty": w0_unc,
                     "deviation_sigma": sigma_w0,
-                    "derivation": f"w0 = -1 + 1/b3 = -{int(_REG.elder_kads) - 1}/{int(_REG.elder_kads)}",
+                    "derivation": f"w0 = -1 + 1/b3 = -{path_b3() - 1}/{path_b3()}",
                 }
             },
             {
                 "gate_id": "G60_desi_static_anchor",
                 "simulation_id": self.metadata.id,
                 "assertion": (
-                    f"FITTED wa = {wa:.6f} (dim(Psi) = 4 chosen) is within 3sigma "
-                    f"of DESI 2025 wa = {wa_desi} +/- 0.32 "
+                    f"FITTED wa = {wa:.6f} (dim(Psi) = 4 chosen) is compared at 3sigma "
+                    f"with the thawing row wa = {wa_desi} +/- {wa_unc}, attribution UNVERIFIED "
                     f"(deviation: {sigma_wa:.2f}sigma)"
                 ),
                 "result": "PASS" if sigma_wa < 3.0 else "FAIL",
@@ -1929,7 +1743,7 @@ class DarkEnergyEvolution(SimulationBase):
                 "details": {
                     "wa_pm": wa,
                     "wa_desi": wa_desi,
-                    "wa_uncertainty": 0.32,
+                    "wa_uncertainty": wa_unc,
                     "deviation_sigma": sigma_wa,
                     "derivation": f"FITTED: wa = -1/sqrt(b3) * dim(Psi) = {wa:.3f}, dim(Psi) chosen",
                 }
@@ -1965,7 +1779,7 @@ class DarkEnergyEvolution(SimulationBase):
                 "id": "ricci-flow",
                 "title": "Ricci Flow",
                 "category": "differential_geometry",
-                "description": "Evolution equation dg/dt = -2 Ric(g) that smooths manifold curvature"
+                "description": "Evolution equation dg/dt = -2 Ric(g); a Ricci-flat metric, such as one of holonomy G2, does not move under it"
             }
         ]
 
@@ -1985,7 +1799,7 @@ class DarkEnergyEvolution(SimulationBase):
                 "doi": "10.48550/arXiv.2404.03002",
                 "arxiv": "2404.03002",
                 "url": "https://arxiv.org/abs/2404.03002",
-                "notes": "DESI Year 1 BAO measurements combined with CMB and supernovae. Reports preference for evolving dark energy with w0 > -1, wa < 0 (thawing quintessence). Thawing model fit: w0 = -0.957 +/- 0.067, wa = -0.99 +/- 0.32.",
+                "notes": "DESI Year 1 BAO measurements combined with CMB and supernovae. Reports preference for evolving dark energy with w0 > -1, wa < 0 . The row w0 = -0.957 +/- 0.067, wa = -0.99 +/- 0.33 used by the gates has not been located in a DESI paper.",
             },
             {
                 "id": "chevallier2001",
@@ -2034,55 +1848,46 @@ class DarkEnergyEvolution(SimulationBase):
 
     def get_beginner_explanation(self) -> Dict[str, Any]:
         """Return beginner-friendly explanation."""
-        b3 = int(_REG.elder_kads)   # adopted seed, read not typed
-        n_pairs = b3 // 2           # FLOOR: b3 is odd on the adopted seed
+        b3 = path_b3()
+        n_pairs = b3 // 2
+        w0, wa = self._current_w0(), self._current_wa()
         return {
             "icon": "🌡️",
-            "title": f"Why Is Dark Energy 'Thawing'? (v22 with {n_pairs}-Pair Aggregation)",
+            "title": "Is Dark Energy 'Thawing'?",
             "simpleExplanation": (
-                "Dark energy is the mysterious force causing the universe to accelerate "
-                "its expansion. For decades, scientists assumed it was constant (like a "
-                "'cosmological constant' with w = -1). But DESI 2025 found that dark "
-                "energy might be 'thawing' - getting slightly weaker over cosmic time. "
-                "This theory explains WHY: the hidden dimensions of string theory are "
-                "slowly relaxing, and as they do, they release a tiny bit of the frozen "
-                f"dark energy into a more dynamic form. v22 adds that there are {n_pairs} paired "
-                f"bridges averaging together (from {b3}/2 = {n_pairs}), which explains why "
-                "dark energy appears so remarkably stable across the universe."
+                "Dark energy is the name for whatever makes the expansion of the "
+                "universe speed up. The simplest version never changes (a "
+                "'cosmological constant', w = -1). Recent DESI results hint that it "
+                "may be changing slowly, which is sometimes called 'thawing'. This "
+                f"section sets today's value by assumption, from the {b3} "
+                "three-dimensional loops of the hidden space, and fits how fast it "
+                "changes. It does not explain why dark energy would thaw."
             ),
             "analogy": (
-                f"Imagine a frozen pond with some ice that's slowly melting. The ice "
-                f"represents 'frozen' dark energy (w = -1, constant), while the liquid "
-                f"water represents 'thawed' dark energy (w > -1, dynamic). In our theory, "
-                f"the {b3} special loops (associative 3-cycles) in the hidden G2 space pair up "
-                f"into {n_pairs} thermometer-pairs measuring the thaw. Each pair might fluctuate, but "
-                f"averaging them (ρ_breath = 1/{n_pairs} × ∑ρ_i) gives a stable reading. "
-                f"The aggregation reduces noise by √{n_pairs} ≈ {n_pairs ** 0.5:.1f}×, explaining why w is so stable."
+                "Think of a frozen pond. While it is frozen, nothing moves (w = -1). "
+                "As it thaws, the water begins to flow (w above -1). A thawing pond "
+                "starts frozen. The numbers here do not: followed back in time, they "
+                "go below -1 instead of settling at it."
             ),
             "keyTakeaway": (
-                f"Dark energy isn't constant - it's 'thawing' because the G2 manifold's "
-                f"curvature is relaxing under Ricci flow. v22: {n_pairs}-pair aggregation "
-                f"(b₃ = {b3} → b₃//2 = {n_pairs} pairs) reduces variance: "
-                f"σ_eff = σ_single/√{n_pairs}."
+                f"w0 = {w0:.3f} is assumed and wa = {wa:.3f} is fitted. The pair has the "
+                "sign of thawing but fails its definition."
             ),
             "technicalDetail": (
-                f"v22 Thawing Dark Energy with 12-Pair Aggregation:\n"
-                f"Dimensional structure: T¹ ×_fiber (⊕_{{i=1}}^{{{n_pairs}}} B_i^{{2,0}})\n"
-                f"Metric: ds² = -dt² + ∑_{{i=1}}^{{{n_pairs}}} (dy_{{1i}}² + dy_{{2i}}²)\n"
-                f"Per-pair: ρ_i = |T_normal_i - R_⊥_i T_mirror_i|\n"
-                f"Aggregated: ρ_breath = (1/{n_pairs}) ∑ρ_i\n"
-                f"Equation of state: w = -1 + (1/φ²) × ⟨ρ_breath⟩/max(ρ_breath) ≈ {thawing_w0(b3):.3f}\n"
-                f"Variance reduction: σ_eff = σ_single/√{n_pairs} ≈ 0.29 σ_single\n"
-                f"WHY {n_pairs} PAIRS: b₃ = {b3} associative 3-cycles → {b3}/2 = {n_pairs} normal/mirror pairs\n"
+                f"Assumed: w0 = -1 + 1/b₃ with b₃ = {b3}.\n"
+                f"Fitted: wₐ = -(1/√b₃) × 4; the 4 was chosen after the fact.\n"
+                f"CPL history: {det_text.early_limit(w0, wa)}.\n"
+                f"Aggregation (assumed): ρ_breath = (1/{n_pairs}) ∑ρ_i over the cycle "
+                f"pairs; {det_text.halving()}. If the pairs are independent, "
+                f"σ_eff = σ_single/√{n_pairs} ≈ {n_pairs ** -0.5:.2f} σ_single.\n"
+                f"{det_text.no_relaxation()}\n"
                 f"<Speculation>Consciousness connection: {n_pairs} I/O channels for robust experience</Speculation>"
             ),
             "prediction": (
-                f"v22 Testable predictions: (1) w0 = -{b3 - 1}/{b3}, assumed from w0 = -1 + 1/b3. "
-                f"(2) Stability from {n_pairs}-pair aggregation (σ reduced by √{n_pairs} ≈ 3.5×). "
-                f"(3) Target: w ≈ {thawing_w0(b3):.3f} ± 0.003 (variance from aggregation). "
-                f"(4) wa is fitted (the factor 4 was chosen), so it is not a prediction. "
-                f"(5) Future precision measurements from Euclid and LSST should converge toward these values "
-                f"and confirm the reduced variance from aggregation."
+                "This section makes no independent prediction: w0 is assumed and wa is "
+                "fitted. It can still fail. More precise w0 and wa from DESI, Euclid "
+                "and LSST will test the pair, and the thawing definition already "
+                f"rules it out as a thawing field. {det_text.published_note()}"
             )
         }
 
@@ -2138,14 +1943,14 @@ def export_dark_energy_thawing_v16() -> Dict[str, Any]:
     if not registry.has_param("topology.mephorash_chi"):
         registry.set_param(
             "topology.mephorash_chi",
-            _REG.mephorash_chi,  # 144 from SSoT
+            det_text.chi_eff(),
             source="ESTABLISHED:G2_topology",
             status="ESTABLISHED"
         )
     if not registry.has_param("topology.elder_kads"):
         registry.set_param(
             "topology.elder_kads",
-            _REG.elder_kads,  # 24 from SSoT
+            path_b3(),
             source="ESTABLISHED:G2_topology",
             status="ESTABLISHED"
         )
@@ -2176,7 +1981,7 @@ if __name__ == "__main__":
     print("\n" + "=" * 70)
     print(" THAWING DARK ENERGY RESULTS")
     print("=" * 70)
-    print(f"\n  w0 ASSUMED, wa FITTED (b3 = {int(_REG.elder_kads)}):")
+    print(f"\n  w0 ASSUMED, wa FITTED (b3 = {path_b3()}):")
     print(f"  {'='*50}")
     w0 = results['outputs']['cosmology.w0_thawing']
     wa = results['outputs']['cosmology.wa_thawing']
@@ -2185,8 +1990,8 @@ if __name__ == "__main__":
 
     print(f"\n  DESI 2025 COMPARISON:")
     print(f"  {'='*50}")
-    print(f"  DESI w0 = -0.728 +/- 0.067")
-    print(f"  DESI wa = -0.99 +/- 0.32")
+    print("  DESI DR2 w0 = %s +/- %s" % det_text.dr2("w0", w0)[:2])
+    print("  DESI DR2 wa = %s +/- %s" % det_text.dr2("wa", wa)[:2])
     print(f"\n  w0 deviation: {results['outputs']['cosmology.w0_desi_sigma']:.2f} sigma")
     print(f"  wa deviation: {results['outputs']['cosmology.wa_desi_sigma']:.2f} sigma")
 
@@ -2197,9 +2002,7 @@ if __name__ == "__main__":
 
     print(f"\n  PHYSICAL INTERPRETATION:")
     print(f"  {'='*50}")
-    print(f"  The 'thawing' is Ricci flow relaxation of G2 3-form")
-    print(f"  Frozen dark energy converts to dynamic component")
-    print(f"  Rate: ~13.3% per Hubble time")
+    print("  " + det_text.no_relaxation())
 
     validated = results['outputs']['cosmology.thawing_validated']
     status = "VALIDATED" if validated else "NEEDS REVIEW"
