@@ -71,6 +71,8 @@ def extend(summary: dict, entry: Mapping[str, Any], root: Path,
     summary.update(commit_prev=commit_prev, not_evaluable=rows,
                    alignment=alignment_of(ranking, entry["id"]),
                    evidence=dict(evidence))
-    summary["against"] = list(summary.get("against") or ()) + [
-        dict(r, kind="not_evaluable") for r in rows or ()]
+    extra = [dict(r, kind="not_evaluable") for r in rows or ()]
+    known = summary.get("against")
+    if extra or known is not None:      # null (not compared) is not "nothing"
+        summary["against"] = list(known or ()) + extra
     return summary

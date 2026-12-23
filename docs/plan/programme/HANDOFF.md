@@ -1,4 +1,4 @@
-Next step: Phase 4 W2c (`changes.json`, summary additions) of `docs/plan/programme/design/P9_PATH_BUILDS.md`; notes in `D:\ClaudeScratch\metaphysica\w2\handoff.md`. It is no longer blocked.
+Next step: Phase 4 W7 (per-step fork reads, true timings; `build.py`, `variants/selection.py`) of `docs/plan/programme/design/P9_PATH_BUILDS.md`; notes in `D:\ClaudeScratch\metaphysica\w2\handoff.md`. W2 is finished: the formats are in `docs/plan/paths/contracts.md`.
 
 After that: Phase 3 item 2 of `docs/plan/programme/PLAN_2026-12-23.md`, appendices s, q, p and d_alignment, then `foundations`.
 
@@ -21,7 +21,7 @@ End goal and route (the owner asked on 2026-12-23 for end goals, status updates 
 | Step | What | Rough estimate |
 |---|---|---|
 | 1 | Phase 3 items 2 to 5: cosmology sections, about 30 section and appendix files, lint, old-path sections | 3 to 5 h |
-| 2 | Phase 4 W2c to W9 | 4 to 7 h |
+| 2 | Phase 4 W7 to W9 | 4 to 7 h |
 | 3 | W10: build and publish every option | 3.6 to 7.9 h if serial |
 | 4 | Phase 5: clean build, five shards, CI, release | 1 to 2 h if green first time |
 
@@ -72,7 +72,7 @@ Making a section follow the path (used for the abstract and the introduction)
 - Reuse `w0_comparison`, `generations_status`, `moduli_status` and `flavour_gap` from `introduction_text.py`.
 
 Remaining phases
-1. Phase 4, `design/P9_PATH_BUILDS.md`: W2c (changes.json, summary additions), W2d (contracts.md), W7, W4, W5, W6, W12, W9, W8, W10. Notes: `D:\ClaudeScratch\metaphysica\w2\handoff.md`. A real publish is refused until the build writes `fingerprint` to `build_status.json`. Values can still be borrowed at `website/index.html:503-532`, `Pages/geometry-to-physics.html:31` and `Pages/paths.html:63-64`.
+1. Phase 4, `design/P9_PATH_BUILDS.md`: W7, W4, W5, W6, W12, W9, W8, W10. Notes: `D:\ClaudeScratch\metaphysica\w2\handoff.md`. W2 is done (`d6feeff` and the contract commit after it); it has published only synthetic test trees, never a real sweep. A real publish is refused until the build writes `fingerprint` to `build_status.json`. Values can still be borrowed at `website/index.html:503-532`, `Pages/geometry-to-physics.html:31` and `Pages/paths.html:63-64`.
 2. Phase 3, items 2 to 5: the rest of the text that follows the path, the lint, and the facts in `docs/claude-context.md`. In `master_action.py` the 13D paragraph still says chi_eff/48 fixes three generations, and certificates, gate checks and `validate_self` still type PASS. `formula-registry.js` (`effective-action-4d`) and diagram 7 of `theory-diagrams.html` now carry fixed notes that hold on every path; they do not follow the path.
 3. Phase 5: clean build, five shards, a manual CI start (CI no longer starts by itself), then release R1. Check that the wheel contains `modelspace/data/layout_scores_1.json`: `maturin` is not installed here, so this is unchecked.
 
