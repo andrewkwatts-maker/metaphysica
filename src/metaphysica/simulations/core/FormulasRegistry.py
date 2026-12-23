@@ -5010,7 +5010,8 @@ class FormulasRegistry:
                     "symbol": "S_f",
                     "latex": "S_f",
                     "value": self.stretching_factor,
-                    "formula": "(Z.6 × PLEROMA) + (MONAD / Z.6) = 10 + 2.4 = 12.4",
+                    "formula": (f"(Z.6 × PLEROMA) + (MONAD / Z.6) = {self.z6_pneuma * self._b3:.4g}"
+                                f" + {self._watts_constant / self.z6_pneuma:.4g} = {self.stretching_factor:.4g}"),
                     "expanded": f"The Breath Expansion = {self.stretching_factor:.10f}",
                     "legacy_alias": "The Stretching Factor",
                     "legacy_description": "Kinetic boost from Decad through Pleroma",
@@ -5021,7 +5022,8 @@ class FormulasRegistry:
                     "symbol": "chi_gc",
                     "latex": "\\chi_{gc}",
                     "value": self.gnostic_conversion,
-                    "formula": "(ENNOIA - PLEROMA) / (BARBELO + MONAD) = 264/164 ≈ 1.609",
+                    "formula": (f"(ENNOIA - PLEROMA) / (BARBELO + MONAD) = {self._roots_total - self._b3}"
+                                f"/{self._sterile_sector + self._watts_constant} ≈ {self.gnostic_conversion:.4f}"),
                     "expanded": f"The Brane-Shift Factor = {self.gnostic_conversion:.10f}",
                     "legacy_alias": "The Gnostic Conversion",
                     "legacy_description": "Mile-to-KM conversion; Shadow-to-Visible brane shift",
@@ -5045,7 +5047,7 @@ class FormulasRegistry:
                     "value": self.speed_of_light_derived,
                     "unit": "m/s",
                     "formula": "(C_geo × S_f × B_v × χ_gc) × 10^7 × P_3D",
-                    "expanded": f"0.75 × 12.4 × {self.bulk_viscosity:.4f} × {self.gnostic_conversion:.4f} × 10^7 × {self.spatial_projection:.10f} = {self.speed_of_light_derived:,.2f}",
+                    "expanded": f"{self.geometric_ratio:.4g} × {self.stretching_factor:.4g} × {self.bulk_viscosity:.4f} × {self.gnostic_conversion:.4f} × 10^7 × {self.spatial_projection:.10f} = {self.speed_of_light_derived:,.2f}",
                     "legacy_alias": "The Manifest Speed",
                     "legacy_description": "Speed of Light derived from Sovereign Constants with Decad³ projection",
                     "codata_value": 299792458,
