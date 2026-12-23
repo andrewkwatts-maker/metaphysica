@@ -1,9 +1,14 @@
-Next step: classify the codimension-7 points of the 35 orbifold classes that have unfolded SU(3) and SU(2) loci (closure search, lead 2 in `docs/plan/programme/search/CLOSURE_SCORES_2.md`). Write and commit the rules as a new gates file before looking at any class. If the owner has approved the commits under "Blocked", do those first: rerun `tests/testground`, commit, then Phase 4 W2c.
+Next step: finish round 3 of the closure search: write `docs/plan/programme/search/CODIM7_SCORES_3.md` from `D:\ClaudeScratch\metaphysica\r3\codim7.jsonl` (details under "Round 3"). Then Phase 4 W2c, which is no longer blocked.
 
 After that: Phase 3 item 2 of `docs/plan/programme/PLAN_2026-12-23.md`, appendices s, q, p and d_alignment, then `foundations`.
 
 Closure search (owner's direction, 2026-12-23: widen the searches, improve and check the geometric solutions, check the master actions, find closed paths)
 - **Round 2 is done and no path closes.** Rules `search/CLOSURE_GATES_2.md` (never edit), result `search/CLOSURE_SCORES_2.md`, table in `modelspace/closure_table.py`. The hyperbolic 7-manifold goes furthest without a failure (to K5), on one paper we have not recomputed; it has no SU(3) or SU(2).
+- **Round 3 (codimension-7 points) is in progress.** Rules `search/CODIM7_GATES_3.md` (never edit), code `modelspace/codim7_points.py`, scan `scripts/scan_codim7_points.py`, tests `tests/test_codim7_points.py`.
+  - Reason: x -> -x commutes with every stabiliser H, so with C -> -C it conjugates the gauge group at the point and keeps 4D chirality. Matter at a flat point is therefore not chiral. The curved cones of the literature escape, because their map inverts Z_k.
+  - At the time of writing 23 of the 35 target classes were scanned, and every point is FAIL. The scan can be resumed: `python -E -P D:/ClaudeScratch/metaphysica/r3/here.py scripts/scan_codim7_points.py <classes.pkl> <records.jsonl> <out.jsonl> --workers 8` (inputs in `D:\ClaudeScratch\metaphysica\d028`). It prints the counts for the scores file.
+  - The other 185 classes with such points are not scanned (`--all`). The reason does not depend on the class.
+  - Open: a discrete C field at the point that differs from its negative, and curved deformations of T^7/Gamma.
 - Code: `modelspace/volume_sources.py`, `flux_relaxation.py`, `condensing_loci.py`; `tests/actions_independent/` derives the actions again.
 - The S3 scan writes one record per class: `D:\ClaudeScratch\metaphysica\r2\s3.jsonl`, made by `scripts/scan_condensing_loci.py`. Clean and folded loci: a locus is unfolded if `exceptional[0]` equals k - 1 in the D-028 record.
 - Lead 1, hyperbolic 7-spaces with singular loci, is not started and has no known example here.
@@ -16,7 +21,7 @@ End goal and route (the owner asked on 2026-12-23 for end goals, status updates 
 | Step | What | Rough estimate |
 |---|---|---|
 | 1 | Phase 3 items 2 to 5: cosmology sections, about 30 section and appendix files, lint, old-path sections | 3 to 5 h |
-| 2 | Phase 4 W2c to W9 (needs the blocked commits) | 4 to 7 h |
+| 2 | Phase 4 W2c to W9 | 4 to 7 h |
 | 3 | W10: build and publish every option | 3.6 to 7.9 h if serial |
 | 4 | Phase 5: clean build, five shards, CI, release | 1 to 2 h if green first time |
 
@@ -33,7 +38,7 @@ Notes for the remaining sections
 - Also noted: the section 4 table types theta_13 = 8.67 (the build gives 4.835); `methodology.py` and `integrity.py` carry "ledger-derived compression ratio" text.
 
 State on 2026-12-23
-- `main` is the only branch. Phase 0 is done. No full suite has run on the commits after `d3fa6d6`; only the affected tests have. A clean `--fast` build passed on 2026-12-23 with the layout switch and the uncommitted files under "Blocked" in the tree.
+- `main` is the only branch. Phase 0 is done. No full suite has run on the commits after `d3fa6d6`; only the affected tests have. A clean `--fast` build passed on 2026-12-23 with the layout switch and the path index files, then uncommitted, in the tree.
 - **Phase 1 is done** (`580f764`). The 4D action carries the Standard Model and two scalars as declared input, behind `action_matter_sector` and `action_vacuum_sector`. Both set to `none` reproduce the old report. The fork matrix shows no tracked number moving under any of their options. The computed w_a is -0.0587 and the published one is -0.2041; the report states the disagreement and neither is changed.
 - **Phase 2 is done.** The layouts are a switch, `layout` (`design/P8_LAYOUT_SWITCH.md`): 10 options, because classes with identical gate outcomes share one. `L0` stays the default and no option moves a tracked number. The build writes `layout.json`. Totals: 31 forks, 98 options. Scores (`2d5303b`, `search/LAYOUT_SCORES_1.md`). `L0` (0 of 5) stays the default only because `L1` and `L2` tie at 1. Never edit the pinned gate files `LAYOUT_GATES_1*.md`, and do not reopen a reading because of its outcome.
 - **Phase 3, item 1 is done.** The build step "Write the path status" (`generators/generate_path_status.py`) writes `path_status.json`: the path's standing (default, alternative, no_go), topology, action terms, ladder checks, gates, layout, and every option off the path with its reason and what runs instead. It refuses a ladder or layout report written under another selection. It runs last, so prose generated earlier in a build cannot read this build's file. Prose therefore reads the live ladder terms the file copies, not the file.
@@ -52,15 +57,13 @@ State on 2026-12-23
 - Slow tests, one process each: `test_ssot_full_compliance.py` (6 min), `test_preferred_path_and_switches.py` (13 to 15 min) and `test_switch_search.py` (26 min, with other suites running).
 - **Owner rules, 2026-12-23:** reason from the geometry and do not fit; use switches to explore, and leave a note at each end point saying why it fails and why the current path is best. The first lead and its terms are in `design/P8_GENERALIZED_DESCENTS.md`, "Reasons before numbers". The work item is Phase 3 item 6 in the plan.
 - **Owner request, 2026-12-23, not started:** a range of seeds, descents and scales as switches, and generalized formulas and simulations with an A/B guard. Proposal and three owner decisions: `design/P8_GENERALIZED_DESCENTS.md`.
-- **Phase 4, W2b is written but not committed**: see "Blocked".
+- **Phase 4, W2b is done** (`8668480`).
 - D-018: OT18 is done. SP13 and OT13 each moved a published row the decision does not name, so both were reverted. Do not redo them without an owner decision.
 - The site repo has 11 uncommitted files. They are build output copied from the engine. Leave them until the next site build.
 
-Blocked: needs the owner's yes
-- The permission check refused the index agent's commit and push to `main`. Do not commit these files until the owner agrees. The agent reports 611 passed and 1 skipped in `tests/testground`; the main session has not rerun that.
-  - Commit 1: `testground/results/patch2.py`, `tests/testground/test_results_patch2.py`.
-  - Commit 2: `testground/results/index.py`, `testground/results/publish.py`, `testground/graph/ranking.py`, `theories/pm/results.py`, `tests/testground/test_results_publish.py`, `test_results_index.py`, `test_results_pm_entries.py` (source paths are under `src/metaphysica/`).
-  - Afterwards, add `write_the_path_status` and `publish_the_selected_layout` to `STEP_OUTPUTS` in `theories/pm/results.py`. Until then a path whose status step fails could publish a stale `path_status.json`.
+Unblocked on 2026-12-23
+- The owner approved the commits: `e032277` (path patches), `8668480` (path index v2). The follow-up also landed: `STEP_OUTPUTS` covers `layout.json` and `path_status.json`, and gates that publish the boolean True now count as passed (39 of 176 rows in the last build). `tests/testground`: 613 passed, 1 skipped.
+- A hook now refuses bare `python`. Use `python -E -P script.py`; `-E` ignores PYTHONPATH, so `D:\ClaudeScratch\metaphysica\r3\here.py` (SCRIPT or `pytest`, then arguments) puts `src` first.
 
 Making a section follow the path (used for the abstract and the introduction)
 - Dump the section's text on the default path and on `seed_24`, `seed_7_joyce`, `seed_19_joyce` and `g2_form_convention=all_plus_one`, before and after the edit, and compare. The default text should change only where it was wrong.
@@ -69,7 +72,7 @@ Making a section follow the path (used for the abstract and the introduction)
 - Reuse `w0_comparison`, `generations_status`, `moduli_status` and `flavour_gap` from `introduction_text.py`.
 
 Remaining phases
-1. Phase 4 (needs the blocked commits), `design/P9_PATH_BUILDS.md`: W2c (changes.json, summary additions), W2d (contracts.md), W7, W4, W5, W6, W12, W9, W8, W10. Notes: `D:\ClaudeScratch\metaphysica\w2\handoff.md`. A real publish is refused until the build writes `fingerprint` to `build_status.json`. Values can still be borrowed at `website/index.html:503-532`, `Pages/geometry-to-physics.html:31` and `Pages/paths.html:63-64`.
+1. Phase 4, `design/P9_PATH_BUILDS.md`: W2c (changes.json, summary additions), W2d (contracts.md), W7, W4, W5, W6, W12, W9, W8, W10. Notes: `D:\ClaudeScratch\metaphysica\w2\handoff.md`. A real publish is refused until the build writes `fingerprint` to `build_status.json`. Values can still be borrowed at `website/index.html:503-532`, `Pages/geometry-to-physics.html:31` and `Pages/paths.html:63-64`.
 2. Phase 3, items 2 to 5: the rest of the text that follows the path, the lint, and the facts in `docs/claude-context.md`. In `master_action.py` the 13D paragraph still says chi_eff/48 fixes three generations, and certificates, gate checks and `validate_self` still type PASS. `formula-registry.js` (`effective-action-4d`) and diagram 7 of `theory-diagrams.html` now carry fixed notes that hold on every path; they do not follow the path.
 3. Phase 5: clean build, five shards, a manual CI start (CI no longer starts by itself), then release R1. Check that the wheel contains `modelspace/data/layout_scores_1.json`: `maturin` is not installed here, so this is unchecked.
 
@@ -95,7 +98,6 @@ Second opinions (owner, 2026-12-23)
 Waiting for the owner
 - **Higgs vacuum energy:** the declared potential gives about -10^8 GeV^4 at its minimum, about 55 orders above dark energy, and the expansion history leaves it out. Declare a cancelling constant (recommended; one more tuned input), or list it as a known failure?
 - `GEMINI_API_KEY` in the user environment.
-- The commits listed under "Blocked".
 - `L1` or `L2`: they tie, and only a ruling or a new gate fixed in advance can separate them.
 - SP13 and OT13: may the extra rows move?
 - SP11: `dark_energy_betti` to the live b3 (w0 -0.958 to -0.977). Recommended; held. The 2026-09-06 reason for excluding n = b_2 (a 24.6 TeV racetrack mass) does not hold: Y_7 has no racetrack (CG.5, CG.10). What excludes b_2 is that it counts vector multiplets, and the same count favours the live b_3. The form 1/n stays assumed either way.
@@ -113,7 +115,6 @@ Waiting for the owner
 Defects found, not fixed
 - The design table calls `R` and `psi_kin` in the 4D action reductions; the engine labels them DECLARED, and no 4D term is derived from 26D or 13D.
 - The gamma check uses a coupling of sigma to matter that the 4D action does not contain.
-- `theories/pm/results.py:118` (a blocked file) counts a gate as passed only if its result is the string "PASS". An agent counted 36 gate rows that publish True, which read as not passed; the count is not rechecked.
 - `paper/discussion.py:227` types eta = 0.113, the b3 = 24 value; the live one is `predictions_text.dispersion_coupling()`, 0.035.
 - M_GUT is 6.32e15 in the build, while older text quotes 2.1e16.
 - Unchecked against sources: the NuFIT values are labelled 6.0 but look like 5.2; the CMB-S4 status and dates; the CHSH figures quoted in Section 6 (Hensen, Giustina).
