@@ -13,12 +13,13 @@ from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
 from .diff import apply_patch, diff
-from .patch import file_ops, published_ok, roundtrip_ok
+from .patch import file_ops, roundtrip_ok
 from .records_io import PathFailed, load_json, sha256_file
 from .volatile import mask, matches
 
 SCHEMA = "metaphysica.path_patch/2"
 OWN_FILES = ("build_status.json", "fork_reads.json")   # copied whole
+DIFFERS = "published copy differs from this build"
 PLOT_KEYS = (("file", "path"), ("preview_file", "preview_path"))
 
 
@@ -119,38 +120,39 @@ class Classifier:
         except (ValueError, OSError):
             return None
 
+    def _is_main(self, name: str, sha: str, pub: Any,
+                 pats: List[str]) -> bool:
+        """Is the whole published copy main's, volatile places aside?"""
+        return sha == sha256_file(self.base.main / name) or \
+            diff(mask(pub, pats), mask(self.base.raw[name], pats)) == []
+
     def _same(self, name: str, pats: List[str]) -> None:
         """The path equals main here: is the published copy main's too?"""
         found = self._published(name)
         if found is None:
             self._withhold(name, "unverified")
-            return
-        sha, pub = found
-        if sha == sha256_file(self.base.main / name) or \
-                diff(mask(pub, pats), mask(self.base.raw[name], pats)) == []:
-            self.out.doc["same"][name] = sha
+        elif self._is_main(name, *found, pats):
+            self.out.doc["same"][name] = found[0]
         else:
-            self._withhold(name, "unverified")
+            self._withhold(name, DIFFERS)
 
     def _patched(self, name: str, got: Any, ops: list, pats: List[str]) -> None:
-        entry = self._entry(name, got, ops, pats)
+        found = self._published(name)
+        entry, reason = None, "unverified"
+        if found is not None and not self._is_main(name, *found, pats):
+            reason = DIFFERS
+        elif found is not None:
+            entry = self._entry(*found, got, ops, pats)
         if entry is not None:
             self.out.doc["files"][name] = entry
             return
-        self._withhold(name, "unverified")
+        self._withhold(name, reason)
         if name != self.plots:            # synthesized: not a path result
             self.out.unverified.append(name)
 
-    def _entry(self, name: str, got: Any, ops: list,
+    def _entry(self, sha: str, pub: Any, got: Any, ops: list,
                pats: List[str]) -> Optional[dict]:
-        """The ``files`` entry, or None when the published file cannot take it."""
-        found = self._published(name)
-        if found is None:
-            return None
-        sha, pub = found
-        if sha != sha256_file(self.base.main / name) \
-                and not published_ok(pub, self.base.raw[name], ops, pats):
-            return None
+        """The ``files`` entry, or None when the ops do not apply."""
         try:
             applied = apply_patch(pub, ops)
         except (KeyError, ValueError, TypeError):

@@ -5,8 +5,8 @@ import json
 import pytest
 
 from metaphysica.testground.results.diff import apply_patch
-from metaphysica.testground.results.patch2 import (Classifier, failed_outputs,
-                                                  write_copies)
+from metaphysica.testground.results.patch2 import (DIFFERS, Classifier,
+                                                  failed_outputs, write_copies)
 from metaphysica.testground.results.publish import Base
 
 PLOTS = "plots-manifest.json"
@@ -86,8 +86,17 @@ def test_same_catches_a_real_published_difference(tmp_path):
     assert "equal.json" in patch.doc["same"]
     published["equal.json"]["v"] = 99       # a real difference
     _, patch = _classify(tmp_path / "2", _path_files(), published=published)
-    assert patch.doc["withheld"]["equal.json"] == "unverified"
+    assert patch.doc["withheld"]["equal.json"] == DIFFERS
     assert patch.unverified == []           # the path itself did not change it
+
+
+def test_published_difference_away_from_every_op_is_withheld(tmp_path):
+    published = _stamp("t0")
+    published["changed.json"]["rows"][0]["x"] = 99      # the path changes /v only
+    _, patch = _classify(tmp_path, _path_files(), published=published)
+    assert patch.doc["withheld"]["changed.json"] == DIFFERS
+    assert "changed.json" not in patch.doc["files"]
+    assert "changed.json" in patch.unverified
 
 
 def test_volatile_ops_on_top_of_ops_reproduce_the_path_file(tmp_path):
