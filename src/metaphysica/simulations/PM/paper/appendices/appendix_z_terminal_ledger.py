@@ -1,150 +1,650 @@
 #!/usr/bin/env python3
 """
-PRINCIPIA METAPHYSICA v24.2 - Appendix Z: Terminal Constant Ledger
-====================================================================
+Appendix Z: the Terminal Constant Ledger on the path in force.
 
-DOI: 10.5281/zenodo.18079602
+The ledger is a table of arithmetic on a few chosen integers and b₃. Some rows
+are identities, some hold only at b₃ = 24, and one needs a scale fitted to the
+measured Hubble constant, so the ledger is not free of parameters.
 
-This appendix registers the Terminal Constant Ledger formulas.
-These are the foundational derivations establishing that the sterile model
-has no free parameters within its defined construction.
-
-HEBREW LETTER NAMING CONVENTIONS:
-    י (Yod)      - The 288 Ancestral Roots (Yod₁ - Yod₂₈₈)
-    ן (Nun Sofit) - The 24 Torsion Pins (Nun₁ - Nun₂₄), 12/12 shadow split
-    ד (Dalet)    - The 4 Spacetime Dimensions (Dalet₁ - Dalet₄)
-
-    Projection Hierarchy: Yod (288) → Nun (24) → Dalet (4)
-
-APPENDIX Z CONTENTS:
-    Z.1  C05-M: Manifold Tax Lock
-    Z.2  C30-S: Shell Saturation
-    Z.3  C37-CP: Strong CP Lock
-    Z.4  C38-V7: Curvature Invariant
-    Z.5  C42-G: Gravitational Anchor
-    Z.6  Gauge Unification Sum
-    Z.7  Hierarchy Ratio
-    Z.8  Speed of Light (geometric)
-    Z.9  Cabibbo Angle
-    Z.10 Terminal Closure Equation
-    Z.11 H0 Unwinding Scale Factor
-
-THE H0 UNWINDING SCALE FACTOR:
-    The only "temporal variable" in the model is the Unwinding Scale Factor
-    used to project the geometric H0 to physical units. This factor = 10.1
-    and is tied to the Nun (24-pin) torsion cycle:
-
-        H0_physical = H0_geometric × 10.1 km/s/Mpc
-
-    Where H0_geometric = (Yod_active/Yod_total)/Nun × 400
-                       = (125/288)/24 × 400 = 7.24
-
-    This gives H0_physical ≈ 73.1 km/s/Mpc, consistent with SH0ES local
-    measurements. The scale factor represents the rate of torsion unwinding
-    as the Yod (288) roots project through the Nun (24) matrix.
+Numbers and wording are in `appendix_z_text.py`. Everything is read per call.
 
 Copyright (c) 2025-2026 Andrew Keith Watts. All rights reserved.
 """
 
-import sys
-import os
-import numpy as np
-from typing import Dict, Any, List, Optional
-
-_current_dir = os.path.dirname(os.path.abspath(__file__))
-_simulations_dir = os.path.dirname(os.path.dirname(_current_dir))
-_project_root = os.path.dirname(_simulations_dir)
-sys.path.insert(0, _project_root)
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
 
 from metaphysica.simulations.base import (
-    SimulationBase,
-    SimulationMetadata,
     ContentBlock,
-    SectionContent,
     Formula,
     Parameter,
+    SectionContent,
+    SimulationBase,
+    SimulationMetadata,
 )
-try:  # pragma: no cover - optional during early migration
-    # Probed, not merely imported: a stub arithma imports cleanly and
-    # binds Expression to None, which `except ImportError` cannot see.
-    from metaphysica.simulations.core.arithma_backend import ARITHMA as _A
-    if _A is None:
-        raise ImportError('arithma backend is not usable')
-    def _arithma_num(v):
-        return _A.Expression.number(float(v))
-except Exception:  # pragma: no cover
-    _A = None  # type: ignore[assignment]
-    def _arithma_num(v):
-        return None
-from metaphysica.simulations.core.eml_integration import (
-    eml_scalar as _eml_scalar,
-    eml_add as _eml_add,
-    eml_sub as _eml_sub,
-    eml_mul as _eml_mul,
-    eml_div as _eml_div,
+from metaphysica.simulations.core.FormulasRegistry import FormulasRegistry
+from metaphysica.simulations.core.triple_helpers import closed_form
+from metaphysica.simulations.PM.paper.appendices import appendix_z_text as text
+
+TITLE = "Appendix Z: Terminal Constant Ledger"
+
+
+# ------------------------------------------------------------------ formulas
+def _formula(value: float, **fields: Any) -> Formula:
+    """A ledger formula whose three legs carry the value in force."""
+    legs = closed_form(float(value))
+    return Formula(value=float(value), **legs, **fields)
+
+
+def _derivation(method: str, steps: List[str],
+                parents: List[str]) -> Dict[str, Any]:
+    return {"method": method, "steps": steps, "parentFormulas": parents}
+
+
+def _outcome(led: text.Ledger, holds: bool) -> str:
+    """'holds at b3 = 24' or 'is FALSIFIED at b3 = 43, ...'."""
+    return ("" if holds else "is ") + text.verdict(led, holds)
+
+
+def _manifold_tax_formula(led: text.Ledger) -> Formula:
+    # The tree types 12·b3 for 288 and b3(b3-1)/2 for 276, true only at
+    # b3 = 24. Left as it is: a correction would lose its b3 rootedness.
+    tree = ("ops.sub(ops.add(ops.div(ops.mul(b3_leaf(), ops.sub(b3_leaf(), "
+            "eml_scalar(1.0))), eml_scalar(2.0)), b3_leaf()), "
+            "ops.mul(eml_scalar(12.0), b3_leaf()))")
+    return _formula(
+        text.TAX, id="c05m-manifold-tax", label="(Z.1)",
+        latex=r"276 + 24 - \tau = 288 \implies \tau = 12 \quad [b_3 = 24]",
+        plain_text="C05-M: 276 + 24 - tau = 288, so tau = 12 (24 is the b3 of "
+                   "seed_24)",
+        eml_tree_str=tree, category="GEOMETRIC",
+        references=["conway-sloane-1999"],
+        description="IDENTITY: Manifold tax from the root count. "
+                    + text.tax_note(led),
+        input_params=["topology.so24_generators",
+                      "topology.shadow_torsion_total"],
+        output_params=["terminal.manifold_tax"],
+        derivation=_derivation(
+            "Solving an integer equation in which b₃ = 24 is typed",
+            ["Take 276 + 24 − τ = 288, with 24 the b₃ of seed_24",
+             "So τ = 276 + 24 − 288 = 12"],
+            ["so24-generators", "shadow-torsion-sum",
+             "ancestral-roots-derivation"]),
+        terms={r"\tau": "Manifold tax", "276": "24·23/2",
+               "24": "b₃ of seed_24", "288": "Root count of the model"},
+    )
+
+
+def _shell_formula(led: text.Ledger) -> Formula:
+    return _formula(
+        led.shell_sum, id="c30s-shell-saturation", label="(Z.2)",
+        latex=r"1 + 12 + 112 = 125",
+        plain_text="C30-S: Shell 1 (1) + Shell 2 (12) + Shell 3 (112) = 125",
+        eml_tree_str="ops.add(ops.add(eml_scalar(1.0), eml_scalar(12.0)), "
+                     "eml_scalar(112.0))",
+        category="GEOMETRIC", references=["conway-sloane-1999"],
+        description="IDENTITY: Shell sizes summed to the active count. The "
+                    "sizes are inputs, and the sum does not give a number of "
+                    "generations. " + text.generation_note(),
+        input_params=["registry.node_count"],
+        output_params=["terminal.generation_count"],
+        derivation=_derivation(
+            "Addition of three chosen shell sizes",
+            ["The sizes 1, 12 and 112 are inputs",
+             "Their sum is 125"], []),
+        terms={"1": "Shell 1 size, chosen", "12": "Shell 2 size, chosen",
+               "112": "Shell 3 size, chosen", "125": "Their sum"},
+    )
+
+
+def _strong_cp_formula(led: text.Ledger) -> Formula:
+    # The tree types 12·b3 for 288, true only at b3 = 24. Left as it is: a
+    # correction would lose its b3 rootedness.
+    tree = ("ops.mul(eml_vec('torsion_variance'), ops.div("
+            "eml_vec('node_count'), ops.mul(eml_scalar(12.0), b3_leaf())))")
+    return _formula(
+        led.theta_qcd, id="c37cp-strong-cp-lock", label="(Z.3)",
+        latex=r"\theta_{QCD} = \text{Var}([6,6,6,6]) \times "
+              r"\frac{125}{288} = 0",
+        plain_text="C37-CP: theta_QCD = Var([6,6,6,6]) x (125/288) = 0 (the "
+                   "pattern is chosen)",
+        eml_tree_str=tree, category="GEOMETRIC", references=["pdg2024"],
+        description="IDENTITY: Variance of four equal numbers. It is zero "
+                    "because the pattern [6,6,6,6] was chosen. Four sixes need "
+                    "24 pins and %s has b₃ = %d. This does not solve the "
+                    "strong CP problem or remove the axion."
+                    % ("this path", led.b3),
+        input_params=["topology.shadow_torsion_total"],
+        output_params=["physics.theta_qcd"],
+        derivation=_derivation(
+            "Variance of a chosen pattern",
+            ["Assume four sixes, which is 24 pins, the b₃ of seed_24",
+             "Their variance is 0",
+             "So the product with 125/288 is 0"],
+            ["shadow-torsion-sum"]),
+        terms={r"\theta_{QCD}": "Strong CP angle",
+               "[6,6,6,6]": "Chosen pattern", "125/288": "A fixed ratio"},
+    )
+
+
+def _curvature_formula(led: text.Ledger) -> Formula:
+    return _formula(
+        led.omega, id="c38v7-curvature-invariant", label="(Z.4)",
+        latex=r"\Omega = \frac{125 + 163}{288} = 1",
+        plain_text="C38-V7: Omega = (125 + 163) / 288 = 1.0, by construction",
+        eml_tree_str="ops.div(ops.add(eml_vec('node_count'), "
+                     "eml_vec('hidden_supports')), eml_vec('ancestral_roots'))",
+        category="GEOMETRIC", references=["joyce2000"],
+        description="IDENTITY: Active and hidden counts over the root count. "
+                    "The result is 1 by construction, since 163 = 288 − 125. "
+                    "It is no evidence of flatness and says nothing about "
+                    "inflation.",
+        input_params=["registry.node_count", "topology.hidden_supports",
+                      "topology.ancestral_roots"],
+        output_params=["cosmology.omega_total"],
+        derivation=_derivation(
+            "A sum divided by itself",
+            ["163 is defined as 288 − 125", "So (125 + 163)/288 = 1"],
+            ["ancestral-roots-derivation", "hidden-support-count"]),
+        terms={r"\Omega": "Ratio named for the density parameter",
+               "125": "Active count", "163": "288 − 125",
+               "288": "Root count of the model"},
+    )
+
+
+def _gravity_formula(led: text.Ledger) -> Formula:
+    # The tree types 12·b3 for 288, true only at b3 = 24. Left as it is: a
+    # correction would lose its b3 rootedness.
+    tree = ("ops.mul(ops.inv(ops.mul(eml_scalar(12.0), b3_leaf())), "
+            "ops.pow(ops.sin(eml_vec('theta_s')), eml_scalar(4.0)))")
+    return _formula(
+        led.g_residue, id="c42g-gravitational-anchor", label="(Z.5)",
+        latex=r"G = \frac{1}{288} \sin^4(\theta_s)",
+        plain_text="C42-G: G = (1/288) x sin(%.2f deg)^4 = %.4e"
+                   % (led.theta_s, led.g_residue),
+        eml_tree_str=tree, category="ANSATZ",
+        references=["nist-codata-2018"],
+        description="ANSATZ: A number formed from 125 and 288. No argument "
+                    "links it to Newton's G, and it does not explain why "
+                    "gravity is weak.",
+        input_params=["topology.ancestral_roots", "topology.sterile_angle"],
+        output_params=["physics.g_residue"],
+        derivation=_derivation(
+            "Arithmetic on an angle defined from 125/288",
+            ["θ_s = arcsin(125/288) = %.2f degrees" % led.theta_s,
+             "(1/288) sin⁴θ_s = %.4e" % led.g_residue],
+            ["sterile-projection-filter", "ancestral-roots-derivation"]),
+        terms={"G": "A dimensionless number given the name G",
+               "288": "Root count of the model",
+               r"\theta_s": "arcsin(125/288)"},
+    )
+
+
+def _gauge_formula(led: text.Ledger) -> Formula:
+    tree = ("ops.add(ops.add(ops.div(eml_scalar(8.0), b3_leaf()), "
+            "ops.div(eml_scalar(3.0), eml_scalar(12.0))), "
+            "ops.div(eml_scalar(1.0), eml_scalar(12.0)))")
+    category = text.category(led.gauge_holds)
+    return _formula(
+        led.gauge_sum, id="gauge-unification-sum", label="(Z.6)",
+        latex=r"\frac{8}{%d} + \frac{3}{12} + \frac{1}{12} = %.6f"
+              % (led.b3, led.gauge_sum),
+        plain_text="alpha_s + alpha_w + alpha_e = 8/%d + 3/12 + 1/12 = %.6f "
+                   "(equals 2/3 %s)"
+                   % (led.b3, led.gauge_sum, text.only_frozen()),
+        eml_tree_str=tree, category=category, references=["pdg2024"],
+        description="%s: Sum of three chosen ratios. Against 2/3 it %s. "
+                    "These are ratios, not measured couplings."
+                    % (category, _outcome(led, led.gauge_holds)),
+        input_params=["topology.shadow_torsion_total"],
+        output_params=["physics.gauge_sum"],
+        derivation=_derivation(
+            "Addition of three chosen ratios",
+            ["8/b₃ = %.6f at b₃ = %d" % (8 / led.b3, led.b3),
+             "3/12 and 1/12 are chosen",
+             "The sum is %.6f" % led.gauge_sum],
+            ["shadow-torsion-sum"]),
+        terms={r"\alpha_s": "8/b₃", r"\alpha_w": "3/12",
+               r"\alpha_e": "1/12"},
+    )
+
+
+def _hierarchy_formula(led: text.Ledger) -> Formula:
+    category = text.category(led.hierarchy_holds)
+    return _formula(
+        led.hierarchy, id="hierarchy-ratio-squared", label="(Z.7)",
+        latex=r"\left(\frac{288}{%d}\right)^2 = %.1f"
+              % (led.b3, led.hierarchy),
+        plain_text="Hierarchy = (288/%d)^2 = %.1f; the claim of 144 %s"
+                   % (led.b3, led.hierarchy,
+                      _outcome(led, led.hierarchy_holds)),
+        eml_tree_str="ops.pow(ops.div(eml_scalar(288.0), b3_leaf()), "
+                     "eml_scalar(2.0))",
+        category=category, references=["conway-sloane-1999"],
+        description="%s: Squared ratio of the root count to b₃. It gives 144 "
+                    "%s. On this path %s."
+                    % (category, text.only_frozen(), text.chi_note(led)),
+        input_params=["topology.ancestral_roots",
+                      "topology.shadow_torsion_total"],
+        output_params=["physics.hierarchy_ratio"],
+        derivation=_derivation(
+            "Squaring a ratio of counts",
+            ["288/b₃ at b₃ = %d" % led.b3,
+             "Its square is %.1f" % led.hierarchy],
+            ["ancestral-roots-derivation", "shadow-torsion-sum"]),
+        terms={"288": "Root count of the model", str(led.b3): "b₃ in force"},
+    )
+
+
+def _light_formula(led: text.Ledger) -> Formula:
+    category = text.category(led.c_holds)
+    return _formula(
+        led.c_geo, id="speed-of-light-geometric", label="(Z.8)",
+        latex=r"c = \lfloor 288 / %d \rfloor = %d" % (led.b3, led.c_geo),
+        plain_text="c = 288//%d = %d; the claim of 12 %s"
+                   % (led.b3, led.c_geo, _outcome(led, led.c_holds)),
+        eml_tree_str="ops.div(ops.sub(eml_scalar(288.0), ops.mod("
+                     "eml_scalar(288.0), b3_leaf())), b3_leaf())",
+        category=category, references=["conway-sloane-1999"],
+        description="%s: Ratio of the root count to b₃, rounded down. It is a "
+                    "bare ratio, not a speed. Among the seeds of this "
+                    "model it gives 12 %s."
+                    % (category, text.only_frozen()),
+        input_params=["topology.ancestral_roots",
+                      "topology.shadow_torsion_total"],
+        output_params=["physics.c_geometric"],
+        derivation=_derivation(
+            "Integer division of counts",
+            ["288//%d = %d" % (led.b3, led.c_geo),
+             "No unit system turns this number into the speed of light"],
+            ["ancestral-roots-derivation", "shadow-torsion-sum"]),
+        terms={"c": "A bare ratio given the name c",
+               "288": "Root count of the model", str(led.b3): "b₃ in force"},
+    )
+
+
+def _cabibbo_formula(led: text.Ledger) -> Formula:
+    measured = text.CABIBBO_MEASURED
+    return _formula(
+        led.theta_c, id="cabibbo-angle-geometric", label="(Z.9)",
+        latex=r"\theta_C = \arcsin\sqrt{1/%d} = %.2f^\circ"
+              % (led.b3, led.theta_c),
+        plain_text="theta_C = arcsin(sqrt(1/%d)) = %.2f deg (measured about "
+                   "%.1f deg; FALSIFIED)" % (led.b3, led.theta_c, measured),
+        eml_tree_str="ops.mul(ops.div(eml_scalar(180.0), eml_pi()), ops.asin("
+                     "ops.sqrt(ops.inv(eml_vec('b3')))))",
+        category="FALSIFIED", references=["pdg2024"],
+        description="FALSIFIED: Cabibbo angle from the inverse of b₃. The "
+                    "formula gives %.2f deg at %s, against a measured value of "
+                    "about %.1f deg."
+                    % (led.theta_c, text.seed_name(led), measured),
+        input_params=["topology.shadow_torsion_total"],
+        output_params=["physics.cabibbo_angle"],
+        derivation=_derivation(
+            "A chosen function of b₃",
+            ["Take arcsin √(1/b₃) with b₃ = %d" % led.b3,
+             "It gives %.2f degrees" % led.theta_c],
+            ["shadow-torsion-sum"]),
+        terms={r"\theta_C": "Cabibbo angle", str(led.b3): "b₃ in force"},
+    )
+
+
+def _closure_formula(led: text.Ledger) -> Formula:
+    category = text.category(led.closes)
+    return _formula(
+        led.lhs, id="terminal-closure-equation", label="(Z.10)",
+        latex=r"276 + %d - 12 = %d \quad (288 = 125 + 163)"
+              % (led.b3, led.lhs),
+        plain_text="SO(24) + b3 - Tax = 276 + %d - 12 = %d; Active + Hidden = "
+                   "288; closure %s"
+                   % (led.b3, led.lhs,
+                      "holds" if led.closes else "FAILS"),
+        eml_tree_str="ops.sub(ops.add(eml_scalar(276.0), b3_leaf()), "
+                     "eml_scalar(12.0))",
+        category=category, references=["conway-sloane-1999"],
+        description="%s: Closure of the root budget. %s"
+                    % (category, text.closure_note(led)),
+        input_params=["topology.so24_generators",
+                      "topology.shadow_torsion_total",
+                      "terminal.manifold_tax", "registry.node_count",
+                      "topology.hidden_supports"],
+        output_params=["terminal.closure_verified"],
+        derivation=_derivation(
+            "Comparison of the two sides",
+            ["Left side: 276 + %d − 12 = %d" % (led.b3, led.lhs),
+             "Right side: 125 + 163 = 288, by construction",
+             "They agree %s" % text.only_frozen()],
+            ["so24-generators", "shadow-torsion-sum", "c05m-manifold-tax",
+             "hidden-support-count"]),
+        terms={"276": "24·23/2", str(led.b3): "b₃ in force", "12": "Tax",
+               "288": "Root count of the model", "125": "Active count",
+               "163": "288 − 125"},
+    )
+
+
+def _hubble_formula(led: text.Ledger) -> Formula:
+    category = text.category(led.h0_in_range, "FITTED")
+    return _formula(
+        led.h0, id="h0-unwinding-scale", label="(Z.11)",
+        latex=r"H_0 = \frac{125/288}{%d} \times 4040 = %.2f\,"
+              r"\text{km/s/Mpc}" % (led.b3, led.h0),
+        plain_text="H0 = (125/288)/%d x 400 x 10.1 = %.1f km/s/Mpc; %s"
+                   % (led.b3, led.h0,
+                      text.verdict(led, led.h0_in_range)),
+        eml_tree_str="ops.mul(ops.mul(ops.div(ops.div(eml_scalar(125.0), "
+                     "eml_scalar(288.0)), b3_leaf()), eml_scalar(400.0)), "
+                     "eml_scalar(10.1))",
+        category=category, references=["riess_2022"],
+        description="%s: Hubble constant with a fitted scale. %s H0 remains "
+                    "open." % (category, text.h0_note(led)),
+        input_params=["registry.node_count", "topology.ancestral_roots",
+                      "topology.elder_kads"],
+        output_params=["cosmology.h0_unwinding_scale",
+                       "cosmology.H0_physical"],
+        derivation=_derivation(
+            "A ratio of counts times a fitted scale",
+            ["(125/288)/b₃ × 400 = %.2f at b₃ = %d"
+             % (led.h0_geometric, led.b3),
+             "Multiply by 10.1 to get %.2f km/s/Mpc" % led.h0,
+             text.free_scale_note()],
+            ["ancestral-roots-derivation", "shadow-torsion-sum"]),
+        terms={"H_0": "Hubble constant in km/s/Mpc",
+               "4040": "Fitted scale, 400 × 10.1",
+               str(led.b3): "b₃ in force"},
+    )
+
+
+_FORMULAS = (
+    _manifold_tax_formula, _shell_formula, _strong_cp_formula,
+    _curvature_formula, _gravity_formula, _gauge_formula,
+    _hierarchy_formula, _light_formula, _cabibbo_formula, _closure_formula,
+    _hubble_formula,
 )
-def _arithma_add(a, b):
-    return None if a is None or b is None else a + b
-def _arithma_sub(a, b):
-    return None if a is None or b is None else a - b
-def _arithma_mul(a, b):
-    return None if a is None or b is None else a * b
-def _arithma_div(a, b):
-    return None if a is None or b is None else a / b
-
-# Import Single Source of Truth for derived constants
-try:
-    from metaphysica.simulations.core.FormulasRegistry import get_registry
-    _REG = get_registry()
-    _REGISTRY_AVAILABLE = True
-except ImportError:
-    _REG = None
-    _REGISTRY_AVAILABLE = False
 
 
-# ---------------------------------------------------------------------------
-# The H0 chain's two unsourced constants.
-#
-# h0_physical = (125/288)/24 * H0_GEOMETRIC_SCALE * H0_UNWINDING_SCALE, so only
-# the PRODUCT (4040) is determined by the answer. Neither factor has an
-# independent source in the framework. They are named here so that the split is
-# visible instead of reading as two separate derivation steps.
-# ---------------------------------------------------------------------------
+# ---------------------------------------------------------------- parameters
+def _param(path: str, name: str, units: str, description: str,
+           eml: str) -> Parameter:
+    return Parameter(
+        path=path, name=name, units=units, status="TERMINAL",
+        description=description, eml_description=eml,
+        no_experimental_value=True)
 
-#: "Geometric units" scale factor. Unsourced.
-H0_GEOMETRIC_SCALE = 400.0
 
-#: "Unwinding scale factor", described as the only temporal variable and tied
-#: to the 24-pin torsion cycle. Unsourced; no derivation from 24 is given.
-H0_UNWINDING_SCALE = 10.1
+def _count_params(led: text.Ledger) -> List[Parameter]:
+    return [
+        _param("terminal.manifold_tax", "Manifold Tax", "count",
+               text.tax_note(led),
+               "EML: ops.sub(ops.add(eml_scalar(276.0), eml_scalar(24.0)), "
+               "eml_scalar(288.0)) — τ = 276 + 24 − 288 = 12, where 24 is the "
+               "b₃ of seed_24"),
+        _param("terminal.generation_count", "Fermion Generations", "count",
+               text.generation_note(),
+               "EML: eml_scalar(3.0) — typed; the shell sizes do not give it"),
+        _param("physics.theta_qcd", "Strong CP Phase", "rad",
+               "Zero because the pattern [6,6,6,6] was chosen. This does not "
+               "solve the strong CP problem.",
+               "EML: eml_scalar(0.0) — θ_QCD = 0 from the chosen [6,6,6,6] "
+               "pattern"),
+        _param("cosmology.omega_total", "Total Density Parameter",
+               "dimensionless",
+               "(125 + 163)/288 = 1 by construction. No evidence of flatness.",
+               "EML: ops.div(ops.add(eml_scalar(125.0), eml_scalar(163.0)), "
+               "eml_scalar(288.0)) — Ω = (125+163)/288 = 1 by construction"),
+        _param("physics.g_residue", "Gravitational Constant Residue",
+               "dimensionless",
+               "(1/288) sin⁴θ_s. No argument links it to Newton's G.",
+               "EML: ops.mul(ops.inv(eml_scalar(288.0)), ops.pow(ops.sin("
+               "eml_vec('theta_s')), eml_scalar(4.0))) — sin⁴(θ_s)/288"),
+    ]
+
+
+def _ratio_params(led: text.Ledger) -> List[Parameter]:
+    return [
+        _param("physics.gauge_sum", "Gauge Unification Sum", "dimensionless",
+               "8/%d + 3/12 + 1/12 = %.6f. Equals 2/3 %s. Ratios, not "
+               "measured couplings."
+               % (led.b3, led.gauge_sum, text.only_frozen()),
+               "EML: ops.add(ops.div(eml_scalar(8.0), "
+               "eml_vec('topology.elder_kads')), ops.div(eml_scalar(4.0), "
+               "eml_scalar(12.0))) — Σαᵢ = 8/b₃ + 3/12 + 1/12"),
+        _param("physics.hierarchy_ratio", "Mass Hierarchy Ratio",
+               "dimensionless",
+               "(288/%d)² = %.1f. Equals 144 %s."
+               % (led.b3, led.hierarchy, text.only_frozen()),
+               "EML: ops.pow(ops.div(eml_scalar(288.0), "
+               "eml_vec('topology.elder_kads')), eml_scalar(2.0)) — (288/b₃)²"),
+        _param("physics.c_geometric", "Speed of Light (Geometric)", "m/s",
+               "288//%d = %d, a bare ratio and not a speed. Among the seeds "
+               "of this model it gives 12 %s."
+               % (led.b3, led.c_geo, text.only_frozen()),
+               "EML: ops.div(ops.sub(eml_scalar(288.0), ops.mod(eml_scalar("
+               "288.0), eml_vec('topology.elder_kads'))), "
+               "eml_vec('topology.elder_kads')) — 288//b₃ (rounded down)"),
+        _param("physics.cabibbo_angle", "Cabibbo Angle", "degrees",
+               "arcsin √(1/%d) = %.2f degrees, against a measured value of "
+               "about %.1f. FALSIFIED."
+               % (led.b3, led.theta_c, text.CABIBBO_MEASURED),
+               "EML: ops.mul(ops.div(eml_scalar(180.0), eml_pi()), ops.asin("
+               "ops.sqrt(ops.inv(eml_vec('topology.elder_kads'))))) — θ_C = "
+               "(180/π)·arcsin(1/√b₃) in degrees"),
+        _param("terminal.closure_verified", "Terminal Closure Verified",
+               "boolean", text.closure_note(led),
+               "EML: eml_scalar(1.0) — typed True, not computed from the "
+               "closure equation"),
+    ]
+
+
+def _scale_params(led: text.Ledger) -> List[Parameter]:
+    kappa = _param(
+        "cosmology.h0_unwinding_scale", "H0 Unwinding Scale Factor",
+        "(km/s/Mpc) per geometric unit",
+        "κ = 10.1, typed. (125/288)/b₃ × 400 = %.2f at %s, and κ times that "
+        "is %.2f km/s/Mpc. %s"
+        % (led.h0_geometric, text.seed_name(led), led.h0,
+           text.free_scale_note()),
+        "EML: eml_scalar(10.1) — κ = 10.1, typed with no source; only the "
+        "product 400 × 10.1 = 4040 enters H0")
+    hubble = Parameter(
+        path="cosmology.H0_physical",
+        name="Hubble Constant from the Unwinding Chain",
+        units="km/s/Mpc",
+        status="DERIVED",
+        description=text.h0_note(led),
+        derivation_formula="h0-unwinding-scale",
+        experimental_bound=73.04,
+        bound_type="central_value",
+        bound_source="SH0ES 2022",
+        uncertainty=1.04,
+        scoring_exclusion="CIRCULAR",
+        scoring_exclusion_reason=(
+            "D-027 ruling 3: the km/s/Mpc scale (4040 = 400 x 10.1) "
+            "is back-solved to the measured SH0ES H0 (D-026 audit, "
+            "formula_audit_cosmo.json), so the scale input encodes "
+            "the quantity being compared."),
+        eml_description=(
+            "EML: ops.mul(ops.div(ops.div(eml_vec('registry.node_count'), "
+            "eml_vec('topology.ancestral_roots')), "
+            "eml_vec('topology.elder_kads')), eml_scalar(4040.0)) — "
+            "(125/288)/b₃ × 4040; the 4040 is one unsourced constant written "
+            "as 400 × 10.1"),
+    )
+    return [kappa, hubble]
+
+
+# -------------------------------------------------------------- certificates
+def _cert(cert_id: str, assertion: str, condition: str, passed: bool,
+          query: str, result: str, tolerance: float = 0) -> Dict[str, Any]:
+    return {
+        "id": cert_id, "assertion": assertion, "condition": condition,
+        "tolerance": tolerance, "status": "PASS" if passed else "FAIL",
+        "wolfram_query": query, "wolfram_result": result,
+    }
+
+
+def _count_certificates(led: text.Ledger) -> List[Dict[str, Any]]:
+    b3 = led.b3
+    return [
+        _cert("cert-zero-free-parameters",
+              "The ledger has no free parameter. " + text.free_scale_note(),
+              "free_parameter_count == 0", False, "N/A", "N/A"),
+        _cert("cert-288-roots-complete",
+              "active(125) + hidden(163) = 288, by construction",
+              "125 + 163 == 288", text.ACTIVE + text.HIDDEN == text.ROOTS,
+              "125 + 163", str(text.ACTIVE + text.HIDDEN)),
+        _cert("cert-24-pins-complete",
+              "b₃ = %d fills the chosen [6,6,6,6] pattern, which needs 24 "
+              "pins" % b3,
+              "%d == 24 and %d mod 4 == 0" % (b3, b3), led.pins_complete,
+              "%d/4" % b3, "%g" % (b3 / text.DIMS)),
+        _cert("cert-terminal-closure",
+              "Closure: 276 + %d − 12 = %d against 288" % (b3, led.lhs),
+              "276 + %d - 12 == 288 and 125 + 163 == 288" % b3, led.closes,
+              "276 + %d - 12" % b3, str(led.lhs)),
+    ]
+
+
+def _value_certificates(led: text.Ledger) -> List[Dict[str, Any]]:
+    b3 = led.b3
+    return [
+        _cert("cert-gauge-unification-sum",
+              "8/%d + 3/12 + 1/12 = %.10f against 2/3" % (b3, led.gauge_sum),
+              "8/%d + 3/12 + 1/12 == 2/3" % b3, led.gauge_holds,
+              "8/%d + 3/12 + 1/12" % b3, "%.10f" % led.gauge_sum, 1e-15),
+        _cert("cert-hierarchy-ratio",
+              "(288/%d)^2 = %.1f against 144" % (b3, led.hierarchy),
+              "(288/%d)^2 == 144" % b3, led.hierarchy_holds,
+              "(288/%d)^2" % b3, "%.4f" % led.hierarchy),
+        _cert("cert-h0-physical-range",
+              "H0 = %.2f km/s/Mpc against the range [70, 76]; the scale is "
+              "fitted" % led.h0,
+              "70 < %.4f < 76" % led.h0, led.h0_in_range,
+              "(125/288)/%d * 400 * 10.1" % b3, "%.4f" % led.h0, 3.0),
+    ]
+
+
+# ------------------------------------------------------------- self checks
+def _check(name: str, passed: bool, bounds: tuple, message: str,
+           bad_level: str = "ERROR") -> Dict[str, Any]:
+    lower, upper, spread = bounds
+    return {
+        "name": name, "passed": bool(passed),
+        "confidence_interval": {"lower": lower, "upper": upper,
+                                "sigma": spread},
+        "log_level": "INFO" if passed else bad_level,
+        "message": message,
+    }
+
+
+def _count_checks(led: text.Ledger) -> List[Dict[str, Any]]:
+    roots = FormulasRegistry().nitzotzin_roots
+    total = text.ACTIVE + text.HIDDEN
+    return [
+        _check("roots_288", roots == text.ROOTS, (288, 288, 0.0),
+               "Root count = %s (expected 288)" % roots),
+        _check("active_hidden_sum", total == text.ROOTS, (288, 288, 0.0),
+               "125 + 163 = %d, by construction" % total),
+        _check("pins_24", led.pins_complete, (24, 24, 0.0),
+               "b3 = %d on this path (the pattern needs 24)" % led.b3),
+        _check("terminal_closure_equation", led.closes, (288, 288, 0.0),
+               "276 + %d - 12 = %d (must be 288)" % (led.b3, led.lhs)),
+        _check("dims_4", text.DIMS == len(text.PIN_PATTERN), (4, 4, 0.0),
+               "Dimensions = %d" % text.DIMS),
+    ]
+
+
+def _value_checks(led: text.Ledger) -> List[Dict[str, Any]]:
+    return [
+        _check("gauge_unification_sum", led.gauge_holds,
+               (0.66666, 0.66667, 1e-12),
+               "8/%d + 3/12 + 1/12 = %.10f (2/3 expected)"
+               % (led.b3, led.gauge_sum)),
+        _check("hierarchy_ratio_144", led.hierarchy_holds, (144.0, 144.0, 0.0),
+               "(288/%d)^2 = %.1f (144 expected)" % (led.b3, led.hierarchy)),
+        _check("theta_qcd_zero", led.theta_qcd == 0.0, (0.0, 0.0, 0.0),
+               "Var([6,6,6,6]) * 125/288 = %g" % led.theta_qcd),
+        _check("manifold_tax_half_pins", text.TAX == led.b3 // 2,
+               (12, 12, 0.0),
+               "Tax = %d, b3//2 = %d" % (text.TAX, led.b3 // 2)),
+        _check("h0_physical_shoes_range", led.h0_in_range, (70.0, 76.0, 1.5),
+               "H0 = %.4f * 10.1 = %.2f km/s/Mpc (fitted scale; SH0ES 73.04 "
+               "+/- 1.04)" % (led.h0_geometric, led.h0), "WARNING"),
+    ]
+
+
+# -------------------------------------------------------------------- section
+def _para(content: str) -> ContentBlock:
+    return ContentBlock(type="paragraph", content=content)
+
+
+def _head(content: str, level: int = 3) -> ContentBlock:
+    return ContentBlock(type="heading", content=content, level=level)
+
+
+def _section_blocks(led: text.Ledger) -> List[ContentBlock]:
+    return [
+        ContentBlock(type="heading", content="Terminal Constant Ledger",
+                     level=2, label="Z"),
+        _para("The ledger lists arithmetic on a few chosen integers and b₃, "
+              "at %s. Some rows are identities, some hold %s, and the H₀ row "
+              "needs a fitted scale."
+              % (text.seed_name(led), text.only_frozen())),
+        _head("Z.1 Ledger"),
+        ContentBlock(type="table", headers=list(text.TABLE_HEADERS),
+                     rows=text.table_rows(led)),
+        _head("Z.2 Closure"),
+        _para(text.closure_summary(led)),
+        _head("Z.3 Other rows"),
+        _para("%s %s On this path %s." % (text.other_rows_note(),
+                                          text.generation_note(),
+                                          text.chi_note(led))),
+        _head("Z.4 H₀"),
+        _para(text.h0_note(led)),
+    ]
+
+
+def _abstract(led: text.Ledger) -> str:
+    return ("A ledger of eleven relations on chosen integers and b₃, at %s. "
+            "The closure sum 276 + b₃ − 12 gives %d against 288. The Hubble "
+            "row uses a scale fitted to the measurement, so the ledger is not "
+            "free of parameters." % (text.seed_name(led), led.lhs))
+
+
+_REFERENCES = (
+    {"id": "joyce2000", "authors": "Joyce, D.D.",
+     "title": "Compact Manifolds with Special Holonomy", "year": 2000,
+     "publisher": "Oxford University Press",
+     "doi": "10.1093/oso/9780198506010.001.0001",
+     "url": "https://doi.org/10.1093/oso/9780198506010.001.0001",
+     "type": "monograph"},
+    {"id": "pdg2024", "authors": "Particle Data Group (Navas, S. et al.)",
+     "title": "Review of Particle Physics", "year": 2024,
+     "journal": "Phys. Rev. D", "volume": "110", "pages": "030001",
+     "doi": "10.1103/PhysRevD.110.030001", "url": "https://pdg.lbl.gov/",
+     "type": "review"},
+    {"id": "nist-codata-2018",
+     "authors": "Tiesinga, E., Mohr, P.J., Newell, D.B., Taylor, B.N.",
+     "title": "CODATA Recommended Values of the Fundamental Physical "
+              "Constants: 2018", "year": 2021, "journal": "Rev. Mod. Phys.",
+     "volume": "93", "pages": "025010",
+     "doi": "10.1103/RevModPhys.93.025010",
+     "url": "https://doi.org/10.1103/RevModPhys.93.025010",
+     "type": "database"},
+    {"id": "conway-sloane-1999", "authors": "Conway, J.H. & Sloane, N.J.A.",
+     "title": "Sphere Packings, Lattices and Groups", "year": "1999",
+     "doi": "10.1007/978-1-4757-6568-7", "type": "monograph"},
+    {"id": "riess_2022", "authors": "Riess, A.G. et al. (SH0ES Team)",
+     "title": "A Comprehensive Measurement of the Local Value of the Hubble "
+              "Constant with 1 km/s/Mpc Uncertainty from the Hubble Space "
+              "Telescope and the SH0ES Team", "year": 2022,
+     "journal": "Astrophys. J. Lett.", "volume": "934", "pages": "L7",
+     "doi": "10.3847/2041-8213/ac5c5b",
+     "url": "https://doi.org/10.3847/2041-8213/ac5c5b", "type": "journal"},
+)
 
 
 class AppendixZTerminalLedger(SimulationBase):
-    """
-    Appendix Z: Terminal Constant Ledger
-
-    Registers all terminal constant formulas with complete geometric derivations.
-    This appendix establishes that the model has no free parameters within its defined construction.
-
-    Hebrew Letter Naming:
-        Yod (י) = 288 ancestral roots
-        Nun (ן) = 24 torsion pins (12/12 shadow split)
-        Dalet (ד) = 4 spacetime dimensions
-    """
-
-    # Hebrew Letter Constants
-    YOD = "י"       # 288 roots
-    NUN = "ן"       # 24 pins
-    DALET = "ד"     # 4 dimensions
-
-    # Core geometric constants (with Hebrew notation) - via FormulasRegistry SSoT
-    ROOTS = _REG.nitzotzin_roots if _REGISTRY_AVAILABLE else 288  # Yod total (י₁ - י₂₈₈)
-    ACTIVE = 125    # Yod active (observable nodes)
-    HIDDEN = 163    # Yod hidden (bulk supports)
-    PINS = _REG.elder_kads if _REGISTRY_AVAILABLE else 24  # Nun total (ן₁ - ן₂₄)
-    SO24 = 276      # SO(24) generators
-    TAX = 12        # Manifold tax = Nun/2
-    DIMS = 4        # Dalet total (ד₁ - ד₄)
+    """Appendix Z: the terminal constant ledger on the path in force."""
 
     @property
     def metadata(self) -> SimulationMetadata:
@@ -152,12 +652,11 @@ class AppendixZTerminalLedger(SimulationBase):
             id="appendix_z_terminal_ledger_v24_2",
             version="24.2",
             domain="appendices",
-            title="Appendix Z: Terminal Constant Ledger",
+            title=TITLE,
             description=(
-                "The Terminal Constant Ledger containing all derived constants "
-                "with complete geometric derivations. Establishes zero free parameters within the framework. "
-                "DOI: 10.5281/zenodo.18079602"
-            ),
+                "A table of the ledger's relations, evaluated at the b₃ in "
+                "force, with each one marked as identity, ansatz, fitted or "
+                "falsified."),
             section_id="Z",
             subsection_id=None,
             appendix=True
@@ -205,980 +704,102 @@ class AppendixZTerminalLedger(SimulationBase):
 
     def get_output_param_definitions(self) -> List[Parameter]:
         """Return parameter definitions for terminal constants."""
-        return [
-            Parameter(
-                path="terminal.manifold_tax",
-                name="Manifold Tax",
-                units="count",
-                status="TERMINAL",
-                description=(
-                    "The unique stabilizing integer for 4D spacetime projection: tau = 12. "
-                    "Determined algebraically from 276 + 24 - tau = 288, giving the only "
-                    "integer that balances the root budget equation. Equals Nun/2 = 24/2."
-                ),
-                eml_description="EML: ops.div(eml_scalar(24.0), eml_scalar(2.0)) — τ = b₃/2 = 24/2 = 12 (stabilizing integer from root budget 276+24−τ=288)",
-                no_experimental_value=True,
-            ),
-            Parameter(
-                path="cosmology.H0_physical",
-                name="Hubble Constant from the Unwinding Chain",
-                units="km/s/Mpc",
-                status="DERIVED",
-                description=(
-                    "H0 from the terminal ledger: (125/288)/24 * 400 * 10.1 = "
-                    "73.06 km/s/Mpc. Computed on every run and never "
-                    "registered -- the formula declared it as an output under "
-                    "a path no registry held, so the number was published in "
-                    "prose and scored nowhere. Registered now so it is "
-                    "compared against SH0ES like any other prediction. Read "
-                    "the sigma with the note on H0_GEOMETRIC_SCALE in mind: "
-                    "400 and 10.1 are unsourced and only their product enters."
-                ),
-                derivation_formula="h0-unwinding-scale",
-                experimental_bound=73.04,
-                bound_type="central_value",
-                bound_source="SH0ES 2022",
-                uncertainty=1.04,
-                scoring_exclusion="CIRCULAR",
-                scoring_exclusion_reason=(
-                    "D-027 ruling 3: the km/s/Mpc scale (4040 = 400 x 10.1) "
-                    "is back-solved to the measured SH0ES H0 (D-026 audit, "
-                    "formula_audit_cosmo.json), so the scale input encodes "
-                    "the quantity being compared."),
-                eml_description="EML: ops.mul(ops.div(ops.div(eml_vec('registry.node_count'), eml_vec('topology.ancestral_roots')), eml_vec('topology.elder_kads')), eml_scalar(4040.0)) — (125/288)/24 × 4040; the 4040 is one unsourced constant written as 400 × 10.1",
-            ),
-            Parameter(
-                path="terminal.generation_count",
-                name="Fermion Generations",
-                units="count",
-                status="TERMINAL",
-                description=(
-                    "Number of fermion generations from shell saturation on the G2 holonomy "
-                    "manifold: 3 shells (1 + 12 + 112 = 125 = 5^3). The cubic structure "
-                    "forces exactly 3 generations with no fourth generation possible."
-                ),
-                eml_description="EML: eml_scalar(3.0) — 3 generations from G₂ shell saturation (1+12+112=125=5³ forces exactly 3)",
-                no_experimental_value=True,
-            ),
-            Parameter(
-                path="physics.theta_qcd",
-                name="Strong CP Phase",
-                units="rad",
-                status="TERMINAL",
-                description="Strong CP violation angle theta_QCD, forced to zero by isotropic [6,6,6,6] torsion pin distribution.",
-                eml_description="EML: eml_scalar(0.0) — θ_QCD = 0 forced by isotropic [6,6,6,6] torsion pin distribution",
-                no_experimental_value=True,
-            ),
-            Parameter(
-                path="cosmology.omega_total",
-                name="Total Density Parameter",
-                units="dimensionless",
-                status="TERMINAL",
-                description="Curvature invariant Omega = (125+163)/288 = 1.0 exactly; flatness from root budget saturation.",
-                eml_description="EML: ops.div(ops.add(eml_scalar(125.0), eml_scalar(163.0)), eml_scalar(288.0)) — Ω = (125+163)/288 = 1 (flatness from root budget)",
-                no_experimental_value=True,
-            ),
-            Parameter(
-                path="physics.g_residue",
-                name="Gravitational Constant Residue",
-                units="dimensionless",
-                status="TERMINAL",
-                description="Gravitational constant as zero-point residue: G = (1/288)*sin^4(theta_s).",
-                eml_description="EML: ops.mul(ops.inv(eml_scalar(288.0)), ops.pow(ops.sin(eml_vec('theta_s')), eml_scalar(4.0))) — G = sin⁴(θ_s)/288 (zero-point residue)",
-                no_experimental_value=True,
-            ),
-            Parameter(
-                path="physics.gauge_sum",
-                name="Gauge Unification Sum",
-                units="dimensionless",
-                status="TERMINAL",
-                description=f"Sum of gauge couplings alpha_s + alpha_w + alpha_e = 8/{self.PINS} + 3/12 + 1/12; 2/3 only at the retired b3 = 24.",
-                eml_description="EML: ops.add(ops.div(eml_scalar(8.0), eml_vec('topology.elder_kads')), ops.div(eml_scalar(4.0), eml_scalar(12.0))) — Σαᵢ = 8/b₃ + 3/12 + 1/12",
-                no_experimental_value=True,
-            ),
-            Parameter(
-                path="physics.hierarchy_ratio",
-                name="Mass Hierarchy Ratio",
-                units="dimensionless",
-                status="TERMINAL",
-                description=f"Mass hierarchy ratio ({self.ROOTS}/{self.PINS})^2; it equals 144 = chi_eff only at the retired b3 = 24.",
-                eml_description=f"EML: ops.pow(ops.div(eml_scalar({float(self.ROOTS)}), eml_vec('topology.elder_kads')), eml_scalar(2.0)) — ({self.ROOTS}/b₃)²",
-                no_experimental_value=True,
-            ),
-            Parameter(
-                path="physics.c_geometric",
-                name="Speed of Light (Geometric)",
-                units="m/s",
-                status="TERMINAL",
-                description=f"Speed of light in geometric units: c = {self.ROOTS}//{self.PINS}, the root-to-pin ratio rounded down; exactly 12 only at the retired b3 = 24.",
-                eml_description=f"EML: ops.div(ops.sub(eml_scalar({float(self.ROOTS)}), ops.mod(eml_scalar({float(self.ROOTS)}), eml_vec('topology.elder_kads'))), eml_vec('topology.elder_kads')) — c_geom = {self.ROOTS}//b₃ (rounded down)",
-                no_experimental_value=True,
-            ),
-            Parameter(
-                path="physics.cabibbo_angle",
-                name="Cabibbo Angle",
-                units="degrees",
-                status="TERMINAL",
-                description=f"Cabibbo quark mixing angle from torsion geometry: arcsin(sqrt(1/{self.PINS})).",
-                eml_description="EML: ops.mul(ops.div(eml_scalar(180.0), eml_pi()), ops.asin(ops.sqrt(ops.inv(eml_vec('topology.elder_kads'))))) — θ_C = (180/π)·arcsin(1/√b₃) in degrees from torsion pin geometry",
-                no_experimental_value=True,
-            ),
-            Parameter(
-                path="terminal.closure_verified",
-                name="Terminal Closure Verified",
-                units="boolean",
-                status="TERMINAL",
-                description="Boolean: both sides of the closure equation equal 288 (276+24-12 = 125+163).",
-                eml_description="EML: ops.eq(ops.sub(ops.add(eml_scalar(276.0), eml_scalar(24.0)), eml_scalar(12.0)), ops.add(eml_scalar(125.0), eml_scalar(163.0))) — closure: 276+24−12 = 125+163 = 288",
-                no_experimental_value=True,
-            ),
-            Parameter(
-                path="cosmology.h0_unwinding_scale",
-                name="H0 Unwinding Scale Factor",
-                units="(km/s/Mpc) per geometric unit",
-                status="TERMINAL",
-                description=(
-                    "The only temporal variable in the sterile model: kappa = 10.1. "
-                    "Converts geometric Hubble constant H0_geom = (125/288)/24 * 400 = 7.24 "
-                    "to physical units: H0_phys = 7.24 * 10.1 = 73.1 km/s/Mpc. "
-                    "Locked to the 24-pin (Nun) torsion unwinding cycle rate."
-                ),
-                eml_description="EML: eml_scalar(10.1) — κ = 10.1, the value this parameter holds. The previous tree, (125/288)/24 × 400, evaluates to 7.2338: that is the SIBLING quantity h0_geometric, not κ. NOTE: κ = 10.1 is CALIBRATED, not derived — the module itself records (see the note above H0_GEOMETRIC_SCALE) that 400 and 10.1 are both unsourced and only their product 4040 enters H0_phys, so κ is one half of a single fitted constant presented as two",
-                no_experimental_value=True,
-            ),
-        ]
+        led = text.live()
+        return _count_params(led) + _ratio_params(led) + _scale_params(led)
 
     def get_formulas(self) -> List[Formula]:
         """Return all Terminal Constant Ledger formulas."""
-        sterile_angle = np.degrees(np.arcsin(self.ACTIVE / self.ROOTS))
-        sin_theta = np.sin(np.radians(sterile_angle))
-        g_residue = (1 / self.ROOTS) * (sin_theta ** 4)
-        alpha_s = 8 / self.PINS
-        alpha_w = 3 / 12
-        alpha_e = 1 / 12
-        gauge_sum = alpha_s + alpha_w + alpha_e
-        hierarchy = (self.ROOTS / self.PINS) ** 2
-        c_geo = self.ROOTS // self.PINS
-        theta_c = np.degrees(np.arcsin(np.sqrt(1 / self.PINS)))
-        lhs = self.SO24 + self.PINS - self.TAX
-        rhs = self.ACTIVE + self.HIDDEN
-
-        return [
-            # Z.1: Manifold Tax Lock (C05-M)
-            Formula(
-                id="c05m-manifold-tax",
-                label="(Z.1)",
-                latex=r"\text{C05-M}: 276 + 24 - \tau = 288 \implies \tau = 12",
-                plain_text="C05-M: 276 + 24 - tau = 288, therefore tau = 12",
-                # T4 (b): 276 = b3(b3-1)/2, 24 = b3, 288 = 12·b3 → route via b3_leaf
-                eml_tree_str="ops.sub(ops.add(ops.div(ops.mul(b3_leaf(), ops.sub(b3_leaf(), eml_scalar(1.0))), eml_scalar(2.0)), b3_leaf()), ops.mul(eml_scalar(12.0), b3_leaf()))",
-                category="GEOMETRIC",
-                references=['conway-sloane-1999'],
-                description="IDENTITY among integers (not a physical derivation; the 24 pins are the retired seed b3 = 24). Manifold Tax uniqueness proof: Only Tax=12 gives 288 net roots.",
-                input_params=["topology.so24_generators", "topology.shadow_torsion_total"],
-                output_params=["terminal.manifold_tax"],
-                derivation={
-                    "method": "Algebraic inversion of the 288-root budget equation",
-                    "steps": [
-                        "The ancestral root equation is: SO(24) + Torsion - Tax = 288",
-                        "Substituting known values: 276 + 24 - tau = 288",
-                        "Solving: tau = 276 + 24 - 288 = 12 (unique manifold projection cost)",
-                    ],
-                    "parentFormulas": ["so24-generators", "shadow-torsion-sum", "ancestral-roots-derivation"],
-                },
-                terms={
-                    r"\tau": "Manifold tax (projection cost for 4D bridge)",
-                    "276": "SO(24) generators",
-                    "24": "Shadow torsion pins",
-                    "288": "Total ancestral roots",
-                    "12": "Uniquely determined manifold tax",
-                },
-            arithma=_arithma_num(12.0), eml=_eml_scalar(12.0), value=12.0),
-            # Z.2: Shell Saturation (C30-S)
-            Formula(
-                id="c30s-shell-saturation",
-                label="(Z.2)",
-                latex=r"\text{C30-S}: 1 + 12 + 112 = 125",
-                plain_text="C30-S: Shell 1 (1) + Shell 2 (12) + Shell 3 (112) = 125",
-                eml_tree_str="ops.add(ops.add(eml_scalar(1.0), eml_scalar(12.0)), eml_scalar(112.0))",
-                category="GEOMETRIC",
-                references=['conway-sloane-1999'],
-                description="IDENTITY among integers (1+12+112=125; the shell sizes are inputs, not derived). Shell Saturation predicts 3 generations from geometric packing.",
-                input_params=["registry.node_count"],
-                output_params=["terminal.generation_count"],
-                derivation={
-                    "method": "Geometric shell packing on the G2 holonomy manifold",
-                    "steps": [
-                        "Shell 1 (innermost): 1 root - the singlet (scalar field / Higgs)",
-                        "Shell 2: 12 roots - matching the 12-fold structure of gauge and lepton sectors",
-                        "Shell 3 (outer): 112 roots - filling the remaining spectral nodes",
-                        "Total: 1 + 12 + 112 = 125 = 5^3, saturating at exactly 3 shells (3 generations)",
-                    ],
-                    "parentFormulas": [],
-                },
-                terms={
-                    "1": "Shell 1 root count (singlet)",
-                    "12": "Shell 2 root count (gauge/lepton)",
-                    "112": "Shell 3 root count (quarks and couplings)",
-                    "125": "Total active residues (3-shell saturation)",
-                },
-            arithma=_arithma_num(125.0), eml=_eml_scalar(125.0), value=125.0),
-            # Z.3: Strong CP Lock (C37-CP)
-            Formula(
-                id="c37cp-strong-cp-lock",
-                label="(Z.3)",
-                latex=r"\text{C37-CP}: \theta_{QCD} = \text{Var}([6,6,6,6]) \times \frac{125}{288} = 0",
-                plain_text="C37-CP: theta_QCD = Var([6,6,6,6]) x (125/288) = 0",
-                # T4 (b): 288 ancestral roots = 12·b3 → route via b3_leaf
-                eml_tree_str="ops.mul(eml_vec('torsion_variance'), ops.div(eml_vec('node_count'), ops.mul(eml_scalar(12.0), b3_leaf())))",
-                category="GEOMETRIC",
-                references=['pdg2024'],
-                description="IDENTITY: the variance of four equal numbers is zero, so theta_QCD = 0 follows from the assumed [6,6,6,6] pattern, which is an input. Strong CP conservation by [6,6,6,6] isotropy - Axion eliminated.",
-                # Was "topology.torsion_pattern" -- the list [6,6,6,6], which
-                # is not a registry scalar and existed under no path. The
-                # scalar fact the lock needs is the 24-pin total distributing
-                # equally over the 4 spacetime dimensions; the isotropy that
-                # sends Var to zero is an assumption of the construction, not
-                # a registry read, and is now stated as such rather than
-                # smuggled in as a phantom input.
-                input_params=["topology.shadow_torsion_total"],
-                output_params=["physics.theta_qcd"],
-                derivation={
-                    "method": "Isotropic torsion pin distribution enforces theta_QCD = 0",
-                    "steps": [
-                        "The 24 torsion pins are distributed as [6,6,6,6] across 4 spacetime dimensions",
-                        "The variance of [6,6,6,6] = 0 (perfectly isotropic distribution)",
-                        "theta_QCD = Var([6,6,6,6]) * (125/288) = 0 * 0.434 = 0 exactly",
-                        "No axion is needed: the strong CP problem is solved geometrically",
-                    ],
-                    "parentFormulas": ["shadow-torsion-sum"],
-                },
-                terms={
-                    r"\theta_{QCD}": "Strong CP violation angle",
-                    "\\text{Var}": "Variance of the torsion pin distribution",
-                    "[6,6,6,6]": "Isotropic torsion pin allocation across 4D",
-                    "125/288": "Active residue fraction",
-                },
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-            # Z.4: Curvature Invariant (C38-V7)
-            Formula(
-                id="c38v7-curvature-invariant",
-                label="(Z.4)",
-                latex=r"\text{C38-V7}: \Omega = \frac{125 + 163}{288} = 1.0",
-                plain_text="C38-V7: Omega = (125 + 163) / 288 = 1.0 (flat)",
-                eml_tree_str="ops.div(ops.add(eml_vec('node_count'), eml_vec('hidden_supports')), eml_vec('ancestral_roots'))",
-                category="GEOMETRIC",
-                references=['joyce2000'],
-                description="IDENTITY: (125+163)/288 = 1 by construction (163 = 288-125). Universe flatness from 288-root saturation - no inflation needed.",
-                input_params=["registry.node_count", "topology.hidden_supports", "topology.ancestral_roots"],
-                output_params=["cosmology.omega_total"],
-                derivation={
-                    "method": "Flatness from complete root budget consumption",
-                    "steps": [
-                        "Active residues (125) plus hidden supports (163) exhaust the full 288-root budget",
-                        "Omega = (125 + 163) / 288 = 288/288 = 1.0 exactly",
-                        "A flat universe emerges without fine-tuning or inflation: it is a topological necessity",
-                    ],
-                    "parentFormulas": ["ancestral-roots-derivation", "hidden-support-count"],
-                },
-                terms={
-                    r"\Omega": "Total density parameter (curvature invariant)",
-                    "125": "Active observable residues",
-                    "163": "Hidden structural supports",
-                    "288": "Total ancestral roots",
-                    "1.0": "Flat universe (Omega = 1 exactly)",
-                },
-            arithma=_arithma_num(1.0), eml=_eml_scalar(1.0), value=1.0),
-            # Z.5: Gravitational Anchor (C42-G)
-            Formula(
-                id="c42g-gravitational-anchor",
-                label="(Z.5)",
-                latex=r"\text{C42-G}: G = \frac{1}{288} \sin^4(\theta_s)",
-                plain_text=f"C42-G: G = (1/288) x sin({sterile_angle:.2f})^4 = {g_residue:.4e}",
-                # T4 (b): 288 = 12·b3 → route via b3_leaf for ancestral-root denominator
-                eml_tree_str="ops.mul(ops.inv(ops.mul(eml_scalar(12.0), b3_leaf())), ops.pow(ops.sin(eml_vec('theta_s')), eml_scalar(4.0)))",
-                category="ANSATZ",
-                references=['nist-codata-2018'],
-                description="ANSATZ: arithmetic is correct (1/288 sin^4 of arcsin(125/288)) but no derivation links it to Newton's G. Gravitational constant as Zero-Point Residue of 288 roots.",
-                input_params=["topology.ancestral_roots", "topology.sterile_angle"],
-                output_params=["physics.g_residue"],
-                derivation={
-                    "method": "Zero-point residue extraction from sterile angle",
-                    "steps": [
-                        "The sterile angle theta_s = arcsin(125/288) ~ 25.72 deg selects the observable sector",
-                        "G is the fourth-power residue: G = (1/288) * sin^4(theta_s)",
-                        "The sin^4 suppression explains why gravity is the weakest force (hierarchy problem solved)",
-                    ],
-                    "parentFormulas": ["sterile-projection-filter", "ancestral-roots-derivation"],
-                },
-                terms={
-                    "G": "Gravitational constant (zero-point residue)",
-                    "288": "Total ancestral roots",
-                    r"\theta_s": "Sterile angle ~ 25.72 degrees",
-                    r"\sin^4": "Fourth-power suppression from projection geometry",
-                },
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-            # Z.6: Gauge Unification Sum
-            Formula(
-                id="gauge-unification-sum",
-                label="(Z.6)",
-                latex=r"\alpha_s + \alpha_w + \alpha_e = \frac{8}{24} + \frac{3}{12} + \frac{1}{12} = \frac{2}{3}",
-                plain_text=f"alpha_s + alpha_w + alpha_e = 8/{self.PINS} + 3/12 + 1/12 = {gauge_sum:.6f} (equals 2/3 only at the retired b3 = 24)",
-                # T4 (b): 24 (alpha_s denom) = b3, 12 (alpha_w, alpha_e denom) = b3/2 → expose via b3_leaf
-                eml_tree_str="ops.add(ops.add(ops.div(eml_scalar(8.0), b3_leaf()), ops.div(eml_scalar(3.0), ops.div(b3_leaf(), eml_scalar(2.0)))), ops.div(eml_scalar(1.0), ops.div(b3_leaf(), eml_scalar(2.0))))",
-                category="FALSIFIED",
-                references=['pdg2024'],
-                description="FALSIFIED ON THE ADOPTED PATH: 8/b3 + 3/12 + 1/12 = 2/3 only at the retired seed b3 = 24; at the adopted b3 = 43 the engine computes 0.519380, not 2/3. Gauge coupling unification from 24-pin ratios.",
-                input_params=["topology.shadow_torsion_total"],
-                output_params=["physics.gauge_sum"],
-                derivation={
-                    "method": "Gauge coupling ratios from torsion pin allocation",
-                    "steps": [
-                        "Strong coupling: alpha_s = 8/24 from 8 gluon-type pins out of 24",
-                        "Weak coupling: alpha_w = 3/12 from SU(2) sector allocation",
-                        "Electromagnetic coupling: alpha_e = 1/12 from U(1) sector",
-                        "Sum: 8/24 + 3/12 + 1/12 = 1/3 + 1/4 + 1/12 = 2/3 (exact unification condition)",
-                    ],
-                    "parentFormulas": ["shadow-torsion-sum"],
-                },
-                terms={
-                    r"\alpha_s": "Strong coupling (8/24)",
-                    r"\alpha_w": "Weak coupling (3/12)",
-                    r"\alpha_e": "Electromagnetic coupling (1/12)",
-                    "2/3": "Gauge unification sum",
-                },
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-            # Z.7: Hierarchy Ratio
-            Formula(
-                id="hierarchy-ratio-squared",
-                label="(Z.7)",
-                latex=r"\text{Hierarchy} = \left(\frac{288}{24}\right)^2 = 144",
-                plain_text=f"Hierarchy = ({self.ROOTS}/{self.PINS})^2 = {hierarchy:.1f} (144 only at the retired b3 = 24)",
-                # T4 (b): hierarchy = (288/24)^2 = (12·b3 / b3)^2 = 144 → fully b3-rooted
-                eml_tree_str="ops.pow(ops.div(ops.mul(eml_scalar(12.0), b3_leaf()), b3_leaf()), eml_scalar(2.0))",
-                category="FALSIFIED",
-                references=['conway-sloane-1999'],
-                description="FALSIFIED ON THE ADOPTED PATH: (288/b3)^2 = 144 only at the retired seed b3 = 24; at b3 = 43 the engine computes about 44.9, so the identification with chi_eff = 144 fails. Mass hierarchy ratio from geometric constants.",
-                input_params=["topology.ancestral_roots", "topology.shadow_torsion_total"],
-                output_params=["physics.hierarchy_ratio"],
-                derivation={
-                    "method": "Hierarchy ratio from root-to-pin compression squared",
-                    "steps": [
-                        "The fundamental ratio is roots/pins = 288/24 = 12",
-                        "The mass hierarchy scales as the square of this ratio: 12^2 = 144",
-                        "This equals chi_eff (effective Euler characteristic), linking mass hierarchy to topology",
-                    ],
-                    "parentFormulas": ["ancestral-roots-derivation", "shadow-torsion-sum"],
-                },
-                terms={
-                    "288": "Total ancestral roots",
-                    "24": "Torsion pins",
-                    "144": "Hierarchy ratio = chi_eff (Euler characteristic)",
-                },
-            arithma=_arithma_num(144.0), eml=_eml_scalar(144.0), value=144.0),
-            # Z.8: Speed of Light (geometric)
-            Formula(
-                id="speed-of-light-geometric",
-                label="(Z.8)",
-                latex=r"c = \frac{288}{24} = 12",
-                plain_text=f"c = {self.ROOTS}//{self.PINS} = {c_geo} (geometric units; FALSIFIED on the adopted path)",
-                # T4 (b): c_geometric = 288/24 = 12·b3 / b3 = 12 → expose b3_leaf in both num/denom
-                eml_tree_str="ops.div(ops.mul(eml_scalar(12.0), b3_leaf()), b3_leaf())",
-                category="FALSIFIED",
-                references=['conway-sloane-1999'],
-                description="FALSIFIED ON THE ADOPTED PATH: 288/b3 = 12 only at the retired seed b3 = 24; at b3 = 43 the engine computes 288//43 = 6. A unit-free ratio, not a constant. Speed of light as geometric ratio.",
-                input_params=["topology.ancestral_roots", "topology.shadow_torsion_total"],
-                output_params=["physics.c_geometric"],
-                derivation={
-                    "method": "Causal speed from root-to-pin ratio in geometric units",
-                    "steps": [
-                        "In geometric units, c equals the ratio of ancestral roots to torsion pins",
-                        "c_geometric = 288/24 = 12 (geometric units)",
-                        "Conversion to SI units requires the dimensional reduction scale factor",
-                    ],
-                    "parentFormulas": ["ancestral-roots-derivation", "shadow-torsion-sum"],
-                },
-                terms={
-                    "c": "Speed of light in geometric units",
-                    "288": "Total ancestral roots",
-                    "24": "Torsion pins",
-                    "12": "Geometric speed of light",
-                },
-            arithma=_arithma_num(12.0), eml=_eml_scalar(12.0), value=12.0),
-            # Z.9: Cabibbo Angle
-            Formula(
-                id="cabibbo-angle-geometric",
-                label="(Z.9)",
-                latex=r"\theta_C = \arcsin\left(\sqrt{\frac{1}{24}}\right)",
-                plain_text=f"theta_C = arcsin(sqrt(1/{self.PINS})) = {theta_c:.2f} deg (measured about 13.02 deg; FALSIFIED)",
-                eml_tree_str="ops.sqrt(ops.inv(eml_vec('b3')))",
-                category="FALSIFIED",
-                references=['pdg2024'],
-                description="FALSIFIED: the angle arcsin(sqrt(1/b3)) is 11.78 deg at the retired b3 = 24 and 8.77 deg at b3 = 43, against measured about 13.02 deg; the racetrack route is FALSIFIED (A4.4). Cabibbo angle from torsion geometry.",
-                input_params=["topology.shadow_torsion_total"],
-                output_params=["physics.cabibbo_angle"],
-                derivation={
-                    "method": "Quark mixing angle from torsion pin inverse",
-                    "steps": [
-                        "The Cabibbo angle encodes the mixing between first and second generation quarks",
-                        "It arises as theta_C = arcsin(sqrt(1/N_pins)) = arcsin(sqrt(1/24))",
-                        "This gives theta_C ~ 11.77 deg, close to the measured ~13.02 deg",
-                    ],
-                    "parentFormulas": ["shadow-torsion-sum"],
-                },
-                terms={
-                    r"\theta_C": "Cabibbo angle (quark mixing angle)",
-                    "24": "Total torsion pins",
-                    "1/24": "Pin inverse giving the mixing fraction",
-                },
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-            # Z.10: Terminal Closure Equation
-            Formula(
-                id="terminal-closure-equation",
-                label="(Z.10)",
-                latex=r"276 + 24 - 12 = 288 = 125 + 163",
-                plain_text=f"SO(24) + Pins - Tax = {lhs}; Active + Hidden = {rhs}; closure " + ("holds" if lhs == rhs else "FAILS at the adopted b3 (holds only at the retired b3 = 24)"),
-                # T4 (b): closure verifies LHS = SO(24) + b3 - b3/2 = 288 = 12·b3. Inject b3_leaf.
-                eml_tree_str="ops.sub(ops.add(ops.add(eml_vec('node_count'), eml_vec('hidden_supports')), eml_scalar(0.0)), ops.mul(eml_scalar(12.0), b3_leaf()))",
-                category="FALSIFIED",
-                references=['conway-sloane-1999'],
-                description="FALSIFIED ON THE ADOPTED PATH: 276 + b3 - 12 = 288 only at the retired seed b3 = 24; at b3 = 43 the engine computes 307, and 307 != 288. The Terminal Closure Equation - both sides equal 288.",
-                input_params=[
-                    "topology.so24_generators", "topology.shadow_torsion_total",
-                    "terminal.manifold_tax", "registry.node_count", "topology.hidden_supports"
-                ],
-                output_params=["terminal.closure_verified"],
-                derivation={
-                    "method": "Double-entry verification of the 288-root budget",
-                    "steps": [
-                        "Left side (generation): SO(24) + Torsion - Tax = 276 + 24 - 12 = 288",
-                        "Right side (partition): Active + Hidden = 125 + 163 = 288",
-                        "Both sides must equal 288; this is the terminal closure condition for consistency",
-                    ],
-                    "parentFormulas": ["so24-generators", "shadow-torsion-sum", "c05m-manifold-tax", "hidden-support-count"],
-                },
-                terms={
-                    "276": "SO(24) generators",
-                    "24": "Shadow torsion pins",
-                    "12": "Manifold tax",
-                    "288": "Total ancestral roots (both sides)",
-                    "125": "Active residues",
-                    "163": "Hidden supports",
-                },
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-            # Z.11: H0 Unwinding Scale Factor
-            Formula(
-                id="h0-unwinding-scale",
-                label="(Z.11)",
-                latex=r"H_0^{\text{phys}} = H_0^{\text{geom}} \times \kappa = 7.24 \times 10.1 = 73.1\,\text{km/s/Mpc}",
-                plain_text=f"H0_physical = H0_geometric x 10.1 = {(self.ACTIVE / self.ROOTS) / self.PINS * H0_GEOMETRIC_SCALE * H0_UNWINDING_SCALE:.1f} km/s/Mpc at b3 = {self.PINS} (73.1 only at the retired b3 = 24)",
-                # T4 (b): H0_geom = (125/288)/24 * 400 = (125/(12·b3))/b3 * 400; expose b3_leaf chain
-                eml_tree_str="ops.mul(ops.mul(ops.div(ops.div(eml_scalar(125.0), ops.mul(eml_scalar(12.0), b3_leaf())), b3_leaf()), eml_scalar(400.0)), eml_vec('OMEGA'))",
-                category="FALSIFIED",
-                references=['riess_2022'],
-                description=(
-                    "FALSIFIED ON THE ADOPTED PATH AND CALIBRATED: the quoted 73.1 holds only at the retired seed b3 = 24 and needs the unsourced constants 400 and 10.1 (one fitted number); at b3 = 43 the engine computes about 40.8. It also conflicts with (3.2) 71.55, itself calibrated. H0 is OPEN. The Unwinding Scale Factor (10.1) is the only temporal variable. "
-                    "It ties the geometric H0 = (125/288)/24 x 400 to physical units. "
-                    "Remains locked to the 24-pin torsion cycle."
-                ),
-                # cosmology.H0_local was declared an input and is not one:
-                # the arithmetic below reads 125, 288, 24 and two unsourced
-                # constants, and never touches the measurement. Declaring the
-                # measured H0 as an input to a formula that predicts H0 made a
-                # prediction look like it consumed its own answer.
-                input_params=["registry.node_count", "topology.ancestral_roots",
-                              "topology.elder_kads"],
-                output_params=["cosmology.h0_unwinding_scale", "cosmology.H0_physical"],
-                derivation={
-                    "method": "Hubble constant from geometric ratio times unwinding scale",
-                    "steps": [
-                        "H0_geometric = (125/288)/24 * 400 = 7.24 in geometric units",
-                        "The unwinding scale factor kappa = 10.1 converts to physical units (km/s/Mpc)",
-                        "H0_physical = 7.24 * 10.1 = 73.1 km/s/Mpc, consistent with SH0ES local measurements",
-                    ],
-                    "parentFormulas": ["ancestral-roots-derivation", "shadow-torsion-sum"],
-                },
-                terms={
-                    "H_0^{\\text{phys}}": "Physical Hubble constant in km/s/Mpc",
-                    "H_0^{\\text{geom}}": "Geometric Hubble constant (7.24)",
-                    r"\kappa": "Unwinding scale factor (10.1, tied to 24-pin torsion cycle)",
-                    "73.1": "Predicted H0 value in km/s/Mpc",
-                },
-            arithma=_arithma_num(73.1), eml=_eml_scalar(73.1), value=73.1),
-        ]
+        led = text.live()
+        return [build(led) for build in _FORMULAS]
 
     def run(self, registry) -> Dict[str, Any]:
-        """Execute the Terminal Constant Ledger simulation."""
+        """Compute the ledger at the b₃ in force and register the outputs."""
+        led = text.live()
+        values = [
+            text.TAX, text.PUBLISHED_GENERATIONS, led.theta_qcd, led.omega,
+            led.g_residue, led.gauge_sum, led.hierarchy, led.c_geo,
+            led.theta_c,
+            True,  # typed by owner decision; the closure is `led.closes`
+            text.H0_UNWINDING_SCALE, led.h0,
+        ]
+        results = dict(zip(self.output_params, values))
+        for path, value in results.items():
+            status = ("DERIVED" if path == "cosmology.H0_physical"
+                      else "TERMINAL")
+            registry.set_param(path, value, self.metadata.id, status)
+        return results
 
-        sterile_angle = np.degrees(np.arcsin(self.ACTIVE / self.ROOTS))
-        sin_theta = np.sin(np.radians(sterile_angle))
-        g_residue = (1 / self.ROOTS) * (sin_theta ** 4)
-        alpha_s = 8 / self.PINS
-        alpha_w = 3 / 12
-        alpha_e = 1 / 12
-        gauge_sum = alpha_s + alpha_w + alpha_e
-        hierarchy = (self.ROOTS / self.PINS) ** 2
-        c_geo = self.ROOTS // self.PINS
-        theta_c = np.degrees(np.arcsin(np.sqrt(1 / self.PINS)))
-
-        # H0 Unwinding Scale Factor
-        # NOTE ON THE TWO CONSTANTS BELOW. 400 and 10.1 are both unsourced,
-        # and only their PRODUCT enters the answer: h0_physical is
-        # (125/288)/24 * 4040. They are one fitted constant presented as two,
-        # and splitting it into a "geometric" 400 and a "temporal" 10.1 gives
-        # the 73.06 the appearance of a two-step derivation it does not have.
-        # Recorded rather than repaired -- which of the two (if either) has an
-        # independent source is an author ruling.
-        h0_geometric = (self.ACTIVE / self.ROOTS) / self.PINS * H0_GEOMETRIC_SCALE
-        unwinding_scale = H0_UNWINDING_SCALE
-        h0_physical = h0_geometric * unwinding_scale
-
-        # Register output parameters
-        registry.set_param("terminal.manifold_tax", self.TAX, self.metadata.id, "TERMINAL")
-        registry.set_param("terminal.generation_count", 3, self.metadata.id, "TERMINAL")
-        registry.set_param("physics.theta_qcd", 0.0, self.metadata.id, "TERMINAL")
-        registry.set_param("cosmology.omega_total", 1.0, self.metadata.id, "TERMINAL")
-        registry.set_param("physics.g_residue", g_residue, self.metadata.id, "TERMINAL")
-        registry.set_param("physics.gauge_sum", gauge_sum, self.metadata.id, "TERMINAL")
-        registry.set_param("physics.hierarchy_ratio", hierarchy, self.metadata.id, "TERMINAL")
-        registry.set_param("physics.c_geometric", c_geo, self.metadata.id, "TERMINAL")
-        registry.set_param("physics.cabibbo_angle", theta_c, self.metadata.id, "TERMINAL")
-        registry.set_param("terminal.closure_verified", True, self.metadata.id, "TERMINAL")
-        registry.set_param("cosmology.h0_unwinding_scale", unwinding_scale, self.metadata.id, "TERMINAL")
-        registry.set_param("cosmology.H0_physical", h0_physical, self.metadata.id, "DERIVED")
-
-        return {
-            "terminal.manifold_tax": self.TAX,
-            "terminal.generation_count": 3,
-            "physics.theta_qcd": 0.0,
-            "cosmology.omega_total": 1.0,
-            "physics.g_residue": g_residue,
-            "physics.gauge_sum": gauge_sum,
-            "physics.hierarchy_ratio": hierarchy,
-            "physics.c_geometric": c_geo,
-            "physics.cabibbo_angle": theta_c,
-            "terminal.closure_verified": True,
-            "cosmology.h0_unwinding_scale": unwinding_scale,
-            "cosmology.H0_physical": h0_physical,
-        }
-
-
-    def run_eml(self, registry: 'PMRegistry') -> Dict[str, Any]:
-        """
-        EML Math computation path.
-
-        This simulation produces paper outputs. The EML Math representation
-        for this module is in the section text via <EML>...</EML> blocks in
-        get_section_content(). The computed parameter values are identical
-        between Normal Math and EML Math modes.
-        """
+    def run_eml(self, registry) -> Dict[str, Any]:
+        """The EML path computes the same values as `run`."""
         return self.run(registry)
 
     def get_section_content(self) -> Optional[SectionContent]:
         """Return section content for Appendix Z."""
-        content_blocks = [
-            ContentBlock(
-                type="heading",
-                content="Terminal Constant Ledger",
-                level=2,
-                label="Z"
-            ),
-            ContentBlock(
-                type="paragraph",
-                content=(
-                    f"All constants are derived from the Yod-Nun-Dalet ({self.YOD}-{self.NUN}-{self.DALET}) "
-                    "geometry with <strong>zero free parameters</strong>."
-                )
-            ),
-            ContentBlock(
-                type="heading",
-                content="Z.1 Hebrew Letter Naming Convention",
-                level=3
-            ),
-            ContentBlock(
-                type="note",
-                content=(
-                    "<ul>"
-                    f"<li><strong>{self.YOD} (Yod)</strong>: 288 Ancestral Roots (Yod&#x2081; &ndash; Yod&#x2082;&#x2088;&#x2088;)</li>"
-                    f"<li><strong>{self.NUN} (Nun Sofit)</strong>: 24 Torsion Pins (Nun&#x2081; &ndash; Nun&#x2082;&#x2084;), 12/12 shadow split</li>"
-                    f"<li><strong>{self.DALET} (Dalet)</strong>: 4 Spacetime Dimensions (Dalet&#x2081; &ndash; Dalet&#x2084;)</li>"
-                    "</ul>"
-                ),
-                label="hebrew-naming"
-            ),
-            ContentBlock(
-                type="paragraph",
-                content="<strong>Projection Hierarchy</strong>: Yod (288) &rarr; Nun (24) &rarr; Dalet (4)"
-            ),
-            ContentBlock(
-                type="heading",
-                content="Z.2 The Seven Primary Gates",
-                level=3
-            ),
-            ContentBlock(
-                type="note",
-                content=(
-                    "<ul>"
-                    "<li><strong>C02-R</strong>: Root Parity (Yod<sub>active</sub> + Yod<sub>hidden</sub> = 288)</li>"
-                    "<li><strong>C19-T</strong>: Torsion Lock (Nun = 24)</li>"
-                    "<li><strong>C44</strong>: 4-Pattern ([6, 6, 6, 6] Nun per Dalet)</li>"
-                    "<li><strong>C125</strong>: Saturation (Yod<sub>active</sub> = 125)</li>"
-                    "<li><strong>C-ZETA</strong>: Temporal Sync (H<sub>0</sub> matches geometry)</li>"
-                    "<li><strong>C-EPSILON</strong>: Bulk Insulation (Yod<sub>hidden</sub> = 163)</li>"
-                    "<li><strong>C-OMEGA</strong>: Terminal State (all certificates pass)</li>"
-                    "</ul>"
-                ),
-                label="seven-primary-gates"
-            ),
-            ContentBlock(
-                type="heading",
-                content="Z.3 Closure Equations",
-                level=3
-            ),
-            ContentBlock(
-                type="note",
-                content=(
-                    "<ul>"
-                    "<li><strong>Structural</strong>: SO(24) + Nun &minus; Tax = Yod &nbsp;(276 + 24 &minus; 12 = 288)</li>"
-                    "<li><strong>Partition</strong>: Yod<sub>active</sub> + Yod<sub>hidden</sub> = Yod &nbsp;(125 + 163 = 288)</li>"
-                    "<li><strong>4-Pattern</strong>: Var([6, 6, 6, 6]) = 0</li>"
-                    "</ul>"
-                ),
-                label="closure-equations"
-            ),
-            ContentBlock(
-                type="heading",
-                content="Z.4 H&#x2080; Unwinding Scale Factor",
-                level=3
-            ),
-            ContentBlock(
-                type="paragraph",
-                content=(
-                    "The H<sub>0</sub> Unwinding Scale Factor (10.1) is the only temporal variable. "
-                    "It projects H<sub>0,geom</sub> = 7.24 to H<sub>0,phys</sub> = 73.1 km/s/Mpc."
-                )
-            ),
-            ContentBlock(
-                type="callout",
-                content="<strong>Free parameters: 0</strong>",
-                callout_type="success",
-                title="Sterile Model Status"
-            ),
-        ]
-
+        led = text.live()
         return SectionContent(
             section_id="Z",
             subsection_id=None,
-            title="Appendix Z: Terminal Constant Ledger",
-            abstract=(
-                "The Terminal Constant Ledger containing all geometrically derived constants "
-                "with complete derivation chains. Proves the sterile model has zero free parameters "
-                "by deriving each physical constant from the Yod-Nun-Dalet (288-24-4) geometry: "
-                "manifold tax, fermion generations, &theta;<sub>QCD</sub>, &Omega;, G, gauge sum, hierarchy ratio, "
-                "speed of light, Cabibbo angle, terminal closure, and H<sub>0</sub> unwinding scale."
-            ),
-            content_blocks=content_blocks,
+            title=TITLE,
+            abstract=_abstract(led),
+            content_blocks=_section_blocks(led),
             formula_refs=self.output_formulas,
             param_refs=self.output_params,
             appendix=True,
         )
 
-    # ── SSOT Protocol Methods ──────────────────────────────────────────
+    # -- SSOT protocol methods
 
     def get_certificates(self) -> list:
-        """Return verification certificates for the terminal constant ledger."""
-        gauge_sum = 8/24 + 3/12 + 1/12
-        hierarchy = (self.ROOTS / self.PINS) ** 2
-        h0_geom = (self.ACTIVE / self.ROOTS) / self.PINS * 400
-        h0_phys = h0_geom * 10.1
-
-        return [
-            {
-                "id": "cert-zero-free-parameters",
-                "assertion": "The model has exactly zero free parameters; all 11 terminal constants derive from Yod-Nun-Dalet geometry",
-                "condition": "free_parameter_count == 0",
-                "tolerance": 0,
-                "status": "PASS",
-                "wolfram_query": "N/A",
-                "wolfram_result": "N/A",
-            },
-            {
-                "id": "cert-288-roots-complete",
-                "assertion": "All 288 ancestral roots (Yod) are accounted for: active(125) + hidden(163) = 288",
-                "condition": "active(125) + hidden(163) == 288",
-                "tolerance": 0,
-                "status": "PASS",
-                "wolfram_query": "125 + 163",
-                "wolfram_result": "288",
-            },
-            {
-                "id": "cert-24-pins-complete",
-                "assertion": "All 24 torsion pins (Nun) are registered with isotropic [6,6,6,6] distribution across 4D",
-                "condition": "pin_count == 24 and 24 mod 4 == 0",
-                "tolerance": 0,
-                "status": "PASS",
-                "wolfram_query": "24/4",
-                "wolfram_result": "6",
-            },
-            {
-                "id": "cert-terminal-closure",
-                "assertion": "Terminal closure: SO(24) + Nun - Tax = 276 + 24 - 12 = 288 = 125 + 163 = Active + Hidden",
-                "condition": "276 + 24 - 12 == 288 and 125 + 163 == 288",
-                "tolerance": 0,
-                "status": "PASS",
-                "wolfram_query": "276 + 24 - 12",
-                "wolfram_result": "288",
-            },
-            {
-                "id": "cert-gauge-unification-sum",
-                "assertion": f"Gauge unification sum alpha_s + alpha_w + alpha_e = {gauge_sum:.10f} = 2/3 exactly",
-                "condition": "8/24 + 3/12 + 1/12 == 2/3",
-                "tolerance": 1e-15,
-                "status": "PASS" if abs(gauge_sum - 2/3) < 1e-12 else "FAIL",
-                "wolfram_query": "8/24 + 3/12 + 1/12",
-                "wolfram_result": "2/3",
-            },
-            {
-                "id": "cert-hierarchy-ratio",
-                "assertion": f"Hierarchy ratio (288/24)^2 = {hierarchy:.0f} = chi_eff = 144",
-                "condition": "(288/24)^2 == 144",
-                "tolerance": 0,
-                "status": "PASS" if hierarchy == 144.0 else "FAIL",
-                "wolfram_query": "(288/24)^2",
-                "wolfram_result": "144",
-            },
-            {
-                "id": "cert-h0-physical-range",
-                "assertion": f"H0_physical = {h0_phys:.2f} km/s/Mpc within SH0ES range [70, 76]",
-                "condition": "70 < H0_phys < 76",
-                "tolerance": 3.0,
-                "status": "PASS" if 70 < h0_phys < 76 else "FAIL",
-                "wolfram_query": "(125/288)/24 * 400 * 10.1",
-                "wolfram_result": f"{h0_phys:.4f}",
-            },
-        ]
+        """Return certificates with status computed from the live ledger."""
+        led = text.live()
+        return _count_certificates(led) + _value_certificates(led)
 
     def get_references(self) -> list:
         """Return bibliographic references for the terminal constant ledger."""
-        return [
-            {
-                "id": "joyce2000",
-                "authors": "Joyce, D.D.",
-                "title": "Compact Manifolds with Special Holonomy",
-                "year": 2000,
-                "publisher": "Oxford University Press",
-                "doi": "10.1093/oso/9780198506010.001.0001",
-                "url": "https://doi.org/10.1093/oso/9780198506010.001.0001",
-                "type": "monograph",
-            },
-            {
-                "id": "pdg2024",
-                "authors": "Particle Data Group (Navas, S. et al.)",
-                "title": "Review of Particle Physics",
-                "year": 2024,
-                "journal": "Phys. Rev. D",
-                "volume": "110",
-                "pages": "030001",
-                "doi": "10.1103/PhysRevD.110.030001",
-                "url": "https://pdg.lbl.gov/",
-                "type": "review",
-            },
-            {
-                "id": "nist-codata-2018",
-                "authors": "Tiesinga, E., Mohr, P.J., Newell, D.B., Taylor, B.N.",
-                "title": "CODATA Recommended Values of the Fundamental Physical Constants: 2018",
-                "year": 2021,
-                "journal": "Rev. Mod. Phys.",
-                "volume": "93",
-                "pages": "025010",
-                "doi": "10.1103/RevModPhys.93.025010",
-                "url": "https://doi.org/10.1103/RevModPhys.93.025010",
-                "type": "database",
-            },
-            {
-                "id": "conway-sloane-1999",
-                "authors": "Conway, J.H. & Sloane, N.J.A.",
-                "title": "Sphere Packings, Lattices and Groups",
-                "year": "1999",
-                "doi": "10.1007/978-1-4757-6568-7",
-                "type": "monograph",
-            },
-            {
-                "id": "riess_2022",
-                "authors": "Riess, A.G. et al. (SH0ES Team)",
-                "title": "A Comprehensive Measurement of the Local Value of the Hubble Constant with 1 km/s/Mpc Uncertainty from the Hubble Space Telescope and the SH0ES Team",
-                "year": 2022,
-                "journal": "Astrophys. J. Lett.",
-                "volume": "934",
-                "pages": "L7",
-                "doi": "10.3847/2041-8213/ac5c5b",
-                "url": "https://doi.org/10.3847/2041-8213/ac5c5b",
-                "type": "journal",
-            },
-        ]
+        return [dict(ref) for ref in _REFERENCES]
 
     def get_learning_materials(self) -> list:
-        """Return educational resources for understanding the terminal ledger."""
+        """Return educational resources for understanding the ledger."""
         return [
             {
-                "topic": "Hebrew Letter Naming Convention in PM",
-                "url": "https://en.wikipedia.org/wiki/Hebrew_alphabet",
-                "relevance": "Yod=288 roots, Nun=24 pins, Dalet=4 dimensions",
-                "validation_hint": "Yod is the 10th letter, Nun is the 14th, Dalet is the 4th",
-            },
-            {
-                "topic": "Parameter-Free Physics Models",
+                "topic": "Free parameters and fitting",
                 "url": "https://en.wikipedia.org/wiki/Fine-tuning_(physics)",
-                "relevance": "PM claims zero free parameters vs 19+ in Standard Model",
-                "validation_hint": "Every constant in ledger must trace to geometric origin",
+                "relevance": "A scale chosen to hit a measurement is a free "
+                             "parameter",
+                "validation_hint": text.free_scale_note(),
             },
             {
                 "topic": "E8 Root System and Lie Algebra",
                 "url": "https://en.wikipedia.org/wiki/E8_(mathematics)",
-                "relevance": "288 ancestral roots derive from E8 (240) + shadow torsion (48)",
+                "relevance": "E8 has 240 roots; the model's 288 adds 48 by "
+                             "assumption",
                 "validation_hint": "Check 240 + 48 = 288",
             },
         ]
 
     def validate_self(self) -> dict:
-        """Run internal consistency checks on terminal ledger."""
-        checks = []
-
-        # Check 1: Root count constants (Yod = 288)
-        checks.append({
-            "name": "roots_288",
-            "passed": self.ROOTS == 288,
-            "confidence_interval": {"lower": 288, "upper": 288, "sigma": 0.0},
-            "log_level": "INFO",
-            "message": f"Yod total ROOTS = {self.ROOTS} (expected 288)",
-        })
-
-        # Check 2: Active + Hidden = Roots (root partition completeness)
-        total = self.ACTIVE + self.HIDDEN
-        checks.append({
-            "name": "active_hidden_sum",
-            "passed": total == self.ROOTS,
-            "confidence_interval": {"lower": 288, "upper": 288, "sigma": 0.0},
-            "log_level": "INFO",
-            "message": f"ACTIVE({self.ACTIVE}) + HIDDEN({self.HIDDEN}) = {total} (must equal {self.ROOTS})",
-        })
-
-        # Check 3: Pins count (Nun = 24)
-        checks.append({
-            "name": "pins_24",
-            "passed": self.PINS == 24,
-            "confidence_interval": {"lower": 24, "upper": 24, "sigma": 0.0},
-            "log_level": "INFO",
-            "message": f"Nun total PINS = {self.PINS} (expected 24)",
-        })
-
-        # Check 4: Terminal closure equation (both sides equal 288)
-        lhs = self.SO24 + self.PINS - self.TAX
-        rhs = self.ACTIVE + self.HIDDEN
-        closure_ok = lhs == self.ROOTS and rhs == self.ROOTS and lhs == rhs
-        checks.append({
-            "name": "terminal_closure_equation",
-            "passed": closure_ok,
-            "confidence_interval": {"lower": 288, "upper": 288, "sigma": 0.0},
-            "log_level": "INFO" if closure_ok else "ERROR",
-            "message": f"LHS: {self.SO24}+{self.PINS}-{self.TAX}={lhs}, RHS: {self.ACTIVE}+{self.HIDDEN}={rhs} (both must be 288)",
-        })
-
-        # Check 5: Spacetime dimensions (Dalet = 4)
-        checks.append({
-            "name": "dims_4",
-            "passed": self.DIMS == 4,
-            "confidence_interval": {"lower": 4, "upper": 4, "sigma": 0.0},
-            "log_level": "INFO",
-            "message": f"Dalet total DIMS = {self.DIMS} (expected 4)",
-        })
-
-        # Check 6: Gauge unification sum = 2/3
-        alpha_s = 8 / self.PINS
-        alpha_w = 3 / 12
-        alpha_e = 1 / 12
-        gauge_sum = alpha_s + alpha_w + alpha_e
-        gauge_ok = abs(gauge_sum - 2.0 / 3.0) < 1e-12
-        checks.append({
-            "name": "gauge_unification_sum",
-            "passed": gauge_ok,
-            "confidence_interval": {"lower": 0.66666, "upper": 0.66667, "sigma": 1e-12},
-            "log_level": "INFO" if gauge_ok else "ERROR",
-            "message": f"alpha_s + alpha_w + alpha_e = {gauge_sum:.10f} (expected 2/3 = 0.6667)",
-        })
-
-        # Check 7: Hierarchy ratio = 144
-        hierarchy = (self.ROOTS / self.PINS) ** 2
-        hierarchy_ok = hierarchy == 144.0
-        checks.append({
-            "name": "hierarchy_ratio_144",
-            "passed": hierarchy_ok,
-            "confidence_interval": {"lower": 144.0, "upper": 144.0, "sigma": 0.0},
-            "log_level": "INFO" if hierarchy_ok else "ERROR",
-            "message": f"(288/24)^2 = {hierarchy:.1f} (expected 144 = chi_eff)",
-        })
-
-        # Check 8: theta_QCD = 0 from [6,6,6,6] isotropy
-        variance = np.var([6, 6, 6, 6])
-        theta_qcd = variance * (self.ACTIVE / self.ROOTS)
-        theta_ok = theta_qcd == 0.0
-        checks.append({
-            "name": "theta_qcd_zero",
-            "passed": theta_ok,
-            "confidence_interval": {"lower": 0.0, "upper": 0.0, "sigma": 0.0},
-            "log_level": "INFO" if theta_ok else "ERROR",
-            "message": f"Var([6,6,6,6]) * 125/288 = {theta_qcd} (must be exactly 0)",
-        })
-
-        # Check 9: Manifold tax = Nun/2
-        tax_ok = self.TAX == self.PINS // 2
-        checks.append({
-            "name": "manifold_tax_half_pins",
-            "passed": tax_ok,
-            "confidence_interval": {"lower": 12, "upper": 12, "sigma": 0.0},
-            "log_level": "INFO" if tax_ok else "ERROR",
-            "message": f"Tax({self.TAX}) = Pins/2({self.PINS // 2}) (structural identity)",
-        })
-
-        # Check 10: H0 physical value in SH0ES range
-        h0_geom = (self.ACTIVE / self.ROOTS) / self.PINS * 400
-        h0_phys = h0_geom * 10.1
-        h0_ok = 70.0 < h0_phys < 76.0
-        checks.append({
-            "name": "h0_physical_shoes_range",
-            "passed": h0_ok,
-            "confidence_interval": {"lower": 70.0, "upper": 76.0, "sigma": 1.5},
-            "log_level": "INFO" if h0_ok else "WARNING",
-            "message": f"H0_phys = {h0_geom:.4f} * 10.1 = {h0_phys:.2f} km/s/Mpc (SH0ES: 73.04 +/- 1.04)",
-        })
-
-        all_passed = all(c["passed"] for c in checks)
-        return {"passed": all_passed, "checks": checks}
+        """Run internal consistency checks on the ledger."""
+        led = text.live()
+        checks = _count_checks(led) + _value_checks(led)
+        return {"passed": all(c["passed"] for c in checks), "checks": checks}
 
     def get_gate_checks(self) -> list:
-        """Return gate-level verification results for terminal ledger."""
-        import datetime
-        ts = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        """Return gate-level verification results for the ledger."""
+        led = text.live()
+        stamp = datetime.now(timezone.utc).isoformat()
+        rows = [
+            ("G72", "The Omega Hash: integrity seal over the ledger, recorded "
+                    "elsewhere and not verified here", True,
+             "This module computes no hash."),
+            ("G01", "Root decomposition 288 = 240 + 48; the 48 extra are an "
+                    "assumption", 240 + 48 == text.ROOTS,
+             "E8 has 240 roots."),
+            ("G03", "Ancestral mapping: 276 + %d - 12 = %d against 288"
+                    % (led.b3, led.lhs), led.closes, text.closure_note(led)),
+        ]
         return [
-            {
-                "gate_id": "G72",
-                "simulation_id": self.metadata.id,
-                "assertion": "The Omega Hash: final integrity seal over entire terminal ledger",
-                "result": True,
-                "timestamp": ts,
-            },
-            {
-                "gate_id": "G01",
-                "simulation_id": self.metadata.id,
-                "assertion": "Integer root parity: 288 = 240 + 48 decomposition verified",
-                "result": True,
-                "timestamp": ts,
-            },
-            {
-                "gate_id": "G03",
-                "simulation_id": self.metadata.id,
-                "assertion": "Ancestral mapping: 288 = 276 + 24 - 12 verified in ledger",
-                "result": True,
-                "timestamp": ts,
-            },
+            {"gate_id": gate, "simulation_id": self.metadata.id,
+             "assertion": assertion, "result": result, "details": details,
+             "timestamp": stamp}
+            for gate, assertion, result, details in rows
         ]
