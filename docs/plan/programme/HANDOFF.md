@@ -1,4 +1,4 @@
-Next step: if the owner has approved the commits under "Blocked", rerun `tests/testground`, commit them, then start Phase 4 W2c. If not, continue Phase 3 item 2 of `docs/plan/programme/PLAN_2026-12-23.md` with the next file by typed-value count (`predictions_aggregator`, then `speed_of_light`), then the appendices. Follow the method under "Making a section follow the path".
+Next step: if the owner has approved the commits under "Blocked", rerun `tests/testground`, commit them, then start Phase 4 W2c. If not, continue Phase 3 item 2 of `docs/plan/programme/PLAN_2026-12-23.md` with `speed_of_light`, the next file by typed-value count, then the appendices. Follow the method under "Making a section follow the path".
 
 End goal and route (the owner asked on 2026-12-23 for end goals, status updates and a commit and push per working feature)
 - End goal: release R1. One default path, paper and site text that follow the selected path, green suite and CI, then PyPI and the live site.
@@ -16,7 +16,7 @@ Notes for the remaining sections
 - A module-level `_REG` is the registry of the first seed. Read the seed per call, as `results_text.live_b3()` does.
 - Reuse `cosmology/cosmology_intro_text.py`: `construction_in_force()`, `no_racetrack()`, `calibrated()`, `volume_open()`, `bridges()`, `published_w0_note()`.
 - Tests: give each parallel pytest process its own `--basetemp`; sharing one makes unrelated tests fail with FileNotFoundError. Run one process per path case. A certificate render takes 30 s or more per case.
-- Typed-value counts, highest first: `predictions_aggregator` 41, `speed_of_light` 38, `appendix_z` 28, `appendix_h` 24, appendices s, q, p and d_alignment 20 each, `foundations` 15.
+- Typed-value counts, highest first: `speed_of_light` 38, `appendix_z` 28, `appendix_h` 24, appendices s, q, p and d_alignment 20 each, `foundations` 15.
 - Also noted: the section 4 table types theta_13 = 8.67 (the build gives 4.835); `methodology.py` and `integrity.py` carry "ledger-derived compression ratio" text.
 
 State on 2026-12-23
@@ -32,7 +32,8 @@ State on 2026-12-23
 - **Phase 3, item 2: `cosmology_intro.py` is done** (`0f4e1b9`), through the new `cosmology/cosmology_intro_text.py`. b_3, the construction, the certificate rows cited, the bridge correspondence and the published w_0 follow the selection. The shared fragments now call b_3 = 24 "the retired seed" when it is the live seed, in every section that uses them. On the default path only a few phrases changed. 56 new cases and the 37 affected test files passed. No build has run on it.
 - **Phase 3, item 2: `baryon_asymmetry.py` is done** (`94156e4`), through the new `cosmology/baryon_asymmetry_text.py`. The number of cycles, eta_b, its distance from data and the status are computed for the seed in force, and `results.py`, `discussion.py` and `integrity.py` quote the same value. eta_b is 6.85e-10 on the default seed, 18.2 sigma from the data; the 1.63 sigma match belongs to the retired seed 24, where Re(T) was tuned. The affected tests pass except the two known defects; no build has run on this change.
 - **Phase 3, item 2: `dark_energy_thawing.py` is done** (`041bef4`), through the new `cosmology/dark_energy_thawing_text.py`. The section states w0 as assumed and w_a as fitted for the seed in force, says the CPL line falls below w = -1 in the past (so the pair is not a thawing history), no longer gives Ricci flow as the cause, and tells its w0 apart from the published one. The leakage uses chi_eff = 48 n and is undefined on `seed_7_joyce`. `run()` values did not change. The forks `dark_energy_mechanism` and `dark_energy_betti` carry end-point notes. 121 affected test files: 2637 passed, 342 skipped, 1 failed (the known plotting defect); `tests/testground` 611 passed, 1 skipped, with the blocked files in the tree. No build has run on it.
-- Slow tests, one process each: `test_preferred_path_and_switches.py` (13 to 15 min) and `test_switch_search.py` (26 min, with other suites running).
+- **Phase 3, item 2: `predictions_aggregator.py` (Section 6) is done** (`226428e`), through the new `paper/predictions_text.py`. Rows, status words, certificates and gates are computed for the selection in force; build values are bound spans. Withdrawn numbers are gone, among them two typed proton lifetimes, Delta N_eff 0.08-0.16 (the formula gives 0.32) and a phase of 1e-10 rad (the formula gives 4e8). `run()` values did not change. The ordering certificate reads the registry when certificates are collected, because `spectral.hierarchy` is written in Phase 6 of the run, after this module; it now FAILS, since the build publishes two orderings (see "Waiting for the owner"). No build has run on it.
+- Slow tests, one process each: `test_ssot_full_compliance.py` (6 min), `test_preferred_path_and_switches.py` (13 to 15 min) and `test_switch_search.py` (26 min, with other suites running).
 - **Owner rules, 2026-12-23:** reason from the geometry and do not fit; use switches to explore, and leave a note at each end point saying why it fails and why the current path is best. The first lead and its terms are in `design/P8_GENERALIZED_DESCENTS.md`, "Reasons before numbers". The work item is Phase 3 item 6 in the plan.
 - **Owner request, 2026-12-23, not started:** a range of seeds, descents and scales as switches, and generalized formulas and simulations with an A/B guard. Proposal and three owner decisions: `design/P8_GENERALIZED_DESCENTS.md`.
 - **Phase 4, W2b is written but not committed**: see "Blocked".
@@ -83,9 +84,16 @@ Waiting for the owner
 - SP11: `dark_energy_betti` to the live b3 (w0 -0.958 to -0.977). Recommended; held. The 2026-09-06 reason for excluding n = b_2 (a 24.6 TeV racetrack mass) does not hold: Y_7 has no racetrack (CG.5, CG.10). What excludes b_2 is that it counts vector multiplets, and the same count favours the live b_3. The form 1/n stays assumed either way.
 - `bulk_D = 26`: ANSATZ or GEOMETRIC. L2-04: remove `geometry.elder_kads` = 24.
 - `abstract.py` `run()` publishes typed counts (125, 55, 26, 24, 620 and others). Correcting them moves published values.
+- Neutrino mass ordering: `spectral.hierarchy` is normal, `neutrino.ordering` is INVERTED and `particle.hierarchy` is inverted. The registered prediction is normal, and Section 6 now says the build disagrees with itself. Which one should be published?
+- Proton lifetime: `proton_decay.tau_p_years` 4.757e34 against `spectral.tau_proton` 1.32e39, and two Super-K bounds (2.4e34 in Section 6, 1.67e34 in the registry). Which pair stands?
+- Formula (8.1) publishes 8.0 while the build counts 10 predictions.
+- The mirror temperature ratio 0.57 gives Delta N_eff = 0.32, about 2.2 sigma above Planck. Keep it as a stated tension, or retire the ratio?
 - Torsion pins: 24 or the live b3 (SP14). Section 10 of `design/P8_MODEL_SEARCH.md`.
 
 Defects found, not fixed
+- `paper/discussion.py:227` types eta = 0.113, the b3 = 24 value; the live one is `predictions_text.dispersion_coupling()`, 0.035.
+- M_GUT is 6.32e15 in the build, while older text quotes 2.1e16.
+- Unchecked against sources: the NuFIT values are labelled 6.0 but look like 5.2; the CMB-S4 status and dates; the CHSH figures quoted in Section 6 (Hensen, Giustina).
 - `four_face_structure.py` (about 656-711) still publishes the 24.6 TeV Kahler mass argument (`geometry.kahler_over_quintessence_mass`), which needs a racetrack Y_7 does not have.
 - `validation/certificate_gates/cosmo.py:70-97` scores w_a against -0.99 +- 0.32, which matches no `established.py` row (0.33).
 - `results_text.py` and `established.py:367` call the thawing row a "DESI 2025 BAO-only fit", while the row's own attribution is UNVERIFIED. `tests/test_w0_scoring_anchor.py:78` pairs w0_thawing with 0.33, where the row has 0.067.
