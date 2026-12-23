@@ -4,6 +4,7 @@ from fractions import Fraction
 import numpy as np
 import pytest
 
+from metaphysica.modelspace.flux_relaxation import relax
 from metaphysica.simulations.PM.geometry import moduli_scaling_screen as ms
 from metaphysica.simulations.PM.geometry.joyce_resolution import (
     representative_point,
@@ -85,4 +86,15 @@ def test_member_with_infinite_pi1_has_more_spin_structures():
     assert ms.spin_structure_count(point) == 4
     report = ms.screen_report(point)
     assert report["leading_casimir_allowed"] is True
-    assert report["verdict"] == "undetermined"
+    assert report["verdict"] == "no_de_sitter_minimum"
+
+
+@pytest.mark.parametrize("n7, n4", [(3, [0, 0]), (3, [1, 0]), (0, [2, 1]), (5, [2, 3])])
+def test_axions_keep_y7_out_of_the_de_sitter_window(n7, n4):
+    """Whatever the fluxes, A or C vanishes; free A, B, C (the control) do reach it."""
+    _, effective = relax(n7, n4, [[0, 1], [1, 0]])
+    a, c = sum(v * v for v in n4), effective ** 2
+    assert a == 0 or c == 0
+    for b in (Fraction(1, 10), 1, 10):
+        assert ms.classify(a, b, c, 5) in ("ads_minimum", "no_minimum")
+    assert ms.classify(Fraction(51, 200), 1, 1, 5) == "de_sitter_minimum"

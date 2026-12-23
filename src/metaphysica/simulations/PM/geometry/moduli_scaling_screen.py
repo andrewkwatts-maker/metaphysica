@@ -10,6 +10,11 @@ terms (G4 flux, Casimir, seven-form flux) read V = x^5 (A - B x + C x^2).
 
 The leading Casimir term B needs a second spin structure, on which fermions
 can be antiperiodic. Spin structures are counted by |Hom(H_1(Y), Z_2)|.
+
+The window of `minimum_window` is algebra for free A, B, C. Y_7 cannot reach its
+de Sitter part: when the free class of G4 is not zero (A > 0) the C3 axions cancel
+the seven-form flux, so C = 0; when it is zero, A = 0. See
+`metaphysica.modelspace.flux_relaxation`.
 """
 from __future__ import annotations
 
@@ -85,14 +90,15 @@ def screen_report(point: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """The screen at *point* (default: the adopted, canonical point).
 
     With one spin structure the leading Casimir term is absent (B = 0) and
-    there is no minimum. With more, B is not excluded and not computed, so the
-    verdict is 'undetermined'.
+    there is no minimum. With more, B is not excluded and not computed. A or C
+    then vanishes (module docstring), which leaves at most a minimum with
+    negative energy: the verdict is 'no_de_sitter_minimum'.
     """
     count = spin_structure_count(point)
     casimir_allowed = count > 1
     return {
         "spin_structure_count": count,
         "leading_casimir_allowed": casimir_allowed,
-        "verdict": "undetermined" if casimir_allowed else "no_minimum",
+        "verdict": "no_de_sitter_minimum" if casimir_allowed else "no_minimum",
         "scope": SCOPE,
     }

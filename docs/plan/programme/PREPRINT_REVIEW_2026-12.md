@@ -36,6 +36,8 @@ In the 4D Einstein frame a source with energy density L^-p gives V ~ L^(-7-p), a
 - G4 flux: +A lambda^-5. Casimir: -B lambda^-6. Seven-form flux: +C lambda^-7. Curvature: absent.
 - With x = 1/lambda, V = x^5 (A - B x + C x^2). A positive local minimum exists if and only if
   **1/4 < A C / B^2 < 9/35**. Below 1/4 the minimum is negative; above 9/35 there is none.
+  Correction, 2026-12-23: Y_7 cannot reach this window. With G4 flux on, the C3 axions cancel the seven-form
+  flux (C = 0); with it off, A = 0. See `search/CLOSURE_SCORES_2.md`.
 - For powers n, n+1, n+2 the upper end is (n+1)^2 / (4 n (n+2)). At n = 6 this gives 49/192, the
   published value for the other geometry, which checks the formula. At n = 5 it gives ours.
 - **On the adopted path B = 0 at leading order.** Spin structures are counted by Hom(H_1(Y_7), Z_2).
