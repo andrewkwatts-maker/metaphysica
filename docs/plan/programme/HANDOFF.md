@@ -1,4 +1,4 @@
-Next step: if the owner has approved the commits under "Blocked", rerun `tests/testground`, commit them, then start Phase 4 W2c. If not, continue Phase 3 item 2 of `docs/plan/programme/PLAN_2026-12-23.md` with the next cosmology section (`cosmology/dark_energy_thawing.py`), then the appendices. Follow the method under "Making a section follow the path".
+Next step: if the owner has approved the commits under "Blocked", rerun `tests/testground`, commit them, then start Phase 4 W2c. If not, continue Phase 3 item 2 of `docs/plan/programme/PLAN_2026-12-23.md` with the next cosmology section (`cosmology/dark_energy_thawing.py`; its defects are already listed in `progress/dark_energy_thawing.md`, so start editing), then the appendices. Follow the method under "Making a section follow the path".
 
 End goal and route (the owner asked on 2026-12-23 for end goals, status updates and a commit and push per working feature)
 - End goal: release R1. One default path, paper and site text that follow the selected path, green suite and CI, then PyPI and the live site.
@@ -70,7 +70,13 @@ S1 chain, after the plan's phases
 2. S1-01, and S1-04 onward, when their files do not overlap.
 3. Release R1 when the gates of "Release and publish" hold.
 
+Second opinions (owner, 2026-12-23)
+- Gemini may review code, papers and missing geometric options: `scripts/second_opinion.py`, rules in `docs/SECOND_OPINION.md`. Findings are leads to check, never evidence.
+- It has not run yet: `GEMINI_API_KEY` is not set. Once it is, start with `--lens closure` on `core/variants/catalogue/*.py` and `design/P8_GENERALIZED_DESCENTS.md`.
+- Overview page for the owner: https://claude.ai/artifact/Xsmb773BkXUY5wM7yGt8nY (source `D:\ClaudeScratch\metaphysica\artifact\index.html`).
+
 Waiting for the owner
+- `GEMINI_API_KEY` in the user environment.
 - The commits listed under "Blocked".
 - `L1` or `L2`: they tie, and only a ruling or a new gate fixed in advance can separate them.
 - SP13 and OT13: may the extra rows move?
