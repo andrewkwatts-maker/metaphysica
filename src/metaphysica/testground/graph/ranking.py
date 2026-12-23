@@ -15,6 +15,8 @@ from typing import (Any, Callable, Dict, List, Mapping, Optional, Sequence,
 
 RANKING_SCHEMA = "path_ranking/1"
 REASONABLE_CLASS = "reasonable"
+#: The `published_fields` that a path's summary.json repeats.
+SUMMARY_FIELDS = ("rank", "rank_prev")
 REASONABLE_LEGEND = {"label": "reasonable alternative (glows)",
                      "color": "#c77dff"}
 

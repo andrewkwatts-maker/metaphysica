@@ -4,7 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 
 class PathFailed(Exception):
@@ -13,6 +13,14 @@ class PathFailed(Exception):
 
 def load_json(path: Path) -> Any:
     return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def previous_dir(out: Path, published_auto: Path) -> Optional[Path]:
+    """The folder of the index being replaced: ``out``, else the published one."""
+    for folder in (Path(out), Path(published_auto) / "paths"):
+        if (folder / "index.json").is_file():
+            return folder
+    return None
 
 
 def sha256_file(path: Path) -> str:
