@@ -33,3 +33,24 @@ Gates, tolerances and the choice rule are fixed before any candidate is scored, 
 1. Order. Recommended: step 1 now, because it also protects Phase 3; steps 2 to 7 after release R1.
 2. What "scales" means. Assumed here: the energy or radius at which each step of the descent compactifies.
 3. `L1` or `L2`: they tie, and the default stays `L0` until this is ruled on.
+
+## Reasons before numbers (owner, 2026-12-23)
+
+The owner asked that changes to the model come from thinking about the geometry, its reasons and its implications, not from fitting; mathematical elegance may point the way. For each proposed change, write down before computing any observable:
+
+1. the geometric fact or theorem behind it;
+2. what else it must change (Betti numbers, anomalies, chirality, moduli);
+3. what would refute it.
+
+Elegance decides what to examine first. It is not evidence.
+
+### Lead 1: the cycle count in the baryon asymmetry (examined, not adopted)
+
+The formula uses N_eff = 2(b_3 - 14), and 14 = 2 x 7 has no derivation.
+
+- **Insensitivity.** eta_b depends on b_3 only through b_3^2/(b_3 - 14), which has a flat minimum at b_3 = 28. Seeds 24 and 31 match the data because Re(T) was tuned at 24. The match does not test the seed. At b_3 = 14 the formula has a pole, and below it the sign flips, which no geometry explains.
+- **Identity.** On the Joyce line b_3 = 7 + 3 b_2 and b_2 = 4n, where n is the number of singular involutions. Seven 3-forms come from the torus and 3 b_2 from the resolution. So 2(b_3 - 7) = 6 b_2 = 24n = n chi(K3), the per-shadow chi_eff of the K3 reading, for n = 0, 1, 2, 3. It is arithmetic on known Betti numbers, and it does not hold on `seed_24`.
+- **Implication if used.** Counting only resolution cycles would make N_eff equal chi_eff, so a single integer n would set both. The value of eta_b would move, and Re(T) must not be retuned to compensate.
+- **Missing.** A reason why resolution 3-cycles, and not all of them, would carry the asymmetry. The harder problem comes first: Y_7 has no codimension-7 points, so chirality is OPEN (D-011) and the geometry supplies no chiral decay for leptogenesis at all.
+- **Refuted if** the count of cycles that couple to the lepton current, worked out from the singular loci, is not 3 b_2.
+- **Also seen.** The code keeps chi_eff = 72 on `seed_19_joyce` and `seed_31_joyce`, where 24n is 24 and 48. Check this against `chi_eff_route` before any comparison between seeds.

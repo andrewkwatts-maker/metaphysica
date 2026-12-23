@@ -88,6 +88,7 @@ def _arithma_div(a, b):
 def _arithma_inv(a):
     return None if a is None else 1.0 / a
 import math as _math
+from metaphysica.simulations.PM.cosmology.baryon_asymmetry_text import quoted_elsewhere
 
 from metaphysica.simulations.PM.paper.conclusions import (
     load_fit_summary as _load_fit_summary,
@@ -463,8 +464,7 @@ class DiscussionV16(SimulationBase):
                     "canonical pending higher-order slow-roll corrections (Tier 3 T3.3).",
                     "<strong>η_B:</strong> new G<sub>2</sub>-entropy-dilution formula gives "
                     "2.3&times;10⁻¹⁰ (factor 2.6 low); older "
-                    "<code>cosmology.eta_baryon_geometric = 6.19&times;10⁻¹⁰</code> sits within 3% of "
-                    "observed 6&times;10⁻¹⁰. Status: <strong>PARTIAL (factor 2.6)</strong>.",
+                    + quoted_elsewhere() + ". Status: <strong>PARTIAL (factor 2.6)</strong>.",
                     "<strong>H<sub>0</sub> and S<sub>8</sub> tensions:</strong> Sprint 5.5 claimed "
                     "resolution at H<sub>0</sub> = 73.0 via mirror-sector dark-energy coupling, but "
                     "the required coupling is ~10<sup>13</sup>× larger than the geometric value the "

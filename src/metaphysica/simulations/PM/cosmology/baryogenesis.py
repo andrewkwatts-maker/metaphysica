@@ -58,8 +58,8 @@ T1.2 rewiring (see THEORY_FIXES_AND_IMPROVEMENTS.md)
 ----------------------------------------------------
 The older v18/v24.2 geometric derivation in
 :mod:`metaphysica.simulations.PM.cosmology.baryon_asymmetry`
-(cosmology.eta_baryon_geometric ~ 6.19e-10, within 3 % of observation
-at 1.6 sigma) is the **canonical** eta_B.  ``derive_baryogenesis``
+(cosmology.eta_baryon_geometric: 6.19e-10 at b3 = 24, where it was
+calibrated, and 6.85e-10, 18 sigma off, at b3 = 43) is the **canonical** eta_B.  ``derive_baryogenesis``
 now imports ``get_eta_baryon_geometric`` and uses that value as the
 canonical ``eta_B`` field; the Sprint 6.2 moduli-decay value is
 retained as ``secondary_estimate`` for diagnostic cross-checking.
@@ -295,8 +295,7 @@ class ModuliBaryogenesis:
 
         T1.2 rewiring (THEORY_FIXES_AND_IMPROVEMENTS): the canonical eta_B
         is now the older v18/v24.2 geometric derivation
-        (``cosmology.eta_baryon_geometric`` ~ 6.19e-10, within 3 % of
-        observation), not the Sprint 6.2 retune.  The Sprint 6.2 moduli
+        (``cosmology.eta_baryon_geometric``, computed at the seed in force), not the Sprint 6.2 retune.  The Sprint 6.2 moduli
         decay + G2 topological-dilution value (~2.3e-10) is preserved as
         a ``secondary_estimate`` for cross-checking.
 
@@ -315,7 +314,7 @@ class ModuliBaryogenesis:
                 get_eta_baryon_geometric,
             )
 
-            eta_B = float(get_eta_baryon_geometric())  # ~6.185e-10
+            eta_B = float(get_eta_baryon_geometric())
             eta_B_source = (
                 "BaryonAsymmetryV18 (G2 cycle asymmetry + Jarlskog), "
                 "T1.2 canonical"

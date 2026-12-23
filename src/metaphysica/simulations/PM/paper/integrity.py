@@ -71,6 +71,7 @@ def _arithma_div(a, b):
 def _arithma_inv(a):
     return None if a is None else 1.0 / a
 import math as _math
+from metaphysica.simulations.PM.cosmology.baryon_asymmetry_text import quoted_elsewhere
 
 
 class IntegrityV16_2(SimulationBase):
@@ -451,7 +452,7 @@ class IntegrityV16_2(SimulationBase):
                      "agrees with older <code>physics.theta_qcd = 0</code>"],
                     ["Baryogenesis η_B", "OPEN (no mechanism)",
                      "PARTIAL (factor 2.6) — new module 2.3&times;10⁻¹⁰; canonical "
-                     "<code>cosmology.eta_baryon_geometric = 6.19&times;10⁻¹⁰</code> within 3% of observed",
+                     + quoted_elsewhere(),
                      "Newer <code>baryogenesis.compute_eta_B</code> overdilutes; older derivation remains "
                      "canonical until G<sub>2</sub>-entropy formulation is repaired (Tier 1 T1.2)"],
                     ["Soft SUSY spectrum", "—",

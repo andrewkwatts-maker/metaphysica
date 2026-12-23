@@ -6,13 +6,10 @@ Baryon Asymmetry Geometric Derivation
 Models the baryon-to-photon ratio eta_b with G2 cycle asymmetry + Jarlskog
 invariant.
 
-STATUS: CALIBRATED. Re(T) = 7.086 was chosen to match the BBN baryon
-asymmetry; the racetrack it is attributed to is CALIBRATED at the off-path
-seed b_3 = 24, and no gaugino racetrack exists on Y_7 (CG.5, CG.10). The
-worked numbers below (N_eff = 10 or 20, eta_b ~ 6.05e-10, 1.6 sigma) are the
-arithmetic at the off-path seed b_3 = 24. The code reads b_3 from the live
-seed (43 on the adopted path, Y_7 = Joyce's resolution of T^7/(Z/2)^3), where
-N_eff = 2(b_3 - 14) is no longer 20 and the agreement does not hold.
+STATUS: CALIBRATED. Re(T) = 7.086 was chosen to match the BBN baryon asymmetry
+at b_3 = 24, where the formula gives 6.19e-10 (1.6 sigma). The code reads b_3
+from the seed in force; at b_3 = 43 it gives 6.85e-10 (18 sigma). The statements
+that depend on the path are in `baryon_asymmetry_text.py`.
 chi_eff = 72 is the per-shadow effective index (the K3 reading: chi(K3)
 summed over the n = 3 singular involutions; 144 for both shadows), not the
 Euler characteristic of Y_7, which is 0.
@@ -30,14 +27,12 @@ DERIVATION:
     - Re(T) = 7.086 is the moduli parameter (CALIBRATED to eta_b)
     - k_bary = J / N_eff is built from the Jarlskog invariant
 
-    Key step (written at the off-path seed b_3 = 24): k_bary = J / (b3 - 14) = J / 10
-    - J ~ 3.08e-5 is the Jarlskog invariant (CKM CP violation)
-    - N_eff = b3 - 2*7 = 24 - 14 = 10 (effective baryogenesis cycles at that seed)
-    - The factor 2*7 = 14 accounts for gauge/matter sector absorption
+    N_eff = 2*(b3 - 2*7); the factor 2*7 = 14 is attributed to gauge/matter
+    sector absorption. J ~ 3.08e-5 is the Jarlskog invariant (CKM).
 
 SCIENTIFIC HONESTY:
-    k_bary = J/N_eff is built from the Jarlskog invariant J. At the off-path
-    seed the formula gave sub-2 sigma agreement, but Re(T) = 7.086 was tuned
+    k_bary = J/N_eff is built from the Jarlskog invariant J. At
+    b_3 = 24 the formula gives sub-2 sigma agreement, but Re(T) = 7.086 was tuned
     to the same observable, so the agreement is a calibration, not a test.
 
     Target: (6.12 +/- 0.04) * 10^{-10} (BBN/Planck 2018)
@@ -49,53 +44,9 @@ Dedicated To:
     Our Messiah: Jesus Of Nazareth
 """
 
-# ============================================================================
-# SENSITIVITY ANALYSIS NOTES
-# Output: cosmology.eta_baryon_geometric
-# Deviation at the off-path seed b3 = 24: 1.63 sigma from experimental
-# (BBN/Planck 2018: 6.12 +/- 0.04 x 10^-10). CALIBRATED: Re(T) = 7.086 was
-# tuned to eta_b; at the live seed the deviation is large.
-#
-# Classification: CALIBRATED (formerly "PRECISION FRONTIER")
-#
-# Explanation:
-#   The baryon-to-photon ratio eta_b is derived from G2 cycle asymmetry
-#   combined with the Jarlskog invariant for CP violation:
-#     eta_b = delta_b3 * (b3/chi_eff) * sin(delta_CP) * exp(-Re(T)) * k_bary
-#
-#   Key step (at the off-path seed b3 = 24): k_bary is built as:
-#     k_bary = J / N_eff = J / (b3 - 14) = J / 10
-#   where J ~ 3.08e-5 is the Jarlskog invariant from the CKM sector.
-#
-#   At that seed eta_b ~ 6.05 x 10^-10 vs experimental 6.12 x 10^-10
-#   gave a 1.63 sigma deviation. It is NOT a zero-parameter result:
-#   - Re(T) = 7.086 was chosen to match eta_b (CALIBRATED)
-#   - delta_b3 = 0.12 is asserted, not computed (CALIBRATED)
-#   - the worked N_eff assumes b3 = 24 at the off-path seed; the code reads the live seed
-#
-# Why 1.63 sigma:
-#   - The cycle asymmetry parameter delta_b3 = 0.12 * b3 is approximate
-#     (exact flux mismatch requires lattice G2 computation)
-#   - The factor N_eff = b3 - 14 = 10 assumes exactly 14 cycles are
-#     absorbed by gauge + matter sectors (could be 13 or 15)
-#   - sin(delta_CP) = sin(pi/6) = 0.5 is the leading-order G2 triality
-#     result; the measured delta_CP ~ 1.36 rad (sin ~ 0.98) is larger
-#   - The Re(T) = 7.086 exponential damping is sensitive to moduli
-#
-# Improvement path:
-#   1. Use the measured CKM delta_CP instead of the leading-order pi/6
-#      (this alone would approximately double eta_b, overshooting --
-#      so the balance of corrections matters)
-#   2. Refine N_eff counting with explicit G2 cycle classification
-#   3. Include sphaleron washout effects beyond leading order
-#   4. Incorporate finite-temperature corrections to the moduli potential
-#   5. Cross-validate with deuterium abundance constraints (D/H)
-#
-# Note: the 1.63 sigma figure is at the off-path seed with a calibrated
-# Re(T); it is not a zero-parameter derivation.
-#
-# Status: CALIBRATED
-# ============================================================================
+# Sensitivity: the value rests on Re(T) = 7.086 (tuned to eta_b), on the
+# asserted 0.12, on the 14 absorbed cycles (could be 13 or 15) and on
+# sin(delta_CP) = 0.5, where the measured CKM phase gives about 0.9.
 
 from typing import Dict, Any, List, Optional
 import numpy as np
@@ -107,6 +58,7 @@ from metaphysica.simulations.core.FormulasRegistry import get_registry
 # Get registry SSoT
 _REG = get_registry()
 
+from metaphysica.simulations.PM.cosmology import baryon_asymmetry_text as text
 from metaphysica.simulations.base.simulation_base import (
     SimulationBase,
     SimulationMetadata,
@@ -178,7 +130,8 @@ class BaryonAsymmetryV18(SimulationBase):
             pass
         return RE_T_CALIBRATED
 
-    def __init__(self):
+    def __init__(self, b3: Optional[int] = None):
+        """`b3` evaluates the formula at another seed; default: the live one."""
         super().__init__()
         self._metadata = SimulationMetadata(
             id="baryon_asymmetry_v18",
@@ -189,8 +142,7 @@ class BaryonAsymmetryV18(SimulationBase):
                 "CALIBRATED: baryon-to-photon ratio eta_b from G2 cycle flux "
                 "mismatch (B-L violation), Z3 triality CP phase (sin(pi/6)), "
                 "Jarlskog normalization k_bary = J/N_eff, and moduli damping "
-                "with Re(T) = 7.086 tuned to the observed eta_b. At the off-path "
-                "seed b3 = 24 it gave eta_b ~ 6.05e-10 vs observed 6.12e-10; the "
+                "with Re(T) = 7.086 tuned to the observed eta_b at b3 = 24. The "
                 "code reads b3 from the live seed."
             ),
             section_id="6",
@@ -198,7 +150,7 @@ class BaryonAsymmetryV18(SimulationBase):
         )
 
         # Topology constants from SSoT registry
-        self.elder_kads = _REG.elder_kads  # live seed's b_3 (43 adopted; the worked numbers below used 24)
+        self.elder_kads = text.live_b3() if b3 is None else int(b3)
         # v22 UPDATE: chi_eff_sector = 72 (per-shadow interpretation)
         # Baryon asymmetry occurs at single 4-brane, so use per-sector chi_eff
         self.mephorash_chi = _REG.mephorash_chi  # = 72 (per-sector chi_eff)
@@ -221,17 +173,13 @@ class BaryonAsymmetryV18(SimulationBase):
         #                              baryon asymmetry eta_b ~ 6.1e-10. NOT a
         #                              stationary point of the declared
         #                              racetrack equations.
-        #   computed_vacuum            Re(T) from racetrack_vacuum's solve of
-        #                              those equations: the unique SUSY AdS
-        #                              minimum at 37.85. Selecting it shows
-        #                              plainly what the calibration hides --
-        #                              the moduli damping exp(-Re T) drops by
-        #                              e^{-30.8}, destroying the eta_b match,
-        #                              which is the honest cost of the true
-        #                              vacuum under this baryogenesis model.
+        #   computed_vacuum            the minimum racetrack_vacuum finds in
+        #                              those equations. It finds none at the
+        #                              declared coefficients, so the calibrated
+        #                              value is used and the text says so.
         #
         # The tension between the incumbent Re(T) values (7.086 BBN, 9.865
-        # Higgs, 1.833 geometric, 37.85 vacuum) remains the open problem; the
+        # Higgs, 1.833 geometric) remains the open problem; the
         # fork exists so the paths can be tested instead of argued.
         self.Re_T = self._resolve_re_t()
 
@@ -241,16 +189,10 @@ class BaryonAsymmetryV18(SimulationBase):
         self.J_quark = 3.08e-5
 
         # Effective baryogenesis cycles
-        # N_eff = b3 - 2*compact_dims (= 24 - 14 = 10 at the off-path seed)
-        # The factor 2*7 accounts for gauge + matter sector mode absorption
-        #
-        # Per-shadow framing: with chi_eff = 72 per shadow (doubled suppression
-        # factor b3/chi_eff), N_eff was doubled to keep the eta_B agreement
-        # obtained at the off-path seed b3 = 24:
-        #   chi_eff = 144, N_eff = 10 -> b3/chi_eff = 1/6
-        #   chi_eff = 72,  N_eff = 20 -> b3/chi_eff = 1/3 (doubled), k_bary halved
-        # Net effect: (1/3) * (J/20) = (1/6) * (J/10) - same eta_B at that seed.
-        self.N_eff = 2 * (self.elder_kads - 2 * self.compact_dims)  # = 20 at the off-path seed b3 = 24
+        # The factor 2*7 is attributed to gauge + matter mode absorption. The
+        # leading 2 goes with chi_eff = 72 per shadow: (b3/72) * J/(2n) equals
+        # (b3/144) * J/n at every seed.
+        self.N_eff = 2 * (self.elder_kads - 2 * self.compact_dims)
 
         # Normalization built from the Jarlskog invariant
         # k_bary = J / N_eff
@@ -280,19 +222,12 @@ class BaryonAsymmetryV18(SimulationBase):
         """
         Compute baryon asymmetry from the geometric model.
 
-        Steps (numbers at the off-path seed b3 = 24; the code reads the
-        live seed's b3):
-        1. Cycle asymmetry: delta_b3 = 0.12 * b3 (flux mismatch)
-        2. Suppression: b3/chi_eff (24/72 = 1/3 at the off-path seed)
+        1. Cycle asymmetry: delta_b3 = 0.12 * b3 (flux mismatch, asserted)
+        2. Suppression: b3/chi_eff
         3. CP violation: sin(delta_CP) = sin(pi/6) = 0.5
-        4. Moduli damping: exp(-Re(T)) ~ exp(-7.086) (Re(T) CALIBRATED)
-        5. k_bary = J / N_eff (3.08e-5 / 20 at the off-path seed)
+        4. Moduli damping: exp(-Re(T)) (Re(T) CALIBRATED)
+        5. k_bary = J / N_eff
         6. eta_b = delta_b3 * (b3/chi_eff) * sin(delta_CP) * exp(-Re(T)) * k_bary
-
-        Framing history (at the off-path seed):
-        - chi_eff = 144, N_eff = 10, b3/chi_eff = 1/6
-        - chi_eff = 72 per shadow, N_eff = 20, b3/chi_eff = 1/3
-        Net product (1/3)*(J/20) = (1/6)*(J/10) unchanged.
 
         Returns:
             BaryonAsymmetryResult with all computed values
@@ -301,7 +236,7 @@ class BaryonAsymmetryV18(SimulationBase):
         delta_b3 = self.delta_b3_ratio * self.elder_kads
 
         # Step 2: Suppression factor from chi_eff
-        suppression = self.elder_kads / self.mephorash_chi  # = b3/72 (1/3 at the off-path seed)
+        suppression = self.elder_kads / self.mephorash_chi
 
         # Step 3: CP violation from sterile phase
         cp_factor = np.sin(self.cp_phase)  # = 0.5
@@ -313,14 +248,14 @@ class BaryonAsymmetryV18(SimulationBase):
         eta_raw = delta_b3 * suppression * cp_factor * moduli_damping
 
         # Step 6: normalization built from the Jarlskog invariant
-        # k_bary = J / N_eff = J / (2*(b3 - 2*compact_dims)) (J/20 at the off-path seed)
+        # k_bary = J / N_eff = J / (2*(b3 - 2*compact_dims))
         # Physical: J is the CKM CP violation, N_eff the effective cycles
         k_bary = self.k_bary_derived
 
         # Final asymmetry (CALIBRATED: Re(T) was tuned to eta_b)
         eta_b = eta_raw * k_bary
 
-        # Sigma deviation - NOW A REAL TEST since k_bary is derived!
+        # Not a test of the model: Re(T) was tuned to this observable
         sigma = abs(eta_b - self.eta_experimental) / self.eta_uncertainty
 
         return BaryonAsymmetryResult(
@@ -398,7 +333,7 @@ class BaryonAsymmetryV18(SimulationBase):
             source=self._metadata.id,
             status="DERIVED",
             metadata={
-                "derivation": "k_bary = J / N_eff, N_eff = 2(b3 - 14) (J/20 at the off-path seed b3 = 24)",
+                "derivation": "k_bary = J / N_eff, N_eff = 2(b3 - 14)",
                 "note": "Built from the Jarlskog invariant and the effective cycle count; the eta_b agreement rests on the calibrated Re(T) = 7.086",
                 "type": "geometric_derived",
                 "units": "dimensionless",
@@ -431,6 +366,10 @@ class BaryonAsymmetryV18(SimulationBase):
 
     def get_formulas(self) -> List[Formula]:
         """Return formulas for baryon asymmetry derivation."""
+        out = self.compute_baryon_asymmetry()
+        b3, chi, n_eff = int(self.elder_kads), int(self.mephorash_chi), self.N_eff
+        re_t, damping = "%.4g" % self.Re_T, out.moduli_damping
+        re_t_basis = text.re_t_basis()
         return [
             Formula(
                 id="baryon-asymmetry-cycle-v18",
@@ -439,18 +378,17 @@ class BaryonAsymmetryV18(SimulationBase):
                 plain_text="eta_b = (J/N_eff) * delta_b3 * (b3/chi_eff) * sin(delta_CP) * exp(-Re(T))",
                 category="DERIVED",
                 description=(
-                    "CALIBRATED (Re(T) = 7.086 is tuned to the observed eta_b; the "
-                    "worked numbers are at the off-path seed b3 = 24): baryon asymmetry "
+                    f"{text.re_t_status()} ({re_t_basis}): baryon asymmetry "
                     "eta_b from G2 cycle imbalance with Jarlskog CP violation. Five "
                     "factors: (i) delta_b3 = 0.12*b3 from a torsion-induced flux "
                     "mismatch between associative 3-cycles and coassociative 4-cycles "
                     "(B-L violation; 0.12 asserted); (ii) b3/chi_eff topological "
-                    "suppression (24/72 = 1/3 at the off-path seed); "
-                    "(iii) sin(delta_CP) = sin(pi/6) = 0.5 from Z3 triality of "
-                    "the G2 root system acting on fermion generations; "
-                    "(iv) exp(-Re(T)) = exp(-7.086) moduli damping (Sakharov "
+                    f"suppression ({b3}/{chi} on this path); "
+                    "(iii) sin(delta_CP) = sin(pi/6) = 0.5, attributed to Z3 "
+                    "triality and asserted; "
+                    f"(iv) exp(-Re(T)) = exp(-{re_t}) moduli damping (Sakharov "
                     "condition 3); (v) k_bary = J/N_eff from the CKM Jarlskog "
-                    "invariant (J/20 at the off-path seed). χ<sub>eff</sub> = 72 is "
+                    f"invariant (N_eff = {n_eff} on this path). χ<sub>eff</sub> = 72 is "
                     "the per-shadow effective index (the K3 reading)."
                 ),
                 inputParams=["topology.elder_kads", "topology.mephorash_chi"],
@@ -464,12 +402,12 @@ class BaryonAsymmetryV18(SimulationBase):
                             "formula": r"\Delta b_3 = 0.12 \times b_3"
                         },
                         {
-                            "description": "Topological suppression factor (written at the off-path seed b3 = 24)",
-                            "formula": r"\frac{b_3}{\chi_{\rm eff}} = \frac{24}{72} = \frac{1}{3}"
+                            "description": "Topological suppression factor",
+                            "formula": r"\frac{b_3}{\chi_{\rm eff}} = \frac{%d}{%d} \approx %.3f" % (b3, chi, b3 / chi)
                         },
                         {
                             "description": "CP violation from Jarlskog and moduli damping",
-                            "formula": r"\sin(\delta_{\rm CP}) \times e^{-\text{Re}(T)} = 0.5 \times e^{-7.086}"
+                            "formula": r"\sin(\delta_{\rm CP}) \times e^{-\text{Re}(T)} = 0.5 \times e^{-%s}" % re_t
                         },
                         {
                             "description": "Combine with Jarlskog normalization",
@@ -485,11 +423,11 @@ class BaryonAsymmetryV18(SimulationBase):
                 },
                 terms={
                     "J": "Jarlskog invariant (3.08e-5 from CKM)",
-                    "N_eff": "Effective cycles = 2*(b3 - 14) (20 at the off-path seed b3 = 24, per shadow)",
+                    "N_eff": f"Effective cycles = 2*(b3 - 14) = {n_eff} on this path, per shadow",
                     "delta_b3": "Cycle asymmetry = 0.12 * b3",
                     "chi_eff": "Effective index chi_eff per shadow = 72 (the K3 reading: chi(K3) summed over the n = 3 singular involutions; 144 for both shadows). Not the Euler characteristic of Y_7, which is 0",
-                    "delta_CP": "CP phase pi/6 from Z3 triality of G2 root system (leading-order; measured CKM delta_CP ~ 1.36 rad is larger)",
-                    "Re(T)": "Moduli parameter (7.086, CALIBRATED to the observed eta_b)"
+                    "delta_CP": "CP phase pi/6, attributed to Z3 triality and asserted (measured CKM delta_CP ~ 1.36 rad is larger)",
+                    "Re(T)": f"Moduli parameter: {re_t_basis}"
                 },
                 eml_tree_str=(
                     "ops.mul(ops.div(J_jarlskog, N_eff), "
@@ -507,18 +445,17 @@ class BaryonAsymmetryV18(SimulationBase):
             Formula(
                 id="cp-phase-sterile-v18",
                 label="(6.9)",
-                latex=r"k_{\rm bary} = \frac{J}{N_{\rm eff}} = \frac{J}{2(b_3 - 14)} = \frac{3.08 \times 10^{-5}}{20}",
-                plain_text="k_bary = J / N_eff = J / (2*(b3 - 14)) = 3.08e-5 / 20",
+                latex=r"k_{\rm bary} = \frac{J}{N_{\rm eff}} = \frac{J}{2(b_3 - 14)} = \frac{3.08 \times 10^{-5}}{%d}" % n_eff,
+                plain_text=f"k_bary = J / N_eff = J / (2*(b3 - 14)) = 3.08e-5 / {n_eff}",
                 category="GEOMETRIC",
                 description=(
                     "Baryogenesis normalization built from the CKM Jarlskog "
                     "invariant J ~ 3.08e-5 divided by the effective baryogenesis "
-                    "cycle count N_eff = 2*(b3 - 14), 20 at the off-path seed b3 = 24 "
-                    "(the run reads the live seed's b3). The factor 14 = 2*7 "
+                    f"cycle count N_eff = 2*(b3 - 14) = {n_eff} at b3 = {b3}. The factor 14 = 2*7 "
                     "accounts for 7 gauge-sector and 7 matter-sector modes "
-                    "absorbed during G₂ compactification. At the off-path seed, "
-                    "N<sub>eff</sub> = 20 with chi_eff = 72 per shadow leaves the product "
-                    "(b3/chi_eff)*(J/N_eff) equal to the earlier framing (chi_eff = 144, N_eff = 10)."
+                    "absorbed during G₂ compactification. The product "
+                    "(b3/chi_eff)*(J/N_eff) equals that of the earlier framing "
+                    "(chi_eff = 144, N_eff = b3 - 14) at every seed."
                 ),
                 inputParams=["topology.elder_kads"],
                 outputParams=["cosmology.k_bary_normalization"],
@@ -531,12 +468,12 @@ class BaryonAsymmetryV18(SimulationBase):
                             "formula": r"J = c_1 c_2 c_3^2 s_1 s_2 s_3 \sin\delta \approx 3.08 \times 10^{-5}"
                         },
                         {
-                            "description": "Effective cycles excluding gauge/matter absorption (worked at the off-path seed b3 = 24)",
-                            "formula": r"N_{\rm eff} = 2(b_3 - 2 \times 7) = 2 \times 10 = 20"
+                            "description": "Effective cycles excluding gauge/matter absorption",
+                            "formula": r"N_{\rm eff} = 2(b_3 - 2 \times 7) = 2(%d - 14) = %d" % (b3, n_eff)
                         },
                         {
                             "description": "Baryogenesis normalization",
-                            "formula": r"k_{\rm bary} = \frac{J}{N_{\rm eff}} = \frac{3.08 \times 10^{-5}}{20} = 1.54 \times 10^{-6}"
+                            "formula": r"k_{\rm bary} = \frac{J}{N_{\rm eff}} = \frac{3.08 \times 10^{-5}}{%d} = %s" % (n_eff, text.tex(out.k_bary))
                         }
                     ],
                     "references": [
@@ -548,7 +485,7 @@ class BaryonAsymmetryV18(SimulationBase):
                 },
                 terms={
                     "J": "Jarlskog invariant ~ 3.08×10⁻⁵ (CKM CP violation)",
-                    "N_eff": "2*(b₃ - 14) = 2*10 = 20 at the off-path seed b₃ = 24",
+                    "N_eff": f"2*(b₃ - 14) = {n_eff} at b₃ = {b3}",
                     "2*7": "14 modes absorbed into gauge + matter sectors"
                 },
                 eml_tree_str="ops.div(J_jarlskog, ops.mul(eml_scalar(2.0), ops.sub(b3, eml_scalar(14.0))))",
@@ -560,16 +497,14 @@ class BaryonAsymmetryV18(SimulationBase):
             Formula(
                 id="moduli-damping-v18",
                 label="(6.10)",
-                latex=r"f_{\rm damp} = e^{-\text{Re}(T)} = e^{-7.086} \approx 8.38 \times 10^{-4}",
-                plain_text="f_damp = exp(-Re(T)) = exp(-7.086) ~ 8.38e-4",
+                latex=r"f_{\rm damp} = e^{-\text{Re}(T)} = e^{-%s} \approx %s" % (re_t, text.tex(damping)),
+                plain_text=f"f_damp = exp(-Re(T)) = exp(-{re_t}) ~ {damping:.2e}",
                 category="DERIVED",
                 description=(
-                    "CALIBRATED at the off-path seed b_3 = 24; no gaugino racetrack "
-                    "exists on Y_7 (CG.5, CG.10). Moduli damping factor attributed to "
-                    "KKLT-type volume stabilization. Re(T) = 7.086 was chosen to match "
-                    "the BBN baryon asymmetry; it is not a stationary point of the "
-                    "racetrack superpotential (T_min = 1.4885 in the original text). "
-                    "This provides the out-of-equilibrium condition required by "
+                    f"{text.calibrated()}. Moduli damping factor attributed to "
+                    f"KKLT-type volume stabilization. {re_t_basis}. The original "
+                    "text quoted a racetrack minimum T_min = 1.4885. "
+                    "The factor stands for the departure from equilibrium in "
                     "Sakharov's third condition."
                 ),
                 # T2.3 fix: declare topology.elder_kads as an explicit input —
@@ -590,20 +525,20 @@ class BaryonAsymmetryV18(SimulationBase):
                 derivation={
                     "steps": [
                         {
-                            "description": "Racetrack superpotential (CALIBRATED at the off-path seed b_3 = 24; no gaugino racetrack exists on Y_7: CG.5, CG.10)",
+                            "description": f"Racetrack superpotential ({text.calibrated()})",
                             "formula": r"W = A e^{-aT} - B e^{-bT}"
                         },
                         {
-                            "description": "Minimize the scalar potential to find T_min",
+                            "description": "The minimum quoted in the original text; Re(T) below does not use it",
                             "formula": r"\partial_T V = 0 \Rightarrow T_{\min} = 1.4885"
                         },
                         {
-                            "description": "Re(T) = 7.086, chosen to match the BBN baryon asymmetry (not a stationary point of the racetrack equations)",
-                            "formula": r"\text{Re}(T) = 7.086"
+                            "description": re_t_basis,
+                            "formula": r"\text{Re}(T) = %s" % re_t
                         },
                         {
                             "description": "Exponential suppression (Sakharov condition 3)",
-                            "formula": r"f_{\rm damp} = e^{-7.086} \approx 8.38 \times 10^{-4}"
+                            "formula": r"f_{\rm damp} = e^{-%s} \approx %s" % (re_t, text.tex(damping))
                         }
                     ],
                     "references": [
@@ -616,8 +551,8 @@ class BaryonAsymmetryV18(SimulationBase):
                 terms={
                     "T": "Volume modulus of the G2 compactification",
                     "W": "Racetrack superpotential with two exponentials",
-                    "Re(T)": "Real part of the modulus, 7.086 (CALIBRATED to eta_b; Re(T) is OPEN on Y_7)",
-                    "f_damp": "Exponential suppression ~ 8.38e-4"
+                    "Re(T)": f"Real part of the modulus. {re_t_basis}. Re(T) is OPEN: {text.volume_open()}",
+                    "f_damp": f"Exponential suppression ~ {damping:.2e}"
                 },
                 # Re(T) in the KKLT racetrack is set by the inverse exponent
                 # spacing (a − b) which carries 2π/b_3 factors — Re_T is
@@ -645,7 +580,7 @@ class BaryonAsymmetryV18(SimulationBase):
                 status="CALIBRATED",
                 description=(
                     "Real part of the stabilized Kahler modulus entering the "
-                    "moduli damping factor exp(-Re(T)) = 8.38e-4. CALIBRATED, "
+                    f"moduli damping factor exp(-Re(T)) = {np.exp(-self.Re_T):.2e}. CALIBRATED, "
                     "not derived: the source comment reads 'Re(T) = 7.086 "
                     "chosen to match BBN baryon asymmetry eta_b ~ 6.1e-10', so "
                     "the damping that closes eta_baryon_geometric was fitted "
@@ -669,9 +604,7 @@ class BaryonAsymmetryV18(SimulationBase):
                 status="CALIBRATED",
                 description=(
                     "CALIBRATED: baryon asymmetry from G2 cycle structure + CP violation via "
-                    "leptogenesis at 4-brane intersections, with Re(T) = 7.086 tuned to the "
-                    "observed eta_b; the worked agreement (6.05e-10, 1.6 sigma) was at the "
-                    "off-path seed b3 = 24."
+                    f"leptogenesis at 4-brane intersections. {text.comparison()}"
                 ),
                 experimental_bound=6.12e-10,
                 bound_type="measured",
@@ -695,11 +628,11 @@ class BaryonAsymmetryV18(SimulationBase):
                 name="Baryogenesis Normalization",
                 units="dimensionless",
                 status="DERIVED",
-                description="k_bary = J/N_eff = J/(2*(b3-14)); 3.08×10⁻⁵/20 at the off-path seed b3 = 24 (N_eff = 20, χ_eff = 72 per shadow). The run reads the live seed's b3.",
+                description=f"k_bary = J/N_eff = J/(2*(b3-14)) = 3.08×10⁻⁵/{self.N_eff} at b3 = {int(self.elder_kads)} (χ_eff = 72 per shadow).",
                 no_experimental_value=True,
                 eml_description=(
                     "EML: ops.div(eml_scalar(3.08e-5), ops.mul(eml_scalar(2.0), ops.sub(eml_vec('topology.elder_kads'), "
-                    "eml_scalar(14.0)))) — k_bary = J / N_eff with N_eff = 2(b3 - 14) (20 at the off-path seed b3 = 24). J is the module's own literal "
+                    "eml_scalar(14.0)))) — k_bary = J / N_eff with N_eff = 2(b3 - 14). J is the module's own literal "
                     "3.08e-5 (PDG 2024); it is NOT pdg.J_ckm (3.12e-5) nor the framework's computed "
                     "ckm.jarlskog_invariant (2.915e-5), and the three do not agree. The former string named bare "
                     "J_jarlskog, which is not a registry path."
@@ -727,7 +660,7 @@ class BaryonAsymmetryV18(SimulationBase):
                 name="Sterile CP Phase",
                 units="radians",
                 status="GEOMETRIC",
-                description="G2 triality-linked CP phase δ_CP = π/6 from Z3 triality of the G2 root system.",
+                description="G2 triality-linked CP phase δ_CP = π/6, attributed to Z3 triality; asserted, not computed.",
                 no_experimental_value=True,
                 eml_description=(
                     "EML: ops.div(eml_pi(), eml_scalar(6.0)) — δ_CP_sterile = π/6 from Z₃ triality (a K=4 fibre count would give π/4)"
@@ -737,9 +670,7 @@ class BaryonAsymmetryV18(SimulationBase):
 
     def get_section_content(self) -> Optional[SectionContent]:
         """Return section content for paper."""
-        # Live values for the prose (text only; compute is side-effect free).
-        _live = self.compute_baryon_asymmetry()
-        _b3 = int(self.elder_kads)
+        comparison, re_t_basis = text.comparison(), text.re_t_basis()
         return SectionContent(
             section_id="6",
             subsection_id="6.2.1",
@@ -747,19 +678,14 @@ class BaryonAsymmetryV18(SimulationBase):
             abstract=(
                 "CALIBRATED: the observed matter-antimatter asymmetry \u03b7_b \u2248 6 \u00d7 10\u207b\u00b9\u2070 is "
                 "modelled by a flux mismatch between associative 3-cycles and "
-                "coassociative 4-cycles in the G₂ manifold (Joyce orbifold "
-                "T^7/(Z/2)^3; the TCS attribution is withdrawn, TCS exhibiting "
-                "71 <= b_3 <= 155), coupled with "
+                f"coassociative 4-cycles in the G₂ manifold ({text.construction_in_force()}; "
+                "the TCS attribution is withdrawn), coupled with "
                 "CP violation quantified by the Jarlskog invariant J \u2248 3.08 \u00d7 10\u207b\u2075. "
                 "The cycle imbalance (\u0394b₃ = 0.12 \u00d7 b₃, with 0.12 asserted) provides the B\u2212L "
                 "violation; the CP-violating phase \u03b4_CP = \u03c0/6 is attributed to "
-                "the Z₃ triality symmetry of the G₂ root system acting on the "
-                "Yukawa sector; and moduli damping exp(\u2212Re(T)) supplies the departure "
-                "from equilibrium (Sakharov condition 3), with Re(T) = 7.086 chosen to "
-                "match the observed \u03b7_b. At the off-path seed b₃ = 24 the product gave "
-                "\u03b7_b \u2248 6.05 \u00d7 10\u207b\u00b9\u2070, 1.6\u03c3 from Planck+BBN; "
-                f"at the live seed (b₃ = {_b3}) it gives \u03b7_b = {_live.eta_b:.2e}, "
-                f"{_live.sigma_deviation:.1f}\u03c3 from it."
+                "Z₃ triality and asserted; "
+                "and moduli damping exp(\u2212Re(T)) stands for the departure "
+                f"from equilibrium (Sakharov condition 3). {re_t_basis}. {comparison}"
             ),
             content_blocks=[
                 ContentBlock(
@@ -773,20 +699,18 @@ class BaryonAsymmetryV18(SimulationBase):
                         "at 4-brane intersections in the G₂ compactification. The "
                         "three Sakharov conditions are assigned to distinct geometric "
                         "mechanisms: (1) B\u2212L violation from the cycle asymmetry "
-                        f"\u0394b₃ = 0.12 \u00d7 b₃, a flux mismatch between the {int(_REG.elder_kads)} associative "
-                        "3-cycles and the coassociative 4-cycles of the G₂ manifold (Joyce orbifold). "
+                        f"\u0394b₃ = 0.12 \u00d7 b₃, a flux mismatch between the {int(self.elder_kads)} associative "
+                        "3-cycles and the coassociative 4-cycles of the G₂ manifold. "
                         "OFF-PATH: the earlier text located the mechanism in torsion in the neck "
-                        "region of a twisted connected sum; Joyce's orbifold resolution has no such "
-                        "neck, and the 0.12 is asserted, not computed; (2) CP violation enters "
+                        "region of a twisted connected sum, which this model does not use, "
+                        "and the 0.12 is asserted, not computed; (2) CP violation enters "
                         "through the Jarlskog invariant J \u2248 3.08 \u00d7 10\u207b\u2075, with the "
-                        "leading-order CP phase \u03b4_CP = \u03c0/6 determined by the "
-                        "Z₃ triality symmetry of G₂ (the three roots of the G₂ "
-                        "Dynkin diagram permute the three fermion generations, "
-                        "imposing a 2\u03c0/6 = \u03c0/3 phase rotation whose sine gives "
-                        "sin(\u03c0/6) = 0.5); (3) departure from thermal equilibrium "
+                        "CP phase \u03b4_CP = \u03c0/6 (sin \u03b4_CP = 0.5) attributed to Z₃ "
+                        "triality; no computation of it exists here; "
+                        "(3) departure from thermal equilibrium "
                         "via moduli damping exp(\u2212Re(T)), attributed to KKLT-type "
-                        "stabilization of the volume modulus (CALIBRATED; Re(T) is OPEN "
-                        "on Y₇, CG.6)."
+                        "stabilization of the volume modulus. Re(T) is OPEN: "
+                        f"{text.volume_open()}."
                     )
                 ),
                 ContentBlock(
@@ -814,7 +738,7 @@ class BaryonAsymmetryV18(SimulationBase):
                         "The normalization constant k_bary is built from the "
                         "Jarlskog invariant J divided by the number of effective "
                         "baryogenesis cycles N_eff = 2 \u00d7 (b₃ \u2212 14) "
-                        f"(20 at the off-path seed b₃ = 24; {self.N_eff} at the live seed). "
+                        f"({self.N_eff} at b₃ = {int(self.elder_kads)}). "
                         "The factor 2 \u00d7 7 = 14 accounts for mode absorption into the gauge and "
                         "matter sectors during compactification. This replaces the "
                         "earlier phenomenological calibration constant with a quantity "
@@ -833,16 +757,13 @@ class BaryonAsymmetryV18(SimulationBase):
                 ContentBlock(
                     type="paragraph",
                     content=(
-                        "CALIBRATED at the off-path seed b₃ = 24; no gaugino racetrack exists on "
-                        "Y₇ (CG.5, CG.10). The exponential suppression exp(\u2212Re(T)) is attributed "
-                        "to stabilization of the volume modulus T via a racetrack "
-                        "superpotential W = A\u00b7exp(\u2212aT) + B\u00b7exp(\u2212bT). At the minimum "
-                        "T_min = 1.4885 the moduli mass m_T is heavy enough to "
-                        "suppress late-time baryogenesis; Re(T) = 7.086 was chosen to give "
-                        "the observed \u03b7_b and is not a stationary point of the racetrack "
-                        "equations. On Y₇ Re(T) is an OPEN modulus (CG.6). This "
-                        "exponential factor represents the departure from thermal "
-                        "equilibrium required by Sakharov's third condition."
+                        f"{text.calibrated('b₃', 'Y₇')}. The exponential suppression "
+                        "exp(\u2212Re(T)) is attributed to stabilization of the volume modulus "
+                        "T via a racetrack superpotential "
+                        "W = A\u00b7exp(\u2212aT) + B\u00b7exp(\u2212bT), for which the original "
+                        f"text quoted a minimum T_min = 1.4885. {re_t_basis}. Re(T) is an "
+                        f"OPEN modulus: {text.volume_open()}. This factor stands for the "
+                        "departure from thermal equilibrium in Sakharov's third condition."
                     )
                 ),
                 ContentBlock(
@@ -851,18 +772,13 @@ class BaryonAsymmetryV18(SimulationBase):
                 ),
                 ContentBlock(
                     type="callout",
-                    callout_type="success",
+                    callout_type="info" if text.agrees() else "warning",
                     title="A Calibration, Not a Zero-Parameter Prediction",
                     content=(
-                        "Re(T) = 7.086 was chosen to match the observed \u03b7_b, so this is a "
-                        "CALIBRATION. The normalization "
+                        f"{re_t_basis}. The normalization "
                         "k_bary = J/N_eff uses the Jarlskog invariant (J \u2248 3.08 \u00d7 10\u207b\u2075 from CKM) "
-                        "and N_eff = 2 \u00d7 (b₃ \u2212 14) effective baryogenesis cycles "
-                        "(20 at the off-path seed b₃ = 24). At that seed the product gave "
-                        "\u03b7_b \u2248 6.05 \u00d7 10\u207b\u00b9\u2070, 1.6\u03c3 from the Planck+BBN measurement "
-                        "(6.12 \u00b1 0.04) \u00d7 10\u207b\u00b9\u2070; "
-                        f"at the live seed (b₃ = {_b3}) it gives {_live.eta_b:.2e}, "
-                        f"{_live.sigma_deviation:.1f}\u03c3 away."
+                        f"and N_eff = 2 \u00d7 (b₃ \u2212 14) = {self.N_eff} effective baryogenesis "
+                        f"cycles. {comparison}"
                     )
                 ),
                 ContentBlock(
@@ -873,12 +789,8 @@ class BaryonAsymmetryV18(SimulationBase):
                     type="paragraph",
                     content=(
                         "The baryon-to-photon ratio \u03b7_b is compared "
-                        "against the Planck 2018 + BBN combined measurement. At the "
-                        "off-path seed b₃ = 24 (\u03c7_eff = 72 per shadow) the agreement was at "
-                        "the sub-2\u03c3 level, but one input, Re(T) = 7.086, was tuned to this "
-                        "observable, so the agreement does not test the mechanism. "
-                        f"At the live seed (b₃ = {_b3}) the product is "
-                        f"{_live.sigma_deviation:.1f}\u03c3 from the measurement."
+                        "against the Planck 2018 + BBN combined measurement, "
+                        f"(6.12 \u00b1 0.04) \u00d7 10\u207b\u00b9\u2070. {text.verdict()}"
                     )
                 ),
             ],
@@ -941,6 +853,8 @@ class BaryonAsymmetryV18(SimulationBase):
         eta_exp = self.eta_experimental
         eta_sigma = self.eta_uncertainty
         dev = abs(eta_pred - eta_exp) / eta_sigma
+        factors = (result.delta_b3_ratio, self.J_quark, result.cp_phase_sin,
+                   result.moduli_damping)
 
         return [
             {
@@ -960,14 +874,15 @@ class BaryonAsymmetryV18(SimulationBase):
             {
                 "id": "CERT_SAKHAROV_CONDITIONS",
                 "assertion": (
-                    "Derivation satisfies Sakharov conditions: "
-                    "(1) B violation from cycle asymmetry, "
-                    "(2) CP violation from Jarlskog invariant, "
-                    "(3) Out of equilibrium from moduli damping exp(-Re(T))"
+                    "The formula has a nonzero factor for each Sakharov condition: "
+                    "(1) B violation: cycle asymmetry, "
+                    "(2) CP violation: Jarlskog invariant and sin(delta_CP), "
+                    "(3) departure from equilibrium: exp(-Re(T)). "
+                    "It does not show that the conditions are met"
                 ),
                 "condition": "all_three_sakharov_conditions_present",
                 "tolerance": 0.0,
-                "status": "PASS",
+                "status": "PASS" if all(factors) else "FAIL",
                 "wolfram_query": None,
                 "wolfram_result": "OFFLINE",
                 "sector": "cosmology"
@@ -1125,12 +1040,8 @@ def get_eta_baryon_geometric() -> float:
     asymmetry + Jarlskog model (see :class:`BaryonAsymmetryV18`). It is
     CALIBRATED: Re(T) = 7.086 was tuned to the observed eta_b.
 
-    With the default inputs (b3 from the live seed, chi_eff = 72 per
-    shadow -- the K3 reading, J = 3.08e-5, Re(T) = 7.086, delta_CP = pi/6,
-    delta_b3 = 0.12*b3, N_eff = 2(b3 - 14)) it returned eta_b ~ 6.185e-10
-    at the off-path seed b3 = 24 (N_eff = 20), 1.6 sigma from the
-    Planck+BBN measurement (6.12 +/- 0.04) x 10^-10. At the adopted seed
-    N_eff changes and that agreement does not hold.
+    It is evaluated at the seed in force: 6.19e-10 (1.6 sigma) at b3 = 24,
+    where Re(T) was tuned, and 6.85e-10 (18 sigma) at b3 = 43.
 
     Used by :func:`metaphysica.simulations.PM.cosmology.baryogenesis.\
 get_baryogenesis` as the canonical source for eta_B (the moduli-decay +
@@ -1143,47 +1054,12 @@ get_baryogenesis` as the canonical source for eta_B (the moduli-decay +
 
 def run_baryon_demo():
     """Standalone demonstration."""
-    print("=" * 70)
-    print("Baryon Asymmetry Geometric Derivation v19.0")
-    print("FULLY DERIVED - k_bary from Jarlskog Invariant!")
-    print("=" * 70)
-
     sim = BaryonAsymmetryV18()
     result = sim.compute_baryon_asymmetry()
-
-    print(f"\n1. Topological Inputs:")
-    print(f"   b3 = {sim.elder_kads}")
-    print(f"   chi_eff = {sim.mephorash_chi}")
-    print(f"   compact_dims = {sim.compact_dims}")
-    print(f"   delta_b3_ratio = {sim.delta_b3_ratio:.2f}")
-    print(f"   delta_CP = pi/6 = {sim.cp_phase:.4f} rad")
-    print(f"   Re(T) = {sim.Re_T}")
-
-    print(f"\n2. Jarlskog Derivation:")
-    print(f"   J (Jarlskog) = {sim.J_quark:.2e} (from CKM)")
-    print(f"   N_eff = b3 - 2*7 = {sim.N_eff}")
-    print(f"   k_bary = J / N_eff = {result.k_bary:.2e} [DERIVED!]")
-
-    print(f"\n3. Derivation Chain:")
-    print(f"   Cycle asymmetry = {result.delta_b3_ratio:.2f}")
-    print(f"   Suppression (b3/chi_eff) = {sim.elder_kads/sim.mephorash_chi:.4f}")
-    print(f"   CP factor sin(delta_CP) = {result.cp_phase_sin:.2f}")
-    print(f"   Moduli damping = {result.moduli_damping:.2e}")
-
-    print(f"\n4. Result:")
-    print(f"   eta_b (predicted) = {result.eta_b:.2e}")
-    print(f"   eta_b (BBN/Planck) = {sim.eta_experimental:.2e} +/- {sim.eta_uncertainty:.2e}")
-    print(f"   sigma deviation = {result.sigma_deviation:.2f}")
-    pct_error = 100 * abs(result.eta_b - sim.eta_experimental) / sim.eta_experimental
-    print(f"   Percent error = {pct_error:.2f}%")
-
-    print(f"\n5. Zero Free Parameters Assessment:")
-    print(f"   k_bary = J/10 is DERIVED from Jarlskog + topology")
-    print(f"   No calibration constants in this derivation!")
-    if result.sigma_deviation < 2.0:
-        print(f"   [OK] Sub-2 sigma agreement with BBN observations")
-
-    print("\n" + "=" * 70)
+    print(f"b3 = {sim.elder_kads}, chi_eff = {sim.mephorash_chi}, "
+          f"N_eff = {sim.N_eff}, Re(T) = {sim.Re_T} ({text.re_t_status()})")
+    print(text.comparison())
+    print(text.verdict())
     return result
 
 

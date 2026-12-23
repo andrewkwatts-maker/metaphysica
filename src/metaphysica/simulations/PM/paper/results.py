@@ -77,6 +77,7 @@ def _arithma_div(a, b):
 def _arithma_inv(a):
     return None if a is None else 1.0 / a
 import math as _math
+from metaphysica.simulations.PM.cosmology.baryon_asymmetry_text import quoted_elsewhere
 from metaphysica.simulations.PM.geometry.geometry_narration import render as _render
 from metaphysica.simulations.PM.paper import results_text as _text
 from metaphysica.simulations.PM.paper.core_text import _fit_text
@@ -575,7 +576,7 @@ class ResultsV16_2(SimulationBase):
                     "<Normal>η_B = "
                     "2.3&times;10⁻¹⁰</Normal>, "
                     "a factor 2.6 below the observed 6&times;10⁻¹⁰. The older "
-                    "<code>cosmology.eta_baryon_geometric = 6.19&times;10⁻¹⁰</code> sits within 3%. "
+                    + quoted_elsewhere() + ". "
                     "Status: <strong>PARTIAL (factor 2.6)</strong>.",
                     "<strong>H<sub>0</sub> and S<sub>8</sub> tensions.</strong> Sprint 5.5's "
                     "<code>cosmological_tensions</code> module asserts that a mirror-sector dark-energy "

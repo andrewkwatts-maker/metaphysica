@@ -208,7 +208,13 @@ FORKS: Dict[str, Fork] = {
                     "either Kahler slope, so moduli stabilisation is asserted "
                     "rather than solved, and the Higgs sector separately "
                     "inverts m_H to obtain a different Re(T) -- the "
-                    "three-way tension stays open."
+                    "three-way tension stays open.\n"
+                    "WHY CURRENT: no derivation of Re(T) exists to replace "
+                    "it, so an open modulus is stated as an input. Matching "
+                    "eta_b is not a reason: the value was tuned to it."
+                ),
+                kill_condition=(
+                    "A potential this Y_7 does have fixes Re(T), at any value."
                 ),
                 adopted=True,
             ),
@@ -228,7 +234,15 @@ FORKS: Dict[str, Fork] = {
                     "it is the reason this branch exists.\n"
                     "DEMOTED 2026-10-01 (D-015): the declared racetrack is "
                     "not a potential Y_7 has (CG.5, CG.10), so its vacuum is "
-                    "not this geometry's Re(T). Runnable for comparison."
+                    "not this geometry's Re(T). Runnable for comparison.\n"
+                    "WHAT HAPPENS NOW (2026-12-23): with n_gen = 3 the solver "
+                    "returns no minimum on any b3_seed option, so the "
+                    "baryogenesis sector falls back to the calibrated value "
+                    "and eta_b does not move. The e^{-31} above describes "
+                    "the earlier vacuum.\n"
+                    "REOPENS IF: a confining gauge sector is shown to exist "
+                    "on Y_7, against CG.5 and CG.10, and its own racetrack "
+                    "has a minimum."
                 ),
                 status=DISABLED,
             ),
