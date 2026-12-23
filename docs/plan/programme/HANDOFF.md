@@ -1,4 +1,13 @@
-Next step: if the owner has approved the commits under "Blocked", rerun `tests/testground`, commit them, then start Phase 4 W2c. If not, continue Phase 3 item 2 of `docs/plan/programme/PLAN_2026-12-23.md` with `appendix_h`, the next file by typed-value count, then the other appendices and `foundations`. Follow the method under "Making a section follow the path".
+Next step: classify the codimension-7 points of the 35 orbifold classes that have unfolded SU(3) and SU(2) loci (closure search, lead 2 in `docs/plan/programme/search/CLOSURE_SCORES_2.md`). Write and commit the rules as a new gates file before looking at any class. If the owner has approved the commits under "Blocked", do those first: rerun `tests/testground`, commit, then Phase 4 W2c.
+
+After that: Phase 3 item 2 of `docs/plan/programme/PLAN_2026-12-23.md`, appendices s, q, p and d_alignment, then `foundations`.
+
+Closure search (owner's direction, 2026-12-23: widen the searches, improve and check the geometric solutions, check the master actions, find closed paths)
+- **Round 2 is done and no path closes.** Rules `search/CLOSURE_GATES_2.md` (never edit), result `search/CLOSURE_SCORES_2.md`, table in `modelspace/closure_table.py`. The hyperbolic 7-manifold goes furthest without a failure (to K5), on one paper we have not recomputed; it has no SU(3) or SU(2).
+- Code: `modelspace/volume_sources.py`, `flux_relaxation.py`, `condensing_loci.py`; `tests/actions_independent/` derives the actions again.
+- The S3 scan writes one record per class: `D:\ClaudeScratch\metaphysica\r2\s3.jsonl`, made by `scripts/scan_condensing_loci.py`. Clean and folded loci: a locus is unfolded if `exceptional[0]` equals k - 1 in the D-028 record.
+- Lead 1, hyperbolic 7-spaces with singular loci, is not started and has no known example here.
+- `moduli_scaling_screen.py` now says "no_de_sitter_minimum" where it said "undetermined".
 
 End goal and route (the owner asked on 2026-12-23 for end goals, status updates and a commit and push per working feature)
 - End goal: release R1. One default path, paper and site text that follow the selected path, green suite and CI, then PyPI and the live site.
@@ -16,7 +25,7 @@ Notes for the remaining sections
 - A module-level `_REG` is the registry of the first seed. Read the seed per call, as `results_text.live_b3()` does.
 - Reuse `cosmology/cosmology_intro_text.py`: `construction_in_force()`, `no_racetrack()`, `calibrated()`, `volume_open()`, `bridges()`, `published_w0_note()`.
 - Tests: give each parallel pytest process its own `--basetemp`; sharing one makes unrelated tests fail with FileNotFoundError. Run one process per path case. A certificate render takes 30 s or more per case.
-- Typed-value counts, highest first: `appendix_h` 24, appendices s, q, p and d_alignment 20 each, `foundations` 15.
+- Typed-value counts, highest first: appendices s, q, p and d_alignment 20 each, `foundations` 15.
 - Always include `tests/test_value_context_audit.py` in the affected tests: a new text module with a bare 144, 288, 125, 163 or 137.036 fails it. `226428e` was pushed with four such literals; `6ff42f8` fixed them.
 - A formula's title is its description up to the first full stop, so start the description with a sentence that has no decimal number.
 - A test that calls `run()` sets b_3 in the shared `PMRegistry`; give it an instance of its own and restore the old one, as `test_speed_of_light_follows_path.py` does.
@@ -39,6 +48,7 @@ State on 2026-12-23
 - **Phase 3, item 2: `predictions_aggregator.py` (Section 6) is done** (`226428e`), through the new `paper/predictions_text.py`. Rows, status words, certificates and gates are computed for the selection in force; build values are bound spans. Withdrawn numbers are gone, among them two typed proton lifetimes, Delta N_eff 0.08-0.16 (the formula gives 0.32) and a phase of 1e-10 rad (the formula gives 4e8). `run()` values did not change. The ordering certificate reads the registry when certificates are collected, because `spectral.hierarchy` is written in Phase 6 of the run, after this module; it now FAILS, since the build publishes two orderings (see "Waiting for the owner"). No build has run on it.
 - **Phase 3, item 2: `speed_of_light.py` (Section 5.8) is done** (`4d9589b`), through the new `cosmology/speed_of_light_text.py`. The section says the chain is a fit made at b_3 = 24 (299,792,423 m/s there, 179,077,057 m/s on the default seed) and cannot be a prediction, since c is exact by definition. All seven formulas are FITTED. Three display rows in `FormulasRegistry.py` compute their arithmetic. `run()` values did not change. 66 new cases pass. Of the 60 dependent test files, 39 finished with 985 passed and one failure, the audit, since fixed; a first run over all 60 hit its time limit with no failure up to `test_flux_quantization.py`. No build has run on it.
 - **Phase 3, item 2: `appendix_z_terminal_ledger.py` is done** (`31c08c8`), through the new `appendices/appendix_z_text.py`. One computed ledger table replaces the typed b_3 = 24 arithmetic; certificates and gate G03 are live, so most now FAIL on the default seed (closure 307 against 288). The "zero free parameters" certificate FAILS on every seed, because 4040 is a fitted scale. `run()` values did not change. The trees of `c05m-manifold-tax`, `c37cp-strong-cp-lock` and `c42g-gravitational-anchor` stay false off b_3 = 24: correcting them would remove their b_3 root. 68 new cases pass; the related test files gave 601 passed and 17 setup errors, traced to `test_cosmology_wa_fitted.py` leaving b_3 locked in the shared registry and fixed in `6ff42f8`. No build has run on it.
+- **Phase 3, item 2: `appendix_h_288_roots.py` is done** (`23415cd`), through the new `appendices/appendix_h_text.py`. The root count is stated as a chosen balance; G03, G06, G08 and two certificates now show as failed on the default path. `run()` numbers did not change. The affected tests pass. No build has run on it.
 - Slow tests, one process each: `test_ssot_full_compliance.py` (6 min), `test_preferred_path_and_switches.py` (13 to 15 min) and `test_switch_search.py` (26 min, with other suites running).
 - **Owner rules, 2026-12-23:** reason from the geometry and do not fit; use switches to explore, and leave a note at each end point saying why it fails and why the current path is best. The first lead and its terms are in `design/P8_GENERALIZED_DESCENTS.md`, "Reasons before numbers". The work item is Phase 3 item 6 in the plan.
 - **Owner request, 2026-12-23, not started:** a range of seeds, descents and scales as switches, and generalized formulas and simulations with an A/B guard. Proposal and three owner decisions: `design/P8_GENERALIZED_DESCENTS.md`.
@@ -83,6 +93,7 @@ Second opinions (owner, 2026-12-23)
 - Overview page for the owner: https://claude.ai/artifact/Xsmb773BkXUY5wM7yGt8nY (source `D:\ClaudeScratch\metaphysica\artifact\index.html`).
 
 Waiting for the owner
+- **Higgs vacuum energy:** the declared potential gives about -10^8 GeV^4 at its minimum, about 55 orders above dark energy, and the expansion history leaves it out. Declare a cancelling constant (recommended; one more tuned input), or list it as a known failure?
 - `GEMINI_API_KEY` in the user environment.
 - The commits listed under "Blocked".
 - `L1` or `L2`: they tie, and only a ruling or a new gate fixed in advance can separate them.
@@ -100,6 +111,8 @@ Waiting for the owner
 - Torsion pins: 24 or the live b3 (SP14). Section 10 of `design/P8_MODEL_SEARCH.md`.
 
 Defects found, not fixed
+- The design table calls `R` and `psi_kin` in the 4D action reductions; the engine labels them DECLARED, and no 4D term is derived from 26D or 13D.
+- The gamma check uses a coupling of sigma to matter that the 4D action does not contain.
 - `theories/pm/results.py:118` (a blocked file) counts a gate as passed only if its result is the string "PASS". An agent counted 36 gate rows that publish True, which read as not passed; the count is not rechecked.
 - `paper/discussion.py:227` types eta = 0.113, the b3 = 24 value; the live one is `predictions_text.dispersion_coupling()`, 0.035.
 - M_GUT is 6.32e15 in the build, while older text quotes 2.1e16.
