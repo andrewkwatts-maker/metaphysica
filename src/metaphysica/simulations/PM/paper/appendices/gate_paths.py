@@ -84,9 +84,12 @@ def resolve_selection(model_data: Mapping[str, Any]) -> Dict[str, str]:
     given: Optional[Dict[str, str]] = model_data.get("selection")  # type: ignore
     if given is not None:
         return dict(given)
-    from metaphysica.simulations.core.variants import active_selection
+    from metaphysica.simulations.core.variants import active_selection, resolve
 
-    return active_selection()
+    selection = active_selection()          # a listing, not counted as reads
+    premises = {fork for needs in PREMISES.values() for fork in needs}
+    selection.update((fork, resolve(fork)) for fork in sorted(premises))
+    return selection
 
 
 def path_id(selection: Mapping[str, str]) -> str:

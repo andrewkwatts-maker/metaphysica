@@ -14,7 +14,7 @@ import os
 import uuid
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Mapping, Optional
 
 from metaphysica.testground.constraints import (
     Constraint,
@@ -254,18 +254,28 @@ def untracked():
         _CLOSED_GATE_READS.update(saved[1])
 
 
-def write_reads(directory: Any) -> Path:
+def read_counters() -> Dict[str, Dict[str, int]]:
+    """Both counters, in the form `write_reads` writes."""
+    return {"reads": reads(), "closed_gate_reads": closed_gate_reads()}
+
+
+def write_reads(directory: Any,
+                since: Optional[Mapping[str, Mapping[str, int]]] = None) -> Path:
     """Write this process's counters to <directory>/<pid>-<uuid>.json.
 
-    The uuid matters: Windows reuses PIDs within one build, and a bare
-    <pid>.json let a later step overwrite an earlier step's reads.
+    *since* is an earlier `read_counters`; its counts are left out. The uuid
+    matters: Windows reuses PIDs within one build, and a bare <pid>.json let
+    a later step overwrite an earlier step's reads.
     """
+    counters = read_counters()
+    for key, earlier in (since or {}).items():
+        counters[key] = {f: n - earlier.get(f, 0)
+                         for f, n in counters[key].items()
+                         if n > earlier.get(f, 0)}
     out = Path(directory)
     out.mkdir(parents=True, exist_ok=True)
     path = out / ("%d-%s.json" % (os.getpid(), uuid.uuid4().hex))
-    path.write_text(json.dumps({"reads": reads(),
-                                "closed_gate_reads": closed_gate_reads()},
-                               sort_keys=True), encoding="utf-8")
+    path.write_text(json.dumps(counters, sort_keys=True), encoding="utf-8")
     return path
 
 
