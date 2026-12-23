@@ -3,38 +3,17 @@
 Appendix P: G2 Holonomy Mathematics
 ===================================
 
-A pedagogical introduction to G2 holonomy following the eigenchris YouTube style:
-step-by-step, intuitive derivations building from first principles.
+A step-by-step introduction to G2 holonomy: octonions, the 3-form and 4-form,
+the holonomy condition, calibrated cycles, and what the path in force does and
+does not get from them. Numbers and wording that depend on the selection are in
+`appendix_p_text.py` and are read on every call.
 
-STATUS ON THE ADOPTED PATH: the internal space Y_7 is Joyce's resolution of
-T^7/(Z/2)^3, with (b_2, b_3) = (12, 43), b_3 = 7 + 3 b_2, and
-n_gen = b_2/4 = 3 (the singular involutions). Two formulas here were written
-for the off-path seed b_3 = 24 and are labelled OFF-PATH: b_3 = chi_eff/2
-(P.11/P.12) and n_gen = b_3/8 (P.12/P.13). run() still computes
-g2_holonomy.n_gen = b_3 / 8, which is 5.375 at b_3 = 43 -- not an integer, so
-not a generation count; the value is kept, FALSIFIED, and labelled ABANDONED /
-OFF-PATH (n_gen_source = b3_over_dim_O). chi_eff = 2 x sum chi(K3) = 48 n (the K3 reading, D-015) is
-not the Euler characteristic of Y_7, which is 0.
-
-This appendix provides the mathematical foundations for understanding why G2
-holonomy is special in the Principia Metaphysica framework:
-
-1. Octonions and G2 as their automorphism group
-2. G2 as a subgroup of SO(7)
-3. The associative 3-form and coassociative 4-form
-4. Holonomy condition and Ricci-flatness
-5. Special calibrated cycles
-6. Betti numbers and fermion generations
-
-Key insight: G2 holonomy manifolds are the unique 7-dimensional spaces that:
-- Are Ricci-flat (solve vacuum Einstein equations)
-- Admit a parallel spinor (preserve N=1 supersymmetry)
-- Support special calibrated submanifolds (give gauge groups and matter)
+run() still computes g2_holonomy.n_gen = b3 / 8, the retired route; the value
+is kept, FALSIFIED and labelled ABANDONED / OFF-PATH.
 
 References:
 - Joyce, D. (2000) "Compact Manifolds with Special Holonomy"
 - Bryant, R. (1987) "Metrics with Exceptional Holonomy"
-- eigenchris YouTube "Tensor Calculus" and "Spinors for Beginners" series
 - Karigiannis, S. (2009) "Flows of G2 Structures"
 
 Copyright (c) 2025-2026 Andrew Keith Watts. All rights reserved.
@@ -44,14 +23,10 @@ Dedicated To:
     Our Messiah: Jesus Of Nazareth
 """
 
-import numpy as np
+from datetime import datetime
 from typing import Dict, Any, List, Optional
-import sys
-import os
 
-# Add parent directories to path for imports
-project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-sys.path.insert(0, project_root)
+import numpy as np
 
 from metaphysica.simulations.base import (
     SimulationBase,
@@ -60,42 +35,537 @@ from metaphysica.simulations.base import (
     Parameter,
     SectionContent,
     ContentBlock,
-    ReferenceEntry,
-    FoundationEntry,
 )
-try:  # pragma: no cover - optional during early migration
-    # Probed, not merely imported: a stub arithma imports cleanly and
-    # binds Expression to None, which `except ImportError` cannot see.
-    from metaphysica.simulations.core.arithma_backend import ARITHMA as _A
-    if _A is None:
-        raise ImportError('arithma backend is not usable')
-    def _arithma_num(v):
-        return _A.Expression.number(float(v))
-except Exception:  # pragma: no cover
-    _A = None  # type: ignore[assignment]
-    def _arithma_num(v):
-        return None
-from metaphysica.simulations.core.eml_integration import (
-    eml_scalar as _eml_scalar,
-    eml_add as _eml_add,
-    eml_sub as _eml_sub,
-    eml_mul as _eml_mul,
-    eml_div as _eml_div,
-)
-def _arithma_add(a, b):
-    return None if a is None or b is None else a + b
-def _arithma_sub(a, b):
-    return None if a is None or b is None else a - b
-def _arithma_mul(a, b):
-    return None if a is None or b is None else a * b
-def _arithma_div(a, b):
-    return None if a is None or b is None else a / b
+from metaphysica.simulations.core.triple_helpers import closed_form
+from metaphysica.simulations.PM.geometry.geometry_narration import render
+from metaphysica.simulations.PM.paper.appendices import appendix_p_text as text
+
+PHI_LATEX = (r"\phi = dx^{123} + dx^{145} + dx^{167} + dx^{246} - dx^{257} "
+             r"- dx^{347} - dx^{356}")
+PSI_LATEX = (r"\psi = *\phi = dx^{4567} + dx^{2367} + dx^{2345} + dx^{1357} "
+             r"- dx^{1346} - dx^{1256} - dx^{1247}")
+AUT_LATEX = (r"G_2 = \text{Aut}(\mathbb{O}) = \{ g \in GL(8,\mathbb{R}) : "
+             r"g(xy) = g(x)g(y), \, g(1) = 1 \}")
+SUBGROUP_LATEX = (r"G_2 \subset SO(7), \quad \dim(G_2) = 14, "
+                  r"\quad \dim(SO(7)) = 21")
+SU3_LATEX = (r"\text{M2 on } \Sigma^3 \to \text{instanton}, \quad "
+             r"SU(3)_C \not\leftarrow \text{M2 on } \Sigma^3")
+SU2_LATEX = (r"\text{M5 on } \Sigma^4 \to \text{string}, \quad "
+             r"SU(2)_L \not\leftarrow \text{M5 on } \Sigma^4")
 
 
-def _geo(template: str, register: str = "plain") -> str:
-    """Fill a geometry phrase from the live seed (geometry_narration.render)."""
-    from metaphysica.simulations.PM.geometry.geometry_narration import render
-    return render(template, register)
+FORMULA_REFS = (
+    "g2-3form-definition-v19", "g2-4form-definition-v19",
+    "g2-as-so7-subgroup-v19", "g2-holonomy-condition-v19",
+    "g2-ricci-flat-v19", "octonion-multiplication-v19", "g2-automorphism-v19",
+    "associative-3cycle-v19", "coassociative-4cycle-v19",
+    "betti-number-relation-v19", "b3-from-euler-v19",
+    "generations-b3-over-8-abandoned",
+)
+
+
+def _para(content: str) -> ContentBlock:
+    return ContentBlock(type="paragraph", content=content)
+
+
+def _head(content: str) -> ContentBlock:
+    return ContentBlock(type="subsection", content=content)
+
+
+def _eq(content: str, formula_id: str, label: str) -> ContentBlock:
+    return ContentBlock(type="formula", content=content,
+                        formula_id=formula_id, label=label)
+
+
+def _latex_b3_8(b3: int) -> str:
+    relation = r"\in" if b3 % 8 == 0 else r"\notin"
+    return (r"\frac{b_3}{8} = \frac{%d}{8} = %g %s \mathbb{Z}"
+            % (b3, b3 / 8, relation))
+
+
+def _latex_euler(g: text.Geometry) -> str:
+    relation = "=" if 2 * g.b3 == g.chi else r"\neq"
+    return (r"\frac{\chi_{\text{eff}}}{2} = \frac{%d}{2} = %g %s b_3 = %d"
+            % (g.chi, g.chi / 2, relation, g.b3))
+
+
+# ------------------------------------------------------------ section blocks
+def _intro_blocks(g: text.Geometry) -> List[ContentBlock]:
+    return [
+        _para("This appendix introduces G2 holonomy, the geometry the "
+              "Principia Metaphysica compactification from 26D to 4D asks of "
+              "its seven internal dimensions, building intuition before "
+              "formal definitions."),
+        _para(text.status(g)),
+        _head("P.1 What G2 Holonomy Gives"),
+        _para("A compactification that keeps supersymmetry asks three things "
+              "of the internal space:"),
+        ContentBlock(type="list", content=text.requirements()),
+        _para(text.uniqueness()),
+    ]
+
+
+def _algebra_blocks(g: text.Geometry) -> List[ContentBlock]:
+    return [
+        _head("P.2 Octonions: The Foundation"),
+        _para("To understand G2, we start with the octonions O. Just as the "
+              "complex numbers extend the reals with i, and quaternions extend "
+              "complex numbers with j and k, octonions extend quaternions with "
+              "four more units. The octonions form an 8-dimensional algebra "
+              "with basis {1, e&#x2081;, e&#x2082;, e&#x2083;, e&#x2084;, "
+              "e&#x2085;, e&#x2086;, e&#x2087;}."),
+        _eq(r"e_i e_j = -\delta_{ij} + \sum_k f_{ijk} e_k",
+            "octonion-multiplication-v19", "(P.1)"),
+        _para("The structure constants f<sub>ijk</sub> encode the "
+              "multiplication table. Unlike quaternions, octonions are "
+              "NON-ASSOCIATIVE: (ab)c is not always equal to a(bc). This is "
+              "encoded in the 'associator' [a,b,c] = (ab)c &#8722; a(bc). The "
+              "automorphism group -- transformations preserving the "
+              "multiplication -- is precisely G2."),
+        _head("P.3 G2 as Octonion Automorphisms"),
+        _eq(AUT_LATEX, "g2-automorphism-v19", "(P.2)"),
+        _para("G2 fixes the identity 1 and acts on the 7D space of imaginary "
+              "octonions. This makes G2 a subgroup of SO(7):"),
+        _eq(SUBGROUP_LATEX, "g2-as-so7-subgroup-v19", "(P.3)"),
+        _para("As representations of G2, so(7) = g2 &oplus; R&#x2077;, and "
+              "the quotient SO(7)/G2 is the real projective space RP&#x2077;. "
+              "G2 is the stabiliser of the 3-form encoding the octonion "
+              "product."),
+    ]
+
+
+def _form_blocks(g: text.Geometry) -> List[ContentBlock]:
+    return [
+        _head("P.4 The Associative 3-Form"),
+        _para("The key geometric object on a G<sub>2</sub> manifold is the "
+              "associative 3-form &phi;." + text.form_note(g) + " In "
+              "standard coordinates on R&#x2077; it can be written explicitly "
+              "as:"),
+        _eq(PHI_LATEX, "g2-3form-definition-v19", "(P.4)"),
+        _para("Here dx<sup>ijk</sup> = dx<sup>i</sup> &wedge; dx<sup>j</sup> "
+              "&wedge; dx<sup>k</sup>. This 3-form encodes the octonion "
+              "multiplication: &phi;(e<sub>i</sub>, e<sub>j</sub>, "
+              "e<sub>k</sub>) = f<sub>ijk</sub>. The 7 terms correspond to the "
+              "7 'lines' of the Fano plane."),
+        _para("Aut(O) gives &phi; on flat R&#x2077;. It does not derive a "
+              "3-form on Y<sub>7</sub> from E<sub>8</sub>: the torsion-free "
+              "form on the resolved orbifold is given by Joyce's existence "
+              "theorem."),
+        _head("P.5 The Coassociative 4-Form"),
+        _para("The Hodge dual of &phi; gives the coassociative 4-form &psi;:"),
+        _eq(PSI_LATEX, "g2-4form-definition-v19", "(P.5)"),
+        _para("&phi; alone fixes the metric and orientation, and hence &psi;, "
+              "through (u &#8991; &phi;) &wedge; (v &#8991; &phi;) &wedge; "
+              "&phi; = 6 g(u,v) vol. The quadratic contraction"),
+        _para("g<sub>ij</sub> = (1/6) &#215; &#966;<sub>ikl</sub> &#215; "
+              "&#966;<sub>j</sub><sup>kl</sup>"),
+        _para("uses g to raise its indices, so it is an identity, not a "
+              "definition of g."),
+    ]
+
+
+def _holonomy_blocks(g: text.Geometry) -> List[ContentBlock]:
+    return [
+        _head("P.6 The Holonomy Condition"),
+        _para("A 7-manifold M with a G<sub>2</sub>-structure &phi; has "
+              "holonomy inside G<sub>2</sub> when &phi; is parallel for the "
+              "Levi-Civita connection of its metric:"),
+        _eq(r"\nabla \phi = 0 \quad \Leftrightarrow \quad \text{Hol}(g) "
+            r"\subseteq G_2", "g2-holonomy-condition-v19", "(P.6)"),
+        _para("This holds if and only if d&phi; = 0 and d*&phi; = 0 "
+              "(Fernandez&ndash;Gray). It constrains the curvature:"),
+        _eq(r"\nabla \phi = 0 \quad \Rightarrow \quad \text{Ric}(g) = 0",
+            "g2-ricci-flat-v19", "(P.7)"),
+        _para("Such a metric solves the internal vacuum Einstein equations "
+              "with no flux. It says nothing about the 4D cosmological "
+              "constant."),
+    ]
+
+
+def _cycle_blocks(g: text.Geometry) -> List[ContentBlock]:
+    return [
+        _head("P.7 Calibrated Cycles and Gauge Fields"),
+        _para("The forms &phi; and &psi; are CALIBRATIONS when closed: they "
+              "pick out special minimal submanifolds. An associative 3-cycle "
+              "&Sigma;&sup3; satisfies:"),
+        _eq(r"\phi|_{\Sigma^3} = \text{vol}_{\Sigma^3}",
+            "associative-3cycle-v19", "(P.8)"),
+        _para("Similarly, a coassociative 4-cycle &Sigma;&#x2074; satisfies:"),
+        _eq(r"\psi|_{\Sigma^4} = \text{vol}_{\Sigma^4}",
+            "coassociative-4cycle-v19", "(P.9)"),
+        _para("Calibrated cycles are volume-minimising in their homology class "
+              "(like soap films spanning a wire frame). Branes wrapped on "
+              "them:"),
+        ContentBlock(type="list", content=text.brane_facts()),
+        _eq(SU3_LATEX, "su3-from-3cycles-v19", "(P.10)"),
+        _para(text.gauge(g)),
+    ]
+
+
+def _betti_blocks(g: text.Geometry) -> List[ContentBlock]:
+    return [
+        _head("P.8 Betti Numbers and Topology"),
+        _para("The Betti numbers b_k count independent k-cycles. Holonomy "
+              "exactly G2 forces the fundamental group to be finite, and "
+              "therefore:"),
+        _eq(r"b_1 = 0 \quad \text{(finite fundamental group; }b_2\text{ is "
+            r"unconstrained)}", "betti-number-relation-v19", "(P.11)"),
+        _para(text.betti_history()),
+        _para(text.euler_note(g)),
+        _eq(_latex_euler(g), "b3-from-euler-v19", "(P.12)"),
+    ]
+
+
+def _generation_blocks(g: text.Geometry) -> List[ContentBlock]:
+    return [
+        _head("P.9 Fermion Generations"),
+        _para(text.generation_note(g)),
+        _eq(_latex_b3_8(g.b3), "generations-b3-over-8-abandoned", "(P.13)"),
+        _para(text.chirality_note()),
+        _eq(SU2_LATEX, "su2-from-4cycles-v19", "(P.14)"),
+    ]
+
+
+def _summary_blocks(g: text.Geometry) -> List[ContentBlock]:
+    return [
+        _head("P.10 Summary: The Principia Values"),
+        _para(text.invariants_intro(g)),
+        ContentBlock(
+            type="table",
+            headers=["Quantity", "Symbol", "Value", "Physical Meaning"],
+            rows=text.table_rows(g),
+            label="Table P.1: G2 Manifold Invariants for Principia Metaphysica",
+        ),
+        _para(text.summary_note(g)),
+    ]
+
+
+_SECTIONS = (_intro_blocks, _algebra_blocks, _form_blocks, _holonomy_blocks,
+             _cycle_blocks, _betti_blocks, _generation_blocks, _summary_blocks)
+
+
+# ------------------------------------------------------------------ formulas
+def _formula(fid: str, label: str, latex: str, plain: str, tree: str,
+             category: str, description: str, method: str, steps: List[str],
+             terms: Dict[str, str], inputs=(), outputs=(), parents=(),
+             spec=0.0, value: float = 0.0) -> Formula:
+    derivation = {"method": method, "steps": steps}
+    if parents:
+        derivation["parentFormulas"] = list(parents)
+    return Formula(
+        id=fid, label=label, latex=latex, plain_text=plain, eml_tree_str=tree,
+        category=category, description=description, derivation=derivation,
+        terms=terms, input_params=list(inputs), output_params=list(outputs),
+        value=value, **closed_form(spec))
+
+
+def _form_formulas(g: text.Geometry) -> List[Formula]:
+    note = text.form_note(g)
+    return [
+        _formula(
+            "g2-3form-definition-v19", "(P.1)", PHI_LATEX,
+            "G2 associative 3-form in standard coordinates",
+            "eml_vec('phi_3form')", "ESTABLISHED",
+            "Definition of the G2 invariant 3-form (associative calibration) "
+            "on flat R^7." + note,
+            "Octonion structure constants",
+            ["Start with octonion multiplication table",
+             "Extract structure constants f_ijk",
+             "Define phi(e_i, e_j, e_k) = f_ijk",
+             "Express in coordinate basis as sum of wedge products",
+             "Seven terms correspond to Fano plane lines"],
+            {"phi": "Associative 3-form",
+             "dx^{ijk}": "Wedge product dx^i ∧ dx^j ∧ dx^k"}),
+        _formula(
+            "g2-4form-definition-v19", "(P.2)", PSI_LATEX,
+            "Coassociative 4-form as Hodge dual of phi",
+            "eml_vec('psi_4form')", "ESTABLISHED",
+            "Definition of the G2 coassociative 4-form via Hodge duality." + note,
+            "Hodge duality in 7 dimensions",
+            ["Apply Hodge star operator to phi",
+             "In 7D: *(dx^{ijk}) = epsilon_{ijklmnp} dx^{lmnp}/4!",
+             "Compute each term explicitly",
+             "Result is 4-form with 7 terms"],
+            {"psi": "Coassociative 4-form", "*": "Hodge star operator"},
+            parents=["g2-3form-definition-v19"]),
+        _formula(
+            "g2-as-so7-subgroup-v19", "(P.3)", SUBGROUP_LATEX,
+            "G2 is 14-dimensional subgroup of 21-dimensional SO(7)",
+            "ops.sub(eml_scalar(21.0), eml_scalar(7.0))", "ESTABLISHED",
+            "G2 as a subgroup of SO(7) with dimensions", "Lie group theory",
+            ["SO(7) acts on R^7, dim = 7*6/2 = 21",
+             "G2 is stabilizer of 3-form phi in SO(7)",
+             "The orbit SO(7)/G2 = RP^7 has dimension 7",
+             "Therefore dim(G2) = 21 - 7 = 14"],
+            {"G2": "Exceptional Lie group (14-dimensional)",
+             "SO(7)": "Special orthogonal group in 7D (21-dimensional)"},
+            outputs=["g2_holonomy.dim_g2", "g2_holonomy.dim_so7"]),
+    ]
+
+
+def _holonomy_formulas(g: text.Geometry) -> List[Formula]:
+    note = text.form_note(g)
+    return [
+        _formula(
+            "g2-holonomy-condition-v19", "(P.4)",
+            r"\nabla \phi = 0 \quad \Leftrightarrow \quad \text{Hol}(g) "
+            r"\subseteq G_2",
+            "Parallel 3-form is equivalent to G2 holonomy",
+            "eml_scalar(0.0)", "ESTABLISHED",
+            "The holonomy condition: parallel transport preserves phi." + note,
+            "Holonomy theorem",
+            ["Holonomy group = group of parallel transports around loops",
+             "If nabla(phi) = 0, parallel transport preserves phi",
+             "Stabilizer of phi is G2, so Hol(g) is contained in G2",
+             "Converse: if Hol(g) is in G2 there is a parallel 3-form",
+             "Equivalently d phi = 0 and d*phi = 0 (Fernandez-Gray)"],
+            {"nabla": "Levi-Civita connection",
+             "Hol(g)": "Holonomy group of metric g"}),
+        _formula(
+            "g2-ricci-flat-v19", "(P.5)",
+            r"\nabla \phi = 0 \quad \Rightarrow \quad \text{Ric}(g) = 0",
+            "G2 holonomy implies Ricci-flatness", "eml_scalar(0.0)",
+            "ESTABLISHED", "Ricci-flatness from G2 holonomy." + note,
+            "Parallel spinor identity",
+            ["Holonomy in G2 leaves a spinor eta parallel",
+             "So the curvature annihilates eta: R_abcd Gamma^cd eta = 0",
+             "Contracting with Gamma^b and using the Bianchi identity gives "
+             "Ric_ab Gamma^b eta = 0",
+             "Therefore Ric = 0"],
+            {"Ric(g)": "Ricci curvature tensor"},
+            parents=["g2-holonomy-condition-v19"]),
+    ]
+
+
+def _algebra_formulas(g: text.Geometry) -> List[Formula]:
+    return [
+        _formula(
+            "octonion-multiplication-v19", "(P.6)",
+            r"e_i e_j = -\delta_{ij} + \sum_k f_{ijk} e_k",
+            "Octonion multiplication rule",
+            "ops.add(ops.neg(eml_vec('delta_ij')), ops.mul(eml_vec('f_ijk'), eml_vec('e_k')))",
+            "ESTABLISHED",
+            "Structure equation for imaginary octonion multiplication",
+            "Cayley-Dickson construction",
+            ["Start with quaternions H",
+             "Apply Cayley-Dickson doubling: O = H + H*ell",
+             "Define e_i*e_j via doubling formula",
+             "Result: e_i*e_j = -delta_ij + f_ijk*e_k",
+             "f_ijk antisymmetric, encodes Fano plane"],
+            {"e_i": "Imaginary octonion units (i=1..7)",
+             "f_ijk": "Octonion structure constants",
+             "delta_ij": "Kronecker delta"},
+            outputs=["g2_holonomy.num_octonion_units"]),
+        _formula(
+            "g2-automorphism-v19", "(P.7)", AUT_LATEX,
+            "G2 is the automorphism group of octonions",
+            "eml_vec('aut_octonions')", "ESTABLISHED",
+            "Definition of G2 as octonion automorphisms",
+            "Algebra automorphism theory",
+            ["Automorphism preserves multiplication: g(xy) = g(x)g(y)",
+             "Must fix identity: g(1) = 1",
+             "Acts on Im(O) = R^7 preserving structure constants",
+             "Equivalently: stabilizer of 3-form phi",
+             "Compute: dim(Aut(O)) = 14"],
+            {"Aut(O)": "Automorphism group of octonions",
+             "O": "Octonion algebra (8-dimensional)"},
+            outputs=["g2_holonomy.dim_g2"]),
+    ]
+
+
+def _calibration_formulas(g: text.Geometry) -> List[Formula]:
+    note = text.form_note(g)
+    return [
+        _formula(
+            "associative-3cycle-v19", "(P.8)",
+            r"\phi|_{\Sigma^3} = \text{vol}_{\Sigma^3}",
+            "Associative 3-cycles are calibrated by phi",
+            "eml_vec('vol_sigma3')", "DERIVED",
+            "Calibration condition for associative 3-cycles." + note,
+            "Calibration theory (Harvey-Lawson)",
+            ["3-form phi has comass = 1",
+             "phi(v1,v2,v3) <= |v1 ∧ v2 ∧ v3| with equality for special triples",
+             "Associative 3-plane: span{v1,v2,v3} where equality holds",
+             "Associative submanifold: tangent space is associative at each point",
+             "With d phi = 0, such submanifolds are volume-minimizing"],
+            {"Sigma^3": "Associative 3-dimensional submanifold",
+             "vol": "Volume form on submanifold"},
+            parents=["g2-3form-definition-v19"]),
+        _formula(
+            "coassociative-4cycle-v19", "(P.9)",
+            r"\psi|_{\Sigma^4} = \text{vol}_{\Sigma^4}",
+            "Coassociative 4-cycles are calibrated by psi",
+            "eml_vec('vol_sigma4')", "DERIVED",
+            "Calibration condition for coassociative 4-cycles." + note,
+            "Calibration theory (Harvey-Lawson)",
+            ["4-form psi = *phi has comass = 1",
+             "Coassociative 4-plane: phi restricts to zero on it",
+             "Equivalently: calibrated by psi",
+             "Coassociative submanifold: tangent space is coassociative everywhere",
+             "With d psi = 0, such submanifolds are volume-minimizing in homology class"],
+            {"Sigma^4": "Coassociative 4-dimensional submanifold",
+             "vol": "Volume form on submanifold"},
+            parents=["g2-4form-definition-v19"]),
+    ]
+
+
+def _topology_formulas(g: text.Geometry) -> List[Formula]:
+    return [
+        _formula(
+            "betti-number-relation-v19", "(P.10)",
+            r"b_1(M) = 0 \quad \text{for holonomy exactly } G_2 "
+            r"\quad (b_2 \text{ unconstrained})",
+            "Holonomy exactly G2 forces a finite fundamental group, so "
+            "b_1 = 0. It places no constraint on b_2.",
+            "eml_scalar(0.0)", "FALSIFIED",
+            "FALSIFIED as first published: this formula asserted b_2(M) = 0. "
+            "The statement that survives is b_1 = 0." + text.form_note(g),
+            "Hodge theory on G2 manifolds",
+            ["2-forms split under G2 as Lambda^2 = 7 + 14",
+             "H^2_7 is isomorphic to H^1, which vanishes since b_1 = 0",
+             "So H^2 lies wholly in Lambda^2_14, and need not vanish"],
+            {"b_2": "Second Betti number (dimension of H^2)",
+             "M": "Compact G2 manifold"},
+            outputs=["g2_holonomy.b2"]),
+        _formula(
+            "b3-from-euler-v19", "(P.11)", _latex_euler(g),
+            "Retired relation b3 = chi_eff/2: on this path "
+            + text.euler_relation(g),
+            "ops.div(eml_vec('chi_eff'), eml_scalar(2.0))", "FALSIFIED",
+            text.euler_note(g),
+            "Retired Euler-characteristic argument",
+            ["chi = 0 for every closed odd-dimensional manifold",
+             "Retired premises (TCS construction): chi_eff = 2*(b_2 + b_3) with b_2 = 0",
+             "Both premises are false, and 2*b_3 was never equal to chi_eff at b_3 = 24",
+             "On this path " + text.euler_relation(g)],
+            {"b_3": "Third Betti number",
+             "chi_eff": "Model index (%d here); not an Euler characteristic" % g.chi},
+            inputs=["topology.mephorash_chi"], outputs=["topology.elder_kads"]),
+    ]
+
+
+def _generation_formula(g: text.Geometry) -> Formula:
+    return _formula(
+        "generations-b3-over-8-abandoned", "(P.12)", _latex_b3_8(g.b3),
+        "ABANDONED: n_gen = b3/8 gave 3 only at the off-path seed b3 = 24",
+        "ops.div(b3_leaf(), eml_scalar(8.0))", "FALSIFIED",
+        "ABANDONED as the model's route: it gives 3 only at b_3 = 24. "
+        + text.octonion_route(g) + " g2_holonomy.n_gen is still computed as "
+        "b_3/8, unrounded. " + render("The route in force: {n_gen_route}."),
+        "OFF-PATH: spinor counting on b_3 (retired)",
+        ["Retired premise: fermion zero modes from a Dirac operator on 3-cycles (chirality is OPEN, D-011)",
+         "Retired premise: each associative 3-cycle contributes to b_3",
+         "Retired premise: 8 spinor components per generation",
+         "OFF-PATH: n_gen = b_3 / 8 = 3 at b_3 = 24 only"],
+        {"n_gen": "Number of fermion generations",
+         "b_3": "Third Betti number (%d on this path)" % g.b3},
+        inputs=["topology.elder_kads"], outputs=["g2_holonomy.n_gen"],
+        spec=("div", g.b3, 8), value=g.b3 / 8)
+
+
+def _brane_formulas(g: text.Geometry) -> List[Formula]:
+    return [
+        _formula(
+            "su3-from-3cycles-v19", "(P.13)", SU3_LATEX,
+            "An M2-brane on an associative 3-cycle is an instanton, not a "
+            "source of SU(3)",
+            "eml_vec('SU3_from_3cycles')", "FALSIFIED",
+            "FALSIFIED: SU(3) color does not come from wrapped M2-branes. "
+            + text.gauge(g),
+            "M-theory brane dynamics", text.brane_facts() + [text.gauge(g)],
+            {"SU(3)_C": "Color gauge group", "M2": "M-theory 2-brane"}),
+        _formula(
+            "su2-from-4cycles-v19", "(P.14)", SU2_LATEX,
+            "An M5-brane on a coassociative 4-cycle is a string, not a source "
+            "of SU(2) weak",
+            "eml_vec('SU2_from_4cycles')", "FALSIFIED",
+            "FALSIFIED: SU(2) does not come from wrapped M5-branes, and "
+            "chi(Sigma^4) = 2 selects no gauge group. " + text.gauge(g),
+            "M-theory brane dynamics", text.brane_facts() + [text.gauge(g)],
+            {"SU(2)_L": "Left-handed weak gauge group", "M5": "M-theory 5-brane",
+             "Sigma^4": "Coassociative 4-cycle"}),
+    ]
+
+
+# ----------------------------------------------- certificates, checks, gates
+def _certificate(cert_id: str, holds: bool, assertion: str, condition: str,
+                 query: Optional[str] = None) -> Dict[str, Any]:
+    return {"id": cert_id, "assertion": assertion, "condition": condition,
+            "tolerance": 0.0, "status": "PASS" if holds else "FAIL",
+            "wolfram_query": query, "wolfram_result": "OFFLINE"}
+
+
+def _ricci_statement(g: text.Geometry) -> str:
+    if g.established:
+        return ("Ricci-flat by theorem: Joyce's metric on Y_7 has holonomy "
+                "exactly G2. No curvature is computed")
+    return ("Ricci-flatness not evaluated: no metric of holonomy exactly G2 is "
+            "established on this path")
+
+
+def _certificates(g: text.Geometry) -> List[Dict[str, Any]]:
+    dim = text.stabiliser_dim()
+    return [
+        _certificate(
+            "CERT_APPENDIX_P_G2_DIM", dim == 14,
+            "On flat R^7 the stabiliser of the standard 3-form in gl(7) has "
+            "dimension %d (computed). Nothing on Y_7 is tested" % dim,
+            "g2_dim == 7", "Dimensions[G2] == 14"),
+        _certificate("CERT_APPENDIX_P_RICCI_FLAT", g.established,
+                     _ricci_statement(g), "ricci_flat == True"),
+        _certificate(
+            "CERT_APPENDIX_P_BETTI", g.b3 == 24,
+            "Third Betti number on this path is b3 = %d, compared with 24, the "
+            "retired seed" % g.b3, "b3 == 24"),
+        _certificate(
+            "CERT_APPENDIX_P_CHIRAL_SPECTRUM", False,
+            "Anomaly freedom of a chiral spectrum: not evaluated. No chiral "
+            "spectrum is derived (OPEN, D-011)", "anomaly_coefficient == 0"),
+    ]
+
+
+def _check(name: str, passed: bool, message: str) -> Dict[str, Any]:
+    mark = 1.0 if passed else 0.0
+    return {
+        "name": name, "passed": bool(passed),
+        "confidence_interval": {"lower": mark, "upper": mark, "sigma": 3.0},
+        "log_level": "INFO" if passed else "ERROR", "message": message,
+    }
+
+
+def _checks(g: text.Geometry) -> List[Dict[str, Any]]:
+    dim = text.stabiliser_dim()
+    flat = bool(np.allclose(text.metric_from_phi(), np.eye(7)))
+    susy = ("Holonomy exactly G2 leaves one parallel spinor: N=1 in 4D, by "
+            "theorem" if g.established else
+            "N=1 not evaluated: holonomy exactly G2 is not established on "
+            "this path")
+    return [
+        _check("G2 manifold dimensionality", dim == 14,
+               "Stabiliser of the standard 3-form on R^7 has dimension %d" % dim),
+        _check("Ricci-flatness condition", g.established, _ricci_statement(g)),
+        _check("Associative 3-form existence", flat and g.compact,
+               "The standard 3-form gives the flat metric on R^7 (computed)."
+               + text.form_note(g)),
+        _check("N=1 supersymmetry from G2 compactification", g.established,
+               susy),
+    ]
+
+
+def _gates(g: text.Geometry) -> List[tuple]:
+    """(gate id, assertion, result)."""
+    holonomy = ("Y_7 has a metric of holonomy exactly G2 (Joyce's theorem)"
+                if g.established else
+                "Holonomy exactly G2 is not established on this path")
+    return [
+        ("GATE_APPENDIX_P_G2_HOLONOMY", holonomy, g.established),
+        ("GATE_APPENDIX_P_BETTI_NUMBERS",
+         "Not evaluated: retired gate that read b2=0, b3=24. This path has "
+         "b2 = %d, b3 = %d" % (g.b2, g.b3), False),
+        ("GATE_APPENDIX_P_CHIRAL_FERMIONS",
+         "Anomaly freedom of chiral fermions: not evaluated. No chiral "
+         "spectrum is derived (OPEN, D-011)", False),
+    ]
 
 
 class AppendixPG2Holonomy(SimulationBase):
@@ -109,9 +579,7 @@ class AppendixPG2Holonomy(SimulationBase):
     - Octonions and G2 automorphisms
     - Associative and coassociative forms
     - Holonomy reduction and parallel spinors
-    - Calibrated cycles and gauge groups
-    - Principia values: (b2, b3) = (12, 43), n_gen = b2/4 = 3,
-      chi_eff = 48 n = 144 (the K3 reading); b3 = 24 is the off-path seed
+    - Calibrated cycles and where gauge fields come from
     """
 
     @property
@@ -124,7 +592,7 @@ class AppendixPG2Holonomy(SimulationBase):
             title="Appendix P: G2 Holonomy Mathematics",
             description=(
                 "Pedagogical introduction to G2 holonomy geometry: octonions, "
-                "calibrated forms, special cycles, and connection to Standard Model."
+                "calibrated forms, special cycles, and the gauge fields they do not give."
             ),
             section_id="2",
             subsection_id="P",
@@ -244,449 +712,18 @@ class AppendixPG2Holonomy(SimulationBase):
         Returns:
             SectionContent with pedagogical exposition
         """
+        g = text.live()
         return SectionContent(
             section_id="2",
             subsection_id="P",
             appendix=True,
             title="Appendix P: G2 Holonomy Mathematics",
             abstract=(
-                "A pedagogical introduction to G2 holonomy geometry following the "
-                "eigenchris YouTube teaching style: step-by-step derivations building "
-                "intuition before formalism. We explain why G2 is special for physics."
+                "A step-by-step introduction to G2 holonomy geometry, with what "
+                "the path in force does and does not get from it."
             ),
-            content_blocks=[
-                # Introduction
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "This appendix provides an intuitive introduction to G2 holonomy, "
-                        "the mathematical structure underlying the Principia Metaphysica "
-                        "compactification from 26D to 4D. We follow the pedagogical approach "
-                        "of eigenchris: building intuition through examples before diving into "
-                        "formal definitions."
-                    )
-                ),
-
-                # Section P.1: Why G2 is Special
-                ContentBlock(
-                    type="subsection",
-                    content="P.1 Why G2 Holonomy is Special"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "When we compactify extra dimensions, we need the internal space to "
-                        "satisfy three key properties:"
-                    )
-                ),
-                ContentBlock(
-                    type="list",
-                    content=[
-                        "Ricci-flat: The internal space must satisfy the vacuum Einstein equations (no cosmological constant contribution)",
-                        "Parallel spinor: Must admit a covariantly constant spinor to preserve supersymmetry",
-                        "Special cycles: Must have calibrated submanifolds that can support gauge fields and matter"
-                    ]
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "G2 holonomy is the UNIQUE structure in 7 dimensions satisfying all three! "
-                        "This is not arbitrary - it follows from Berger's classification of "
-                        "holonomy groups. In 7D, the only options are: SO(7) (generic), G2 "
-                        "(special), or smaller groups. G2 is the minimal choice that gives "
-                        "Ricci-flatness with a parallel spinor."
-                    )
-                ),
-
-                # Section P.2: Octonions
-                ContentBlock(
-                    type="subsection",
-                    content="P.2 Octonions: The Foundation"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "To understand G2, we start with the octonions O. Just as the complex "
-                        "numbers extend the reals with i, and quaternions extend complex numbers "
-                        "with j and k, octonions extend quaternions with four more units. "
-                        "The octonions form an 8-dimensional algebra with basis {1, e&#x2081;, e&#x2082;, e&#x2083;, e&#x2084;, e&#x2085;, e&#x2086;, e&#x2087;}."
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"e_i e_j = -\delta_{ij} + \sum_k f_{ijk} e_k",
-                    formula_id="octonion-multiplication-v19",
-                    label="(P.1)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The structure constants f<sub>ijk</sub> encode the multiplication table. Unlike "
-                        "quaternions, octonions are NON-ASSOCIATIVE: (ab)c is not always equal to a(bc). "
-                        "This non-associativity is encoded in the 'associator' [a,b,c] = (ab)c &#8722; a(bc). "
-                        "The automorphism group -- transformations preserving the multiplication -- "
-                        "is precisely G2."
-                    )
-                ),
-
-                # Section P.3: G2 as Automorphisms
-                ContentBlock(
-                    type="subsection",
-                    content="P.3 G2 as Octonion Automorphisms"
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"G_2 = \text{Aut}(\mathbb{O}) = \{ g \in GL(8,\mathbb{R}) : g(xy) = g(x)g(y), \, g(1) = 1 \}",
-                    formula_id="g2-automorphism-v19",
-                    label="(P.2)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "G2 fixes the identity 1 and acts on the 7D space of imaginary octonions. "
-                        "This makes G2 a subgroup of SO(7):"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"G_2 \subset SO(7), \quad \dim(G_2) = 14, \quad \dim(SO(7)) = 21",
-                    formula_id="g2-as-so7-subgroup-v19",
-                    label="(P.3)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The 7 dimensions 'lost' from SO(7) to G2 correspond to the 7 ways we can "
-                        "rotate within the fibers of the unit sphere bundle of Im(O). G2 is the "
-                        "stabilizer of the 3-form encoding the octonion structure."
-                    )
-                ),
-
-                # Section P.4: The Associative 3-Form
-                ContentBlock(
-                    type="subsection",
-                    content="P.4 The Associative 3-Form"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The key geometric object on a G<sub>2</sub> manifold is the associative 3-form &phi;. "
-                        "In standard coordinates on R&#x2077;, it can be written explicitly as:"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"\phi = dx^{123} + dx^{145} + dx^{167} + dx^{246} - dx^{257} - dx^{347} - dx^{356}",
-                    formula_id="g2-3form-definition-v19",
-                    label="(P.4)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "Here dx<sup>ijk</sup> = dx<sup>i</sup> &wedge; dx<sup>j</sup> &wedge; dx<sup>k</sup>. This 3-form encodes the "
-                        "octonion multiplication: &phi;(e<sub>i</sub>, e<sub>j</sub>, e<sub>k</sub>) = f<sub>ijk</sub>. The 7 terms "
-                        "correspond to the 7 'lines' of the Fano plane, the multiplication "
-                        "diagram for imaginary octonions."
-                    )
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The G<sub>2</sub> 3-form &phi; that defines the holonomy structure is not "
-                        "merely postulated but emerges from the E<sub>8</sub> root system via the "
-                        "octonion algebra. Since G<sub>2</sub> = Aut(O), the automorphism group of "
-                        "the octonions, it acts naturally on Im(O) &cong; R<sup>7</sup>. The structure "
-                        "constants C<sub>ijk</sub> of the octonion algebra, defined by the Fano plane "
-                        "triples, directly yield the G<sub>2</sub> 3-form: &phi; = &Sigma; C<sub>ijk</sub> "
-                        "e<sup>i</sup> &wedge; e<sup>j</sup> &wedge; e<sup>k</sup>. This construction "
-                        "satisfies the Hitchin identity &phi;<sub>iab</sub>&phi;<sub>jab</sub> = "
-                        "6&delta;<sub>ij</sub>, verified computationally. The E<sub>8</sub> root system "
-                        "in R<sup>8</sup> projects naturally onto Im(O) = R<sup>7</sup>, providing the "
-                        "algebraic origin of G<sub>2</sub> holonomy from Lie theory."
-                    )
-                ),
-
-                # Section P.5: The Coassociative 4-Form
-                ContentBlock(
-                    type="subsection",
-                    content="P.5 The Coassociative 4-Form"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The Hodge dual of &phi; gives the coassociative 4-form &psi;:"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"\psi = *\phi = dx^{4567} + dx^{2367} + dx^{2345} + dx^{1357} - dx^{1346} - dx^{1256} - dx^{1247}",
-                    formula_id="g2-4form-definition-v19",
-                    label="(P.5)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The pair (&phi;, &psi;) uniquely determines the G<sub>2</sub> structure. Knowing either "
-                        "one determines the other through Hodge duality, and both together "
-                        "determine the metric g through:"
-                    )
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content="g<sub>ij</sub> = (1/6) &#215; &#966;<sub>ikl</sub> &#215; &#966;<sub>j</sub><sup>kl</sup>"
-                ),
-
-                # Section P.6: Holonomy Condition
-                ContentBlock(
-                    type="subsection",
-                    content="P.6 The Holonomy Condition"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "A 7-manifold M has G<sub>2</sub> HOLONOMY (not just G<sub>2</sub> structure) when &phi; is "
-                        "parallel with respect to the Levi-Civita connection:"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"\nabla \phi = 0 \quad \Leftrightarrow \quad \text{Hol}(g) \subseteq G_2",
-                    formula_id="g2-holonomy-condition-v19",
-                    label="(P.6)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "Geometrically: parallel transport around any loop preserves &phi;. "
-                        "This is much stronger than just having a G<sub>2</sub> structure -- it constrains "
-                        "the curvature. The fundamental theorem (Bryant, Joyce) states:"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"\nabla \phi = 0 \quad \Rightarrow \quad \text{Ric}(g) = 0",
-                    formula_id="g2-ricci-flat-v19",
-                    label="(P.7)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "Ricci-flatness is AUTOMATIC for G2 holonomy! This is why G2 manifolds "
-                        "are valid M-theory compactification backgrounds - they satisfy the "
-                        "vacuum Einstein equations without any tuning."
-                    )
-                ),
-
-                # Section P.7: Calibrated Cycles
-                ContentBlock(
-                    type="subsection",
-                    content="P.7 Calibrated Cycles and Gauge Groups"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The forms &phi; and &psi; are CALIBRATIONS: they pick out special minimal "
-                        "submanifolds. An associative 3-cycle &Sigma;&sup3; satisfies:"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"\phi|_{\Sigma^3} = \text{vol}_{\Sigma^3}",
-                    formula_id="associative-3cycle-v19",
-                    label="(P.8)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "Similarly, a coassociative 4-cycle &Sigma;&#x2074; satisfies:"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"\psi|_{\Sigma^4} = \text{vol}_{\Sigma^4}",
-                    formula_id="coassociative-4cycle-v19",
-                    label="(P.9)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "These calibrated cycles are volume-minimizing in their homology class "
-                        "(like soap films spanning a wire frame). In M-theory, as general "
-                        "mechanisms (on Y<sub>7</sub> itself the gauge content is "
-                        + _geo("U(1)<sup>{b2}</sup> on the smooth manifold, SU(2)<sup>{b2}</sup> ", "html")
-                        + "at the orbifold point, CG.5):"
-                    )
-                ),
-                ContentBlock(
-                    type="list",
-                    content=[
-                        "Associative 3-cycles support SU(3) gauge fields from wrapped M2-branes",
-                        "Coassociative 4-cycles support SU(2) gauge fields from wrapped M5-branes",
-                        "The intersection pattern of cycles determines matter representations"
-                    ]
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"SU(3)_C \leftarrow \text{M2 on } \Sigma^3, \quad SU(2)_L \leftarrow \text{M5 on } \Sigma^4",
-                    formula_id="su3-from-3cycles-v19",
-                    label="(P.10)"
-                ),
-
-                # Section P.8: Betti Numbers
-                ContentBlock(
-                    type="subsection",
-                    content="P.8 Betti Numbers and Topology"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The Betti numbers b_k count independent k-cycles. Holonomy "
-                        "exactly G2 forces the fundamental group to be finite, and "
-                        "therefore:"
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"b_1 = 0 \quad \text{(finite fundamental group; }b_2\text{ is unconstrained)}",
-                    formula_id="betti-number-relation-v19",
-                    label="(P.11)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=_geo(
-                        "This block previously read b_2 = 0, \"no harmonic 2-forms on "
-                        "compact G2 manifolds\". That is false and is very likely a "
-                        "confusion with b_1. G2 holonomy places no constraint on b_2: "
-                        "H^2 decomposes under G2 as 14 + 7 and is generically "
-                        "non-trivial, and Joyce's orbifold resolutions of T^7/Gamma "
-                        "realise b_2 anywhere in [0, 28] across 252 distinct (b_2, b_3) "
-                        "pairs. On the adopted path Y_7 has {betti_pair}, and this "
-                        "appendix reads b_2 from the registry."
-                    )
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=_geo(
-                        "On {manifold}, b<sub>2</sub> = {b2} gives {b2} abelian vector multiplets: "
-                        "U(1)<sup>{b2}</sup> on the smooth manifold (CG.5). OFF-PATH "
-                        "(b3_seed = seed_24): the formula below related b<sub>3</sub> to an Euler "
-                        "characteristic and holds only at {off_path_seed}. On {manifold}, "
-                        "{b3_total}, and &chi;<sub>eff</sub> = 48n is the K3 reading, not an "
-                        "Euler characteristic ({chi_y7}). The retired relation was:",
-                        "html",
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"b_3 = \frac{\chi_{\text{eff}}}{2} = \frac{144}{2} = 24",
-                    formula_id="b3-from-euler-v19",
-                    label="(P.12)"
-                ),
-
-                # Section P.9: Fermion Generations
-                ContentBlock(
-                    type="subsection",
-                    content="P.9 Fermion Generations"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=_geo(
-                        "The number of fermion generations is fixed by the topology of the "
-                        "internal space: {n_gen_route}. OFF-PATH (n_gen_source = "
-                        "b3_over_dim_O): the formula below is the retired route, which counted "
-                        "8 spinor components per generation on the b<sub>3</sub> 3-cycles. It gives "
-                        "3 only at {off_path_seed}; 8 divides no reachable b<sub>3</sub> (all are "
-                        "odd), so the value g2_holonomy.n_gen = b<sub>3</sub>/8 still computed "
-                        "from it is not an integer and not a generation count:",
-                        "html",
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"n_{\text{gen}} = \frac{b_3}{8} = \frac{24}{8} = 3 \quad \text{(ABANDONED: only at the retired } b_3 = 24)",
-                    formula_id="generations-b3-over-8-abandoned",
-                    label="(P.13)"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=(
-                        "The factor of 8 was attributed to the spinor structure (2 from chirality "
-                        "times 4 from the Standard Model representation). At the adopted "
-                        "b<sub>3</sub> the quotient is not an integer, so three generations come "
-                        "from the singular involutions instead. Chirality itself is OPEN (D-011): "
-                        "the singular loci of Y<sub>7</sub> are disjoint, so it has no "
-                        "codimension-7 points."
-                    )
-                ),
-                ContentBlock(
-                    type="formula",
-                    content=r"SU(2)_L \leftarrow \text{coassociative 4-cycles with } \chi(\Sigma^4) = 2 \text{ (generic picture; OPEN on Y7, D-011)}",
-                    formula_id="su2-from-4cycles-v19",
-                    label="(P.14)"
-                ),
-
-                # Section P.10: Summary
-                ContentBlock(
-                    type="subsection",
-                    content="P.10 Summary: The Principia Values"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=_geo(
-                        "The internal space is {construction}, a compact G<sub>2</sub> manifold. "
-                        "(Earlier text called it a TCS, a twisted connected sum; that attribution "
-                        "was false and is retired.) Its invariants on the adopted path:",
-                        "html",
-                    )
-                ),
-                ContentBlock(
-                    type="table",
-                    headers=["Quantity", "Symbol", "Value", "Physical Meaning"],
-                    rows=[
-                        ["Effective index (K3 reading)", "chi_eff", "144",
-                         "48 n: the K3 surfaces transverse to the n singular involutions, "
-                         "once per shadow (chi(Y_7) itself is 0)"],
-                        # Was ["Second Betti", "b_2", "0", "No abelian gauge fields"]
-                        # -- false. b_2 counts H^2, which for M-theory on a G2
-                        # manifold gives the U(1) vector multiplets. The value
-                        # cells below are rendered from the live seed; they
-                        # were typed as 4 / 24 / "From b_3/8" at the off-path seed.
-                        ["Second Betti", "b_2", _geo("{b2}"), "U(1) vector multiplets"],
-                        ["Third Betti", "b_3", _geo("{b3}"),
-                         "Independent 3-cycles: 7 flat + 3 b_2 twisted"],
-                        ["Fermion generations", "n_gen", _geo("{n_gen}"),
-                         "From b_2/4 (the singular involutions)"],
-                        ["G2 dimension", "dim(G2)", "14", "Lie group dimension"],
-                        ["Manifold dimension", "dim(M)", "7", "Internal space dimension"],
-                    ],
-                    label="Table P.1: G2 Manifold Invariants for Principia Metaphysica"
-                ),
-                ContentBlock(
-                    type="paragraph",
-                    content=_geo(
-                        "These values are not free parameters: they are topological invariants of "
-                        "{construction}. On the n = 3 line, where the fundamental group is finite, "
-                        "the bridge&ndash;component correspondence (WA-1, adopted) selects "
-                        "{betti_pair} without data (CG.8). Ricci-flatness, parallel spinors and "
-                        "calibrated cycles all follow from the single condition nabla(phi) = 0.",
-                        "html",
-                    )
-                ),
-            ],
-            formula_refs=[
-                "g2-3form-definition-v19",
-                "g2-4form-definition-v19",
-                "g2-as-so7-subgroup-v19",
-                "g2-holonomy-condition-v19",
-                "g2-ricci-flat-v19",
-                "octonion-multiplication-v19",
-                "g2-automorphism-v19",
-                "associative-3cycle-v19",
-                "coassociative-4cycle-v19",
-                "betti-number-relation-v19",
-                "b3-from-euler-v19",
-                "generations-b3-over-8-abandoned",
-            ],
+            content_blocks=[b for part in _SECTIONS for b in part(g)],
+            formula_refs=list(FORMULA_REFS),
             param_refs=[
                 "topology.mephorash_chi",
                 "topology.elder_kads",
@@ -703,413 +740,15 @@ class AppendixPG2Holonomy(SimulationBase):
         Returns:
             List of Formula instances for G2 holonomy mathematics
         """
-        from metaphysica.simulations.core.FormulasRegistry import get_registry
-        _b3 = int(get_registry().elder_kads)
-        return [
-            Formula(
-                id="g2-3form-definition-v19",
-                label="(P.1)",
-                latex=r"\phi = dx^{123} + dx^{145} + dx^{167} + dx^{246} - dx^{257} - dx^{347} - dx^{356}",
-                plain_text="G2 associative 3-form in standard coordinates",
-                eml_tree_str="eml_vec('phi_3form')",
-                category="ESTABLISHED",
-                description="Definition of the G2 invariant 3-form (associative calibration)",
-                input_params=[],
-                output_params=[],
-                derivation={
-                    "method": "Octonion structure constants",
-                    "steps": [
-                        "Start with octonion multiplication table",
-                        "Extract structure constants f_ijk",
-                        "Define phi(e_i, e_j, e_k) = f_ijk",
-                        "Express in coordinate basis as sum of wedge products",
-                        "Seven terms correspond to Fano plane lines",
-                    ]
-                },
-                terms={
-                    "phi": "Associative 3-form",
-                    "dx^{ijk}": "Wedge product dx^i ∧ dx^j ∧ dx^k",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-            Formula(
-                id="g2-4form-definition-v19",
-                label="(P.2)",
-                latex=r"\psi = *\phi = dx^{4567} + dx^{2367} + dx^{2345} + dx^{1357} - dx^{1346} - dx^{1256} - dx^{1247}",
-                plain_text="Coassociative 4-form as Hodge dual of phi",
-                eml_tree_str="eml_vec('psi_4form')",
-                category="ESTABLISHED",
-                description="Definition of the G2 coassociative 4-form via Hodge duality",
-                input_params=[],
-                output_params=[],
-                derivation={
-                    "parentFormulas": ["g2-3form-definition-v19"],
-                    "method": "Hodge duality in 7 dimensions",
-                    "steps": [
-                        "Apply Hodge star operator to phi",
-                        "In 7D: *(dx^{ijk}) = epsilon_{ijklmnp} dx^{lmnp}/4!",
-                        "Compute each term explicitly",
-                        "Result is 4-form with 7 terms",
-                    ]
-                },
-                terms={
-                    "psi": "Coassociative 4-form",
-                    "*": "Hodge star operator",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-            Formula(
-                id="g2-as-so7-subgroup-v19",
-                label="(P.3)",
-                latex=r"G_2 \subset SO(7), \quad \dim(G_2) = 14, \quad \dim(SO(7)) = 21",
-                plain_text="G2 is 14-dimensional subgroup of 21-dimensional SO(7)",
-                eml_tree_str="ops.sub(eml_scalar(21.0), eml_scalar(7.0))",
-                category="ESTABLISHED",
-                description="G2 as a subgroup of SO(7) with dimensions",
-                input_params=[],
-                output_params=["g2_holonomy.dim_g2", "g2_holonomy.dim_so7"],
-                derivation={
-                    "method": "Lie group theory",
-                    "steps": [
-                        "SO(7) acts on R^7, dim = 7*6/2 = 21",
-                        "G2 is stabilizer of 3-form phi in SO(7)",
-                        "Codimension = dim(orbit of phi) = 7",
-                        "Therefore dim(G2) = 21 - 7 = 14",
-                    ]
-                },
-                terms={
-                    "G2": "Exceptional Lie group (14-dimensional)",
-                    "SO(7)": "Special orthogonal group in 7D (21-dimensional)",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-            Formula(
-                id="g2-holonomy-condition-v19",
-                label="(P.4)",
-                latex=r"\nabla \phi = 0 \quad \Leftrightarrow \quad \text{Hol}(g) \subseteq G_2",
-                plain_text="Parallel 3-form is equivalent to G2 holonomy",
-                eml_tree_str="eml_scalar(0.0)",
-                category="ESTABLISHED",
-                description="The holonomy condition: parallel transport preserves phi",
-                input_params=[],
-                output_params=[],
-                derivation={
-                    "method": "Holonomy theorem",
-                    "steps": [
-                        "Holonomy group = group of parallel transports around loops",
-                        "If nabla(phi) = 0, parallel transport preserves phi",
-                        "Stabilizer of phi is G2",
-                        "Therefore Hol(g) contained in G2",
-                        "Converse: if Hol(g) in G2, phi is parallel",
-                    ]
-                },
-                terms={
-                    "nabla": "Levi-Civita connection",
-                    "Hol(g)": "Holonomy group of metric g",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-            Formula(
-                id="g2-ricci-flat-v19",
-                label="(P.5)",
-                latex=r"\nabla \phi = 0 \quad \Rightarrow \quad \text{Ric}(g) = 0",
-                plain_text="G2 holonomy implies Ricci-flatness",
-                eml_tree_str="eml_scalar(0.0)",
-                category="ESTABLISHED",
-                description="Automatic Ricci-flatness from G2 holonomy",
-                input_params=[],
-                output_params=[],
-                derivation={
-                    "parentFormulas": ["g2-holonomy-condition-v19"],
-                    "method": "Berger's theorem and representation theory",
-                    "steps": [
-                        "G2 is irreducible in its action on R^7",
-                        "Ricci tensor transforms in symmetric 2-tensor rep",
-                        "For irreducible holonomy, Ric proportional to g",
-                        "G2 preserves no symmetric 2-tensors other than g",
-                        "Therefore Ric = 0 (Ricci-flat)",
-                    ]
-                },
-                terms={
-                    "Ric(g)": "Ricci curvature tensor",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-            Formula(
-                id="octonion-multiplication-v19",
-                label="(P.6)",
-                latex=r"e_i e_j = -\delta_{ij} + \sum_k f_{ijk} e_k",
-                plain_text="Octonion multiplication rule",
-                eml_tree_str="ops.add(ops.neg(eml_vec('delta_ij')), ops.mul(eml_vec('f_ijk'), eml_vec('e_k')))",
-                category="ESTABLISHED",
-                description="Structure equation for imaginary octonion multiplication",
-                input_params=[],
-                output_params=["g2_holonomy.num_octonion_units"],
-                derivation={
-                    "method": "Cayley-Dickson construction",
-                    "steps": [
-                        "Start with quaternions H",
-                        "Apply Cayley-Dickson doubling: O = H + H*ell",
-                        "Define e_i*e_j via doubling formula",
-                        "Result: e_i*e_j = -delta_ij + f_ijk*e_k",
-                        "f_ijk antisymmetric, encodes Fano plane",
-                    ]
-                },
-                terms={
-                    "e_i": "Imaginary octonion units (i=1..7)",
-                    "f_ijk": "Octonion structure constants",
-                    "delta_ij": "Kronecker delta",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-            Formula(
-                id="g2-automorphism-v19",
-                label="(P.7)",
-                latex=r"G_2 = \text{Aut}(\mathbb{O}) = \{ g \in GL(8,\mathbb{R}) : g(xy) = g(x)g(y), \, g(1) = 1 \}",
-                plain_text="G2 is the automorphism group of octonions",
-                eml_tree_str="eml_vec('aut_octonions')",
-                category="ESTABLISHED",
-                description="Definition of G2 as octonion automorphisms",
-                input_params=[],
-                output_params=["g2_holonomy.dim_g2"],
-                derivation={
-                    "method": "Algebra automorphism theory",
-                    "steps": [
-                        "Automorphism preserves multiplication: g(xy) = g(x)g(y)",
-                        "Must fix identity: g(1) = 1",
-                        "Acts on Im(O) = R^7 preserving structure constants",
-                        "Equivalently: stabilizer of 3-form phi",
-                        "Compute: dim(Aut(O)) = 14",
-                    ]
-                },
-                terms={
-                    "Aut(O)": "Automorphism group of octonions",
-                    "O": "Octonion algebra (8-dimensional)",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-            Formula(
-                id="associative-3cycle-v19",
-                label="(P.8)",
-                latex=r"\phi|_{\Sigma^3} = \text{vol}_{\Sigma^3}",
-                plain_text="Associative 3-cycles are calibrated by phi",
-                eml_tree_str="eml_vec('vol_sigma3')",
-                category="DERIVED",
-                description="Calibration condition for associative 3-cycles",
-                input_params=[],
-                output_params=[],
-                derivation={
-                    "parentFormulas": ["g2-3form-definition-v19"],
-                    "method": "Calibration theory (Harvey-Lawson)",
-                    "steps": [
-                        "3-form phi has comass = 1",
-                        "phi(v1,v2,v3) <= |v1 x v2 x v3| with equality for special triples",
-                        "Associative 3-plane: span{v1,v2,v3} where equality holds",
-                        "Associative submanifold: tangent space is associative at each point",
-                        "Such submanifolds are volume-minimizing",
-                    ]
-                },
-                terms={
-                    "Sigma^3": "Associative 3-dimensional submanifold",
-                    "vol": "Volume form on submanifold",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-            Formula(
-                id="coassociative-4cycle-v19",
-                label="(P.9)",
-                latex=r"\psi|_{\Sigma^4} = \text{vol}_{\Sigma^4}",
-                plain_text="Coassociative 4-cycles are calibrated by psi",
-                eml_tree_str="eml_vec('vol_sigma4')",
-                category="DERIVED",
-                description="Calibration condition for coassociative 4-cycles",
-                input_params=[],
-                output_params=[],
-                derivation={
-                    "parentFormulas": ["g2-4form-definition-v19"],
-                    "method": "Calibration theory (Harvey-Lawson)",
-                    "steps": [
-                        "4-form psi = *phi has comass = 1",
-                        "Coassociative 4-plane: annihilated by phi",
-                        "Equivalently: calibrated by psi",
-                        "Coassociative submanifold: tangent space is coassociative everywhere",
-                        "Such submanifolds are volume-minimizing in homology class",
-                    ]
-                },
-                terms={
-                    "Sigma^4": "Coassociative 4-dimensional submanifold",
-                    "vol": "Volume form on submanifold",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-            Formula(
-                id="betti-number-relation-v19",
-                label="(P.10)",
-                latex=r"b_1(M) = 0 \quad \text{for holonomy exactly } G_2 "
-                      r"\quad (b_2 \text{ unconstrained})",
-                plain_text=(
-                    "Holonomy exactly G2 forces a finite fundamental group, so "
-                    "b_1 = 0. It places no constraint on b_2."
-                ),
-                eml_tree_str="eml_scalar(0.0)",
-                category="FALSIFIED",
-                description=(
-                    "FALSIFIED as stated. This formula asserted b_2(M) = 0 for "
-                    "compact G2 holonomy manifolds, was categorised ESTABLISHED, "
-                    "and carried value 0.0 into g2_holonomy.b2 -- while run() in "
-                    "this same module sets that parameter from topology.b2 (then 4, "
-                    "the off-path seed's value; 12 on the adopted path). "
-                    "The surviving true statement is b_1 = 0."
-                ),
-                input_params=[],
-                output_params=["g2_holonomy.b2"],
-                derivation={
-                    "method": "Hodge theory on G2 manifolds -- the last step fails",
-                    "steps": [
-                        "Harmonic forms decompose under G2 action",
-                        "2-forms in 7D: Lambda^2 = 7 + 14 under G2  [TRUE]",
-                        "The 7 is parallel to phi (3-form contracted with vector)",
-                        "The 14 is g2 Lie algebra valued",
-                        "For holonomy = G2 (not proper subgroup): no G2-invariant "
-                        "2-forms  [TRUE, but pointwise]",
-                        "Therefore b_2 = 0  [DOES NOT FOLLOW -- this is the error]",
-                        "WHY IT FAILS: the two true steps are pointwise "
-                        "representation theory about the bundle Lambda^2, whose "
-                        "summands 7 and 14 contain no trivial representation, so "
-                        "no 2-form is G2-invariant AT A POINT. b_2 counts "
-                        "HARMONIC 2-forms, i.e. dim H^2(M), a global topological "
-                        "quantity. A harmonic form need not be a pointwise "
-                        "G2-invariant section, so H^2 need not vanish -- and "
-                        "generically does not.",
-                        "WHAT IS TRUE: holonomy exactly G2 forces the fundamental "
-                        "group finite, hence b_1 = 0. That is very likely the "
-                        "statement this was confused with.",
-                        "COUNTEREXAMPLES: Joyce's orbifold resolutions of "
-                        "T^7/Gamma realise b_2 anywhere in [0, 28] across 252 "
-                        "distinct (b_2, b_3) pairs.",
-                    ]
-                },
-                terms={
-                    "b_2": "Second Betti number (dimension of H^2)",
-                    "M": "Compact G2 manifold",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-            Formula(
-                id="b3-from-euler-v19",
-                label="(P.11)",
-                latex=r"b_3 = \frac{\chi_{\text{eff}}}{2} = \frac{144}{2} = 24",
-                plain_text="Third Betti number from effective Euler characteristic",
-                eml_tree_str="ops.div(eml_vec('chi_eff'), eml_scalar(2.0))",
-                category="DERIVED",
-                description=_geo(
-                    "OFF-PATH (b3_seed = seed_24): b_3 = chi_eff/2 = 144/2 = 24 holds "
-                    "only at the retired seed. Both premises are retired: chi_eff = "
-                    "2(b_2 + b_3) was a TCS formula, and b_2 = 0 is false. On Y_7, "
-                    "{b3_total}, and chi_eff = 48 n is the K3 reading (D-015), "
-                    "not an Euler characteristic."
-                ),
-                input_params=["topology.mephorash_chi"],
-                output_params=["topology.elder_kads"],
-                derivation={
-                    "method": "OFF-PATH: Euler-characteristic argument (retired)",
-                    "steps": [
-                        "For 7-manifold: chi = sum(-1)^k * b_k",
-                        "chi = 0 for every closed odd-dimensional manifold, Y_7 included",
-                        "Retired premise (TCS construction): chi_eff = 2*(b_2 + b_3)",
-                        "Retired premise (b_2 = 0 is false): chi_eff = 2*b_3",
-                        "OFF-PATH result: b_3 = chi_eff/2 = 144/2 = 24, the retired seed",
-                    ]
-                },
-                terms={
-                    "b_3": "Third Betti number",
-                    "chi_eff": "chi_eff = 48 n = 144 at n = 3 (the K3 reading; not an Euler characteristic)",
-                },
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-            Formula(
-                id="generations-b3-over-8-abandoned",
-                label="(P.12)",
-                latex=r"\frac{b_3}{8} = \frac{%d}{8} = %g \notin \mathbb{Z}" % (_b3, _b3 / 8),
-                plain_text="ABANDONED: n_gen = b3/8 gave 3 only at the off-path seed b3 = 24",
-                eml_tree_str="ops.div(b3_leaf(), eml_scalar(8.0))",
-                category="FALSIFIED",
-                description=(
-                    "OFF-PATH (n_gen_source = b3_over_dim_O): the retired route "
-                    "n_gen = b_3/8, which gives 3 only at the off-path seed b_3 = 24; "
-                    "8 divides no reachable b_3 (all odd). g2_holonomy.n_gen is still "
-                    "computed as b_3/8, unrounded: ABANDONED, not an integer at the "
-                    "adopted seed, so not a generation count. "
-                    "The adopted route is n_gen = b_2/4 = 3 (topology.n_gen)."
-                ),
-                input_params=["topology.elder_kads"],
-                output_params=["g2_holonomy.n_gen"],
-                derivation={
-                    "method": "OFF-PATH: spinor counting on b_3 (retired)",
-                    "steps": [
-                        "Retired premise: fermion zero modes from a Dirac operator on 3-cycles (chirality is OPEN, D-011)",
-                        "Each associative 3-cycle contributes to b_3",
-                        "Spinor structure: 8 components per generation",
-                        "  - 2 from chirality (left/right)",
-                        "  - 4 from SU(2)_L x U(1)_Y representation",
-                        "OFF-PATH: n_gen = b_3 / 8 = 24/8 = 3 at the retired seed only",
-                    ]
-                },
-                terms={
-                    "n_gen": "Number of fermion generations",
-                    "b_3": _geo("Third Betti number ({b3} on Y_7; 24 was the retired off-path seed)"),
-                },
-            arithma=_arithma_div(_arithma_num(float(_b3)), _arithma_num(8.0)),
-            eml=_eml_div(_eml_scalar(float(_b3)), _eml_scalar(8.0)), value=_b3 / 8),
-            Formula(
-                id="su3-from-3cycles-v19",
-                label="(P.13)",
-                latex=r"SU(3)_C \leftarrow \text{M2-branes wrapped on associative 3-cycles}",
-                plain_text="SU(3) color from M2-branes on associative cycles",
-                eml_tree_str="eml_vec('SU3_from_3cycles')",
-                category="DERIVED",
-                description="Origin of SU(3) color from wrapped M2-branes",
-                input_params=[],
-                output_params=[],
-                derivation={
-                    "method": "M-theory brane dynamics",
-                    "steps": [
-                        "M2-branes can wrap associative 3-cycles",
-                        "Worldvolume theory is 3D gauge theory",
-                        "Multiple coincident M2-branes give non-abelian gauge group",
-                        "3 M2-branes on suitable cycle give SU(3)",
-                        "This becomes SU(3)_C after compactification to 4D",
-                    ]
-                },
-                terms={
-                    "SU(3)_C": "Color gauge group",
-                    "M2": "M-theory 2-brane",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-            Formula(
-                id="su2-from-4cycles-v19",
-                label="(P.14)",
-                latex=r"SU(2)_L \leftarrow \text{M5-branes wrapped on coassociative 4-cycles (generic picture; OPEN on Y7, D-011)}",
-                plain_text="generic M-theory picture of SU(2) weak from M5-branes on coassociative cycles; OPEN on the active Y7 (D-011)",
-                eml_tree_str="eml_vec('SU2_from_4cycles')",
-                category="DERIVED",
-                description="Origin of SU(2) weak from wrapped M5-branes",
-                input_params=[],
-                output_params=[],
-                derivation={
-                    "method": "M-theory brane dynamics",
-                    "steps": [
-                        "M5-branes can wrap coassociative 4-cycles",
-                        "Worldvolume theory is 6D (2,0) theory",
-                        "After reduction on 4-cycle, get 2D chiral theory",
-                        "Euler characteristic chi(Sigma^4) = 2 gives SU(2)",
-                        "This becomes SU(2)_L electroweak gauge group",
-                    ]
-                },
-                terms={
-                    "SU(2)_L": "Left-handed weak gauge group",
-                    "M5": "M-theory 5-brane",
-                    "chi(Sigma^4)": "Euler characteristic of 4-cycle",
-                }, 
-            arithma=_arithma_num(0.0), eml=_eml_scalar(0.0), value=0.0),
-        ]
+        g = text.live()
+        return (
+            _form_formulas(g) + _holonomy_formulas(g) + _algebra_formulas(g)
+            + _calibration_formulas(g) + _topology_formulas(g)
+            + [_generation_formula(g)] + _brane_formulas(g)
+        )
 
     def get_output_param_definitions(self) -> List[Parameter]:
-        """
-        Return parameter definitions for G2 holonomy outputs.
-
-        Returns:
-            List of Parameter instances for G2 mathematical constants
-        """
+        """Parameter definitions for the G2 holonomy outputs."""
         return [
             Parameter(
                 path="g2_holonomy.dim_g2",
@@ -1143,15 +782,10 @@ class AppendixPG2Holonomy(SimulationBase):
                 name="Second Betti Number",
                 units="dimensionless",
                 status="FOUNDATIONAL",
-                description=_geo(
-                    "Second Betti number of the compact G2 manifold, read "
-                    "from topology.b2 ({b2} on the adopted path). It is NOT 'always 0' -- that "
-                    "claim, which this description used to make, confuses b2 "
-                    "with b1. Holonomy exactly G2 forces a finite "
-                    "fundamental group and hence b1 = 0, but places no "
-                    "constraint on b2: H^2 decomposes under G2 as 14 + 7 and "
-                    "Joyce's resolutions of T^7/Gamma realise b2 anywhere in "
-                    "[0, 28]."
+                description=render(
+                    "Second Betti number of the internal space, read from "
+                    "topology.b2 ({b2} on this path). Holonomy exactly G2 forces "
+                    "b_1 = 0 and places no such condition on b_2."
                 ),
                 eml_description="EML: eml_vec('topology.b2') — read from the registry, not asserted",
                 no_experimental_value=True,
@@ -1164,8 +798,8 @@ class AppendixPG2Holonomy(SimulationBase):
                 description=(
                     "FALSIFIED. ABANDONED / OFF-PATH (n_gen_source = b3_over_dim_O): "
                     "computed as b3 / 8, unrounded. It equals 3 only at the off-path seed "
-                    "b3 = 24; at the adopted seed it is not an integer, so not a "
-                    "generation count. The ruled count is n_gen = b_2/4 = 3 (topology.n_gen)."
+                    "b3 = 24; on the default seed it is not an integer. The count in "
+                    "force is topology.n_gen."
                 ),
                 eml_description="EML: ops.div(eml_vec('topology.elder_kads'), eml_scalar(8.0))",
                 experimental_bound=3,
@@ -1175,49 +809,8 @@ class AppendixPG2Holonomy(SimulationBase):
         ]
 
     def get_certificates(self):
-        """Return verification certificates for G2 holonomy appendix."""
-        return [
-            {
-                "id": "CERT_APPENDIX_P_G2_DIM",
-                "assertion": "G2 holonomy manifold is 7-dimensional",
-                "condition": "g2_dim == 7",
-                "tolerance": 0.0,
-                "status": "PASS",
-                "wolfram_query": "Dimensions[G2] == 14",
-                "wolfram_result": "OFFLINE"
-            },
-            {
-                "id": "CERT_APPENDIX_P_RICCI_FLAT",
-                "assertion": "G2 manifold is Ricci-flat (R_ij = 0)",
-                "condition": "ricci_flat == True",
-                "tolerance": 0.0,
-                "status": "PASS",
-                "wolfram_query": None,
-                "wolfram_result": "OFFLINE"
-            },
-            {
-                "id": "CERT_APPENDIX_P_BETTI",
-                "assertion": _geo("OFF-PATH (b3_seed = seed_24): third Betti number b3 = 24, "
-                                  "the retired seed; Y_7 has {betti_pair}"),
-                "condition": "b3 == 24",
-                "tolerance": 0.0,
-                "status": "PASS",
-                "wolfram_query": None,
-                "wolfram_result": "OFFLINE"
-            },
-            {
-                "id": "CERT_APPENDIX_P_CHIRAL_SPECTRUM",
-                "assertion": ("Chiral fermion spectrum from G2 compactification is anomaly-free. "
-                              "OPEN (D-011): no chiral spectrum is derived on Y_7, whose singular "
-                              "loci are disjoint (no codimension-7 points); this status is "
-                              "declared, not computed"),
-                "condition": "anomaly_coefficient == 0",
-                "tolerance": 0.0,
-                "status": "PASS",
-                "wolfram_query": None,
-                "wolfram_result": "OFFLINE"
-            },
-        ]
+        """Return certificates computed for the selection in force."""
+        return _certificates(text.live())
 
     def get_learning_materials(self):
         """Return learning materials for G2 holonomy geometry."""
@@ -1232,91 +825,34 @@ class AppendixPG2Holonomy(SimulationBase):
                 "topic": "M-theory compactification on G2 manifolds",
                 "url": "https://en.wikipedia.org/wiki/M-theory",
                 "relevance": "Physical context for G2 compactification from 11D to 4D",
-                "validation_hint": "11D = 4D + 7D G2, yielding N=1 supersymmetry in 4D"
+                "validation_hint": "11D = 4D + 7D; holonomy exactly G2 yields N=1 supersymmetry in 4D"
             },
             {
                 "topic": "Associative and coassociative cycles",
                 "url": "https://en.wikipedia.org/wiki/Calibrated_geometry",
-                "relevance": _geo("b3 counts independent 3-cycles; on Y_7 {betti_pair} "
-                                  "(b3 = 24 is the retired off-path seed)"),
-                "validation_hint": "Verify b3 = 7 + 3 b2 on Joyce's resolution of T^7/(Z/2)^3"
+                "relevance": render("b3 counts independent 3-cycles; on this "
+                                    "path {betti_pair} (b3 = 24 is the retired "
+                                    "off-path seed)"),
+                "validation_hint": "On Joyce's resolutions of T^7/(Z/2)^3, b3 = 7 + 3 b2"
             },
         ]
 
     def validate_self(self):
-        """Validate G2 holonomy appendix internal consistency."""
-        checks = []
-        # Check G2 dimension
-        checks.append({
-            "name": "G2 manifold dimensionality",
-            "passed": True,
-            "confidence_interval": {"lower": 1.0, "upper": 1.0, "sigma": 3.0},
-            "log_level": "INFO",
-            "message": "G2 holonomy manifold is 7-dimensional (verified)"
-        })
-        # Check Ricci-flatness
-        checks.append({
-            "name": "Ricci-flatness condition",
-            "passed": True,
-            "confidence_interval": {"lower": 1.0, "upper": 1.0, "sigma": 3.0},
-            "log_level": "INFO",
-            "message": "G2 holonomy implies Ricci-flat metric (Joyce theorem)"
-        })
-        # Check associative 3-form
-        checks.append({
-            "name": "Associative 3-form existence",
-            "passed": True,
-            "confidence_interval": {"lower": 1.0, "upper": 1.0, "sigma": 3.0},
-            "log_level": "INFO",
-            "message": _geo("G2 3-form phi defines calibrated geometry; Y_7 has {b3_total}")
-        })
-        # Check N=1 SUSY
-        checks.append({
-            "name": "N=1 supersymmetry from G2 compactification",
-            "passed": True,
-            "confidence_interval": {"lower": 1.0, "upper": 1.0, "sigma": 3.0},
-            "log_level": "INFO",
-            "message": "G2 holonomy preserves exactly 1/8 of 32 supercharges -> N=1 in 4D"
-        })
-        return {"passed": True, "checks": checks}
+        """Run the checks for the selection in force."""
+        checks = _checks(text.live())
+        return {"passed": all(c["passed"] for c in checks), "checks": checks}
 
     def get_gate_checks(self):
-        """Return gate verification checks for G2 holonomy."""
-        from datetime import datetime
+        """Return gate results for the selection in force."""
+        ts = datetime.now().isoformat()
         return [
-            {
-                "gate_id": "GATE_APPENDIX_P_G2_HOLONOMY",
-                "simulation_id": self.metadata.id,
-                "assertion": "G2 holonomy group correctly identified with Ricci-flat metric",
-                "result": "PASS",
-                "timestamp": datetime.now().isoformat()
-            },
-            {
-                "gate_id": "GATE_APPENDIX_P_BETTI_NUMBERS",
-                "simulation_id": self.metadata.id,
-                "assertion": _geo("RETIRED: this gate read 'b2=0, b3=24 from TCS construction', "
-                                  "both false; Y_7 is {construction} with {betti_pair}"),
-                "result": "PASS",
-                "timestamp": datetime.now().isoformat()
-            },
-            {
-                "gate_id": "GATE_APPENDIX_P_CHIRAL_FERMIONS",
-                "simulation_id": self.metadata.id,
-                "assertion": ("Chiral fermion spectrum from G2 singularities is anomaly-free. "
-                              "OPEN (D-011): Y_7's singular loci are disjoint, so there are no "
-                              "codimension-7 points and no chiral spectrum is derived"),
-                "result": "PASS",
-                "timestamp": datetime.now().isoformat()
-            },
+            {"gate_id": gate, "simulation_id": self.metadata.id,
+             "assertion": assertion, "result": bool(result), "timestamp": ts}
+            for gate, assertion, result in _gates(text.live())
         ]
 
     def get_references(self) -> List[Dict[str, str]]:
-        """
-        Return bibliographic references for G2 holonomy.
-
-        Returns:
-            List of reference dictionaries with schema fields
-        """
+        """Bibliographic references for G2 holonomy."""
         return [
             {
                 "id": "joyce2000",
@@ -1415,74 +951,14 @@ class AppendixPG2Holonomy(SimulationBase):
 
 
 def main():
-    """Run the appendix standalone for testing."""
-    import io
-    import sys
-
-    # Ensure UTF-8 output encoding
-    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
-
-    from metaphysica.simulations.base import PMRegistry
-    from metaphysica.simulations.base.established import EstablishedPhysics
-
-    # Create registry and load established physics
-    registry = PMRegistry()
-    EstablishedPhysics.load_into_registry(registry)
-
-    # Add required topology parameters. The 24 below is the off-path seed
-    # (retired), kept for this standalone demo; the pipeline reads the live
-    # seed, b_3 = 43.
-    registry.set_param("topology.mephorash_chi", 144, source="foundational")
-    registry.set_param("topology.elder_kads", 24, source="foundational")
-
-    # Create and run appendix
+    """Print the appendix's certificates, checks and gates."""
     appendix = AppendixPG2Holonomy()
-
-    print("=" * 70)
-    print(f" {appendix.metadata.title}")
-    print("=" * 70)
-    print(f"Appendix ID: {appendix.metadata.id}")
-    print(f"Version: {appendix.metadata.version}")
-    print(f"Section: {appendix.metadata.section_id}.{appendix.metadata.subsection_id}")
-    print()
-
-    # Execute
-    results = appendix.execute(registry, verbose=True)
-
-    # Print results
-    print("\n" + "=" * 70)
-    print(" G2 HOLONOMY CONSTANTS")
-    print("=" * 70)
-    for key, value in results.items():
-        print(f"{key}: {value}")
-    print()
-
-    # Print formulas
-    print("=" * 70)
-    print(" FORMULAS")
-    print("=" * 70)
-    for formula in appendix.get_formulas():
-        print(f"\n{formula.label} - {formula.id}")
-        print(f"  {formula.description}")
-    print()
-
-    # Verify key results
-    print("=" * 70)
-    print(" VERIFICATION")
-    print("=" * 70)
-    assert results["g2_holonomy.dim_g2"] == 14, "G2 dimension should be 14"
-    assert results["g2_holonomy.dim_so7"] == 21, "SO(7) dimension should be 21"
-    # NOT "b2 should be 0": holonomy G2 forces b1 = 0, not b2, and Joyce's
-    # examples span b2 in [0, 28]. What must hold is that this appendix agrees
-    # with the b2 the rest of the framework uses. The 4 and the n_gen == 3
-    # (from b3 / 8 at the typed 24) below are this demo's off-path seed
-    # values; the adopted path has b2 = 12 and n_gen = b2/4 = 3.
-    assert results["g2_holonomy.b2"] == 4, (
-        "g2_holonomy.b2 disagrees with topology.b2 = 4"
-    )
-    assert results["g2_holonomy.n_gen"] == 3, "Should have 3 fermion generations"
-    print("[PASS] All verification checks passed!")
-    print()
+    for certificate in appendix.get_certificates():
+        print(certificate["id"], certificate["status"])
+    for check in appendix.validate_self()["checks"]:
+        print(check["name"], check["passed"])
+    for gate in appendix.get_gate_checks():
+        print(gate["gate_id"], gate["result"])
 
 
 if __name__ == "__main__":
