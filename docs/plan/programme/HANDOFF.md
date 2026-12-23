@@ -1,4 +1,4 @@
-Next step: if the owner has approved the commits under "Blocked", rerun `tests/testground`, commit them, then start Phase 4 W2c. If not, continue Phase 3 item 2 of `docs/plan/programme/PLAN_2026-12-23.md` with the next cosmology section (`cosmology/dark_energy_thawing.py`; its defects are already listed in `progress/dark_energy_thawing.md`, so start editing), then the appendices. Follow the method under "Making a section follow the path".
+Next step: if the owner has approved the commits under "Blocked", rerun `tests/testground`, commit them, then start Phase 4 W2c. If not, continue Phase 3 item 2 of `docs/plan/programme/PLAN_2026-12-23.md` with the next file by typed-value count (`predictions_aggregator`, then `speed_of_light`), then the appendices. Follow the method under "Making a section follow the path".
 
 End goal and route (the owner asked on 2026-12-23 for end goals, status updates and a commit and push per working feature)
 - End goal: release R1. One default path, paper and site text that follow the selected path, green suite and CI, then PyPI and the live site.
@@ -16,7 +16,7 @@ Notes for the remaining sections
 - A module-level `_REG` is the registry of the first seed. Read the seed per call, as `results_text.live_b3()` does.
 - Reuse `cosmology/cosmology_intro_text.py`: `construction_in_force()`, `no_racetrack()`, `calibrated()`, `volume_open()`, `bridges()`, `published_w0_note()`.
 - Tests: give each parallel pytest process its own `--basetemp`; sharing one makes unrelated tests fail with FileNotFoundError. Run one process per path case. A certificate render takes 30 s or more per case.
-- Typed-value counts, highest first: `predictions_aggregator` 41, `speed_of_light` 38, `baryon_asymmetry` 34, `appendix_z` 28, `appendix_h` 24, `dark_energy_thawing` 22, appendices s, q, p and d_alignment 20 each, `foundations` 15.
+- Typed-value counts, highest first: `predictions_aggregator` 41, `speed_of_light` 38, `appendix_z` 28, `appendix_h` 24, appendices s, q, p and d_alignment 20 each, `foundations` 15.
 - Also noted: the section 4 table types theta_13 = 8.67 (the build gives 4.835); `methodology.py` and `integrity.py` carry "ledger-derived compression ratio" text.
 
 State on 2026-12-23
@@ -31,7 +31,7 @@ State on 2026-12-23
 - **Phase 3, item 2: the results section is done** (`3319938`). H0, w0, their distances from data, the formula rows, certificates and `validate_self` are computed through the new `paper/results_text.py`. The H0 check now fails under `seed_7_joyce`, `ricci_flow` and `kk_bridge`, as it should. The v2.1.0 scorecard is kept as a labelled record beside this build's values. The withdrawn 0.48 sigma claim is gone from the formula rows. The superseded callout names the seed in force. 72 new test cases and the affected suites passed; the lint ceiling failure listed below remains. No build has run on it.
 - **Phase 3, item 2: `cosmology_intro.py` is done** (`0f4e1b9`), through the new `cosmology/cosmology_intro_text.py`. b_3, the construction, the certificate rows cited, the bridge correspondence and the published w_0 follow the selection. The shared fragments now call b_3 = 24 "the retired seed" when it is the live seed, in every section that uses them. On the default path only a few phrases changed. 56 new cases and the 37 affected test files passed. No build has run on it.
 - **Phase 3, item 2: `baryon_asymmetry.py` is done** (`94156e4`), through the new `cosmology/baryon_asymmetry_text.py`. The number of cycles, eta_b, its distance from data and the status are computed for the seed in force, and `results.py`, `discussion.py` and `integrity.py` quote the same value. eta_b is 6.85e-10 on the default seed, 18.2 sigma from the data; the 1.63 sigma match belongs to the retired seed 24, where Re(T) was tuned. The affected tests pass except the two known defects; no build has run on this change.
-- **`dark_energy_thawing.py`, prepared, no edits made.** "Before" dumps for eight selections: `D:\ClaudeScratch\metaphysica\de\before\default\` (629 lines each). Against the default, `seed_24` differs in 43 lines, `seed_7` and `seed_19` in 41. `dark_energy_mechanism=mep_11_13`, `dark_energy_betti=b3_live`, `h0_route=ricci_flow` and `all_plus_one` differ in none. So under `mep_11_13` the section still describes thawing. Check whether `b3_live` should differ, since the default is `b3_24`. The factor 4 in w_a was chosen after the fact at b_3 = 24 and has no derivation: say so, do not retune it. Write the end-point notes of its two forks at the same time.
+- **Phase 3, item 2: `dark_energy_thawing.py` is done** (`041bef4`), through the new `cosmology/dark_energy_thawing_text.py`. The section states w0 as assumed and w_a as fitted for the seed in force, says the CPL line falls below w = -1 in the past (so the pair is not a thawing history), no longer gives Ricci flow as the cause, and tells its w0 apart from the published one. The leakage uses chi_eff = 48 n and is undefined on `seed_7_joyce`. `run()` values did not change. The forks `dark_energy_mechanism` and `dark_energy_betti` carry end-point notes. 121 affected test files: 2637 passed, 342 skipped, 1 failed (the known plotting defect); `tests/testground` 611 passed, 1 skipped, with the blocked files in the tree. No build has run on it.
 - Slow tests, one process each: `test_preferred_path_and_switches.py` (13 to 15 min) and `test_switch_search.py` (26 min, with other suites running).
 - **Owner rules, 2026-12-23:** reason from the geometry and do not fit; use switches to explore, and leave a note at each end point saying why it fails and why the current path is best. The first lead and its terms are in `design/P8_GENERALIZED_DESCENTS.md`, "Reasons before numbers". The work item is Phase 3 item 6 in the plan.
 - **Owner request, 2026-12-23, not started:** a range of seeds, descents and scales as switches, and generalized formulas and simulations with an A/B guard. Proposal and three owner decisions: `design/P8_GENERALIZED_DESCENTS.md`.
@@ -80,12 +80,17 @@ Waiting for the owner
 - The commits listed under "Blocked".
 - `L1` or `L2`: they tie, and only a ruling or a new gate fixed in advance can separate them.
 - SP13 and OT13: may the extra rows move?
-- SP11: `dark_energy_betti` to the live b3 (w0 -0.958 to -0.977). Recommended; held.
+- SP11: `dark_energy_betti` to the live b3 (w0 -0.958 to -0.977). Recommended; held. The 2026-09-06 reason for excluding n = b_2 (a 24.6 TeV racetrack mass) does not hold: Y_7 has no racetrack (CG.5, CG.10). What excludes b_2 is that it counts vector multiplets, and the same count favours the live b_3. The form 1/n stays assumed either way.
 - `bulk_D = 26`: ANSATZ or GEOMETRIC. L2-04: remove `geometry.elder_kads` = 24.
 - `abstract.py` `run()` publishes typed counts (125, 55, 26, 24, 620 and others). Correcting them moves published values.
 - Torsion pins: 24 or the live b3 (SP14). Section 10 of `design/P8_MODEL_SEARCH.md`.
 
 Defects found, not fixed
+- `four_face_structure.py` (about 656-711) still publishes the 24.6 TeV Kahler mass argument (`geometry.kahler_over_quintessence_mass`), which needs a racetrack Y_7 does not have.
+- `validation/certificate_gates/cosmo.py:70-97` scores w_a against -0.99 +- 0.32, which matches no `established.py` row (0.33).
+- `results_text.py` and `established.py:367` call the thawing row a "DESI 2025 BAO-only fit", while the row's own attribution is UNVERIFIED. `tests/test_w0_scoring_anchor.py:78` pairs w0_thawing with 0.33, where the row has 0.067.
+- `cosmology.torsional_leakage` is marked DERIVED, but its formula is an assumption. Correcting it moves the published counts.
+- `eml_integration.b3_leaf()` caches the first seed, so under `forced()` in one process the EML leg can disagree with the value. A build has one seed per process and is not affected.
 - `cosmology_sector_complete.py` still defines eta_b as DERIVED "~6.2e-10". `baryon_asymmetry.run()` registers `cosmology.eta_baryon_geometric` as DERIVED while its definition says CALIBRATED.
 - The baryon sector uses chi_eff = 72 on every `b3_seed` option, while the K3 reading 24n gives 24 on `seed_19_joyce` and 48 on `seed_31_joyce`. Compare no seeds on eta_b until this is settled.
 - `tests/test_preferred_path_and_switches.py` takes about 13 minutes, nearly all in `test_consistency_does_not_imply_closure`. The commit before this change is slow in the same place. Give it its own process.

@@ -1,4 +1,6 @@
-# `cosmology/dark_energy_thawing.py`: read in full, not edited yet
+# `cosmology/dark_energy_thawing.py`: done in `041bef4`
+
+All ten fixes below and both fork notes are in. What was left is under "Defects found" in `HANDOFF.md`. Kept for the record.
 
 Line numbers are for commit b94c694. "Before" dumps for the default path are in `D:\ClaudeScratch\metaphysica\de\before\default\`. Against the default, `seed_24` differs in 43 lines and `seed_7_joyce` in 41; the `dark_energy_betti` live, `mep`, `plus` and `ricci` selections differ in none, so the text ignores them.
 
